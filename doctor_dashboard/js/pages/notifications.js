@@ -3,7 +3,7 @@
 // follow-up reminders, missed doses and other abnormal glucose readings.
 // Glucose alerts are reviewed in the patient file after looking at the data; others can be marked here.
 import { mount } from '../ui/layout.js';
-import { t, tt, ldate, DF } from '../core/i18n.js';
+import { t, tt, ldate, DF, chev } from '../core/i18n.js';
 import { $, $$, h, ic, qint, url } from '../core/dom.js';
 import { NOTIF_KINDS } from '../core/notify.js';
 import { getPatients, getNotifications, ackNotification } from '../data/api.js';
@@ -25,9 +25,9 @@ const row = n => { const x = notifText(n), pt = all[n.pid]?.name ?? '', lnk = no
     <div class="who"><div class="ico">${ic(NICON[n.kind])}</div><div><b>${h(x.title)}</b><small><a href="patient.html?id=${n.pid}" dir="auto">${h(pt)}</a>${x.sub ? ` · ${auto(x.sub)}` : ''}</small></div></div>
     <div class="val"><span>${h(ldate(DF.DATE_TIME, n.at))}</span></div>
     <div class="stat"><span class="pill">${tt('nk.' + n.kind)}</span>${n.sev === 'crit' ? `<span class="rng">${tt('n.urgent')}</span>` : ''}</div>
-    <div class="act">${n.ack ? `<small>${handled ? tt('n.handled', { d: ldate(DF.DATE_TIME, n.ack) }) : tt('al.reviewed', { d: ldate(DF.DATE_TIME, n.ack) })}</small> <a class="lnk" href="${h(lnk)}">${tt('n.open')}</a>`
+    <div class="act">${n.ack ? `<small>${handled ? tt('n.handled', { d: ldate(DF.DATE_TIME, n.ack) }) : tt('al.reviewed', { d: ldate(DF.DATE_TIME, n.ack) })}</small> <a class="lnk" href="${h(lnk)}">${tt('n.open')}${chev()}</a>`
       : n.kind === 'glucose' ? `<a class="btn sm" href="${h(lnk)}">${tt('al.review')}</a>`
-      : `<a class="lnk" href="${h(lnk)}">${tt('n.open')}</a> <button class="btn sm" data-ack="${h(n.id)}" data-pid="${n.pid}">${tt('n.mark')}</button>`}</div>
+      : `<a class="lnk" href="${h(lnk)}">${tt('n.open')}${chev()}</a> <button class="btn sm" data-ack="${h(n.id)}" data-pid="${n.pid}">${tt('n.mark')}</button>`}</div>
   </div>`; };
 
 await mount({ page: 'notifications', title: t('nav.notifications'), heading: t('nav.notifications'), sub: t('n.sub') }, `

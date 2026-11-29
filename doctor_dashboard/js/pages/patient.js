@@ -2,18 +2,20 @@
 // Reviewing a glucose alert (?alert=<id>) happens here, after looking at the patient's data.
 // Treatment can only be changed by documenting a consultation (consultation.html).
 import { mount } from '../ui/layout.js';
-import { t, tt, ldate, DF } from '../core/i18n.js';
-import { $, h, ic, params, qint, url } from '../core/dom.js';
+import { t, tt, ldate, DF, chev } from '../core/i18n.js';
+import { $, $$, h, ic, nl2br, params, qint, url } from '../core/dom.js';
 import { DAY, now, today, addDays } from '../core/time.js';
 import { targets, glucoseStats, cgmCoverage, dailyMinMax } from '../core/clinical.js';
-import { getPatients, getReminders, getNotifications, getChat, isAcked, ackNotification, addInstruction } from '../data/api.js';
+import { episodes, reliableTir } from '../core/analytics.js';
+import { LABS } from '../core/record.js';
+import { getPatients, getReminders, getNotifications, getChat, isAcked, ackNotification, addInstruction, sendMessage, deleteReminder } from '../data/api.js';
 import { go } from '../ui/nav.js';
 import { takeFlash, local } from '../core/storage.js';
-import { readingLabel, statusBlock, patientMeta, alertTitle, reportTitle, avatar, card, remRow, statusHistoryHtml,
+import { readingLabel, statusPill, patientMeta, alertTitle, reportTitle, avatar, card, remRow, statusHistoryHtml,
   notifText, notifLink, NICON, lower, empty, UNIT, auto } from '../ui/components.js';
 import { wireTips, dailyTrendChart, dailyTrendLegend } from '../ui/charts.js';
 import { monitoringView, nutritionView } from '../ui/patient-dashboards.js';
-import { activeMedsTable, consultationCard, wireTabLinks, alertBasis, treatmentSummary, protocolSummary } from '../ui/clinical-ui.js';
+import { activeMedsTable, consultationCard, wireTabLinks, alertBasis, treatmentSummary, protocolSummary, statusWhy, a1cHistory } from '../ui/clinical-ui.js';
 
 const all = await getPatients(), id = qint('id'), p = all[id];
 if (!p) {
@@ -26,8 +28,18 @@ if (!p) {
   const rm = (await getReminders()).filter(r => r.pid === id);
   const chat = await getChat(id), notifs = (await getNotifications()).filter(n => n.pid === id);
   const TABS = { 't-ov': 'tab.ov', 't-glu': 'tab.glu', 't-nut': 'tab.nut', 't-med': 'tab.med', 't-con': 'tab.con', 't-rp': 'tab.rp', 't-com': 'tab.com' };
-  const s14 = glucoseStats(p.readings.filter(r => r.at > t0 - 14 * DAY), tg);
-  const cov14 = cgmCoverage(p.readings.filter(r => r.at > t0 - 14 * DAY)), last = p.readings[0];
+  // Overview numbers: the same 14-day window and the same functions as the Statistics page (from = now − 14 days,
+  // to = now): average (glucoseStats), time in range (reliableTir: sensor data on ≥ 70% of the days), low episodes
+  const f14 = t0 - 14 * DAY, rs14 = p.readings.filter(r => r.at >= f14 && r.at < t0);
+  const s14 = glucoseStats(rs14, tg), cov14 = cgmCoverage(rs14, 14, t0), tir14 = reliableTir(p, f14, t0), ep14 = episodes(p, f14, t0);
+  const last = p.readings[0];
+  // Latest HbA1c from the recorded labs (any date), with the previous value; a lab without its own date uses the
+  // date of its consultation (same reading of the record as the Statistics tile)
+  const a1c = a1cHistory(p);   // ui/clinical-ui.js, also used by the consultation page snapshot
+  const a1cWhen = x => (Number.isFinite(x.at) ? ldate(DF.DATE, x.at) : '—');
+  // Treatment & follow-up card: beside the trend when the patient has active medication, else a slim strip under it
+  const noMeds = !p.regimen.active.length;
+  const txCard = `<section class="ovbox ovtx"><div class="bar sub"><h2>${tt('ov.tx_fu')}</h2><a class="lnk" href="#t-med" data-goto="t-med">${tt('ov.to_meds')}${chev()}</a></div>${treatmentSummary(p, t0)}</section>`;
   // Overview trend: daily average of the actual readings of each of the last 14 calendar days (today included)
   // plus the lowest / highest reading of each day (same days, core/clinical dailyMinMax)
   const mm14 = dailyMinMax(p.readings, 14);
@@ -49,28 +61,45 @@ if (!p) {
     return url('patient.html', { id, ...keep }, tab);
   };
   const glu = monitoringView(p, { q: own('glu'), link: tabLink('glu', 't-glu'),
-    alerts: { href: a => url('patient.html', { id, alert: a.id }, 't-glu'), ackedAt: a => isAcked(id, a.id) }, presets: false });
-  const nut = nutritionView([p], { q: own('nut'), link: tabLink('nut', 't-nut'), details: false, presets: false });
+    alerts: { href: a => url('patient.html', { id, alert: a.id }, 't-glu'), ackedAt: a => isAcked(id, a.id) }, presets: false, file: true });
+  const nut = nutritionView([p], { q: own('nut'), link: tabLink('nut', 't-nut'), details: false, presets: false, file: true });
   const flash = takeFlash();
   // An unsaved consultation draft for this patient in this browser (consultation.js), shown above the saved records
   const draft = local.get(`dms-cdraft-${id}`, null)?.v ? local.get(`dms-cdraft-${id}`, null) : null;
   const tone = st => ({ ok: 'c-ok', ctrl: 'c-ctrl', crit: 'c-high', low: 'c-high' }[st] || 'c-info');
 
-  await mount({ page: 'patients', title: p.name, heading: p.name, sub: t('file.sub', { meta: patientMeta(p) }) }, `
+  // ===== Communication tab =====
+  // One thread, oldest first: the patient's and the doctor's messages (getChat) and the doctor's medical instructions
+  // (p.ins), with a date line (Today / Yesterday / date) whenever the day changes and the time on each item
+  const items = [...chat.map(m => ({ k: m[0], text: m[1], at: m[2] })), ...p.ins.map(i => ({ k: 'ins', text: i[0], at: i[1] }))].sort((a, b) => a.at - b.at);
+  const d0 = today(), dayLbl = ts => (ts >= d0 ? t('day.today') : ts >= addDays(d0, -1) ? t('day.yesterday') : ldate(DF.DATE, ts));
+  let lastDay = null;
+  const thread = items.map(x => { const dl = dayLbl(x.at), sep = dl !== lastDay ? `<div class="tday"><span>${h(dl)}</span></div>` : ''; lastDay = dl;
+    return sep + (x.k === 'ins'
+      ? `<div class="tins"><span class="tins-l">${ic('steth')} ${tt('com2.ins_tag')}</span><p dir="auto">${nl2br(x.text)}</p><small>${h(ldate(DF.TIME, x.at))}</small></div>`
+      : `<div class="b ${x.k === 'doctor' ? 'doctor' : 'patient'}"><p dir="auto">${nl2br(x.text)}</p><small>${h(ldate(DF.TIME, x.at))}</small></div>`); }).join('');
+  // Needs attention: requests not handled yet (their notification is not reviewed), urgent first, then newest
+  const openReq = p.requests.filter(r => !notifs.find(x => x.id === r.id)?.ack).sort((a, b) => (!!b.urgent - !!a.urgent) || (b.at - a.at));
+  // Reminders the doctor set by hand only (not the ones from prescriptions or the planned visit), with Delete
+  const myRem = rm.filter(r => r.src === 'doctor' && r.type !== 'visit');
+
+  // Topbar heading: "Patient file" (like "Statistics", "My Patients"), no subtitle; the name, age, sex and type are
+  // only in the header card below. The browser tab title stays the patient's name
+  await mount({ page: 'patients', title: p.name, heading: t('file.sub'), sub: '' }, `
   <div class="card c-info head">
     ${avatar(p.name, 'avatar big')}
-    <div><b class="nm" dir="auto">${h(p.name)}</b><small>${h(patientMeta(p))}</small>
-      ${p.cg || p.linkedAt ? `<small>${[p.cg ? tt('file.caregiver', { v: p.cg }) : '', p.linkedAt ? tt('file.linked', { d: ldate(DF.DATE, p.linkedAt) }) : ''].filter(Boolean).join(' · ')}</small>` : ''}</div>
-    ${statusBlock(p)}
+    <div class="hmain"><b class="nm" dir="auto">${h(p.name)}</b><small>${h(patientMeta(p))}</small>
+      ${p.cg || p.linkedAt ? `<small>${[p.cg ? tt('file.caregiver', { v: p.cg }) : '', p.linkedAt ? tt('file.linked', { d: ldate(DF.DATE, p.linkedAt) }) : ''].filter(Boolean).join(' · ')}</small>` : ''}
+      <div class="hstat">${statusPill(p.status)}${statusWhy(p)}</div></div>
     <div class="hact"><a class="btn ghost" href="chat.html?p=${id}">${ic('chat')} ${tt('pf.message')}</a>
       <a class="btn ghost" href="statistics.html?p=${id}">${ic('trend')} ${tt('pf.view_stats')}</a></div>
   </div>
   ${flash ? `<p class="okmsg">${tt(flash)}</p>` : ''}
-  ${p.awaiting ? `<div class="await-banner">${ic('calendar')}<div><b>${tt('cons.awaiting')}</b><p>${tt('cons.awaiting_short')}</p></div>
+  ${p.awaiting ? `<div class="await-banner">${ic('calendar')}<div><b>${tt('home2.await_sub')}</b><p>${tt('cons.awaiting_short')}</p></div>
     <a class="btn sm" href="consultation.html?id=${id}">${ic('steth')} ${tt('cons.new_initial')}</a></div>` : ''}
   ${alert ? `<div class="row review ${alert.st}">
     <div class="who"><div class="ico">${ic('alert')}</div><div><b>${tt('file.reviewing', { t: alertTitle(alert) })}</b><small>${h(ldate(DF.DATE_TIME, alert.at))}</small></div></div>
-    <div class="act"><a class="lnk" href="${h(back)}">${tt('file.back_alerts')}</a>
+    <div class="act"><a class="lnk" href="${h(back)}">${chev(true)}${tt('file.back_alerts')}</a>
       ${done ? `<small>${tt('file.reviewed', { d: ldate(DF.DATE_TIME, done) })}</small>` : `<button class="btn sm" id="ack">${tt('file.mark')}</button>`}</div>
     ${alertBasis(p, alert, true)}
   </div>` : ''}
@@ -79,27 +108,35 @@ if (!p) {
   </div>
 
   <section class="tab" id="t-ov">
-    <div class="stats three">
+    <!-- Tiles (responsive, no empty cells), all on the 14-day window of the Statistics page -->
+    <div class="stats ovtiles">
       ${card(last ? tone(last.st) : 'c-info', 'drop', t('home.last'), last ? h(last.v) + UNIT() : '—', last ? `${h(readingLabel(last.st))} · ${h(ldate(DF.DATE_TIME, last.at))}` : tt('empty.readings'))}
       ${card('c-avg', 'activity', t('card.avg'), s14.avg === null ? '—' : s14.avg + UNIT(), s14.total ? tt('ov.avg_sub', { n: s14.total }) : tt('home.14d'))}
-      ${card('c-avg', 'clock', t('card.tir'), cov14.ok && s14.tir !== null ? s14.tir + '%' : `<span class="na">${tt('home.no_cgm')}</span>`, tt('home.tir_sub', { d: cov14.days, n: cov14.of, g: tg.tir }))}
+      ${card('c-avg', 'clock', t('card.tir'), tir14 ? tir14.tir + '%' : `<span class="na">${tt('home.no_cgm')}</span>`, `${tt('ov.tir_cov', { d: cov14.days, n: cov14.of })} · <span class="nw">${tt('ov.tir_goal', { g: tg.tir })}</span>`)}
+      ${card('c-avg', 'trend', t('st2.p.low_ep'), ep14.low.length, tt('st2.p.l2_lo', { n: ep14.low.filter(e => e.l2).length, v: tg.vlow }))}
+      ${a1c.length ? card('c-avg', 'report', t('st4.a1c'), h(a1c[0].v) + h(LABS.hba1c), `<span class="sl nw">${h(a1cWhen(a1c[0]))}</span>${a1c.length > 1
+        ? `<span class="sl">${t('ov.a1c_prev', { v: h(a1c[1].v + LABS.hba1c), d: `<span class="nw">${h(a1cWhen(a1c[1]))}</span>` })}</span>` : ''}`) : ''}
     </div>
 
-    <section class="ovsec"><h2 class="sub">${tt('ov.trend')}</h2>
-      ${dailyTrendChart(trend14, tg, t('ov.trend'))}${dailyTrendLegend(tg)}</section>
-
+    <!-- With active medication: trend ≈2/3 | Treatment & follow-up (stretched). Without: the trend full width (drawn
+         1000 units wide on screens ≥1280px when the page opens, so ≈300px tall) and Treatment & follow-up as one slim
+         strip of three columns under it. Below: protocol | status history. Stacked below 1280px -->
+    <div class="ovtop${noMeds ? ' solo' : ''}">
+      <section class="ovsec ovtrend"><h2 class="sub">${tt('ov.trend')}</h2>
+        ${dailyTrendChart(trend14, tg, t('ov.trend'), noMeds && matchMedia('(min-width:1280px)').matches ? 1000 : 720)}${dailyTrendLegend(tg, trend14)}</section>
+      ${noMeds ? '' : txCard}
+    </div>
+    ${noMeds ? txCard.replace('class="ovbox ovtx"', 'class="ovbox ovtx ovstrip"') : ''}
     <div class="dgrid even ovgrid">
-      <section class="ovbox"><div class="bar sub"><h2>${tt('ov.tx_fu')}</h2><a class="lnk" href="#t-med" data-goto="t-med">${tt('ov.to_meds')}</a></div>${treatmentSummary(p, t0)}</section>
       <section class="ovbox"><h2 class="sub">${tt('pf.targets')}</h2>${protocolSummary(p, id)}</section>
+      <section class="ovbox"><h2 class="sub">${tt('hist.title')}</h2>${statusHistoryHtml(p)}</section>
     </div>
 
-    <h2 class="sub">${tt('hist.title')}</h2>
-    ${statusHistoryHtml(p)}
-
-    <div class="bar sub"><h2>${tt('pf.open_notif')} <small class="hint">(${openN.length})</small></h2>
-      <a class="lnk" href="${h(url('notifications.html', { p: id }))}">${tt('ov.all_notif')}</a></div>
+    ${openN.length ? `<div class="bar sub"><h2>${tt('pf.open_notif')} <small class="hint">(${openN.length})</small></h2>
+      <a class="lnk" href="${h(url('notifications.html', { p: id }))}">${tt('ov.all_notif')}${chev()}</a></div>
     <div class="list">${openN.slice(0, 5).map(n => { const x = notifText(n);
-      return `<a class="row compact ${n.sev === 'crit' ? 'crit' : n.sev === 'warn' ? 'ctrl' : 'info'}" href="${h(notifLink(n))}"><div class="who"><div class="ico">${ic(NICON[n.kind])}</div><div><b>${h(x.title)}</b><small>${h(ldate(DF.DATE_TIME, n.at))}${x.sub ? ' · ' + auto(x.sub) : ''}</small></div></div><span>${tt('common.chev')}</span></a>`; }).join('') || `<p class="txt">${tt('n.none_open')}</p>`}</div>
+      return `<a class="row compact ${n.sev === 'crit' ? 'crit' : n.sev === 'warn' ? 'ctrl' : 'info'}" href="${h(notifLink(n))}"><div class="who"><div class="ico">${ic(NICON[n.kind])}</div><div><b>${h(x.title)}</b><small>${h(ldate(DF.DATE_TIME, n.at))}${x.sub ? ' · ' + auto(x.sub) : ''}</small></div></div><span>${tt('common.chev')}</span></a>`; }).join('')}</div>`
+    : `<p class="ovnone">${ic('bell')}<span>${tt('n.none_open')}</span><a class="lnk" href="${h(url('notifications.html', { p: id }))}">${tt('ov.all_notif')}${chev()}</a></p>`}
   </section>
 
   <section class="tab" id="t-glu" hidden>
@@ -113,56 +150,74 @@ if (!p) {
   <!-- Medications: the active prescriptions only. Treatment still changes only through a documented consultation
        (consultation.html); the Patient App payload (syncPayload) is built for the backend but not shown here -->
   <section class="tab" id="t-med" hidden>
-    <div class="bar"><h2>${tt('med.active')}</h2><a class="btn" href="consultation.html?id=${id}">${ic('steth')} ${p.awaiting ? tt('cons.new_initial') : tt('med.change_btn')}</a></div>
+    <div class="bar"><h2>${tt('med.active')}</h2>${p.awaiting ? '' : `<a class="btn" href="consultation.html?id=${id}">${ic('steth')} ${tt('med.change_btn')}</a>`}</div>
     ${activeMedsTable(p)}
   </section>
 
   <section class="tab" id="t-con" hidden>
-    <div class="bar"><h2>${tt('cons.history', { n: p.consultations.length })}</h2><a class="btn" href="consultation.html?id=${id}">${ic('steth')} ${p.awaiting ? tt('cons.new_initial') : tt('cons.new')}</a></div>
+    <div class="bar"><h2>${tt('cons.history', { n: p.consultations.length })}</h2>${p.awaiting ? '' : `<a class="btn" href="consultation.html?id=${id}">${ic('steth')} ${tt('cons.new')}</a>`}</div>
     ${p.awaiting ? `<p class="txt">${tt('cons.none_yet')}</p>` : ''}
     <!-- newest first, all collapsed; laboratory results over time are on the patient's Statistics view -->
     <div class="clist">${draft ? `<a class="ccard cdraft" href="consultation.html?id=${id}"><span class="ck">${ic('note')}</span>
         <span class="cs-t"><b>${tt('cs.draft_title')}</b> <span class="pill rs-draft">${tt('cs.st.draft')}</span><small>${tt('cs.draft_note', { t: ldate(DF.DATE_TIME, draft.at) })}</small></span>
-        <span class="lnk">${tt('cs.draft_open')} ${tt('common.chev')}</span></a>` : ''}${p.consultations.map((c, i) => [c, i]).sort((a, b) => (b[0].at - a[0].at) || (b[1] - a[1])).map(([c]) => consultationCard(c, p)).join('')}</div>
+        <span class="lnk">${tt('cs.draft_open')}${chev()}</span></a>` : ''}${p.consultations.map((c, i) => [c, i]).sort((a, b) => (b[0].at - a[0].at) || (b[1] - a[1])).map(([c]) => consultationCard(c, p)).join('')}</div>
   </section>
 
   <section class="tab list" id="t-rp" hidden>
     ${p.reports.map(r => `<a class="row pl ok" href="reports.html?p=${id}&amp;r=${r.id}" data-s="${h(lower(reportTitle(r)))}"><div class="who"><div class="ico">${ic('report')}</div><div><b>${h(reportTitle(r))}</b><small>${h(ldate(DF.DATE, r.at))}</small></div></div><span></span><span></span><span>${tt('common.chev')}</span></a>`).join('') || empty('file.no_reports')}
   </section>
 
-  <!-- Communication: five separate panels in a responsive grid (two columns on wide screens, one on small) -->
+  <!-- Communication: Conversation (≈2/3: one thread of messages and medical instructions + composer) | Needs attention
+       (≈1/3: open requests, the doctor's own reminders) from 1100px; stacked below, conversation first -->
   <section class="tab" id="t-com" hidden>
-    <div class="comgrid">
-      <section class="cpanel" aria-labelledby="com-msg"><div class="bar"><h2 id="com-msg">${tt('com.messages')}</h2><a class="lnk" href="chat.html?p=${id}">${tt('com.open_chat')}</a></div>
-        <div class="msgs preview">${chat.slice(-4).map(m => `<div class="b ${m[0]}"><p dir="auto">${h(m[1])}</p><small>${h(ldate(DF.DATE_TIME, m[2]))}</small></div>`).join('') || empty('chat.start', { name: p.name })}</div></section>
-      <section class="cpanel" aria-labelledby="com-req"><h2 id="com-req">${tt('com.requests')}</h2>
-        <div class="reqs">${p.requests.map(r => { const n = notifs.find(x => x.id === r.id), st = n?.ack ? 'done' : r.urgent ? 'urgent' : 'open';
-          return `<article class="reqcard rq-${st}"><div class="rq-h">${ic('calendar')}<b>${tt('n.request.' + r.kind)}</b><span class="pill ${st === 'done' ? 'b-ok' : st === 'urgent' ? 'b-ctrl' : 'b-new'}">${n?.ack ? tt('com.req_done') : tt('com.req_open')}</span></div>
-            <small class="rq-at">${h(ldate(DF.DATE_TIME, r.at))}</small>${r.note ? `<p class="rq-note">${auto(r.note)}</p>` : ''}
-            ${n?.ack ? '' : `<a class="btn sm" href="consultation.html?id=${id}">${tt('com.req_doc')}</a>`}</article>`; }).join('') || `<p class="txt">${tt('com.no_requests')}</p>`}</div></section>
-      <section class="cpanel" aria-labelledby="com-send"><h2 id="com-send">${tt('com.send_ins')}</h2>
-        <form class="ins" id="insForm">
-          <label for="text">${tt('ins.label', { name: p.name })}</label>
-          <textarea id="text" name="text" rows="4" dir="auto" required placeholder="${tt('ins.ph')}"></textarea>
-          <button type="submit" class="btn">${tt('ins.send')}</button>
+    <div class="comwrap">
+      <section class="cpanel conv2" aria-labelledby="com-conv"><div class="bar"><h2 id="com-conv">${tt('com2.conv')}</h2><a class="lnk" href="chat.html?p=${id}">${tt('com.open_chat')}${chev()}</a></div>
+        <div class="msgs thread" id="thread">${thread || `<p class="txt">${tt('com2.empty')}</p>`}</div>
+        <form class="comp2" id="comForm" novalidate>
+          <div class="seg cmode" role="radiogroup" aria-label="${tt('com2.mode')}">
+            <label><input type="radio" name="mode" value="msg" checked><span>${tt('pf.message')}</span></label>
+            <label><input type="radio" name="mode" value="ins"><span>${tt('com2.ins_tag')}</span></label></div>
+          <div class="comp2-row"><textarea id="text" name="text" rows="2" dir="auto" required aria-label="${tt('com2.ph_msg')}" placeholder="${tt('com2.ph_msg')}"></textarea>
+            <button type="submit" class="btn">${tt('chat.send')}</button></div>
         </form></section>
-      <section class="cpanel" aria-labelledby="com-sent"><h2 id="com-sent">${tt('ins.sent')}</h2>
-        ${p.ins.length ? `<ul class="inslist">${p.ins.map(i => `<li>${ic('steth')}<div><p dir="auto">${h(i[0])}</p><small>${h(ldate(DF.DATE_TIME, i[1]))}</small></div></li>`).join('')}</ul>` : empty('ins.none')}</section>
+      <aside class="cpanel attn" aria-labelledby="com-attn"><h2 id="com-attn">${tt('com2.attn')}</h2>
+        <h3 class="attn-h">${tt('com2.req_h')}</h3>
+        <div class="reqs">${openReq.map(r => `<article class="reqcard rq-${r.urgent ? 'urgent' : 'open'}"><div class="rq-h">${ic('calendar')}<b>${tt('n.request.' + r.kind)}</b>${r.urgent ? `<span class="pill b-ctrl">${tt('n.urgent')}</span>` : ''}</div>
+            <small class="rq-at">${h(ldate(DF.DATE_TIME, r.at))}</small>${r.note ? `<p class="rq-note">${auto(r.note)}</p>` : ''}
+            <a class="btn sm" href="consultation.html?id=${id}">${tt('com.req_doc')}</a></article>`).join('') || `<p class="txt">${tt('com2.req_none')}</p>`}</div>
+        <div class="bar attn-bar"><h3 class="attn-h">${tt('com2.rem_h')}</h3><a class="btn ghost sm" href="reminders.html?p=${id}#new">${tt('file.set_rem')}</a></div>
+        <div class="list">${myRem.map(r => remRow(r, '', `<button type="button" class="lnk del" data-del="${h(r.id)}">${tt('rem.delete')}</button>`)).join('') || `<p class="txt">${tt('com2.rem_none')}</p>`}</div>
+      </aside>
     </div>
-    <section class="cpanel" aria-labelledby="com-rm"><div class="bar"><h2 id="com-rm">${tt('tab.rm')}</h2><a class="btn ghost sm" href="reminders.html?p=${id}#new">${tt('file.set_rem')}</a></div>
-      <div class="list">${rm.map(r => remRow(r)).join('') || empty('file.no_rem')}</div></section>
   </section>`);
 
   const ack = $('#ack');
   if (ack) ack.onclick = async () => { await ackNotification(id, alert.id); go(back); };
-  $('#insForm').onsubmit = async e => {
+  // Composer: Message → sendMessage, Medical instruction → addInstruction. Same check as before (empty text is not
+  // sent) and the same result: the page reloads on this tab, where the new item is the last one of the thread
+  const comForm = $('#comForm');
+  comForm.addEventListener('change', e => { if (e.target.name === 'mode') { const ph = t(e.target.value === 'ins' ? 'com2.ph_ins' : 'com2.ph_msg'); $('#text').placeholder = ph; $('#text').setAttribute('aria-label', ph); } });
+  comForm.onsubmit = async e => {
     e.preventDefault();
     const text = $('#text').value.trim();
     if (!text) return;
-    await addInstruction(id, text);
+    if (comForm.elements.mode.value === 'ins') await addInstruction(id, text); else await sendMessage(id, text);
     go(url('patient.html', { id }, 't-com'));
   };
+  // The thread opens at its latest item (also when the tab is opened later, since it is hidden at load)
+  const thr = $('#thread'), toEnd = () => { thr.scrollTop = thr.scrollHeight; };
+  toEnd(); $('.tabs').addEventListener('click', () => requestAnimationFrame(toEnd));
+  // Delete one of the doctor's own reminders (the same action as on the Reminders page), then back to this tab
+  $$('#t-com [data-del]').forEach(b => { b.onclick = async () => { await deleteReminder(b.dataset.del); go(url('patient.html', { id }, 't-com')); }; });
   // each dashboard wires only its own controls (date form, meal log), once at load; switching tabs only shows / hides
   glu.wire($('#t-glu')); nut.wire($('#t-nut'));
   wireTabLinks(); wireTips();
+  // Awaiting banner: full text on Overview, a slim one-line strip (title + button) on the other tabs. Every tab
+  // switch (click, hash, "go to" links) goes through a tab button click, so one listener keeps it in sync
+  const banner = $('.await-banner');
+  if (banner) {
+    const slim = () => banner.classList.toggle('slim', $('#t-ov').hidden);
+    $('.tabs').addEventListener('click', slim);
+    slim();
+  }
 }

@@ -22,8 +22,9 @@ npm test
 
 With `dataSource: 'api'` in `js/config.js` the dashboard reads from the FastAPI backend instead of test data, and
 every page first asks the doctor to sign in (`login.html`, Firebase email and password, `js/data/auth.js`). The
-sign-in lives in this browser tab (sessionStorage) and ends with **Sign out** in Profile > Security, or when the tab
-closes. The default stays `'mock'`. How to start the backend and what it answers today: `backend/README.md`.
+sign-in lives in this browser tab (sessionStorage) and ends with **Sign out** in Profile > Security, or with
+**Log out** in the sidebar, or when the tab closes. The default stays `'mock'`: then `login.html` shows only a
+**Sign in** button and no account is needed. How to start the backend and what it answers today: `backend/README.md`.
 
 Not connected yet (these fail or stay empty with the backend): consultations, prescriptions, instructions, chat,
 reviewing alerts, reports and reminders. Patient ids are the numbers the backend gives (1, 2, 3...).
@@ -31,7 +32,7 @@ reviewing alerts, reports and reminders. Patient ids are the numbers the backend
 Link codes work with the backend: **Patients > Link a patient** asks the backend for a single-use code for one
 patient. The patient redeems it with `POST /link-codes/redeem` using their own sign-in (the Patient App screen for it
 is not built yet; until then try it in the backend's Swagger page, see `backend/README.md`), and the patient then
-appears in the list.
+appears in the list. Without the backend, see "Testing the link flow without the backend" below.
 
 ## Pages
 
@@ -49,6 +50,7 @@ appears in the list.
 | Reminders (medication reminders come from prescriptions) | `reminders.html` | `js/pages/reminders.js` |
 | Notifications (critical medical alerts shown apart); `alerts.html` redirects here | `notifications.html` | `js/pages/notifications.js` |
 | Profile | `profile.html` | `js/pages/profile.js` |
+| Sign in (mock mode: a Sign in button; with the backend: email and password) | `login.html` | `js/pages/login.js` |
 
 ## Structure
 
@@ -66,6 +68,7 @@ js/
 ├── data/
 │   ├── api.js             the only data module pages use (enrichment is the same for mock and API data)
 │   ├── http.js            FastAPI client + the list of expected endpoints and data shapes
+│   ├── auth.js            doctor sign-in with the backend (Firebase email + password, token for http.js)
 │   └── mock/                 TEST DATA ONLY: demo-patients.js (default demo: Sobhi, Soso, Fofo),
 │                             sample-data.js (detailed single-patient scenarios for development and tests)
 ├── ui/                    layout, components, charts.js, clinical-ui.js (shared clinical pieces)
@@ -107,13 +110,26 @@ js/
   state, like the backend will (`demoReviewed`): everything is already reviewed except 2 open items, Sobhi's latest
   critical glucose alert and his urgent appointment request. Anything the doctor does in the session creates new,
   unreviewed notifications as usual.
-- The interface has no scenario selector or warning banner; a small **Demo** tag in the top bar shows that
-  test data is loaded (hover it for details).
+- The interface has no scenario selector, warning banner or test-data indicator: no visible text mentions test
+  data. A fourth test patient, **Lulu** (لولو, id 4), is registered but not linked, so the dashboard hides her
+  until a link code is redeemed (see "Testing the link flow without the backend").
 - For development, `?demo=` on any page URL switches to a detailed single-patient scenario of
   `sample-data.js` (Sobhi only, 3 weeks, used by the unit tests): `all` (Normal → Controlled → Critical),
   `ok`, `ctrl`, `crit` or `new`; `?demo=demo` returns to the three demo patients. The choice lasts for the tab's session.
 - What you do with sample data (consultations, reviews, messages, reminders) lasts for the browser tab's
   session; switching the scenario clears it. Language, appearance and the profile stay in `localStorage`.
+
+## Testing the link flow without the backend
+
+Only patients linked through a code appear in the dashboard (`js/core/linking.js`). In mock mode, with no Patient
+App, a code can be redeemed from the browser console:
+
+1. My Patients → **Link a patient** → **Generate code**.
+2. In the console: `dmsLinkNext('DMS-XXXX-XXXX-XX')` (or `dmsLinkNext()` for the newest pending code). The code
+   becomes *Used*, the next unlinked test patient is linked, and an open My Patients page refreshes; the patient
+   shows "Awaiting initial consultation". `dmsLinkNext` does not exist in API mode.
+
+Reset: remove `dms-linked` and `dms-link-codes` from the browser's localStorage.
 
 ## Arabic and right-to-left
 

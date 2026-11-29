@@ -2,7 +2,7 @@
 // string. Rules kept everywhere: the time axis runs left-to-right in both languages; one y-axis per plot
 // (different measures are stacked as panels on the same time axis, never on two scales); every mark has a
 // hover tooltip and the values are also available in a data table; status colors only for status.
-import { t, tt, ldate, DF, dateRange, ltr, RTL, bidi } from '../core/i18n.js';
+import { t, tt, ldate, DF, dateRange, ltr, RTL, bidi, chev } from '../core/i18n.js';
 import { h } from '../core/dom.js';
 import { DAY, addDays, startOfDay } from '../core/time.js';
 
@@ -35,8 +35,10 @@ export function targetLines(tg, L, R, Y) {
 // ===== Glucose over time, with meals, missed doses and consultations underneath =====
 // rs: readings (any order); meals: [{at, carbs, name}]; doses: [{at, taken, label}]; marks: [{at, label}]
 // events: false draws readings only (no event strip under the plot, so no empty space)
-export function glucoseTimeChart({ rs, tg, from, to, meals = [], doses = [], marks = [], label, events = true }) {
-  const L = 50, R = 704, T = 14, B = 204, V0 = 40, V1 = 320, EV = 226, H = events ? 268 : 230, AX = events ? EV + 12 : B;
+// width: drawing width in viewBox units (default 720). A wider drawing fills a wide container at a lower height
+// without stretching text or markers (the height stays 230 / 268 units)
+export function glucoseTimeChart({ rs, tg, from, to, meals = [], doses = [], marks = [], label, events = true, width = 720 }) {
+  const W = width, L = 50, R = W - 16, T = 14, B = 204, V0 = 40, V1 = 320, EV = 226, H = events ? 268 : 230, AX = events ? EV + 12 : B;
   if (!events) { meals = []; doses = []; marks = []; }
   const X = ts => r1(L + (ts - from) / (to - from) * (R - L));
   const Y = v => r1(B - (Math.max(V0, Math.min(V1, v)) - V0) / (V1 - V0) * (B - T));
@@ -49,14 +51,14 @@ export function glucoseTimeChart({ rs, tg, from, to, meals = [], doses = [], mar
   if (cur.length > 1) segs.push(cur);
   const rad = asc.length > 200 ? 1.6 : asc.length > 80 ? 2.4 : 3.4;
   const tip = r => h(`${r.v} mg/dL · ${ldate(DF.SHORT_TIME, r.at)} · ${t(r.src === 'cgm' ? 'src.cgm' : 'src.manual')} · ${t(r.st === 'ctrl' ? 'st.reading.ctrl' : 'st.' + r.st)}`);
-  let o = `<svg class="chart gchart" viewBox="0 0 720 ${H}" role="img" aria-label="${h(label)}">
+  let o = `<svg class="chart gchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${h(label)}">
     <rect x="${L}" y="${Y(tg.high)}" width="${R - L}" height="${r1(Y(tg.low) - Y(tg.high))}" class="band"/>${targetLines(tg, L, R, Y)}
     <line x1="${L}" x2="${R}" y1="${B}" y2="${B}" class="grid"/><text x="${L - 6}" y="${T - 2}" text-anchor="end" class="ax">mg/dL</text>
     ${events ? `<line x1="${L}" x2="${R}" y1="${AX}" y2="${AX}" class="grid"/>` : ''}`;
   for (const [ts, lb] of timeTicks(from, to)) o += `<line x1="${X(ts)}" x2="${X(ts)}" y1="${AX}" y2="${AX + 4}" class="grid"/><text x="${X(ts)}" y="${H - 4}" text-anchor="middle" class="ax">${h(lb)}</text>`;
   for (const m of marks.filter(m => m.at >= from && m.at <= to))
     o += `<g class="cmark"><line x1="${X(m.at)}" x2="${X(m.at)}" y1="${T}" y2="${EV + 12}"/><text x="${X(m.at) + 3}" y="${T + 9}">${h(m.short ?? 'C')}</text><title>${h(m.label)}</title></g>`;
-  if (!asc.length) return o + `<text x="377" y="100" text-anchor="middle" class="ax">${tt('glu.none_period')}</text></svg>`;
+  if (!asc.length) return o + `<text x="${r1((L + R) / 2)}" y="100" text-anchor="middle" class="ax">${tt('glu.none_period')}</text></svg>`;
   // Periods of 24 hours or more without any reading (including before the first and after the last one) are
   // shaded and labelled, so an empty stretch is not read as a stable or zero value
   const edges = [from, ...asc.map(r => r.at), to];
@@ -88,8 +90,10 @@ export const glucoseLegend = (tg, extra = true) => `<div class="legend"><span><i
 // shaded "No readings" and breaks the line; a day with fewer than LIMITED readings has a hollow point and says so.
 // Hover/focus a day (data-tip): date, average and the number of readings used.
 export const TREND_LIMITED = 3;
-export function dailyTrendChart(days, tg, label) {
-  const W = 720, L = 46, R = W - 14, T = 24, B = 170, H = 194, n = days.length, cw = (R - L) / n;
+// width: drawing width in viewBox units (default 720). Wider fills a wide container at a lower height without
+// stretching text or markers (the height stays 194 units)
+export function dailyTrendChart(days, tg, label, width = 720) {
+  const W = width, L = 46, R = W - 14, T = 24, B = 170, H = 194, n = days.length, cw = (R - L) / n;
   const vs = days.filter(d => d.avg !== null).map(d => d.avg);
   // y-axis from the data: day averages and min/max, always the whole target band, ~10% padding, round ticks
   const ex = days.filter(d => d.min != null && d.max != null).flatMap(d => [d.min, d.max]);
@@ -122,8 +126,9 @@ export function dailyTrendChart(days, tg, label) {
   });
   return o + '</svg>';
 }
-export const dailyTrendLegend = tg => `<div class="legend"><span><i class="lg s-glu"></i>${tt('ov.tr.lg_avg')}</span><span><i class="lg whiskk"></i>${tt('ov.tr.lg_range')}</span><span><i class="lg bandk"></i>${tt('glu.target')} ${ltr(tg.low + '–' + tg.high + ' mg/dL')}</span>
-  <span><i class="lg limk"></i>${tt('ov.tr.lg_limited', { n: TREND_LIMITED })}</span><span><i class="lg nodk"></i>${tt('ov.tr.lg_none')}</span></div>`;
+// days (optional, the same days as the chart): "Fewer than N readings" and "No readings" only when such days exist
+export const dailyTrendLegend = (tg, days = null) => `<div class="legend"><span><i class="lg s-glu"></i>${tt('ov.tr.lg_avg')}</span><span><i class="lg whiskk"></i>${tt('ov.tr.lg_range')}</span><span><i class="lg bandk"></i>${tt('glu.target')} ${ltr(tg.low + '–' + tg.high + ' mg/dL')}</span>
+  ${!days || days.some(d => d.avg !== null && d.n < TREND_LIMITED) ? `<span><i class="lg limk"></i>${tt('ov.tr.lg_limited', { n: TREND_LIMITED })}</span>` : ''}${!days || days.some(d => d.avg === null) ? `<span><i class="lg nodk"></i>${tt('ov.tr.lg_none')}</span>` : ''}</div>`;
 
 // ===== Stacked panels sharing one time axis: glucose, carbs, calories, adherence =====
 // bs: bucket stats (core/analytics.js series); panels: subset of ['glu', 'carbs', 'kcal', 'adh']
@@ -189,11 +194,14 @@ export const riseDayTip = d => [bucketLabel(d),
   d.rise !== null ? t('nut.rp.tip_rise', { v: riseTxt(d.rise), n: d.n, m: d.meals }) + (d.n > 1 ? ' ' + t('nut.rp.tip_span', { a: riseTxt(d.lo), b: riseTxt(d.hi) }) : '')
     : d.meals ? t('nut.rp.tip_insuf', { m: d.meals }) : t('nut.rp.tip_nomeals'),
   `${t('nut.rp.carbs')}: ${d.carbs === null ? '—' : `${d.carbs} ${t('unit.g')}`}`].join('\n');
-export function carbRisePanels(days, label) {
+// maxBar (optional, viewBox units): caps the bar width and centres each bar in its day, so 1–2 days don't give
+// huge bars. Without it the output is unchanged
+export function carbRisePanels(days, label, { maxBar = null, dayLabels = false } = {}) {
   if (!days.length) return '';
   // Wider drawing area than the other panels (it spans the content width); the time axis stays left-to-right
   const W = 960, L = 50, R = W - 16, PH = 84, GAP = 32, TOP = 22, H = TOP + 2 * (PH + GAP) + 6, from = days[0].from, to = days.at(-1).to;
-  const X = ts => r1(L + (ts - from) / (to - from) * (R - L)), bw = Math.max(2, (R - L) / days.length - 2);
+  const slot = (R - L) / days.length, bw = Math.max(2, maxBar ? Math.min(maxBar, slot - 2) : slot - 2), off = maxBar ? (slot - bw) / 2 : 1;
+  const X = ts => r1(L + (ts - from) / (to - from) * (R - L));
   const vs = days.filter(d => d.rise !== null).map(d => d.rise);
   // Rise scale: ticks are multiples of one step, so 0 is always a tick (solid line); at most 4 ticks
   const vmin = Math.min(0, ...vs.map(v => v - 5)), vmax = Math.max(40, ...vs.map(v => v + 5));
@@ -216,7 +224,7 @@ export function carbRisePanels(days, label) {
   });
   // Top panel: days with meals but no matched pair are shaded; the line breaks on every day without a value
   const [YR, YC] = Ys, ybC = y0s[1] + PH;
-  for (const d of days) if (d.rise === null) o += `<rect x="${r1(X(d.from) + 1)}" y="${y0s[0]}" width="${r1(bw)}" height="${PH}" rx="2" class="nodata"/>`;
+  for (const d of days) if (d.rise === null) o += `<rect x="${r1(X(d.from) + off)}" y="${y0s[0]}" width="${r1(bw)}" height="${PH}" rx="2" class="nodata"/>`;
   const segs = []; let cur = [];
   for (const d of days) { if (d.rise === null) { if (cur.length) segs.push(cur); cur = []; continue; } cur.push(`${X((d.from + d.to) / 2)},${YR(d.rise)}`); }
   if (cur.length) segs.push(cur);
@@ -224,18 +232,22 @@ export function carbRisePanels(days, label) {
   for (const d of days) if (d.rise !== null) o += `<circle cx="${X((d.from + d.to) / 2)}" cy="${YR(d.rise)}" r="${days.length > 20 ? 3 : 3.5}" class="s-glu-dot"/>`;
   if (!vs.length) o += `<text x="${(L + R) / 2}" y="${y0s[0] + PH / 2 + 4}" text-anchor="middle" class="ax">${tt(days.some(d => d.meals) ? 'st2.insufficient' : 'common.no_data')}</text>`;
   // Bottom panel: carbohydrates per day; a day without logged meals is shaded (no data), not drawn as 0 g
-  for (const d of days) { if (d.carbs === null) { o += `<rect x="${r1(X(d.from) + 1)}" y="${y0s[1]}" width="${r1(bw)}" height="${PH}" rx="2" class="nodata"/>`; continue; }
+  for (const d of days) { if (d.carbs === null) { o += `<rect x="${r1(X(d.from) + off)}" y="${y0s[1]}" width="${r1(bw)}" height="${PH}" rx="2" class="nodata"/>`; continue; }
     const y = YC(d.carbs);
-    o += `<rect x="${r1(X(d.from) + 1)}" y="${y}" width="${r1(bw)}" height="${r1(Math.max(0, ybC - y))}" rx="2" class="s-carbs"/>`; }
+    o += `<rect x="${r1(X(d.from) + off)}" y="${y}" width="${r1(bw)}" height="${r1(Math.max(0, ybC - y))}" rx="2" class="s-carbs"/>`; }
   if (!days.some(d => d.carbs !== null)) o += `<text x="${(L + R) / 2}" y="${y0s[1] + PH / 2 + 4}" text-anchor="middle" class="ax">${tt('common.no_data')}</text>`;
-  for (const [ts, lb] of timeTicks(from, to)) o += `<text x="${X(ts)}" y="${H - 2}" text-anchor="middle" class="ax">${h(lb)}</text>`;
+  // dayLabels: each date at the centre of its own day (under its bar and dot; every second day from 8 days, the last
+  // day always labelled), the same date as the tooltip and the table. Default: the day-boundary ticks as before
+  if (dayLabels) days.forEach((d, i) => { if (days.length < 8 || i % 2 === (days.length - 1) % 2) o += `<text x="${X((d.from + d.to) / 2)}" y="${H - 2}" text-anchor="middle" class="ax">${h(ldate(DF.SHORT, d.from))}</text>`; });
+  else for (const [ts, lb] of timeTicks(from, to)) o += `<text x="${X(ts)}" y="${H - 2}" text-anchor="middle" class="ax">${h(lb)}</text>`;
   // One hover/focus column per day across both panels, so both values of the same day show together
   const lastY = ybC;
   for (const d of days) { const tip = riseDayTip(d);
     o += `<g class="pt" tabindex="0" data-tip="${h(tip)}" aria-label="${h(tip.replace(/\n/g, ' · '))}"><rect x="${X(d.from)}" y="${TOP - 14}" width="${r1(X(d.to) - X(d.from))}" height="${lastY - TOP + 14}" class="hit"/></g>`; }
   return o + '</svg></div>';
 }
-export const carbRiseLegend = () => `<div class="legend"><span><i class="lg s-glu"></i>${tt('nut.rp.lg_rise')}</span><span><i class="lg s-carbs"></i>${tt('nut.rp.carbs')}</span><span><i class="lg nodk"></i>${tt('nut.rp.lg_nodata')}</span></div>`;
+// nodata: false leaves out the "No data" item (when no day in the chart is shaded). Default unchanged
+export const carbRiseLegend = (nodata = true) => `<div class="legend"><span><i class="lg s-glu"></i>${tt('nut.rp.lg_rise')}</span><span><i class="lg s-carbs"></i>${tt('nut.rp.carbs')}</span>${nodata ? `<span><i class="lg nodk"></i>${tt('nut.rp.lg_nodata')}</span>` : ''}</div>`;
 export const carbRiseTable = days => dataTable([t('chart.col.period'), t('nut.rp.carbs') + ` (${t('unit.g')})`, t('nut.rp.rise') + ' (mg/dL)', t('nut.rp.col_n')],
   days.map(d => [bucketLabel(d, true), d.carbs, d.rise !== null ? riseTxt(d.rise) : d.meals ? t('st2.insufficient') : null, d.meals ? `${d.n} / ${d.meals}` : null]));
 
@@ -265,15 +277,16 @@ export const tirLegend = tg => `<div class="legend">${RANGES.slice().reverse().m
   { vhigh: '> ' + tg.vhigh, high: (tg.high + 1) + '–' + tg.vhigh, in: tg.low + '–' + tg.high, low: tg.vlow + '–' + (tg.low - 1), vlow: '< ' + tg.vlow }[k])}</span>`).join('')}</div>`;
 
 // ===== Ambulatory glucose profile (24-hour percentiles) =====
-export function agpChart(prof, tg, label) {
-  const L = 50, R = 704, T = 14, B = 204, H = 228, V0 = 40, V1 = 320;
+// width: drawing width in viewBox units (default 720, unchanged). Wider fills a wide card at a lower height
+export function agpChart(prof, tg, label, width = 720) {
+  const W = width, L = 50, R = W - 16, T = 14, B = 204, H = 228, V0 = 40, V1 = 320;
   const X = hr => r1(L + hr / 24 * (R - L)), Y = v => r1(B - (Math.max(V0, Math.min(V1, v)) - V0) / (V1 - V0) * (B - T));
   const pts = prof.filter(p => p.n);
-  let o = `<svg class="chart agp" viewBox="0 0 720 ${H}" role="img" aria-label="${h(label)}">
+  let o = `<svg class="chart agp" viewBox="0 0 ${W} ${H}" role="img" aria-label="${h(label)}">
     <rect x="${L}" y="${Y(tg.high)}" width="${R - L}" height="${r1(Y(tg.low) - Y(tg.high))}" class="band"/>${targetLines(tg, L, R, Y)}
     <line x1="${L}" x2="${R}" y1="${B}" y2="${B}" class="grid"/>`;
   for (let hr = 0; hr <= 24; hr += 3) o += `<text x="${X(hr)}" y="${H - 4}" text-anchor="middle" class="ax">${hr === 24 ? '' : h(ldate(DF.HOUR, Math.floor(new Date(2020, 0, 1, hr) / 1000)))}</text>`;
-  if (pts.length < 2) return o + `<text x="377" y="100" text-anchor="middle" class="ax">${tt('glu.no_cgm_short')}</text></svg>`;
+  if (pts.length < 2) return o + `<text x="${r1((L + R) / 2)}" y="100" text-anchor="middle" class="ax">${tt('glu.no_cgm_short')}</text></svg>`;
   const area = (a, b) => pts.map(p => `${X(p.h + 0.5)},${Y(p[a])}`).join(' ') + ' ' + pts.slice().reverse().map(p => `${X(p.h + 0.5)},${Y(p[b])}`).join(' ');
   o += `<polygon points="${area('p90', 'p10')}" class="agp-outer"/><polygon points="${area('p75', 'p25')}" class="agp-inner"/>`;
   o += `<polyline points="${pts.map(p => `${X(p.h + 0.5)},${Y(p.p50)}`).join(' ')}" class="s-glu-line"/>`;
@@ -308,8 +321,9 @@ export function hbars(items, { max = null, unit = '', signed = false, cls = 's-c
 }
 
 // ===== Data table behind a chart (accessible values, also for print) =====
-export function dataTable(head, rows, summary = t('chart.table')) {
-  return `<details class="dtable"><summary>${h(summary)}</summary><div class="tscroll"><table><thead><tr>${head.map(x => `<th>${h(x)}</th>`).join('')}</tr></thead>
+// open = true shows the table expanded (still collapsible); every other table stays collapsed by default
+export function dataTable(head, rows, summary = t('chart.table'), open = false) {
+  return `<details class="dtable"${open ? ' open' : ''}><summary>${h(summary)}${chev()}</summary><div class="tscroll"><table><thead><tr>${head.map(x => `<th>${h(x)}</th>`).join('')}</tr></thead>
     <tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c === null || c === undefined ? '—' : h(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
 }
 export const bucketTable = bs => dataTable([t('chart.col.period'), t('chart.p.glu'), t('chart.col.range'), t('card.tir'), t('chart.col.tbr'), t('chart.p.carbs'), t('chart.p.kcal'), t('chart.p.adh')],
@@ -359,6 +373,9 @@ export function tirStatusBars(groups, goal, label) {
   const gs = RTL ? [...groups].reverse() : groups, cw = (R - L) / gs.length, bw = Math.min(84, cw * 0.55);
   let o = `<svg class="chart w2 tirst" viewBox="0 0 ${W2} ${H}" role="img" aria-label="${h(label)}">`;
   for (const v of [0, 25, 50, 75, 100]) o += `<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" class="grid${v ? ' faint' : ''}"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" class="ax">${v}%</text>`;
+  // Value labels stay just above their own bar. They are drawn after the goal line, so the line passes behind
+  // them, and they get the panel-coloured halo (.lbl) so the dashed line never cuts through the digits
+  const vals = [];
   gs.forEach((g, i) => {
     const cx = r1(L + i * cw + cw / 2), x = r1(cx - bw / 2), name = t('st.' + g.st);
     const sub = g.total ? t('st2.eligible', { n: g.n, of: g.total }) : t('st2.no_patients');
@@ -369,9 +386,24 @@ export function tirStatusBars(groups, goal, label) {
     }
     const y = Y(g.tir), tip = [name, t('st2.tip_tir', { v: g.tir }), sub].join('\n');
     o += `<g class="pt" tabindex="0" data-tip="${h(tip)}" aria-label="${h(tip.replace(/\n/g, ' · '))}"><rect x="${x}" y="${y}" width="${r1(bw)}" height="${r1(Math.max(1, B - y))}" rx="6" class="sb-${g.st}"/>
-      <rect x="${x - 6}" y="${T}" width="${r1(bw + 12)}" height="${B - T}" class="hit"/></g><text x="${cx}" y="${y - 7}" text-anchor="middle" class="val">${g.tir}%</text>`;
+      <rect x="${x - 6}" y="${T}" width="${r1(bw + 12)}" height="${B - T}" class="hit"/></g>`;
+    vals.push({ cx, y: y - 7, s: `${g.tir}%` });
   });
-  if (goal) o += `<line x1="${L}" x2="${R}" y1="${Y(goal)}" y2="${Y(goal)}" class="goal"/><text x="${RTL ? L + 4 : R - 4}" y="${Y(goal) - 5}" text-anchor="${RTL ? 'start' : 'end'}" class="ax lbl">${tt('chart.tir_goal', { v: goal })}</text>`;
+  if (goal) o += `<line x1="${L}" x2="${R}" y1="${Y(goal)}" y2="${Y(goal)}" class="goal"/>`;
+  for (const v of vals) o += `<text x="${v.cx}" y="${v.y}" text-anchor="middle" class="val lbl">${v.s}</text>`;
+  if (goal) {
+    // "TIR goal" text: at the end of the line (right end; left end in Arabic) just above it; if that overlaps a value
+    // label, just below it; then the same at the other end. Approximate text boxes in viewBox units (13px values,
+    // 12px axis text). If every place collides, the first one is used (the halo still keeps both readable)
+    const gt = t('chart.tir_goal', { v: goal }), gw = gt.replace(/[⁦-⁩]/g, '').length * 6.6, gy = Y(goal);
+    const hits = (x0, base) => vals.some(v => { const w = v.s.length * 8;
+      return v.cx + w / 2 > x0 && v.cx - w / 2 < x0 + gw && v.y + 3 > base - 10 && v.y - 11 < base + 3; });
+    const ends = [RTL ? 'left' : 'right', RTL ? 'right' : 'left'].map(e => (e === 'right'
+      ? { x: R - 4, anchor: 'end', x0: R - 4 - gw } : { x: L + 4, anchor: 'start', x0: L + 4 }));
+    const spots = ends.flatMap(e => [r1(gy - 5), r1(gy + 14)].map(y => ({ ...e, y })));
+    const s = spots.find(p => !hits(p.x0, p.y)) ?? spots[0];
+    o += `<text x="${s.x}" y="${s.y}" text-anchor="${s.anchor}" class="ax lbl">${h(gt)}</text>`;
+  }
   return o + '</svg>';
 }
 

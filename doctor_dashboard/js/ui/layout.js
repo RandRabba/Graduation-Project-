@@ -3,7 +3,8 @@
 import '../core/theme.js';
 import { t, tt, LANG, DIR } from '../core/i18n.js';
 import { $, $$, h, ic } from '../core/dom.js';
-import { TEST_ON, getDoctor, openNotifications, missedReminders, newReports } from '../data/api.js';
+import { TEST_ON, API_MODE, getDoctor, openNotifications, missedReminders, newReports, isSignedOut, signOut } from '../data/api.js';
+import { signOut as authSignOut } from '../data/auth.js';
 import { docAvatar } from './components.js';
 
 // Sidebar groups: [group, [[page key, icon, href, counter?], ...]]. Nutrition and Glucose Monitoring are patient tabs, not here
@@ -11,13 +12,17 @@ const NAV = [
   ['main', [['dashboard', 'home', 'index.html'], ['patients', 'users', 'patients.html'], ['stats', 'trend', 'statistics.html']]],
   ['manage', [['reports', 'report', 'reports.html', 'reports'], ['chat', 'chat', 'chat.html'], ['reminders', 'clock', 'reminders.html', 'missed'],
     ['notifications', 'bell', 'notifications.html', 'open']]],
-  ['account', [['profile', 'user', 'profile.html']]],
+  // Log out: last item of the sidebar; signs out (mock: data/api.js signOut, backend: data/auth.js signOut) and opens the login page
+  ['account', [['profile', 'user', 'profile.html'], ['logout', 'logout', 'login.html']]],
 ];
 // Collapsed (icons only) is remembered per browser; boot.js applies it before drawing (html[data-side=mini])
 const SIDE_KEY = 'dms-side';
 
 // opts: {page, title, heading, sub, greet?}, body: HTML of the page content
 export async function mount(opts, body) {
+  // Signed out (mock mode: only after "Log out"): every dashboard page goes to the login page instead. The returned
+  // promise never resolves, so the page script stops here and nothing of the dashboard is drawn
+  if (isSignedOut()) { location.replace('login.html'); return new Promise(() => {}); }
   const root = document.documentElement;
   root.lang = LANG; root.dir = DIR;
   if (TEST_ON) root.dataset.mode = 'test';
@@ -27,13 +32,12 @@ export async function mount(opts, body) {
   const mini = root.dataset.side === 'mini';
   // A link: icon, label (kept for screen readers when collapsed), optional count badge; data-tip = collapsed tooltip
   const link = ([k, i, href, c]) => { const n = c ? counts[c] : 0, on = k === opts.page;
-    return `<a href="${href}" class="${on ? 'active' : ''}"${on ? ' aria-current="page"' : ''} data-tip="${tt('nav.' + k)}${n ? ' · ' + n : ''}">${ic(i)}<span class="lbl">${tt('nav.' + k)}</span>${n ? `<em class="nb" aria-label="${h(t('nav.badge', { n }))}">${n > 99 ? '99+' : n}</em>` : ''}</a>`; };
+    return `<a href="${href}" class="${on ? 'active' : ''}${k === 'logout' ? ' nlogout' : ''}"${k === 'logout' ? ' id="logout"' : ''}${on ? ' aria-current="page"' : ''} data-tip="${tt('nav.' + k)}${n ? ' · ' + n : ''}">${ic(i)}<span class="lbl">${tt('nav.' + k)}</span>${n ? `<em class="nb" aria-label="${h(t('nav.badge', { n }))}">${n > 99 ? '99+' : n}</em>` : ''}</a>`; };
   document.body.innerHTML = `
 <aside class="side" id="side">
   <div class="brand"><span class="logo">${ic('drop')}</span><div class="bt"><b>DMS</b><small>${tt('app.full')}</small></div>
     <button type="button" class="sidecol" id="sidecol" aria-controls="side" aria-expanded="${!mini}" aria-label="${tt(mini ? 'side.expand' : 'side.collapse')}" title="${tt(mini ? 'side.expand' : 'side.collapse')}">${ic('panel')}</button></div>
   <nav aria-label="${tt('side.nav')}">${NAV.map(([g, items]) => `<div class="ngroup ng-${g}" role="group" aria-labelledby="ng-${g}"><p class="nav-h" id="ng-${g}">${tt('navg.' + g)}</p>${items.map(link).join('')}</div>`).join('')}</nav>
-  <p class="tag">${tt('app.tag1')}<br>${tt('app.tag2')}</p>
 </aside>
 <div class="scrim" id="scrim" hidden></div>
 <main>
@@ -46,6 +50,13 @@ export async function mount(opts, body) {
   ${body}
 </main>`;
   wireCommon();
+  // Log out: no confirmation. With the backend: end the Firebase sign-in of this tab (data/auth.js), then the login
+  // page; mock mode: set the signed-out state (data/api.js), then the login page
+  $('#logout').onclick = async e => {
+    e.preventDefault();
+    if (API_MODE) { authSignOut(); location.replace('login.html'); return; }
+    await signOut(); location.href = 'login.html';
+  };
 }
 
 function wireCommon() {

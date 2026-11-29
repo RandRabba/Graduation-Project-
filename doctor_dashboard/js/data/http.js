@@ -19,6 +19,7 @@
 //          Redeeming is NOT a dashboard endpoint: the Patient App calls POST /link-codes/redeem with the patient's own
 //          token; the backend binds the code to that patient account, marks it used and links the patient to the doctor.
 //   GET    /patients                                { id: {name, age, sex, reportedType, linkedAt, cg?, status?} }
+//          (may also include names: { en, ar }, both versions of the name, so patient search works in either language)
 //          (only patients securely linked to this doctor after registration; status is optional and,
 //           when sent, must be calculated by the backend's clinical rules)
 //   GET    /patients/{id}/readings                  [{id, v, at, src: 'cgm'|'manual', type: 'FBS'|'RBS'|'PPBS', st?}]

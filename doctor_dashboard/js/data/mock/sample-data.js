@@ -50,7 +50,7 @@ export function buildSampleData({ lang = 'en', scenario = 'all' } = {}) {
   // Registration data from the Patient App. The diabetes type is self-reported until the initial consultation
   const patients = {
     // No caregiver: the test patient has none on record (no placeholder contact details are shown)
-    1: { name: L('Sobhi', 'صبحي'), age: 52, sex: 'M', reportedType: 'Type 2', linkedAt: isNew ? at(-2, 16) : at(-24, 11),
+    1: { name: L('Sobhi', 'صبحي'), names: { en: 'Sobhi', ar: 'صبحي' }, age: 52, sex: 'M', reportedType: 'Type 2', linkedAt: isNew ? at(-2, 16) : at(-24, 11),
       focus_day: at(ex, 0) },
   };
 
