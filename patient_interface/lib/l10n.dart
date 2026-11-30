@@ -469,6 +469,27 @@ abstract final class L10n {
     'status_assigned': 'Assigned',
     'info_saved': 'Personal information saved.',
 
+    // link with your doctor (a code made in the doctor dashboard)
+    'link_doctor_title': 'Link with your doctor',
+    'link_doctor_body':
+        'At the clinic your doctor gives you a link code. Enter it here to connect your account to your doctor.',
+    'link_doctor_privacy':
+        'Once linked, your doctor can see your glucose readings in the doctor dashboard.',
+    'link_code_label': 'Link code',
+    'link_code_hint': 'DMS-XXXX-XXXX-XX',
+    'link_doctor_button': 'Link with my doctor',
+    'link_checking': 'Checking…',
+    'link_done': 'You’re linked to {name}',
+    'link_already': 'You’re already linked to {name}',
+    'link_done_body': 'Your doctor can now see your glucose readings.',
+    'link_doctor_fallback': 'your doctor',
+    'err_code_format':
+        'Enter the code exactly as your doctor gave it, for example DMS-2345-6789-AB.',
+    'err_code_invalid':
+        'This code isn’t valid or was already used. Ask your doctor for a new one.',
+    'err_code_many':
+        'Too many wrong codes. Please wait a few minutes and try again.',
+
     // sensor modes, doctor reminders, trends, next plan
     'record_how': 'How do you want to record your glucose?',
     'mode_sensor': 'Sensor',
@@ -1015,6 +1036,27 @@ abstract final class L10n {
     'your_caregiver': 'مقدّم الرعاية',
     'status_assigned': 'معيّن',
     'info_saved': 'تم حفظ المعلومات الشخصية.',
+
+    // الربط مع الطبيب (رمز يُنشأ في لوحة الطبيب)
+    'link_doctor_title': 'الربط مع طبيبك',
+    'link_doctor_body':
+        'يعطيك طبيبك في العيادة رمز ربط. أدخله هنا لربط حسابك بطبيبك.',
+    'link_doctor_privacy':
+        'بعد الربط يستطيع طبيبك رؤية قراءات السكر في لوحة الطبيب.',
+    'link_code_label': 'رمز الربط',
+    'link_code_hint': 'DMS-XXXX-XXXX-XX',
+    'link_doctor_button': 'الربط مع طبيبي',
+    'link_checking': 'جارٍ التحقق…',
+    'link_done': 'تم ربطك مع {name}',
+    'link_already': 'أنت مرتبط مع {name} بالفعل',
+    'link_done_body': 'يستطيع طبيبك الآن رؤية قراءات السكر.',
+    'link_doctor_fallback': 'طبيبك',
+    'err_code_format':
+        'أدخل الرمز كما أعطاك إياه طبيبك، مثل \u2066DMS-2345-6789-AB\u2069.',
+    'err_code_invalid':
+        'هذا الرمز غير صالح أو سبق استخدامه. اطلب من طبيبك رمزًا جديدًا.',
+    'err_code_many':
+        'محاولات خاطئة كثيرة. انتظر بضع دقائق ثم حاول مجددًا.',
 
     // sensor modes, doctor reminders, trends, next plan
     'record_how': 'كيف تريد تسجيل السكر؟',

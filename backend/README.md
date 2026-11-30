@@ -64,9 +64,12 @@ never match, so apps cannot read them; only this server can.
 - Only a **patient** token may redeem (doctor and caregiver tokens: 403). Typing is forgiving: `dms 2345 6789 ab` works.
 - If the link cannot be stored, the code is given back so the patient can try again.
 
-Until the Patient App has its "enter the code" screen, try it in Swagger: sign in to the dashboard as the doctor and
-make a code, then run `python -m scripts.get_token patient@example.com`, **Authorize** with that token and call
-`POST /api/v1/link-codes/redeem` with `{"code": "DMS-..."}`. Reload the dashboard: the patient is there.
+The Patient App has the screen for it (**Profile > Link with your doctor**). To try the endpoint without the app, use
+Swagger: make a code in the dashboard, run `python -m scripts.get_token patient@example.com`, **Authorize** with that
+token and call `POST /api/v1/link-codes/redeem` with `{"code": "DMS-..."}`. Reload the dashboard: the patient is there.
+
+The Patient App on Chrome runs on a different port each time, so `CORS_ORIGIN_REGEX` lets any port of `localhost` /
+`127.0.0.1` call the API (a hosted server should set it empty and list its real addresses in `CORS_ORIGINS`).
 
 ## Create a doctor and try the API
 
@@ -94,20 +97,22 @@ touches Firebase.
 
 ## Connecting the doctor dashboard
 
-The dashboard (`doctor_dashboard/`) talks to this API when `dataSource` is `'api'`
-in `doctor_dashboard/js/config.js` (the default stays `'mock'`, its test data).
+The dashboard (`doctor_dashboard/`) talks to this API when its data source is `api`
+(`?data=api` in the URL, or `dataSource` in `doctor_dashboard/js/config.js`; the default stays
+`'mock'`, its test data).
 It has a sign-in page (`login.html`): the doctor signs in with the Firebase
 email and password, and every request carries the ID token.
 
 1. Start this server (`uvicorn app.main:app --reload`).
-2. In `doctor_dashboard/js/config.js` set `dataSource: 'api'`.
-3. Open the dashboard with Live Server (port 5500 is allowed in `CORS_ORIGINS`;
-   another address must be added there).
-4. Sign in as the doctor made with `scripts/make_doctor`.
+2. Open the dashboard with Live Server and add `?data=api` to any page, for example
+   `http://127.0.0.1:5500/doctor_dashboard/index.html?data=api`. The tab remembers it
+   (`?data=mock` goes back to the test data), so `config.js` stays on `'mock'` and there
+   is nothing to put back before a commit. Port 5500 is allowed by default (any port of
+   `localhost` / `127.0.0.1` is, see `CORS_ORIGIN_REGEX`).
+3. Sign in as the doctor made with `scripts/make_doctor`.
 
 What works: sign-in and sign-out, the doctor's patients, their readings and the
 status and alerts the dashboard calculates from them. What does not exist yet,
 so it fails or stays empty: consultations, prescriptions, instructions, chat,
-reviewing alerts, reports, reminders, entering the code inside the Patient App
-(see "Link codes"), and saving the doctor's profile (it stays in the browser).
+reviewing alerts, reports, reminders, and saving the doctor's profile (it stays in the browser).
 `scripts/link_patient` still links a patient straight from the terminal.

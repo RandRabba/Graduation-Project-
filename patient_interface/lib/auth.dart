@@ -149,6 +149,14 @@ class AuthSession extends ChangeNotifier {
     _set(AuthStatus.signedIn);
   }
 
+  /// A valid Firebase ID token for calling the DMS backend (Firebase renews it when it is about
+  /// to expire); null when nobody is signed in.
+  Future<String?> idToken() async {
+    final u = _auth.currentUser;
+    if (u == null) return null;
+    return u.getIdToken();
+  }
+
   /// Replace the cached profile and save it. The role and the email never
   /// change (the Firestore rules refuse it).
   void updateUser(AppUser u) {

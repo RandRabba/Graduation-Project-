@@ -1025,7 +1025,7 @@ export default {
     "link.unnamed": "Unnamed",
     "link.generate": "Generate code",
     "link.code_for": "Code for {name}",
-    "link.pending_h": "Pending codes",
+    "link.pending_h": "Codes",
     "link.st.pending": "Pending",
     "link.st.used": "Used",
     "link.show": "Show",

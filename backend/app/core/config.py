@@ -24,6 +24,11 @@ class Settings(BaseSettings):
         "http://localhost:8080",
     ]
 
+    # `flutter run -d chrome` opens the Patient App on a different port every time, so any
+    # port of localhost / 127.0.0.1 is allowed too. For a hosted server set this to an empty
+    # value (CORS_ORIGIN_REGEX=) and list the real addresses in CORS_ORIGINS.
+    CORS_ORIGIN_REGEX: str = r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$"
+
     # Only used by scripts/get_token.py to sign in with email + password.
     # It is the "apiKey" of the web app in patient_interface/lib/firebase_options.dart.
     # It identifies the Firebase project and is not a secret, but keep it in .env.

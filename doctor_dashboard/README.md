@@ -20,7 +20,10 @@ npm test
 
 ## Using the backend (doctor sign-in)
 
-With `dataSource: 'api'` in `js/config.js` the dashboard reads from the FastAPI backend instead of test data, and
+With the data source set to `api` the dashboard reads from the FastAPI backend instead of test data. Open any page
+with `?data=api` (for example `index.html?data=api`): the tab remembers it, `?data=mock` goes back, and `js/config.js`
+stays on `'mock'`, so there is nothing to put back before a commit (`dataSource` in `js/config.js` is only the default,
+see `js/core/datasource.js`). In API mode
 every page first asks the doctor to sign in (`login.html`, Firebase email and password, `js/data/auth.js`). The
 sign-in lives in this browser tab (sessionStorage) and ends with **Sign out** in Profile > Security, or when the tab
 closes. The default stays `'mock'`. How to start the backend and what it answers today: `backend/README.md`.
@@ -29,9 +32,9 @@ Not connected yet (these fail or stay empty with the backend): consultations, pr
 reviewing alerts, reports and reminders. Patient ids are the numbers the backend gives (1, 2, 3...).
 
 Link codes work with the backend: **Patients > Link a patient** asks the backend for a single-use code for one
-patient. The patient redeems it with `POST /link-codes/redeem` using their own sign-in (the Patient App screen for it
-is not built yet; until then try it in the backend's Swagger page, see `backend/README.md`), and the patient then
-appears in the list.
+patient. The patient types it in the Patient App (**Profile > Link with your doctor**), which sends it to the backend
+with the patient's own sign-in, and the patient then appears in the list (reload the page). Scanning the QR code in
+the app is not built yet; the code is typed.
 
 ## Pages
 
@@ -128,7 +131,7 @@ js/
 
 ## Not functional yet (needs the FastAPI backend)
 
-- Entering the link code inside the Patient App (the backend side exists: `POST /link-codes/redeem`).
+- Scanning the link code's QR in the Patient App (the code can be typed there).
 - Synchronizing prescriptions, medication reminders, instructions and messages with the Patient App
   (the payload is prepared: `syncPayload()` in `core/medications.js`, shown as "Sync pending").
 - Receiving real readings, meals, dose logs and consultation requests from the Patient App.

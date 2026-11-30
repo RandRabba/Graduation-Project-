@@ -1033,7 +1033,7 @@ export default {
     "link.unnamed": "بدون اسم",
     "link.generate": "إنشاء رمز",
     "link.code_for": "رمز {name}",
-    "link.pending_h": "الرموز المعلّقة",
+    "link.pending_h": "الرموز",
     "link.st.pending": "معلّق",
     "link.st.used": "مُستخدم",
     "link.show": "عرض",

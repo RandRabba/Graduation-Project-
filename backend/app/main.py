@@ -22,12 +22,13 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# The doctor dashboard is a separate web page, so the browser needs permission
-# to call this API from its address (settings.CORS_ORIGINS, never "*": the
-# dashboard sends credentials).
+# The doctor dashboard and the Patient App on Chrome are separate web pages, so the
+# browser needs permission to call this API from their addresses
+# (settings.CORS_ORIGINS and CORS_ORIGIN_REGEX, never "*": the dashboard sends credentials).
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.CORS_ORIGINS,
+    allow_origin_regex=settings.CORS_ORIGIN_REGEX or None,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
