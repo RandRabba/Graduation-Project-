@@ -25,6 +25,11 @@ directly, under the Firestore rules, and polls every 5 seconds while the chat is
 Without a linked doctor the chat says to link first. The chat is still behind the demo "Unlock chat" button
 (`DemoEntitlementRepository`: nothing is really paid; it asks again each time the app starts).
 
+**Profile > Care team > My medications** lists the medications the doctor prescribed: the ones to take now (dose,
+how often, at what times, since when), then the earlier ones (stopped, replaced or finished). Read only; it comes
+from the prescriptions the dashboard sends when the doctor saves a consultation (`lib/firestore_prescriptions.dart`,
+`conversations/{id}/prescriptions`). Pull down to refresh. It is not behind the demo "Unlock chat" button.
+
 **Profile > Care team > Doctor's instructions** lists the medical instructions the doctor wrote on the dashboard,
 newest first (`lib/firestore_instructions.dart`). The app only reads them; pull down to refresh. It is not behind
 the demo "Unlock chat" button.

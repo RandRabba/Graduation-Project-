@@ -16,6 +16,7 @@ Repositories demoRepositories() {
     alerts: glucose.alerts,
     doctorChat: DemoDoctorChatRepository(entitlements),
     instructions: DemoDoctorInstructionRepository(),
+    prescriptions: DemoPrescriptionRepository(),
     entitlements: entitlements,
   );
 }
@@ -445,6 +446,53 @@ class DemoDoctorInstructionRepository implements DoctorInstructionRepository {
         id: 'i1',
         text: 'Drink more water and bring your glucose log to the next visit.',
         at: now.subtract(const Duration(days: 3)),
+      ),
+    ];
+  }
+}
+
+/// Example prescriptions from the doctor: two current, one replaced.
+class DemoPrescriptionRepository implements PrescriptionRepository {
+  @override
+  Future<List<Prescription>> list() async {
+    final today = DateTime.now();
+    final day = DateTime(today.year, today.month, today.day);
+    return [
+      Prescription(
+        id: 'rx-1@c2',
+        drug: 'Metformin',
+        dose: 1000,
+        unit: 'mg',
+        route: 'oral',
+        frequency: 'twice_daily',
+        times: const ['08:00', '19:00'],
+        start: day.subtract(const Duration(days: 9)),
+        end: null,
+        status: 'active',
+      ),
+      Prescription(
+        id: 'rx-2@c2',
+        drug: 'Insulin glargine',
+        dose: 14,
+        unit: 'units',
+        route: 'subcutaneous',
+        frequency: 'once_daily',
+        times: const ['22:00'],
+        start: day.subtract(const Duration(days: 30)),
+        end: null,
+        status: 'active',
+      ),
+      Prescription(
+        id: 'rx-1@c1',
+        drug: 'Metformin',
+        dose: 500,
+        unit: 'mg',
+        route: 'oral',
+        frequency: 'twice_daily',
+        times: const ['08:00', '19:00'],
+        start: day.subtract(const Duration(days: 30)),
+        end: day.subtract(const Duration(days: 9)),
+        status: 'replaced',
       ),
     ];
   }

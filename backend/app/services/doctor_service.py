@@ -6,6 +6,7 @@ Kept free of FastAPI and Firestore so it can be tested on plain dictionaries.
 from datetime import date, datetime
 from typing import Any
 
+from app.schemas.clinical import PrescriptionIn
 from app.schemas.doctor import ChatEntry, InstructionEntry, PatientOut, ReadingOut
 
 
@@ -105,3 +106,29 @@ def instruction_entry(doc: dict[str, Any]) -> InstructionEntry | None:
     if not isinstance(text, str) or not text.strip() or at is None:
         return None
     return text, at
+
+
+def consultation_out(doc: dict[str, Any]) -> dict[str, Any] | None:
+    """One stored consultation as the dashboard reads it (its own fields and ``id``), or None when it has no time."""
+    at = doc.get("at")
+    if isinstance(at, bool) or not isinstance(at, int):
+        return None
+    return {k: v for k, v in doc.items() if k not in ("createdAt", "doctorUid")}
+
+
+def prescription_doc(item: PrescriptionIn) -> dict[str, Any]:
+    """A prescription version as stored for the Patient App (dates as ``YYYY-MM-DD`` texts)."""
+    return {
+        "prescriptionId": item.prescription_id,
+        "versionId": item.version_id,
+        "consultationId": item.consultation_id,
+        "drugName": item.drug_name,
+        "dose": item.dose,
+        "unit": item.unit,
+        "route": item.route,
+        "frequency": item.frequency,
+        "times": list(item.times),
+        "startDate": item.start_date.isoformat(),
+        "endDate": item.end_date.isoformat() if item.end_date else None,
+        "status": item.status,
+    }

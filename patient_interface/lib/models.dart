@@ -288,6 +288,45 @@ class DoctorInstruction {
   final DateTime at;
 }
 
+/// One prescription the doctor sent. A changed dose is a new one, and the old one stays as history.
+class Prescription {
+  const Prescription({
+    required this.id,
+    required this.drug,
+    required this.dose,
+    required this.unit,
+    required this.route,
+    required this.frequency,
+    required this.times,
+    required this.start,
+    required this.end,
+    required this.status,
+  });
+
+  final String id, drug, unit, route, frequency;
+
+  /// The doctor's status: active, replaced, stopped or completed.
+  final String status;
+  final double dose;
+
+  /// The dose times, as "HH:MM".
+  final List<String> times;
+
+  /// The first day, and the day the course ends (not taken on it); null when it has no end.
+  final DateTime start;
+  final DateTime? end;
+
+  /// Taken now: active, and its course (if it has one) not over on [today].
+  bool isCurrent(DateTime today) =>
+      status == 'active' &&
+      (end == null ||
+          DateTime(today.year, today.month, today.day).isBefore(end!));
+
+  /// [status], except that an active course that has ended is completed.
+  String statusOn(DateTime today) =>
+      status == 'active' && !isCurrent(today) ? 'completed' : status;
+}
+
 /// The patient's caregiver invitation or active link.
 class CaregiverLink {
   const CaregiverLink({

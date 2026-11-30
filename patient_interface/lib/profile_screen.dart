@@ -10,6 +10,7 @@ import 'doctor_link_screen.dart';
 import 'glucose_history_screen.dart';
 import 'l10n.dart';
 import 'models.dart';
+import 'my_medications_screen.dart';
 import 'reminders_screen.dart';
 import 'sensor_screen.dart' show sensorStatus;
 import 'theme.dart';
@@ -90,6 +91,11 @@ class ProfileScreen extends StatelessWidget {
               Icons.assignment_outlined,
               context.tr('instructions_title'),
               onTap: () => _open(context, const DoctorInstructionsScreen()),
+            ),
+            SettingsTile(
+              Icons.medication_outlined,
+              context.tr('meds_title'),
+              onTap: () => _open(context, const MyMedicationsScreen()),
             ),
             SettingsTile(
               Icons.family_restroom_rounded,

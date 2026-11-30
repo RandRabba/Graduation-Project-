@@ -37,6 +37,13 @@ Chat works with the backend: **Chat** shows the conversation with each patient, 
 messages arrive from the app, and the page looks for new ones every 15 seconds (never while a reply is being typed).
 Opening a conversation reviews its message notifications (`POST /patients/{id}/notifications/{nid}/ack`). Patient ids are the numbers the backend gives (1, 2, 3...).
 
+Consultations and prescriptions work with the backend: **Document a consultation** saves the record through the
+backend (`POST /patients/{id}/consultations`, private to the doctor), and when it changes the treatment the
+prescriptions are sent to the Patient App (`POST /patients/{id}/prescriptions/sync`), where the patient sees them in
+**Profile > Care team > My medications**. If that send fails the consultation is still saved and the page says so;
+the **Send again** button on the **Medications** tab repeats it. In API mode the page shows only what the backend
+returns, with no copy kept in the browser.
+
 Medical instructions work with the backend too: the **Medical instruction** mode of the composer on a patient's
 Communication tab stores the instruction through the backend (`POST /patients/{id}/instructions`), and the patient
 sees it in **Profile > Care team > Doctor's instructions**. In API mode the page shows only what the backend returns,

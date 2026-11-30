@@ -31,9 +31,12 @@ It needs the service-account key at `backend/secrets/firebase-service-account.js
 | `GET /doctor` | `{id, name, email}` |
 | `GET /patients` | `{"1": {name, age, sex, reportedType, linkedAt}, "2": ...}` keyed by the patient's number |
 | `GET /patients/{id}/readings?limit=500&since=<unix s>` | `[{id, v, at, src: cgm\|manual, type: FBS\|RBS\|PPBS}]`, newest first |
-| `GET /patients/{id}/{meals,consultations,doses,requests}` and `GET /reminders` | `[]` for now: not stored anywhere yet, but the dashboard asks for them on load |
+| `GET /patients/{id}/{meals,doses,requests}` and `GET /reminders` | `[]` for now: not stored anywhere yet, but the dashboard asks for them on load |
 | `GET /patients/{id}/chat?limit=200` | `[["doctor"\|"patient", text, at], ...]` oldest first: the conversation with this patient (see Chat) |
 | `POST /patients/{id}/chat` body `{text}` | `201 ["doctor", text, at]`: the doctor writes to the patient (1 to 2000 characters) |
+| `GET /patients/{id}/consultations?limit=500` | `[{id, at, kind, mode, ...}, ...]` oldest first: this doctor's consultations with the patient, as the dashboard saved them (see Consultations and prescriptions) |
+| `POST /patients/{id}/consultations` body: the consultation | `201 {id, ...}`: saves it (private to the doctor) and answers with the stored record and its new `id` |
+| `POST /patients/{id}/prescriptions/sync` body: one prescription or a list (at most 200), the dashboard's `syncPayload` | `200 {synced: n}`: copies the prescription versions where the Patient App reads them; a version sent again replaces the stored one |
 | `GET /patients/{id}/instructions?limit=200` | `[[text, at], ...]` newest first: this doctor's medical instructions to the patient |
 | `POST /patients/{id}/instructions` body `{text}` | `201 [text, at]`: the doctor gives the patient an instruction (1 to 2000 characters); the Patient App shows it |
 | `POST /patients/{id}/notifications/{nid}/ack` | `204`; records that the doctor reviewed a notification (opening a conversation reviews its messages) |
@@ -92,6 +95,21 @@ App cannot read or write the chat.
 The doctor's **medical instructions** are in the same conversation, `conversations/{id}/instructions`. Only this
 backend writes them; the patient reads them in **Profile > Care team > Doctor's instructions** (not behind the paid
 chat). A patient who relinks with the same doctor keeps the history.
+
+## Consultations and prescriptions
+
+A **consultation** is the doctor's own record (complaint, examination, diagnosis, plan, medication actions...). The
+dashboard saves it with `POST /patients/{id}/consultations`; it is stored under the admin-only `doctors/...` tree,
+so no app, the patient's included, can read it. Its fields are checked where the dashboard depends on them (the
+time, the medication actions, text lengths, at most 200,000 characters in all, no list inside a list) and what
+else it sends is kept as it came.
+
+The **prescriptions** are not stored by the consultation. The dashboard works them out of the consultations (the
+same `deriveRegimen` it shows in **Medications**, so a changed dose is a new version and the old one stays) and sends
+them to `POST /patients/{id}/prescriptions/sync` after every consultation that changes the treatment, and from the
+**Send again** button of the Medications tab. The backend copies them to `conversations/{id}/prescriptions`, one
+document per version, where the Patient App reads them (**Profile > Care team > My medications**). The doctor's
+consultation is never copied there. **Deploy the rules after updating** (`firebase deploy --only firestore`).
 
 ## Create a doctor and try the API
 

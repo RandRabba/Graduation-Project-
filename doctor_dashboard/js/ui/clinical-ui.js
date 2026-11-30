@@ -112,7 +112,14 @@ export function activeMedsTable(p, compact = false) {
         <td>${h(ldate(DF.DATE, v.start))}<small><a href="#c-${h(v.cid)}" data-goto="t-con">${tt('med.from_cons')}</a></small></td>
         ${dur ? `<td>${v.end ? h(t('med.until', { d: ldate(DF.DATE, v.end) })) : tt('med.ongoing')}</td>` : ''}
         <td class="adh1">${a7.pct === null && a14.pct === null ? '—' : tt('med.adh_line', { p7: a7.pct ?? '—', a: a7.taken, b: a7.scheduled, p14: a14.pct ?? '—' })}</td>`}</tr>`; }).join('')}
-  </tbody></table></div>${compact || SYNC_READY ? '' : `<p class="hint msync">${tt('med.sync_note')}</p>`}`;
+  </tbody></table></div>${compact ? '' : SYNC_READY ? syncNote(p) : `<p class="hint msync">${tt('med.sync_note')}</p>`}`;
+}
+// API mode: the treatment reaches the Patient App when a consultation is saved; this button sends it again (patient.js
+// wires #resync) for the case where that failed
+function syncNote(p) {
+  if (!p.regimen.versions.length) return '';
+  return `<p class="hint msync">${tt('med.sync_done')} <button type="button" class="lnk" id="resync">${tt('med.sync_again')}</button>
+    <span id="resync-msg" role="status"></span></p>`;
 }
 // Every prescription version, newest first, with what it replaced and why
 export function medHistory(p) {

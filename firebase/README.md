@@ -44,6 +44,8 @@ Field names are camelCase. Times are Firestore timestamps.
 | `doctors/{doctorUid}/patients/{patientUid}` | the backend only (redeeming a link code; `scripts/link_patient`) | `patientUid`, `patientEmail`, `linkedAt`, `seq` (the patient's number for this doctor, the id the dashboard uses). "This doctor follows this patient." `doctors/{doctorUid}.lastSeq` is the last number given out. The rules never match `doctors/...`, so no app can read or write it |
 | `conversations/{doctorUid}_{patientUid}` | the backend (made when the patient is linked); the patient only sets `patientReadAt` | `doctorUid`, `patientUid`, `doctorName` (shown in the Patient App), `createdAt`, `patientReadAt` (when the patient last opened the chat). The Patient App finds its conversation with `where('patientUid', '==', uid)` |
 | `conversations/{id}/instructions/{instructionId}` | the backend only (the doctor's medical instructions) | `doctorUid`, `text` (1 to 2000 characters), `createdAt` (server time). The patient of the conversation can read; nobody writes from an app |
+| `doctors/{doctorUid}/patients/{patientUid}/consultations/{id}` | the backend only (the doctor's consultations) | the consultation as the dashboard sends it (`at`, `kind`, `mode`, `complaint`, `history`, `exam`, `dx`, `labs`, `protocol`, `targets`, `meds`, `plan`, `followUp`, `notes`, ...) plus `createdAt`. Private to the doctor: no rule opens `doctors/...` to any app |
+| `conversations/{id}/prescriptions/{versionId}` | the backend only (copied from the consultations when the doctor saves a treatment change) | `doctorUid`, `prescriptionId`, `versionId`, `consultationId`, `drugName`, `dose`, `unit`, `route`, `frequency`, `times` (`"HH:MM"` texts), `startDate`, `endDate` (`"YYYY-MM-DD"` texts, `endDate` null when it has no end), `status` (`active`, `replaced`, `stopped`, `completed`), `updatedAt`. One document per version (a changed dose is a new one). The patient of the conversation can read; nobody writes from an app |
 | `conversations/{id}/messages/{messageId}` | the doctor's messages: the backend; the patient's: the Patient App | `senderRole` (`doctor` or `patient`), `senderUid`, `text` (1 to 2000 characters), `createdAt` (server time). Never edited or deleted. The patient can write only while still linked to the doctor (the rules check `doctors/{doctorUid}/patients/{patientUid}`) |
 | `linkCodes/{code}` | the backend only | `doctorUid`, `label` (the doctor's note), `status` (`pending` or `used`), `createdAt`, `usedAt`, `usedBy` (the patient's uid). The id is the code itself (`DMS-2345-6789-AB`), so a code cannot exist twice. The rules never match `linkCodes/...` |
 
@@ -113,6 +115,7 @@ caregiver from the app.)
   linked patients).
 - One caregiver email follows one patient.
 - The rules could not be run against the emulator here. Check them with
-  `firebase deploy --only firestore`, then try the flow above. The chat and instruction rules
+  `firebase deploy --only firestore`, then try the flow above. The chat, instruction and prescription rules
   (`conversations/...`) are new: after deploying, send a message from the Patient App
-  and from the dashboard, and give an instruction (see `backend/README.md`, "Chat").
+  and from the dashboard, give an instruction, and save a consultation with a medication
+  (see `backend/README.md`, "Chat" and "Consultations and prescriptions").

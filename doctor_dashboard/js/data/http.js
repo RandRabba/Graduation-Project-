@@ -4,9 +4,9 @@
 //
 // WHAT THE BACKEND ANSWERS TODAY (backend/README.md): GET /doctor, GET /patients (patient ids are small whole numbers,
 // one sequence per doctor), GET /patients/{id}/readings, the link codes (POST / GET / DELETE /doctor/link-codes), and an
-// empty list for meals, consultations, doses, requests and /reminders, plus the chat and the instructions (GET / POST
-// /patients/{id}/chat and /instructions) and reviewing a notification (POST /patients/{id}/notifications/{nid}/ack). Everything else below
-// is NOT implemented yet: the doctor's other actions (consultations, reports, reminders) and
+// empty list for meals, doses, requests and /reminders, plus the chat, the instructions and the consultations (GET / POST
+// /patients/{id}/chat, /instructions and /consultations) and the prescription sync and reviewing a notification (POST /patients/{id}/notifications/{nid}/ack). Everything else below
+// is NOT implemented yet: the doctor's other actions (reports, reminders) and
 // /protocols. Those requests fail, and nothing is synchronized with the Patient App until they exist.
 // These are the endpoints the frontend expects; every response uses the same data shapes
 // as the mock data (js/data/mock/sample-data.js). Timestamps are Unix seconds.
@@ -25,14 +25,16 @@
 //           when sent, must be calculated by the backend's clinical rules)
 //   GET    /patients/{id}/readings                  [{id, v, at, src: 'cgm'|'manual', type: 'FBS'|'RBS'|'PPBS', st?}]
 //   GET    /patients/{id}/meals                     [{id, name, type, carbs, kcal, protein, fat, items, at, before, after, imp?}]
-//   GET    /patients/{id}/consultations             [consultation]   POST same path (new consultation)
+//   GET    /patients/{id}/consultations             [consultation]   POST same path (new consultation) → 201 consultation
+//          (oldest first; the backend gives each one its id and keeps them private to this doctor)
 //          consultation: {id, at, kind: 'initial'|'follow_up'|'urgent', mode: 'in_person'|'phone'|'video',
 //            complaint, history, exam: {weight, height, sys, dia, hr, notes}, dx: {type, since, conditions[], notes},
 //            labs: [{test, v, at}], protocol, targets: {low, high, tir, tbr}|null,
 //            meds: [{act: 'start'|'change'|'stop'|'continue', rx, drug, dose, unit, route, freq, timing[], days, notes, reason}],
 //            plan, followUp: {at, notes}, notes}
-//          The backend derives prescriptions from consultations (see core/medications.js deriveRegimen)
-//   POST   /patients/{id}/prescriptions/sync        body: syncPayload() from core/medications.js → Patient App
+//          The dashboard derives the prescriptions from the consultations (core/medications.js deriveRegimen)
+//   POST   /patients/{id}/prescriptions/sync        body: syncPayload() from core/medications.js, one or a list of them (all
+//          versions, replaced and stopped too) → 200 {synced: n}; the Patient App reads them. Sent again, a version is replaced
 //   GET    /patients/{id}/doses                     [{rx, ver, at, slot, taken}]   dose log from the Patient App
 //   GET    /patients/{id}/requests                  [{id, at, kind: 'initial'|'follow_up'|'urgent', urgent, note}]
 //   GET    /patients/{id}/alerts                    [{id, st, v, at}]   (optional: derived from readings if missing)

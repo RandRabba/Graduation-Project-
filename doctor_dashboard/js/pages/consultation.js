@@ -14,7 +14,7 @@ import { CONS_MODES, CONDITIONS, LABS, bmi } from '../core/record.js';
 import { targets, glucoseStats } from '../core/clinical.js';
 import { reliableTir } from '../core/analytics.js';
 import { setFlash, local } from '../core/storage.js';
-import { getPatients, addConsultation, getDoctor, getNotifications, TEST_ON } from '../data/api.js';
+import { getPatients, addConsultation, getDoctor, getNotifications, TEST_ON, API_MODE } from '../data/api.js';
 import { go } from '../ui/nav.js';
 import { patientMeta, medDose, medSchedule, empty, UNIT } from '../ui/components.js';
 import { a1cHistory } from '../ui/clinical-ui.js';
@@ -313,9 +313,11 @@ if (!p) {
       dx: { type: f.get('type'), since: num(f.get('since')), conditions: f.getAll('cond'), notes: String(f.get('dx_notes') ?? '').trim() },
       labs, protocol: prot, targets: indiv, meds, plan,
       followUp: fuAt ? { at: fuAt, notes: String(f.get('fu_notes') ?? '').trim() } : null, notes: String(f.get('notes') ?? '').trim() };
-    await addConsultation(id, c);
+    const saved = await addConsultation(id, c);
     clearTimeout(dt0); local.set(DKEY, undefined);
-    setFlash(meds.some(m => m.act !== 'continue') ? 'cf.saved_tx' : 'cf.saved');
+    const treatment = meds.some(m => m.act !== 'continue');
+    // API mode: say whether the Patient App got the treatment; test data keeps the old note
+    setFlash(!treatment ? 'cf.saved' : !API_MODE ? 'cf.saved_tx' : saved.synced ? 'cf.saved_sent' : 'cf.saved_unsent');
     go(url('patient.html', { id }, 't-con'));
   };
 }

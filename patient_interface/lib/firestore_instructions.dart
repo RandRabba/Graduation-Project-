@@ -9,6 +9,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import 'app_error.dart';
+import 'firestore_conversation.dart';
 import 'models.dart';
 import 'repositories.dart';
 
@@ -46,21 +47,7 @@ class FirestoreDoctorInstructionRepository
     final me = _uid();
     if (me == null) throw const AppException('error_generic');
     try {
-      final conversations = await _db
-          .collection('conversations')
-          .where('patientUid', isEqualTo: me)
-          .limit(10)
-          .get();
-      if (conversations.docs.isEmpty) throw const AppException('chat_no_doctor');
-      // the newest conversation, as the chat does when the patient linked more than once
-      var newest = conversations.docs.first;
-      for (final c in conversations.docs.skip(1)) {
-        final a = c.data()['createdAt'], b = newest.data()['createdAt'];
-        if (a is Timestamp && (b is! Timestamp || a.compareTo(b) > 0)) {
-          newest = c;
-        }
-      }
-      final snap = await newest.reference
+      final snap = await (await findConversation(_db, me))
           .collection('instructions')
           .orderBy('createdAt', descending: true)
           .limit(kMaxInstructions)

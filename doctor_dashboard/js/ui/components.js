@@ -3,7 +3,7 @@ import { t, tt, tv, ldate, DF, dateRange, ltr, iso, chev } from '../core/i18n.js
 import { h, ic, initials, dash } from '../core/dom.js';
 import { DAY, now, today, addDays, addHours, ymd, parseYmd, startOfDay } from '../core/time.js';
 import { targets, stRange, statusHistory, dailyAverages } from '../core/clinical.js';
-import { docPhoto } from '../data/api.js';
+import { docPhoto, SYNC_READY } from '../data/api.js';
 import { targetLines } from './charts.js';
 
 export const PST = { ok: t('st.ok'), ctrl: t('st.ctrl'), high: t('st.high'), crit: t('st.crit'), low: t('st.low') };
@@ -86,7 +86,7 @@ export function notifText(n) {
     case 'glucose': return { title: alertTitle(a), sub: '' };
     case 'request': return { title: t('n.request.' + a.kind), sub: a.note };
     case 'message': return { title: t('n.message'), sub: a.text };
-    case 'treatment': return { title: t('n.treatment'), sub: a.ch.map(c => c.act === 'change' && c.prev ? `${iso(c.drug)} ${medDose(c.prev)} → ${medDose(c)}` : `${t('medact.' + c.act)}: ${iso(c.drug)} ${medDose(c)}`).join(' · ') + ' · ' + t('sync.pending_short') };
+    case 'treatment': return { title: t('n.treatment'), sub: a.ch.map(c => c.act === 'change' && c.prev ? `${iso(c.drug)} ${medDose(c.prev)} → ${medDose(c)}` : `${t('medact.' + c.act)}: ${iso(c.drug)} ${medDose(c)}`).join(' · ') + (SYNC_READY ? '' : ' · ' + t('sync.pending_short')) };
     case 'followup': return { title: t(a.over ? 'n.fu_over' : 'n.fu_due'), sub: ldate(DF.FOLLOW_UP, a.at) };
     case 'adherence': return { title: t('n.adherence', { n: a.n }), sub: '' };
     default: return { title: n.kind, sub: '' };

@@ -101,6 +101,12 @@ abstract class DoctorInstructionRepository {
   Future<List<DoctorInstruction>> list();
 }
 
+/// The prescriptions the patient's doctor sent: every version, current and past, in no set order.
+abstract class PrescriptionRepository {
+  /// Throws `AppException('chat_no_doctor')` when the patient is not linked to a doctor yet.
+  Future<List<Prescription>> list();
+}
+
 /// Every repository the screens use, handed down the widget tree.
 class Repositories {
   const Repositories({
@@ -109,6 +115,7 @@ class Repositories {
     required this.alerts,
     required this.doctorChat,
     required this.instructions,
+    required this.prescriptions,
     required this.entitlements,
   });
 
@@ -117,6 +124,7 @@ class Repositories {
   final AlertRepository alerts;
   final DoctorChatRepository doctorChat;
   final DoctorInstructionRepository instructions;
+  final PrescriptionRepository prescriptions;
   final EntitlementRepository entitlements;
 }
 

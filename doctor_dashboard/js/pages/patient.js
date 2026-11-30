@@ -8,7 +8,7 @@ import { DAY, now, today, addDays } from '../core/time.js';
 import { targets, glucoseStats, cgmCoverage, dailyMinMax } from '../core/clinical.js';
 import { episodes, reliableTir } from '../core/analytics.js';
 import { LABS } from '../core/record.js';
-import { getPatients, getReminders, getNotifications, getChat, isAcked, ackNotification, addInstruction, sendMessage, deleteReminder } from '../data/api.js';
+import { getPatients, getReminders, getNotifications, getChat, isAcked, ackNotification, addInstruction, sendMessage, deleteReminder, syncPrescriptions } from '../data/api.js';
 import { go } from '../ui/nav.js';
 import { takeFlash, local } from '../core/storage.js';
 import { readingLabel, statusPill, patientMeta, alertTitle, reportTitle, avatar, card, remRow, statusHistoryHtml,
@@ -148,7 +148,7 @@ if (!p) {
   </section>
 
   <!-- Medications: the active prescriptions only. Treatment still changes only through a documented consultation
-       (consultation.html); the Patient App payload (syncPayload) is built for the backend but not shown here -->
+       (consultation.html); the Patient App payload (syncPayload) is sent by the backend routes (api.js syncPrescriptions) -->
   <section class="tab" id="t-med" hidden>
     <div class="bar"><h2>${tt('med.active')}</h2>${p.awaiting ? '' : `<a class="btn" href="consultation.html?id=${id}">${ic('steth')} ${tt('med.change_btn')}</a>`}</div>
     ${activeMedsTable(p)}
@@ -203,6 +203,13 @@ if (!p) {
     if (!text) return;
     if (comForm.elements.mode.value === 'ins') await addInstruction(id, text); else await sendMessage(id, text);
     go(url('patient.html', { id }, 't-com'));
+  };
+  // API mode: send the treatment to the Patient App again (the button is only drawn then, see clinical-ui.js)
+  const resync = $('#resync');
+  if (resync) resync.onclick = async () => {
+    const msg = $('#resync-msg'); resync.disabled = true; msg.textContent = '';
+    try { await syncPrescriptions(id); msg.textContent = t('med.sync_ok'); } catch { msg.textContent = t('med.sync_fail'); }
+    resync.disabled = false;
   };
   // The thread opens at its latest item (also when the tab is opened later, since it is hidden at load)
   const thr = $('#thread'), toEnd = () => { thr.scrollTop = thr.scrollHeight; };

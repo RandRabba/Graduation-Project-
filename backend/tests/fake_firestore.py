@@ -2,8 +2,8 @@
 
 It supports only what the backend uses: collection/document paths, get, set,
 create, update, delete, stream, ``where(filter=FieldFilter(...))`` (``>=`` and
-``==``), ``order_by``, ``limit``, ``document()`` with no id (a new random id), and a
-transaction with get/update/delete.
+``==``), ``order_by``, ``limit``, ``document()`` with no id (a new random id), a
+transaction with get/update/delete, and a batch of sets.
 Everything runs in one thread, so a "transaction" is just the calls in order.
 """
 
@@ -117,9 +117,25 @@ class FakeTransaction:
         ref.delete()
 
 
+class FakeBatch:
+    def __init__(self):
+        self._writes = []
+
+    def set(self, ref, data, merge=False):
+        self._writes.append((ref, data, merge))
+
+    def commit(self):
+        for ref, data, merge in self._writes:
+            ref.set(data, merge=merge)
+        self._writes = []
+
+
 class FakeFirestore:
     def __init__(self):
         self._store = {}
+
+    def batch(self):
+        return FakeBatch()
 
     def transaction(self):
         return FakeTransaction()

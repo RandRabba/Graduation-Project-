@@ -11,7 +11,7 @@ import { LANG, t, iso } from '../core/i18n.js';
 import { local, getScenario, setScenario, state, updateState } from '../core/storage.js';
 import { DAY, now } from '../core/time.js';
 import { targets, cleanReadings, overallStatus, autoReports, reminderStatus, deriveAlerts, overviewStats, impactOf, STATUSES } from '../core/clinical.js';
-import { deriveRegimen, treatmentKind, TIMING } from '../core/medications.js';
+import { deriveRegimen, syncPayload, treatmentKind, TIMING } from '../core/medications.js';
 import { PROTOCOLS, protocolOf, effectiveTargets, defaultProtocolId } from '../core/protocols.js';
 import { interventionFlags } from '../core/analytics.js';
 import { buildNotifications } from '../core/notify.js';
@@ -25,8 +25,8 @@ const MOCK = CONFIG.dataSource !== 'api';
 export const TEST_ON = MOCK && CONFIG.testMode;
 // True when the data comes from the FastAPI backend and the doctor signs in (js/data/auth.js)
 export const API_MODE = !MOCK;
-// Shown next to anything the Patient App will receive once the backend exists
-export const SYNC_READY = false;
+// True when the Patient App receives the treatment (the backend copies the prescriptions where the app reads them)
+export const SYNC_READY = !MOCK;
 
 // Test data (internal, for development and testing only). Default: the three demo patients Sobhi, Soso and Fofo
 // (data/mock/demo-patients.js). ?demo=all|ok|ctrl|crit|new on any page switches to one of the detailed single-patient
@@ -72,8 +72,9 @@ function enrich(d, s) {
   for (const [key, f] of Object.entries(d.patients ?? {})) {
     const id = Number(key);
     const x = { id, age: null, sex: null, reportedType: null, linkedAt: null, status: null, cg: null, focus_day: null, ...f };
-    // Clinical record: consultations from the source + the ones documented in this browser (oldest first)
-    x.consultations = [...(d.consultations?.[id] ?? []), ...(s.cons[id] ?? [])].sort((a, b) => a.at - b.at);
+    // Clinical record, oldest first. API mode: the backend's consultations only (a saved one is read back, never kept
+    // in the browser as well); test data also has the ones documented in this browser
+    x.consultations = [...(d.consultations?.[id] ?? []), ...(MOCK ? (s.cons[id] ?? []) : [])].sort((a, b) => a.at - b.at);
     const last = x.consultations.at(-1) ?? null;
     x.initial = x.consultations.find(c => c.kind === 'initial') ?? null;
     x.awaiting = !x.initial;
@@ -115,11 +116,31 @@ function enrich(d, s) {
 export const firstPatientId = ps => Number(Object.keys(ps)[0] ?? 0) || null;
 
 // ===== Consultations (the only way to change treatment) =====
+// Test data: kept in this browser. API mode: the backend stores it (and gives it its id), then the treatment is sent
+// to the Patient App. A failed send does not undo the save: the answer says `synced: false`, and the Medications tab
+// can send again. Answers the saved consultation with `synced`.
 export async function addConsultation(pid, c) {
-  const rec = { id: 'c' + Date.now().toString(36), ...c };
-  if (!MOCK) await http.post(`/patients/${pid}/consultations`, rec);
-  updateState(s => { (s.cons[pid] ??= []).push(rec); });
-  return rec;
+  if (MOCK) {
+    const rec = { id: 'c' + Date.now().toString(36), ...c };
+    updateState(s => { (s.cons[pid] ??= []).push(rec); });
+    return { ...rec, synced: false };
+  }
+  const rec = await http.post(`/patients/${pid}/consultations`, c);
+  let synced = false;
+  if ((c.meds ?? []).some(m => m.act !== 'continue')) {
+    try { await syncPrescriptions(pid); synced = true; } catch { /* the saved consultation stands; see the note above */ }
+  }
+  return { ...rec, synced };
+}
+
+// API mode: send the Patient App every prescription version worked out from the saved consultations (the same
+// deriveRegimen the dashboard shows). The backend replaces a version sent again, so this can be repeated safely.
+// Answers how many versions were sent.
+export async function syncPrescriptions(pid) {
+  if (MOCK) return 0;
+  const { versions } = deriveRegimen(await http.get(`/patients/${pid}/consultations`));
+  await http.post(`/patients/${pid}/prescriptions/sync`, versions.map(v => syncPayload(pid, v)));
+  return versions.length;
 }
 
 // ===== Notifications (glucose alerts, requests, messages, treatment updates, follow-ups, adherence) =====
