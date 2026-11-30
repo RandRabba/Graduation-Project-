@@ -31,7 +31,10 @@ It needs the service-account key at `backend/secrets/firebase-service-account.js
 | `GET /doctor` | `{id, name, email}` |
 | `GET /patients` | `{"1": {name, age, sex, reportedType, linkedAt}, "2": ...}` keyed by the patient's number |
 | `GET /patients/{id}/readings?limit=500&since=<unix s>` | `[{id, v, at, src: cgm\|manual, type: FBS\|RBS\|PPBS}]`, newest first |
-| `GET /patients/{id}/{meals,consultations,doses,requests,instructions,chat}` and `GET /reminders` | `[]` for now: not stored anywhere yet, but the dashboard asks for them on load |
+| `GET /patients/{id}/{meals,consultations,doses,requests,instructions}` and `GET /reminders` | `[]` for now: not stored anywhere yet, but the dashboard asks for them on load |
+| `GET /patients/{id}/chat?limit=200` | `[["doctor"\|"patient", text, at], ...]` oldest first: the conversation with this patient (see Chat) |
+| `POST /patients/{id}/chat` body `{text}` | `201 ["doctor", text, at]`: the doctor writes to the patient (1 to 2000 characters) |
+| `POST /patients/{id}/notifications/{nid}/ack` | `204`; records that the doctor reviewed a notification (opening a conversation reviews its messages) |
 | `POST /doctor/link-codes` body `{label}` | `201 {id, label, code, at, st: "pending", usedAt: null}`: a new single-use code for one patient (at most 50 unused: more is 409) |
 | `GET /doctor/link-codes` | this doctor's codes, pending and used, newest first |
 | `DELETE /doctor/link-codes/{id}` | `204`; cancels an unused code (404 unknown or not yours, 409 already used) |
@@ -70,6 +73,19 @@ token and call `POST /api/v1/link-codes/redeem` with `{"code": "DMS-..."}`. Relo
 
 The Patient App on Chrome runs on a different port each time, so `CORS_ORIGIN_REGEX` lets any port of `localhost` /
 `127.0.0.1` call the API (a hosted server should set it empty and list its real addresses in `CORS_ORIGINS`).
+
+## Chat
+
+The conversation of one doctor and one patient is in Firestore, `conversations/{doctorUid}_{patientUid}` and its
+`messages` (see `firebase/README.md`). The **doctor** reads and writes it here, with the doctor's token. The
+**patient** reads it and writes their own messages straight from the Patient App, with the patient's own token,
+under the rules in `firebase/firestore.rules` (only while still linked to that doctor). Nothing is polled here: the
+dashboard's Chat page reloads every 15 seconds in API mode, and the app polls every 5 seconds.
+
+The conversation document is made when the patient redeems a code (and by `scripts/link_patient`); for a link made
+before chat existed, the first `GET /patients/{id}/chat` makes it. The Patient App finds its doctor through it.
+**Deploy the rules after updating** (`firebase deploy --only firestore`, from the `firebase` folder), or the Patient
+App cannot read or write the chat.
 
 ## Create a doctor and try the API
 
@@ -113,6 +129,6 @@ email and password, and every request carries the ID token.
 
 What works: sign-in and sign-out, the doctor's patients, their readings and the
 status and alerts the dashboard calculates from them. What does not exist yet,
-so it fails or stays empty: consultations, prescriptions, instructions, chat,
-reviewing alerts, reports, reminders, and saving the doctor's profile (it stays in the browser).
+so it fails or stays empty: consultations, prescriptions, instructions,
+reports, reminders, and saving the doctor's profile (it stays in the browser).
 `scripts/link_patient` still links a patient straight from the terminal.

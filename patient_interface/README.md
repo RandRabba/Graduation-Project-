@@ -17,6 +17,16 @@ that doctor. This is the one thing the app does through the backend instead of F
 
 Scanning the QR code from the dashboard is not built yet: the code is typed.
 
+## Chat with your doctor
+
+**Profile > Care team > Chat with your doctor** is a conversation with the doctor you linked with, stored in Firestore
+(`conversations/...`, see `firebase/README.md`) and shared with the doctor dashboard. The app reads and writes it
+directly, under the Firestore rules, and polls every 5 seconds while the chat is open (`lib/firestore_chat.dart`).
+Without a linked doctor the chat says to link first. The chat is still behind the demo "Unlock chat" button
+(`DemoEntitlementRepository`: nothing is really paid; it asks again each time the app starts).
+
+After updating, **deploy the new rules**: `firebase deploy --only firestore` in the `firebase` folder.
+
 ## Getting Started
 
 This project is a starting point for a Flutter application.

@@ -155,12 +155,14 @@ export async function addInstruction(pid, text) {
   if (!MOCK) await http.post(`/patients/${pid}/instructions`, { text });
   updateState(s => { (s.ins[pid] ??= []).unshift([text, now()]); });
 }
+// API mode: the conversation is the backend's (GET / POST /patients/{id}/chat, shared with the Patient App); nothing is
+// kept in this browser, so a message is never shown twice. Mock mode: test data plus the messages written in this browser
 export async function getChat(pid) {
   const d = await dataset();
-  return [...(d.chat?.[pid] ?? []), ...(state().chat[pid] ?? [])];
+  return MOCK ? [...(d.chat?.[pid] ?? []), ...(state().chat[pid] ?? [])] : (d.chat?.[pid] ?? []);
 }
 export async function sendMessage(pid, text) {
-  if (!MOCK) await http.post(`/patients/${pid}/chat`, { text });
+  if (!MOCK) { await http.post(`/patients/${pid}/chat`, { text }); return; }
   updateState(s => { (s.chat[pid] ??= []).push(['doctor', text, now()]); });
 }
 

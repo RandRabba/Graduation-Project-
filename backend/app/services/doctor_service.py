@@ -6,7 +6,7 @@ Kept free of FastAPI and Firestore so it can be tested on plain dictionaries.
 from datetime import date, datetime
 from typing import Any
 
-from app.schemas.doctor import PatientOut, ReadingOut
+from app.schemas.doctor import ChatEntry, PatientOut, ReadingOut
 
 
 def unix_seconds(value: Any) -> int | None:
@@ -89,3 +89,11 @@ def reading_out(doc: dict[str, Any]) -> ReadingOut | None:
         src=reading_source(doc.get("source")),
         type=reading_type(doc.get("timing")),
     )
+
+
+def chat_entry(doc: dict[str, Any]) -> ChatEntry | None:
+    """One stored chat message as the dashboard's ``[who, text, at]``, or None when it is broken."""
+    who, text, at = doc.get("senderRole"), doc.get("text"), unix_seconds(doc.get("createdAt"))
+    if who not in ("doctor", "patient") or not isinstance(text, str) or not text.strip() or at is None:
+        return None
+    return who, text, at

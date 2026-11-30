@@ -76,8 +76,12 @@ def test_link_patient_and_remove(db, accounts, capsys):
     assert "patient number 2" in capsys.readouterr().out
     assert link_patient.main(["roa@example.com", "sobhi@example.com"]) == 0  # again: nothing changes
     assert "was already linked" in capsys.readouterr().out
+    conversation = db.collection("conversations").document("doc1_p1").get().to_dict()
+    assert conversation["patientUid"] == "p1" and conversation["doctorName"] == "Dr. Roa"
     assert link_patient.main(["roa@example.com", "sobhi@example.com", "--remove"]) == 0
     assert not db.collection("doctors").document("doc1").collection("patients").document("p1").get().exists
+    # the conversation stays, so the messages are still there if the patient is linked again
+    assert db.collection("conversations").document("doc1_p1").get().exists
 
 
 def test_link_patient_checks_roles_and_accounts(db, accounts):

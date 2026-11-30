@@ -4,8 +4,9 @@
 //
 // WHAT THE BACKEND ANSWERS TODAY (backend/README.md): GET /doctor, GET /patients (patient ids are small whole numbers,
 // one sequence per doctor), GET /patients/{id}/readings, the link codes (POST / GET / DELETE /doctor/link-codes), and an
-// empty list for meals, consultations, doses, requests, instructions, chat and /reminders. Everything else below is NOT
-// implemented yet: the doctor's actions (consultations, instructions, chat, reviewing alerts, reports, reminders) and
+// empty list for meals, consultations, doses, requests, instructions and /reminders, plus the chat (GET / POST
+// /patients/{id}/chat) and reviewing a notification (POST /patients/{id}/notifications/{nid}/ack). Everything else below
+// is NOT implemented yet: the doctor's other actions (consultations, instructions, reports, reminders) and
 // /protocols. Those requests fail, and nothing is synchronized with the Patient App until they exist.
 // These are the endpoints the frontend expects; every response uses the same data shapes
 // as the mock data (js/data/mock/sample-data.js). Timestamps are Unix seconds.
@@ -37,7 +38,9 @@
 //   GET    /patients/{id}/alerts                    [{id, st, v, at}]   (optional: derived from readings if missing)
 //   POST   /patients/{id}/notifications/{nid}/ack
 //   GET    /patients/{id}/instructions              [[text, at]]         POST same path {text}
-//   GET    /patients/{id}/chat                      [[who, text, at]]    POST same path {text}
+//   GET    /patients/{id}/chat                      [[who, text, at]]    POST same path {text} → 201 [who, text, at]
+//          (who: 'doctor' | 'patient'; oldest first, the newest 200; the conversation is shared with the Patient App.
+//           Opening it also creates the conversation of a patient linked before chat existed)
 //   GET    /reminders                               [{id, pid, type, title, at, rep, src, st}]
 //   POST   /reminders                               DELETE /reminders/{id}
 //   POST   /patients/{id}/reports/{rid}/seen

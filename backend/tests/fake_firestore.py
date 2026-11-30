@@ -2,10 +2,12 @@
 
 It supports only what the backend uses: collection/document paths, get, set,
 create, update, delete, stream, ``where(filter=FieldFilter(...))`` (``>=`` and
-``==``), ``order_by``, ``limit``, and a transaction with get/update/delete.
+``==``), ``order_by``, ``limit``, ``document()`` with no id (a new random id), and a
+transaction with get/update/delete.
 Everything runs in one thread, so a "transaction" is just the calls in order.
 """
 
+import uuid
 from datetime import datetime, timezone
 
 from google.api_core.exceptions import AlreadyExists, NotFound
@@ -36,6 +38,10 @@ class FakeDocument:
     def __init__(self, store, path):
         self._store = store
         self._path = path  # (collection, id, collection, id, ...)
+
+    @property
+    def id(self):
+        return self._path[-1]
 
     def get(self, transaction=None):
         return FakeSnapshot(self._path[-1], self._store.get(self._path))
@@ -69,8 +75,8 @@ class FakeQuery:
         self._order = order
         self._size = size
 
-    def document(self, doc_id):
-        return FakeDocument(self._store, self._path + (doc_id,))
+    def document(self, doc_id=None):
+        return FakeDocument(self._store, self._path + (doc_id or uuid.uuid4().hex,))
 
     def where(self, *, filter):
         return FakeQuery(self._store, self._path, self._filters + (filter,), self._order, self._size)
@@ -96,6 +102,7 @@ class FakeQuery:
                 rows = [r for r in rows if r[1].get(f.field_path) is not None and r[1][f.field_path] >= f.value]
         if self._order:
             field, direction = self._order
+            rows = [r for r in rows if field in r[1]]  # like Firestore: ordering drops documents without the field
             rows.sort(key=lambda r: r[1][field], reverse=direction == "DESCENDING")
         if self._size is not None:
             rows = rows[: self._size]

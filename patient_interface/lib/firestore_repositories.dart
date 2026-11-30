@@ -6,8 +6,9 @@
 /// glucose (the `shareGlucose` flag of the link).
 ///
 /// Stored so far: glucose readings, and the alerts they raise. A critical
-/// reading also writes a notification for the caregiver. Reminders, doctor
-/// chat and purchases are still the example records from demo_data.dart.
+/// reading also writes a notification for the caregiver. The doctor chat is in
+/// firestore_chat.dart. Reminders and purchases are still the example records
+/// from demo_data.dart.
 library;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -16,6 +17,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'alert_rules.dart';
 import 'app_error.dart';
 import 'demo_data.dart';
+import 'firestore_chat.dart';
 import 'models.dart';
 import 'repositories.dart';
 
@@ -26,7 +28,7 @@ Repositories firebaseRepositories() {
     reminders: DemoReminderRepository(),
     glucose: FirestoreGlucoseRepository(),
     alerts: FirestoreAlertRepository(),
-    doctorChat: DemoDoctorChatRepository(entitlements),
+    doctorChat: FirestoreDoctorChatRepository(entitlements),
     entitlements: entitlements,
   );
 }

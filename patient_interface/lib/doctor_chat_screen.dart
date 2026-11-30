@@ -138,6 +138,10 @@ class _ChatViewState extends State<_ChatView> with WidgetsBindingObserver {
   final _scroll = ScrollController();
   final _messages = <ChatMessage>[];
   final _pending = <_Pending>[];
+
+  // Where polling continues from: the newest message that came from the server (history or
+  // polling), not one just sent, so a doctor's reply that arrived meanwhile is not skipped.
+  DateTime? _cursor;
   Timer? _timer;
   bool _loading = true, _older = false, _hasMore = false, _polling = false;
   Object? _error;
@@ -189,6 +193,7 @@ class _ChatViewState extends State<_ChatView> with WidgetsBindingObserver {
           ..clear()
           ..addAll(page.items.reversed);
         _hasMore = page.nextBefore != null;
+        _cursor = page.items.isEmpty ? null : page.items.first.at;
       });
       _markRead();
       _toEnd();
@@ -206,11 +211,13 @@ class _ChatViewState extends State<_ChatView> with WidgetsBindingObserver {
     if (_polling || _loading || _error != null) return;
     _polling = true;
     try {
-      final after = _messages.isEmpty
-          ? DateTime.fromMillisecondsSinceEpoch(0)
-          : _messages.last.at;
-      final incoming = await _chat.since(after);
+      final incoming = await _chat.since(
+        _cursor ?? DateTime.fromMillisecondsSinceEpoch(0),
+      );
       if (!mounted) return;
+      for (final m in incoming) {
+        if (_cursor == null || m.at.isAfter(_cursor!)) _cursor = m.at;
+      }
       final fresh = _merge(incoming);
       if (fresh > 0) {
         _markRead();

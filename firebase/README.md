@@ -42,6 +42,8 @@ Field names are camelCase. Times are Firestore timestamps.
 | `patients/{uid}/alerts/{id}` | the patient | the patient's own alert history: `type` (`critical_low`, `low`, `high`, `critical_high`), `message`, `at`, `read`, `glucose`, `readingAt`, `caregiverNotified`, `createdAt`. The id is the id of the reading that raised it |
 | `caregiverNotifications/{id}` | the patient app, one per caregiver | `patientUid`, `caregiverEmail`, `kind` (`critical_low`, `critical_high`, `sos`), `readingId`, `readingAt`, `glucose` (only when the patient shares glucose), `message`, `createdAt`, `read` (the caregiver can only change `read`). A glucose notification has the id `<patientUid>_<readingId>` |
 | `doctors/{doctorUid}/patients/{patientUid}` | the backend only (redeeming a link code; `scripts/link_patient`) | `patientUid`, `patientEmail`, `linkedAt`, `seq` (the patient's number for this doctor, the id the dashboard uses). "This doctor follows this patient." `doctors/{doctorUid}.lastSeq` is the last number given out. The rules never match `doctors/...`, so no app can read or write it |
+| `conversations/{doctorUid}_{patientUid}` | the backend (made when the patient is linked); the patient only sets `patientReadAt` | `doctorUid`, `patientUid`, `doctorName` (shown in the Patient App), `createdAt`, `patientReadAt` (when the patient last opened the chat). The Patient App finds its conversation with `where('patientUid', '==', uid)` |
+| `conversations/{id}/messages/{messageId}` | the doctor's messages: the backend; the patient's: the Patient App | `senderRole` (`doctor` or `patient`), `senderUid`, `text` (1 to 2000 characters), `createdAt` (server time). Never edited or deleted. The patient can write only while still linked to the doctor (the rules check `doctors/{doctorUid}/patients/{patientUid}`) |
 | `linkCodes/{code}` | the backend only | `doctorUid`, `label` (the doctor's note), `status` (`pending` or `used`), `createdAt`, `usedAt`, `usedBy` (the patient's uid). The id is the code itself (`DMS-2345-6789-AB`), so a code cannot exist twice. The rules never match `linkCodes/...` |
 
 The id of a `links` document is the caregiver's **lower-case email**.
@@ -110,4 +112,6 @@ caregiver from the app.)
   linked patients).
 - One caregiver email follows one patient.
 - The rules could not be run against the emulator here. Check them with
-  `firebase deploy --only firestore`, then try the flow above.
+  `firebase deploy --only firestore`, then try the flow above. The chat rules
+  (`conversations/...`) are new: after deploying, send a message from the Patient App
+  and from the dashboard (see `backend/README.md`, "Chat").

@@ -29,8 +29,13 @@ sign-in lives in this browser tab (sessionStorage) and ends with **Sign out** in
 **Log out** in the sidebar, or when the tab closes. The default stays `'mock'`: then `login.html` shows only a
 **Sign in** button and no account is needed. How to start the backend and what it answers today: `backend/README.md`.
 
-Not connected yet (these fail or stay empty with the backend): consultations, prescriptions, instructions, chat,
-reviewing alerts, reports and reminders. Patient ids are the numbers the backend gives (1, 2, 3...).
+Not connected yet (these fail or stay empty with the backend): consultations, prescriptions, instructions,
+reports and reminders.
+
+Chat works with the backend: **Chat** shows the conversation with each patient, shared with the Patient App
+(**Profile > Care team > Chat with your doctor**). The doctor's reply is sent through the backend, the patient's
+messages arrive from the app, and the page looks for new ones every 15 seconds (never while a reply is being typed).
+Opening a conversation reviews its message notifications (`POST /patients/{id}/notifications/{nid}/ack`). Patient ids are the numbers the backend gives (1, 2, 3...).
 
 Link codes work with the backend: **Patients > Link a patient** asks the backend for a single-use code for one
 patient. The patient types it in the Patient App (**Profile > Link with your doctor**), which sends it to the backend

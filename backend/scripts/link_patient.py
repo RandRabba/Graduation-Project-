@@ -17,6 +17,7 @@ from firebase_admin import auth
 
 from app.auth.models import ROLE_DOCTOR, ROLE_PATIENT
 from app.core.firebase import get_firestore_client
+from app.repositories.chat_repository import ChatRepository
 from app.repositories.doctor_repository import DoctorRepository
 
 
@@ -57,6 +58,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{patient_email} is no longer linked to {doctor_email}.")
     else:
         seq, created = repo.link(doctor_uid, patient_uid, patient_email)
+        doctor = repo.user_profile(doctor_uid) or {}
+        ChatRepository(db).ensure_conversation(
+            doctor_uid, patient_uid, str(doctor.get("fullName") or doctor.get("email") or "")
+        )
         what = "is now linked to" if created else "was already linked to"
         print(f"{patient_email} {what} {doctor_email} as patient number {seq}.")
     return 0

@@ -3,7 +3,7 @@ dashboard can use the answers without changes (camelCase where it uses it)."""
 
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, field_validator
 
 
 class MeOut(BaseModel):
@@ -33,3 +33,19 @@ class ReadingOut(BaseModel):
     at: int  # Unix seconds
     src: Literal["cgm", "manual"]
     type: Literal["FBS", "RBS", "PPBS"]
+
+
+# One chat message as the dashboard reads it: [who, text, at] (at = Unix seconds)
+ChatEntry = tuple[Literal["doctor", "patient"], str, int]
+
+
+class ChatIn(BaseModel):
+    text: str = Field(max_length=2000)
+
+    @field_validator("text")
+    @classmethod
+    def _not_blank(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("The message is empty")
+        return value

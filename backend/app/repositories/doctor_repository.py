@@ -10,9 +10,12 @@ Collections used (see firebase/README.md):
   number handed out, so a number is never reused after an unlink.
   The Firestore rules never match ``doctors/...``, so apps cannot read or
   write it; only this server (Admin SDK) and the scripts can.
+* ``doctors/{doctorUid}/patients/{uid}/acks/{key}``  notifications the doctor has reviewed
+  (``id`` = the dashboard's notification id, ``at``); the key is a hash of the id
 * ``patients/{uid}/readings/{id}``         the patient's glucose readings
 """
 
+import hashlib
 from datetime import datetime
 from typing import Any
 
@@ -108,6 +111,12 @@ class DoctorRepository:
 
     def unlink(self, doctor_uid: str, patient_uid: str) -> None:
         self._links(doctor_uid).document(patient_uid).delete()
+
+    def acknowledge(self, doctor_uid: str, patient_uid: str, notification_id: str) -> None:
+        """Record that the doctor reviewed a notification of this patient (idempotent)."""
+        key = hashlib.sha256(notification_id.encode("utf-8")).hexdigest()[:32]
+        ack = self._links(doctor_uid).document(patient_uid).collection("acks").document(key)
+        ack.set({"id": notification_id, "at": firestore.SERVER_TIMESTAMP})
 
     # ---- patient data ---------------------------------------------------
 

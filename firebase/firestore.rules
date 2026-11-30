@@ -37,6 +37,16 @@ service cloud.firestore {
       return /databases/$(database)/documents/links/$(email);
     }
 
+    function conversationPath(conversationId) {
+      return /databases/$(database)/documents/conversations/$(conversationId);
+    }
+
+    // "This doctor follows this patient" (written by the backend only; no app can read it,
+    // but the rules can look it up).
+    function doctorLinkPath(doctorUid, patientUid) {
+      return /databases/$(database)/documents/doctors/$(doctorUid)/patients/$(patientUid);
+    }
+
     // True when the signed-in caregiver was added by [patientUid] and the
     // patient has not removed them since (deleting the link ends access).
     function isLinkedCaregiver(patientUid) {
@@ -141,6 +151,43 @@ service cloud.firestore {
     // they get their own copies in /caregiverNotifications.
     match /patients/{pid}/alerts/{id} {
       allow read, write: if isOwner(pid);
+    }
+
+    // ------------------------------------------------------------------
+    // /conversations/{doctorUid}_{patientUid}  - chat between a doctor and a patient
+    // /conversations/{id}/messages/{messageId}
+    //
+    // The backend (Admin SDK, no rules) makes the conversation when the patient is linked
+    // and writes the doctor's messages. The patient reads the conversation and its
+    // messages and writes their own messages, only while still linked to the doctor.
+    // Caregivers and other patients get nothing. Messages are never edited or deleted.
+    // ------------------------------------------------------------------
+    match /conversations/{cid} {
+      // The Patient App looks its conversation up with where('patientUid', '==', uid).
+      allow read: if signedIn() && resource.data.patientUid == request.auth.uid;
+
+      // The only thing the patient changes: when they last opened the chat.
+      allow update: if signedIn()
+        && resource.data.patientUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['patientReadAt'])
+        && request.resource.data.patientReadAt == request.time;
+
+      match /messages/{messageId} {
+        allow read: if signedIn()
+          && get(conversationPath(cid)).data.patientUid == request.auth.uid;
+
+        allow create: if signedIn()
+          && get(conversationPath(cid)).data.patientUid == request.auth.uid
+          && exists(doctorLinkPath(get(conversationPath(cid)).data.doctorUid, request.auth.uid))
+          && request.resource.data.keys().hasOnly(['senderRole', 'senderUid', 'text', 'createdAt'])
+          && request.resource.data.keys().hasAll(['senderRole', 'senderUid', 'text', 'createdAt'])
+          && request.resource.data.senderRole == 'patient'
+          && request.resource.data.senderUid == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 2000
+          && request.resource.data.createdAt == request.time;
+      }
     }
 
     // ------------------------------------------------------------------

@@ -4,6 +4,7 @@ import { t, tt, ldate, DF } from '../core/i18n.js';
 import { $, h, nl2br, qint } from '../core/dom.js';
 import { getPatients, firstPatientId, getChat, sendMessage, getNotifications, ackNotification } from '../data/api.js';
 import { go } from '../ui/nav.js';
+import { CONFIG } from '../config.js';
 import { statusPill, patientMeta, avatar, lower, empty } from '../ui/components.js';
 
 const all = await getPatients();
@@ -50,4 +51,7 @@ if (!id) {
   form.onsubmit = e => { e.preventDefault(); send(); };
   // Enter sends, Shift+Enter adds a new line
   ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
+  // API mode: the patient writes from the Patient App, so look for new messages every 15 seconds (this reloads the page;
+  // never while the tab is hidden or the doctor has started a reply)
+  if (CONFIG.dataSource === 'api') setInterval(() => { if (!document.hidden && !ta.value.trim()) location.reload(); }, 15000);
 }

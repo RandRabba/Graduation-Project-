@@ -53,7 +53,7 @@ def patient_readings(
 # stops the whole page. They answer with an empty list until the data exists.
 # ---------------------------------------------------------------------------
 
-_NOT_STORED_YET = ("meals", "consultations", "doses", "requests", "instructions", "chat")
+_NOT_STORED_YET = ("meals", "consultations", "doses", "requests", "instructions")
 
 
 def _empty_list_route(name: str) -> None:

@@ -411,6 +411,8 @@ abstract final class L10n {
     'no_doctors_body': 'Your clinic hasn’t added any doctors to $kAppName yet.',
     'chat_empty': 'No messages yet',
     'chat_empty_body': 'Send {name} a message. Replies appear here.',
+    'chat_no_doctor':
+        'You are not linked to a doctor yet. Open Profile > Link with your doctor and enter the code your doctor gave you.',
     'chat_urgent_note':
         'Messages aren’t monitored around the clock. In an emergency, call your local emergency number.',
     'message_doctor_hint': 'Write a message…',
@@ -983,6 +985,8 @@ abstract final class L10n {
     'no_doctors_body': 'لم تُضف عيادتك أي أطباء إلى $kAppName بعد.',
     'chat_empty': 'لا توجد رسائل بعد',
     'chat_empty_body': 'أرسل رسالة إلى {name}. ستظهر الردود هنا.',
+    'chat_no_doctor':
+        'لم تُربط بطبيب بعد. افتح حسابي ← الربط مع طبيبك وأدخل الرمز الذي أعطاك إياه طبيبك.',
     'chat_urgent_note':
         'لا تُتابَع الرسائل على مدار الساعة. في الطوارئ اتصل برقم الطوارئ المحلي.',
     'message_doctor_hint': 'اكتب رسالة…',

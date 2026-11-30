@@ -3,12 +3,15 @@
 1. The doctor (dashboard) creates a code for one patient: ``POST /doctor/link-codes``.
 2. The patient types or scans it in the Patient App, which calls
    ``POST /link-codes/redeem`` with the patient's own token.
-3. The server marks the code used and links the patient to that doctor
-   (``doctors/{doctorUid}/patients/{patientUid}``, with the patient's number).
+3. The server marks the code used, links the patient to that doctor
+   (``doctors/{doctorUid}/patients/{patientUid}``, with the patient's number) and makes their
+   chat conversation (``conversations/{doctorUid}_{patientUid}``).
 
 A code works once, for one patient account, and has no expiry; the doctor can
 cancel it until it is used.
 """
+
+import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Response, status
 
@@ -17,10 +20,14 @@ from app.auth.deps import require_doctor, require_patient
 from app.auth.models import CurrentUser
 from app.core.firebase import get_db
 from app.core.throttle import FailureLimiter, TooManyAttempts, redeem_limiter
+from app.api.v1.chat import get_chat_repository
+from app.repositories.chat_repository import ChatRepository
 from app.repositories.doctor_repository import DoctorRepository
 from app.repositories.link_code_repository import LinkCodeRepository
 from app.schemas.link_codes import LinkCodeCreate, LinkCodeOut, RedeemIn, RedeemOut
 from app.services import link_codes as codes_service
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(tags=["link codes"])
 
@@ -94,6 +101,7 @@ def redeem_link_code(
     patient: CurrentUser = Depends(require_patient),
     codes: LinkCodeRepository = Depends(get_link_codes),
     repo: DoctorRepository = Depends(get_repository),
+    chat: ChatRepository = Depends(get_chat_repository),
     limiter: FailureLimiter = Depends(get_redeem_limiter),
 ):
     """Links the signed-in patient to the doctor who made the code, and uses the code up."""
@@ -120,4 +128,10 @@ def redeem_link_code(
 
     limiter.clear(patient.uid)
     doctor = repo.user_profile(claimed["doctorUid"]) or {}
+    try:
+        # The Patient App finds its doctor (and the chat) through this document
+        chat.ensure_conversation(claimed["doctorUid"], patient.uid, str(doctor.get("fullName") or doctor.get("email") or ""))
+    except Exception:
+        # The link is made and the code is used; the doctor's dashboard makes the conversation when it loads
+        logger.exception("Could not create the conversation of a new link")
     return RedeemOut(alreadyLinked=not created, doctorName=str(doctor.get("fullName") or ""))
