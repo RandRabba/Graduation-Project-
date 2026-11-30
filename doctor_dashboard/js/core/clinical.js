@@ -121,6 +121,26 @@ export function overallStatus(p, rs) {
   if (rs[0].st === 'crit') return 'crit';
   return periodStatus(p, rs.filter(r => r.at >= now() - 14 * DAY)) ?? (rs[0].st === 'ok' ? 'ok' : 'ctrl');
 }
+// Why the overall status is what it is: the SAME steps as overallStatus and periodStatus above, reported as data
+// for display (no new rule, no thresholds of its own). status always equals overallStatus(p, rs). reasons, most
+// important first: { k: 'no_data' } | { k: 'latest_crit', v } | { k: 'latest_only', v, st } (no sensor readings in
+// the last 14 days) | the unmet 14-day goals, in the order periodStatus checks them:
+// { k: 'below', lim, pct, goal } (time below 54, then below 70) · { k: 'above', lim, pct, goal } (above 250) ·
+// { k: 'tir_low', pct, goal } · { k: 'above', ... } (above 180) | { k: 'all_met', pct } when every goal is met
+export function statusReason(p, rs) {
+  const status = overallStatus(p, rs);
+  if (!rs.length) return { status, reasons: [{ k: 'no_data' }] };
+  if (rs[0].st === 'crit') return { status, reasons: [{ k: 'latest_crit', v: rs[0].v }] };
+  const tg = targets(p), b = tirBreakdown(rs.filter(r => r.at >= now() - 14 * DAY), tg);
+  if (!b) return { status, reasons: [{ k: 'latest_only', v: rs[0].v, st: rs[0].st }] };
+  const m = b.met, x = b.pct, r1 = v => Math.round(v * 10) / 10, out = [];
+  if (!m.vlow) out.push({ k: 'below', lim: tg.vlow, pct: r1(x.vlow), goal: tg.tbr2 });
+  if (!m.low) out.push({ k: 'below', lim: tg.low, pct: r1(x.vlow + x.low), goal: tg.tbr });
+  if (!m.vhigh) out.push({ k: 'above', lim: tg.vhigh, pct: r1(x.vhigh), goal: tg.tar2 });
+  if (!m.in) out.push({ k: 'tir_low', pct: r1(x.in), goal: tg.tir });
+  if (!m.high) out.push({ k: 'above', lim: tg.high, pct: r1(x.high + x.vhigh), goal: tg.tar });
+  return { status, reasons: out.length ? out : [{ k: 'all_met', pct: r1(x.in) }] };
+}
 
 // Status history: the last 3 calendar weeks (oldest first), each assessed on its own sensor readings.
 // Shows how the status changed over time; the current overall status stays a single value.

@@ -19,6 +19,7 @@ import { buildSampleData } from './mock/sample-data.js';
 import { buildDemoData, demoReviewed } from './mock/demo-patients.js';
 import { http, loadFromApi } from './http.js';
 import { makeLinkCode, LINK_CODE_RE } from '../core/linkcode.js';
+import { visiblePatients, redeemCode } from '../core/linking.js';
 
 const MOCK = CONFIG.dataSource !== 'api';
 export const TEST_ON = MOCK && CONFIG.testMode;
@@ -49,9 +50,15 @@ let patientsCache = null;
 // Review state that comes with the data (test data: demoReviewed in data/mock/demo-patients.js; the backend will
 // send its own). It covers only notifications generated from the source data, never ones the doctor's actions create.
 let sourceReviewed = {};
+// Only patients linked to this doctor through a code are visible (core/linking.js visiblePatients). Mock mode keeps
+// the full test pool and reads the linked state from each record's linkedAt plus this browser's 'dms-linked'
+// record { id: linkedAt } (written by the demo redeem below). API mode: unchanged, the backend returns only the
+// patients linked to this doctor. Every page reads patients through here, so an unlinked id is "not found" everywhere
+const LINKED_KEY = 'dms-linked';
+const linkedStore = () => { const v = local.get(LINKED_KEY, {}); return v && typeof v === 'object' ? v : {}; };
 export async function getPatients() {
   if (patientsCache) return patientsCache;
-  const d = await dataset();
+  const d0 = await dataset(), d = { ...d0, patients: visiblePatients(d0.patients, linkedStore(), { api: !MOCK }) };
   patientsCache = enrich(d, state());
   if (TEST_ON && getScenario() === 'demo') {
     const src = enrich(d, EMPTY_STATE);
@@ -201,6 +208,17 @@ export async function deleteReminder(id) {
   updateState(s => { s.remdel.push(id); });
 }
 
+// ===== Sign-in state (mock mode) =====
+// Mock mode has no accounts: the doctor is SIGNED IN by default; only "Log out" sets a signed-out flag in this
+// browser, and the "Sign in" button on login.html clears it. Signing out keeps everything else stored in the browser
+// (patients, link codes, drafts, saved consultations).
+// API mode does not use these: the real sign-in is js/data/auth.js (Firebase email + password, token in this tab);
+// "Log out" (ui/layout.js) and Profile > Security > Sign out call its signOut, and http.js sends the token.
+const SIGNED_OUT = 'dms-signed-out';
+export function isSignedOut() { return MOCK && local.get(SIGNED_OUT, false) === true; }
+export async function signOut() { local.set(SIGNED_OUT, true); }
+export async function signIn() { local.set(SIGNED_OUT, undefined); }
+
 // ===== Doctor profile and preferences (kept in this browser until the backend stores them) =====
 const DOC_DEFAULT = { name: CONFIG.doctorName, spec: '', hosp: '', email: '', phone: '', loc: '', joined: null, status: null,
   unit: 'mg/dL', notif: { crit: 1, msg: 1, rem: 1, req: 1, fu: 1, email: 0 }, photo: 'default', pw: null };
@@ -217,15 +235,16 @@ export async function saveDoctor(fields) {
 export function docPhoto(d = getDoctor()) { return d.photo === 'default' ? DEFAULT_PHOTO : (d.photo || ''); }
 
 // ===== Patient linking: one link code per patient =====
-// At the clinic the doctor creates a code for ONE specific patient; the patient enters or scans it in the Patient App
+// The doctor creates a code for ONE specific patient and gives it to them; the patient types it in the Patient App
 // and is then linked to the doctor (previous readings become visible, status "Awaiting initial consultation").
 // A code is single-use (once a Patient App account redeems it, it is bound to that account and nobody else can use
 // it) and has no expiry. The doctor can cancel a code that has not been used.
 // API mode: the backend generates and stores the codes (POST / GET / DELETE /doctor/link-codes, see http.js).
 // Redeeming happens in the backend's POST /link-codes/redeem, called with the patient's own token, which binds the
 // code to that patient account and marks it used (st: 'used', usedAt). The dashboard never redeems a code.
-// Mock mode: codes are kept in this browser (localStorage 'dms-link-codes') and cannot be redeemed here.
-// The label is the doctor's own reference; only the code itself is ever put in the QR code.
+// Mock mode: codes are kept in this browser (localStorage 'dms-link-codes'); only the console helper dmsLinkNext
+// (demoRedeemLinkCode, below) can simulate the patient typing one.
+// The label is the doctor's own reference and is never sent to the Patient App.
 // Code record: { id, label, code, at (created), st: 'pending' | 'used', usedAt }
 export { LINK_CODE_RE };
 export const LINK_DEMO = MOCK;
@@ -259,3 +278,27 @@ export async function cancelLinkCode(id) {
   else local.set(LC_KEY, lcStored().filter(x => x.id !== id));
   return true;
 }
+// Demo only (mock mode, LINK_DEMO): simulate the patient typing a pending code in the Patient App. The code becomes
+// used and the next unlinked test patient is linked now (recorded in 'dms-linked'), so it appears with the status
+// "Awaiting initial consultation". Never available with the backend: there, only the Patient App redeems codes.
+// Returns { pid, name } or { error: 'none' | 'code' }
+export async function demoRedeemLinkCode(id) {
+  if (!MOCK) throw new Error('demo only');
+  const r = redeemCode(lcStored(), (await dataset()).patients, linkedStore(), id, now());
+  if (r.error) return r;
+  local.set(LC_KEY, r.codes); local.set(LINKED_KEY, r.linked); patientsCache = null;
+  return { pid: r.pid, name: (await getPatients())[r.pid]?.name ?? '' };
+}
+// Testing the link flow without the backend (mock mode only; nothing in the interface): in the browser console,
+//   dmsLinkNext('DMS-XXXX-XXXX-XX')   or   dmsLinkNext()   (the newest pending code)
+// redeems a pending code as if the patient had typed it, links the next unlinked test patient, and fires the window
+// event 'dms-linked' so an open My Patients page refreshes. Not defined in API mode. Reset: README.
+if (MOCK) globalThis.dmsLinkNext = async (codeOrId) => {
+  const pend = (await listLinkCodes()).filter(c => c.st === 'pending'), k = String(codeOrId ?? '').trim().toUpperCase();
+  const c = codeOrId == null ? pend[0] : pend.find(x => x.id === String(codeOrId).trim() || x.code === k);
+  if (!c) { console.warn('dmsLinkNext: no such pending code'); return { error: 'code' }; }
+  const r = await demoRedeemLinkCode(c.id);
+  if (r.error) console.warn(r.error === 'none' ? 'dmsLinkNext: every test patient is already linked' : 'dmsLinkNext: code not pending');
+  else { console.info(`dmsLinkNext: ${c.code} used, patient ${r.pid} (${r.name}) linked`); dispatchEvent(new CustomEvent('dms-linked', { detail: { codeId: c.id, pid: r.pid } })); }
+  return r;
+};

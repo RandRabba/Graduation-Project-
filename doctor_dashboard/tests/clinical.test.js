@@ -2,7 +2,7 @@
 // Run: npm test (Node 18+, no packages needed).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_TG, classify, stRange, glucoseStats, cgmCoverage, periodStatus, overallStatus, statusHistory, autoReports, cleanReadings, targets, deriveAlerts, impactOf, dailyMinMax } from '../js/core/clinical.js';
+import { DEFAULT_TG, classify, stRange, glucoseStats, cgmCoverage, periodStatus, overallStatus, statusHistory, autoReports, cleanReadings, targets, deriveAlerts, impactOf, dailyMinMax, statusReason } from '../js/core/clinical.js';
 import { deriveRegimen, scheduledDoses, adherence, syncPayload, treatmentKind } from '../js/core/medications.js';
 import { PROTOCOLS, effectiveTargets, protocolOf } from '../js/core/protocols.js';
 import { series, hourlyProfile, mealImpact, matchMealRise, dailyPostMealRise, nutritionImpact, findings, interventionFlags, priorityCompare, pearson, gmi, needsReview, requiresAttention, populationTrend, reliableTir, tirByStatus, episodes, populationInsights, aroundConsultation, HOME_SORTS, glucoseFindings, alertOrder } from '../js/core/analytics.js';
@@ -335,9 +335,11 @@ test('nutrition summary accounts for every meal, including unmatched and unclass
 
 // ===== Default demo: three test patients (js/data/mock/demo-patients.js) =====
 import { buildDemoData, demoReviewed } from '../js/data/mock/demo-patients.js';
+import { visiblePatients, redeemCode } from '../js/core/linking.js';
 const demoPatients = lang => {
   const d = buildDemoData({ lang });
-  return Object.keys(d.patients).map(Number).map(id => {
+  // the patients the dashboard shows: linked ones only (js/core/linking.js, same rule as data/api.js getPatients)
+  return Object.keys(visiblePatients(d.patients)).map(Number).map(id => {
     const p = { id, ...d.patients[id] };
     p.consultations = d.consultations[id];
     p.awaiting = !p.consultations.some(c => c.kind === 'initial');
@@ -456,7 +458,7 @@ test('makeLinkCode: DMS-XXXX-XXXX-XX, no look-alike characters, unique, collisio
   const N = 5000, codes = Array.from({ length: N }, () => makeLinkCode());
   for (const c of codes) {
     assert.match(c, LINK_CODE_FORMAT);
-    assert.match(c, LINK_CODE_RE);                    // the check done before a QR is drawn
+    assert.match(c, LINK_CODE_RE);                    // the check done before a code is shown
     assert.ok(!/[01OIL]/.test(c.slice(4)), c);        // after the "DMS-" prefix
   }
   assert.equal(new Set(codes).size, N);
@@ -466,4 +468,81 @@ test('makeLinkCode: DMS-XXXX-XXXX-XX, no look-alike characters, unique, collisio
   // A code that is already in use is drawn again
   let n = 0; const twice = () => Uint8Array.from({ length: 16 }, (_, i) => (n++ < 16 ? 0 : i));
   assert.equal(makeLinkCode(twice, ['DMS-2222-2222-22']), 'DMS-2345-6789-AB');
+});
+
+// ===== "Why this status?" (statusReason): same steps as overallStatus, reported as data =====
+// Synthetic readings, newest first like p.readings; classified with the default targets
+const RT = now(), rd = (v, hAgo, src = 'cgm') => ({ v, at: RT - hAgo * 3600, src, st: classify(v, DEFAULT_TG) });
+const SYN = {
+  empty: [],
+  latestCrit: [rd(318, 1), rd(120, 2), rd(130, 3)],
+  allMet: Array.from({ length: 48 }, (_, i) => rd(120, i + 1)),
+  tirLow: Array.from({ length: 48 }, (_, i) => rd(i % 2 ? 120 : 200, i + 1)),         // 50% in range, 50% 181–250
+  manyLows: Array.from({ length: 48 }, (_, i) => rd(i % 5 ? 120 : 60, i + 1)),         // 10 of 48 = 20.8% below 70
+  manualOk: [rd(110, 1, 'manual'), rd(190, 30, 'manual')],                            // no sensor readings
+  manualLow: [rd(62, 1, 'manual'), rd(120, 30, 'manual')],
+  oldCgmOnly: [rd(130, 1, 'manual'), rd(120, 20 * 24), rd(125, 20 * 24 + 1)],           // sensor data older than 14 days
+};
+test('statusReason: status always equals overallStatus, with reasons, for every scenario', () => {
+  const cases = [
+    ...['all', 'ok', 'ctrl', 'crit', 'new'].map(s => [`scenario ${s}`, patient(s).p]),
+    ...demoPatients('en').map(x => [`demo ${x.p.name}`, x.p]),
+    ...Object.entries(SYN).map(([k, rs]) => [`synthetic ${k}`, { readings: rs }]),
+  ];
+  for (const [name, p] of cases) {
+    const r = statusReason(p, p.readings);
+    assert.equal(r.status, overallStatus(p, p.readings), name);
+    assert.ok(Array.isArray(r.reasons) && r.reasons.length > 0, `${name}: reasons`);
+    for (const x of r.reasons) assert.ok(typeof x.k === 'string', `${name}: reason kind`);
+  }
+});
+test('statusReason: which existing check decided the status', () => {
+  const R = k => statusReason({}, SYN[k]);
+  assert.deepEqual(R('empty'), { status: null, reasons: [{ k: 'no_data' }] });
+  assert.deepEqual(R('latestCrit'), { status: 'crit', reasons: [{ k: 'latest_crit', v: 318 }] });
+  assert.deepEqual(R('allMet'), { status: 'ok', reasons: [{ k: 'all_met', pct: 100 }] });
+  // 50% in range (goal >70%) and 50% above 180 (goal <25%): controlled, both reasons, time in range first
+  assert.deepEqual(R('tirLow'), { status: 'ctrl', reasons: [{ k: 'tir_low', pct: 50, goal: 70 }, { k: 'above', lim: 180, pct: 50, goal: 25 }] });
+  // 20.8% below 70 (goal <4%): critical. Time in range is 79.2% (goal >70%, met), so it is the only reason
+  assert.deepEqual(R('manyLows'), { status: 'crit', reasons: [{ k: 'below', lim: 70, pct: 20.8, goal: 4 }] });
+  // No sensor readings in the last 14 days: decided by the latest reading
+  assert.deepEqual(R('manualOk'), { status: 'ok', reasons: [{ k: 'latest_only', v: 110, st: 'ok' }] });
+  assert.deepEqual(R('manualLow'), { status: 'ctrl', reasons: [{ k: 'latest_only', v: 62, st: 'low' }] });
+  assert.deepEqual(R('oldCgmOnly'), { status: 'ok', reasons: [{ k: 'latest_only', v: 130, st: 'ok' }] });
+});
+
+// ===== Linking: only patients linked through a code are visible (js/core/linking.js) =====
+test('linking: an unlinked patient is hidden, a linked one is shown (own record or the browser link record)', () => {
+  const pool = { 1: { name: 'A', linkedAt: 100 }, 2: { name: 'B', linkedAt: null }, 3: { name: 'C' }, 4: { name: 'D', linkedAt: null } };
+  assert.deepEqual(Object.keys(visiblePatients(pool)), ['1']);
+  const v = visiblePatients(pool, { 4: 500 });
+  assert.deepEqual(Object.keys(v), ['1', '4']);
+  assert.equal(v[4].linkedAt, 500);
+  assert.equal(pool[4].linkedAt, null);                       // input unchanged
+  assert.deepEqual(Object.keys(visiblePatients(pool, { 2: 'x', 3: null })), ['1']);   // invalid link records ignored
+  // the default demo: Sobhi, Soso and Fofo linked; Lulu (4) registered but not linked
+  const d = buildDemoData({});
+  assert.deepEqual(Object.keys(d.patients), ['1', '2', '3', '4']);
+  assert.deepEqual(Object.keys(visiblePatients(d.patients)), ['1', '2', '3']);
+  assert.equal(d.patients[4].linkedAt, null);
+});
+
+test('linking: a redeemed code makes the next unlinked patient visible; the code becomes used', () => {
+  const pool = { 1: { linkedAt: 100 }, 4: { linkedAt: null }, 6: { linkedAt: null } };
+  const codes = [{ id: 'a', code: 'DMS-2345-6789-AB', st: 'pending', usedAt: null }, { id: 'b', code: 'DMS-2345-6789-AC', st: 'used', usedAt: 50 }];
+  const r = redeemCode(codes, pool, {}, 'a', 900);
+  assert.equal(r.pid, 4);
+  assert.deepEqual(r.codes.find(c => c.id === 'a'), { ...codes[0], st: 'used', usedAt: 900 });
+  assert.equal(codes[0].st, 'pending');                       // input unchanged
+  assert.deepEqual(Object.keys(visiblePatients(pool, r.linked)), ['1', '4']);
+  assert.deepEqual(redeemCode(codes, pool, {}, 'b', 900), { error: 'code' });   // already used
+  assert.deepEqual(redeemCode(codes, pool, {}, 'zz', 900), { error: 'code' });  // unknown
+  const r2 = redeemCode([{ id: 'c', code: 'DMS-2345-6789-AD', st: 'pending' }], pool, r.linked, 'c', 950);
+  assert.equal(r2.pid, 6);
+  assert.deepEqual(redeemCode([{ id: 'd', code: 'DMS-2345-6789-AE', st: 'pending' }], pool, r2.linked, 'd', 990), { error: 'none' });
+});
+
+test('linking: API mode unchanged (the backend returns only linked patients, nothing is filtered)', () => {
+  const pool = { 7: { name: 'X', linkedAt: null }, 8: { name: 'Y', linkedAt: 5 } };
+  assert.equal(visiblePatients(pool, {}, { api: true }), pool);
 });

@@ -1,13 +1,16 @@
 // ===== TEST DATA ONLY: the default demo =====
-// Not real patient information. Three fictional test patients for trying the dashboard before the FastAPI
-// backend is connected. Loaded only through js/data/api.js when CONFIG.dataSource is 'mock' and CONFIG.testMode
-// is true; real patient data never comes from this file. Test patients use ids 1–3.
+// Not real patient information. Fictional test patients for trying the dashboard before the FastAPI backend is
+// connected: three linked (shown) and one not linked yet (hidden). Loaded only through js/data/api.js when
+// CONFIG.dataSource is 'mock' and CONFIG.testMode is true; real patient data never comes from this file.
+// Test patients use ids 1–4.
 //
 //   1 Sobhi (صبحي)  Critical    his complete original record, unchanged, from sample-data.js (scenario "all"):
 //                               3 weeks of readings, meals, 4 consultations, prescriptions, doses, instructions,
 //                               messages, requests, reminders, and the health reports generated from them
 //   2 Soso (سوسو)   Normal      registered 16 days ago, awaiting the initial consultation
 //   3 Fofo (فوفو)   Controlled  registered 16 days ago, awaiting the initial consultation
+//   4 Lulu (لولو)   NOT LINKED  registered in the Patient App but has not typed a link code yet (linkedAt null), so the
+//                               dashboard hides her. The demo button in "Link a patient" links her (sample-data "new")
 //
 // NO STATUS IS SET BY HAND. Each patient only has inputs (readings, meals, and for Sobhi his clinical record);
 // the dashboard calculates every status, alert, notification, report and statistic with the normal rules.
@@ -47,8 +50,8 @@ export function buildDemoData({ lang = 'en' } = {}) {
 
   // Registration data from the Patient App (the diabetes type is self-reported until the initial consultation)
   const patients = {
-    2: { name: L('Soso', 'سوسو'), age: 34, sex: 'F', reportedType: 'Type 2', linkedAt: at(first - 1, 15) },
-    3: { name: L('Fofo', 'فوفو'), age: 45, sex: 'M', reportedType: 'Type 2', linkedAt: at(first - 1, 17) },
+    2: { name: L('Soso', 'سوسو'), names: { en: 'Soso', ar: 'سوسو' }, age: 34, sex: 'F', reportedType: 'Type 2', linkedAt: at(first - 1, 15) },
+    3: { name: L('Fofo', 'فوفو'), names: { en: 'Fofo', ar: 'فوفو' }, age: 45, sex: 'M', reportedType: 'Type 2', linkedAt: at(first - 1, 17) },
   };
 
   // ===== Meals: 3 a day. Every day shapes the glucose; only the last 3 days are logged in the app =====
@@ -101,7 +104,12 @@ export function buildDemoData({ lang = 'en' } = {}) {
 
   // Sobhi: the original record, unchanged. Soso and Fofo: readings and meals only
   const sobhi = buildSampleData({ lang, scenario: 'all' });
-  const add = (k, own = { 2: [], 3: [] }) => ({ 1: sobhi[k][1], ...own });
+  // Lulu (id 4): NOT linked yet (linkedAt null), so the dashboard does not show her until a demo code is redeemed.
+  // Her data is the sample-data scenario "new" (registered in the Patient App, awaiting the initial consultation)
+  // under her own name; no reminders
+  const nw = buildSampleData({ lang, scenario: 'new' });
+  patients[4] = { ...nw.patients[1], name: L('Lulu', 'لولو'), names: { en: 'Lulu', ar: 'لولو' }, age: 38, sex: 'F', linkedAt: null };
+  const add = (k, own = { 2: [], 3: [] }) => ({ 1: sobhi[k][1], ...own, 4: k === 'patients' ? patients[4] : nw[k][1] });
   return { patients: add('patients', patients), readings: add('readings', readings), meals: add('meals', meals),
     consultations: add('consultations'), doses: add('doses'), requests: add('requests'), ins: add('ins'), chat: add('chat'),
     reminders: sobhi.reminders };

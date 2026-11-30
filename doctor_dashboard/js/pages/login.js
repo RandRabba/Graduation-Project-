@@ -1,23 +1,39 @@
-// Doctor sign-in (only with the backend: CONFIG.dataSource === 'api'). Firebase email + password through
+// Login page.
+// Mock mode (CONFIG.dataSource 'mock'): there are no accounts. The doctor is signed in by default, "Log out" in the
+// sidebar sets a signed-out flag, and the "Sign in" button here clears it and opens the dashboard (data/api.js).
+// API mode (CONFIG.dataSource 'api'): doctor sign-in with the backend. Firebase email + password through
 // data/auth.js, then a check that the account is a doctor, then back to the page the doctor came from (?next=).
 import '../core/theme.js';
 import { t, tt, LANG, DIR } from '../core/i18n.js';
 import { $, ic } from '../core/dom.js';
 import { CONFIG } from '../config.js';
+import { isSignedOut, signIn as mockSignIn } from '../data/api.js';
 import { signIn, signOut, checkDoctor, isSignedIn, safeNext, AuthError } from '../data/auth.js';
 
 const root = document.documentElement;
 root.lang = LANG; root.dir = DIR;
 document.title = 'DMS · ' + t('login.title');
-document.body.classList.add('login-page');
-
-const next = safeNext(new URLSearchParams(location.search).get('next'));
 const brand = `<div class="brand"><span class="logo">${ic('drop')}</span><div class="bt"><b>DMS</b><small>${tt('app.full')}</small></div></div>`;
 
 if (CONFIG.dataSource !== 'api') {
-  // Test data needs no account
-  document.body.innerHTML = `<main class="login">${brand}<p class="hint">${tt('login.mock')}</p><a class="btn" href="index.html">${tt('login.open')}</a></main>`;
+  // Mock mode: one card with a "Sign in" button (no account needed)
+  const out = isSignedOut();
+  document.body.innerHTML = `
+<main class="authwrap">
+  <section class="authcard" aria-labelledby="login-h">
+    ${brand}
+    <h1 id="login-h">${tt('login.title')}</h1>
+    <p class="hint">${tt(out ? 'login.signed_out' : 'login.intro')}</p>
+    <button type="button" class="btn" id="signin">${tt('login.title')}</button>
+  </section>
+</main>`;
+  $('#signin').onclick = async () => { await mockSignIn(); location.href = 'index.html'; };
+  $('#signin').focus();
 } else {
+  // API mode: the sign-in page of the backend flow (one centered column, see .login in style.css)
+  document.body.classList.remove('auth');
+  document.body.classList.add('login-page');
+  const next = safeNext(new URLSearchParams(location.search).get('next'));
   document.body.innerHTML = `<main class="login">${brand}
     <h1>${tt('login.heading')}</h1><p class="hint">${tt('login.sub')}</p>
     <form class="pform one editing" id="login" novalidate>

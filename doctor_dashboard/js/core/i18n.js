@@ -97,3 +97,7 @@ export function dateRange(a, b) {
 }
 // A signed number (+23) or range (70 – 180) that keeps its order inside Arabic text
 export const ltr = v => `<bdi dir="ltr">${h(v)}</bdi>`;
+// The chevron of text links and toggles (CSS .lc): common.chev points forward in the reading direction (› English,
+// ‹ Arabic). Forward / "more" links and toggles: label then chev(); back links: chev(true) then label (mirrored).
+// Toggles turn it to point down when open (CSS). Decorative only (aria-hidden)
+export const chev = (back = false) => `<span class="lc${back ? ' lc-back' : ''}" aria-hidden="true">${h(t('common.chev'))}</span>`;

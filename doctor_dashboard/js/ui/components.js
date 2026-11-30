@@ -1,5 +1,5 @@
 // Shared HTML pieces. Each returns an HTML string.
-import { t, tt, tv, ldate, DF, dateRange, ltr, iso } from '../core/i18n.js';
+import { t, tt, tv, ldate, DF, dateRange, ltr, iso, chev } from '../core/i18n.js';
 import { h, ic, initials, dash } from '../core/dom.js';
 import { DAY, now, today, addDays, addHours, ymd, parseYmd, startOfDay } from '../core/time.js';
 import { targets, stRange, statusHistory, dailyAverages } from '../core/clinical.js';
@@ -18,6 +18,27 @@ export const RST = { up: t('rst.up'), done: t('rst.done'), missed: t('rst.missed
 const RCL = { up: 'info', done: 'ok', missed: 'high' };
 export const UNIT = () => ` <span>${tt('unit.mgdl')}</span>`;
 export const lower = s => String(s).toLocaleLowerCase();
+
+// ===== Patient search (Home, Patients, Statistics): one rule everywhere, independent of the UI language =====
+// Normalized for comparison: trimmed, Latin lower-case, spaces collapsed, Arabic diacritics (tashkeel, superscript
+// alef) and tatweel removed, أ إ آ ٱ → ا, ى → ي, ة → ه, bidi control marks removed
+const AR_MARKS = /[ؐ-ًؚ-ٰٟۖ-ۭـ‎‏⁦-⁩]/g;
+export const normSearch = s => String(s ?? '').normalize('NFC').replace(AR_MARKS, '').toLowerCase()
+  .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim();
+// Every stored name of a patient: the displayed name plus, when present, both language versions
+// (p.names = { en, ar }). No transliteration: "Sobhi" finds صبحي only when both names are stored
+const nameKeys = new WeakMap();
+const keysOf = p => {
+  if (!nameKeys.has(p)) nameKeys.set(p, [...new Set([p.name, p.names?.en, p.names?.ar].filter(Boolean).map(normSearch))]);
+  return nameKeys.get(p);
+};
+// True when the query is empty, matches part of any stored name, or is a patient ID (or its start, "#12" works too)
+export function matchesPatient(p, query) {
+  const q = normSearch(query).replace(/^#/, '');
+  if (!q) return true;
+  if (/^\d+$/.test(q) && String(p.id).startsWith(q)) return true;
+  return keysOf(p).some(k => k.includes(q));
+}
 // Text of unknown language (typed by a person) gets automatic direction; text built by the dashboard is already
 // isolated (core/i18n.js bidi) and must inherit the page direction, because automatic direction ignores isolates
 export const auto = s => (/[\u2066-\u2069]/.test(String(s ?? '')) ? `<span>${h(s)}</span>` : `<bdi>${h(s)}</bdi>`);
@@ -150,7 +171,7 @@ export function dayTimeline(p, url) {
     if (rs.length <= 16) o += `<text x="${x}" y="${y - 10}" text-anchor="middle" class="mm">${h(r.v)}</text>`;
   }
   o += `</svg><small class="note"><span class="lg dotk"></span> ${tt('src.cgm')} &nbsp; <span class="lg sqk"></span> ${tt('glu.manual')}</small>`;
-  return o + `<details class="dtable"><summary>${tt('tl.list', { n: rs.length })}</summary><section class="list tllist">${rs.map(r => readingRow(r, tg)).join('')}</section></details>`;
+  return o + `<details class="dtable"><summary>${tt('tl.list', { n: rs.length })}${chev()}</summary><section class="list tllist">${rs.map(r => readingRow(r, tg)).join('')}</section></details>`;
 }
 export { targetLines };
 

@@ -6,11 +6,11 @@
 // Default sort: clinical priority (Critical → Controlled → Normal → not assessed, then the most urgent flags).
 // URL: ?sort=…&q=…  The tab is not kept in the URL: Home always opens on All Patients.
 import { mount } from '../ui/layout.js';
-import { t, tt, ldate, DF } from '../core/i18n.js';
+import { t, tt, ldate, DF, chev } from '../core/i18n.js';
 import { $, $$, h, ic, params, url } from '../core/dom.js';
 import { needsReview, HOME_SORTS, priorityCompare } from '../core/analytics.js';
 import { getPatients, getDoctor } from '../data/api.js';
-import { readingLabel, statusPill, awaitingPill, patientMeta, avatar, UNIT, lower } from '../ui/components.js';
+import { readingLabel, statusPill, awaitingPill, patientMeta, avatar, UNIT, matchesPatient } from '../ui/components.js';
 
 const list = Object.values(await getPatients()), q0 = params();
 // Tabs: one test per tab, used for both its count and its rows. All Patients first and selected on every visit
@@ -23,8 +23,6 @@ let tab = 'all';
 let sort = SORTS[q0.get('sort')] ? q0.get('sort') : 'priority';
 const link = () => url('index.html', { sort: sort === 'priority' ? null : sort, q: $('#fq')?.value.trim() || null });
 const greet = getDoctor().name;
-// Search text per patient, computed once (fast with hundreds of patients)
-for (const p of list) p._s = lower(p.name);
 
 // Summary cards: Total and Critical also select their tab; the other two are counts only. Only Critical uses a
 // status color; "Needing clinical review" is not a status, so it uses the neutral accent card (c-avg)
@@ -68,12 +66,13 @@ function row(p) {
 }
 
 function render() {
-  const q = lower($('#fq').value.trim());
-  const rows = list.filter(p => TABS[tab](p) && (!q || p._s.includes(q))).sort(SORTS[sort]);
+  // Search: components.js matchesPatient (any stored name in either language, or the patient ID)
+  const q = $('#fq').value.trim();
+  const rows = list.filter(p => TABS[tab](p) && matchesPatient(p, q)).sort(SORTS[sort]);
   $$('.ftabs [data-f]').forEach(b => { const on = b.dataset.f === tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
   history.replaceState(null, '', link());
   const none = !list.length ? tt('empty.patients') : q ? tt('home.none_filter') : tt('home3.empty.' + tab);
-  $('#rows').innerHTML = rows.map(row).join('') || `<p class="empty" role="status">${none}${tab !== 'all' && list.length ? ` <button type="button" class="lnk" data-show-all>${tt('home2.show_all')}</button>` : ''}</p>`;
+  $('#rows').innerHTML = rows.map(row).join('') || `<p class="empty" role="status">${none}${tab !== 'all' && list.length ? ` <button type="button" class="lnk" data-show-all>${tt('home2.show_all')}${chev()}</button>` : ''}</p>`;
   const sa = $('#rows [data-show-all]'); if (sa) sa.onclick = () => { tab = 'all'; $('#fq').value = ''; render(); };
 }
 const choose = (k, scroll) => { tab = k; render(); if (scroll) $('#att').scrollIntoView({ behavior: 'smooth', block: 'start' }); };

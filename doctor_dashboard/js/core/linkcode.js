@@ -1,6 +1,6 @@
 // Patient link codes. Pure functions (no DOM, no storage), so they can be unit-tested.
 //
-// One code per patient: the doctor creates it at the clinic for one specific patient; it is single-use (once a
+// One code per patient: the doctor creates it for one specific patient, who types it in the Patient App; it is single-use (once a
 // Patient App account redeems it, it is bound to that account) and has no expiry. The backend will generate and
 // store the real codes; makeLinkCode is used in mock mode and by the tests.
 
@@ -9,8 +9,8 @@ export const ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 export const LINK_CODE_LEN = 10;   // random characters per code (31^10 ≈ 8 × 10^14 possible codes)
 // Strict format of generated codes: DMS-XXXX-XXXX-XX
 export const LINK_CODE_FORMAT = /^DMS-[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{2}$/;
-// Checked before any QR code is drawn (also accepts a backend code in another layout): capital letters, digits
-// and dashes only, so names, IDs or medical data can never be put in the QR
+// Checked before a code is shown (also accepts a backend code in another layout): capital letters, digits and
+// dashes only, so names, IDs or medical data can never be part of a code
 export const LINK_CODE_RE = /^[A-Z0-9-]{4,32}$/;
 
 const cryptoRandom = n => globalThis.crypto.getRandomValues(new Uint8Array(n));
