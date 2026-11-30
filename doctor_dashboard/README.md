@@ -37,6 +37,11 @@ Chat works with the backend: **Chat** shows the conversation with each patient, 
 messages arrive from the app, and the page looks for new ones every 15 seconds (never while a reply is being typed).
 Opening a conversation reviews its message notifications (`POST /patients/{id}/notifications/{nid}/ack`). Patient ids are the numbers the backend gives (1, 2, 3...).
 
+Medical instructions work with the backend too: the **Medical instruction** mode of the composer on a patient's
+Communication tab stores the instruction through the backend (`POST /patients/{id}/instructions`), and the patient
+sees it in **Profile > Care team > Doctor's instructions**. In API mode the page shows only what the backend returns,
+with no copy kept in the browser.
+
 Link codes work with the backend: **Patients > Link a patient** asks the backend for a single-use code for one
 patient. The patient types it in the Patient App (**Profile > Link with your doctor**), which sends it to the backend
 with the patient's own sign-in, and the patient then appears in the list (reload the page). Scanning the QR code in

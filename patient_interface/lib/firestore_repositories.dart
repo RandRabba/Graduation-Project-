@@ -18,6 +18,7 @@ import 'alert_rules.dart';
 import 'app_error.dart';
 import 'demo_data.dart';
 import 'firestore_chat.dart';
+import 'firestore_instructions.dart';
 import 'models.dart';
 import 'repositories.dart';
 
@@ -29,6 +30,7 @@ Repositories firebaseRepositories() {
     glucose: FirestoreGlucoseRepository(),
     alerts: FirestoreAlertRepository(),
     doctorChat: FirestoreDoctorChatRepository(entitlements),
+    instructions: FirestoreDoctorInstructionRepository(),
     entitlements: entitlements,
   );
 }

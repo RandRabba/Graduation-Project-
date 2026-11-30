@@ -94,6 +94,13 @@ abstract class DoctorChatRepository {
   Future<void> markRead();
 }
 
+/// The medical instructions the patient's doctor wrote, newest first. Not
+/// behind the paid chat: they are part of the care.
+abstract class DoctorInstructionRepository {
+  /// Throws `AppException('chat_no_doctor')` when the patient is not linked to a doctor yet.
+  Future<List<DoctorInstruction>> list();
+}
+
 /// Every repository the screens use, handed down the widget tree.
 class Repositories {
   const Repositories({
@@ -101,6 +108,7 @@ class Repositories {
     required this.glucose,
     required this.alerts,
     required this.doctorChat,
+    required this.instructions,
     required this.entitlements,
   });
 
@@ -108,6 +116,7 @@ class Repositories {
   final GlucoseRepository glucose;
   final AlertRepository alerts;
   final DoctorChatRepository doctorChat;
+  final DoctorInstructionRepository instructions;
   final EntitlementRepository entitlements;
 }
 

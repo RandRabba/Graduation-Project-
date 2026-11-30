@@ -98,7 +98,8 @@ function enrich(d, s) {
     x.requests = d.requests?.[id] ?? [];
     // Alerts from the backend, otherwise derived from the readings with the same rule
     x.alerts = d.alerts?.[id] ?? deriveAlerts(x.readings, x, t0 - 10 * DAY);
-    x.ins = [...(s.ins[id] ?? []), ...(d.ins?.[id] ?? [])];
+    // API mode: the backend's instructions only (the Patient App shows the same ones); test data also keeps this tab's
+    x.ins = MOCK ? [...(s.ins[id] ?? []), ...(d.ins?.[id] ?? [])] : (d.ins?.[id] ?? []);
     // Overall status: normal / controlled / critical only. From the backend when it sends one; otherwise
     // calculated from the readings. Test data never sends a status, so it is always calculated
     const st = ['high', 'low'].includes(x.status) ? 'ctrl' : x.status;
@@ -152,7 +153,7 @@ export async function newReports() {
 
 // ===== Instructions and chat =====
 export async function addInstruction(pid, text) {
-  if (!MOCK) await http.post(`/patients/${pid}/instructions`, { text });
+  if (!MOCK) { await http.post(`/patients/${pid}/instructions`, { text }); return; }   // the page reloads and reads it back
   updateState(s => { (s.ins[pid] ??= []).unshift([text, now()]); });
 }
 // API mode: the conversation is the backend's (GET / POST /patients/{id}/chat, shared with the Patient App); nothing is

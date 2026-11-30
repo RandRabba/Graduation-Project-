@@ -12,15 +12,16 @@ globalThis.document = globalThis.document ?? { documentElement: {}, cookie: '' }
 
 const { CONFIG } = await import('../js/config.js');
 CONFIG.dataSource = 'api';   // before api.js is loaded: it reads the mode once
-const { getChat, sendMessage, ackNotification } = await import('../js/data/api.js');
+const { getChat, sendMessage, ackNotification, addInstruction, getPatients } = await import('../js/data/api.js');
 
 mem.set('dms-auth', JSON.stringify({ idToken: 'id-1', refreshToken: 'r-1', exp: Date.now() + 3600e3 }));   // signed in
 // A message the doctor wrote earlier in this tab while the dashboard was on test data: it must never show in API mode
-mem.set('dms-state', JSON.stringify({ ack: {}, repSeen: {}, chat: { 1: [['doctor', 'written on test data', 1]] }, ins: {}, rem: [], remdel: [], cons: {} }));
+mem.set('dms-state', JSON.stringify({ ack: {}, repSeen: {}, chat: { 1: [['doctor', 'written on test data', 1]] }, ins: { 1: [['instruction written on test data', 1]] }, rem: [], remdel: [], cons: {} }));
 
 const json = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => body });
 let calls;
 const stored = [['patient', 'I had a low of 51 last night', 1790000100], ['doctor', 'Take 2 units less', 1790000200]];
+const storedIns = [['Check your glucose before every meal', 1790000200], ['Drink more water', 1790000100]];
 let sendStatus = 201;
 globalThis.fetch = async (url, init = {}) => {
   const path = String(url).replace(CONFIG.apiBaseUrl, '');
@@ -30,6 +31,8 @@ globalThis.fetch = async (url, init = {}) => {
   if (path === '/reminders') return json(200, []);
   if (path === '/patients/1/chat' && init.method === 'POST') return sendStatus === 201 ? json(201, ['doctor', JSON.parse(init.body).text, 1790000300]) : json(sendStatus, { detail: 'no' });
   if (path === '/patients/1/chat') return json(200, stored);
+  if (path === '/patients/1/instructions' && init.method === 'POST') return json(201, [JSON.parse(init.body).text, 1790000300]);
+  if (path === '/patients/1/instructions') return json(200, storedIns);
   if (path.startsWith('/patients/1/notifications/')) return json(204, null);
   if (path.startsWith('/patients/1/')) return json(200, []);
   return json(404, { detail: 'not found' });
@@ -64,4 +67,19 @@ test('reviewing a notification (opening a conversation) is stored by the backend
   await ackNotification(1, 'msg-1-1790000100');
   assert.equal(calls[0].path, '/patients/1/notifications/msg-1-1790000100/ack');
   assert.equal(calls[0].init.method, 'POST');
+});
+
+test('instructions: the patient shows the backend ones only, never what was written on test data', async () => {
+  const ps = await getPatients();
+  assert.deepEqual(ps[1].ins, storedIns);
+});
+
+test('addInstruction posts the text to the backend and keeps no copy in the browser', async () => {
+  calls = [];
+  await addInstruction(1, 'Take your insulin 15 minutes before eating');
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].path, '/patients/1/instructions');
+  assert.equal(calls[0].init.method, 'POST');
+  assert.deepEqual(JSON.parse(calls[0].init.body), { text: 'Take your insulin 15 minutes before eating' });
+  assert.deepEqual(JSON.parse(mem.get('dms-state')).ins[1], [['instruction written on test data', 1]]);
 });

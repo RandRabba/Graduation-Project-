@@ -31,9 +31,11 @@ It needs the service-account key at `backend/secrets/firebase-service-account.js
 | `GET /doctor` | `{id, name, email}` |
 | `GET /patients` | `{"1": {name, age, sex, reportedType, linkedAt}, "2": ...}` keyed by the patient's number |
 | `GET /patients/{id}/readings?limit=500&since=<unix s>` | `[{id, v, at, src: cgm\|manual, type: FBS\|RBS\|PPBS}]`, newest first |
-| `GET /patients/{id}/{meals,consultations,doses,requests,instructions}` and `GET /reminders` | `[]` for now: not stored anywhere yet, but the dashboard asks for them on load |
+| `GET /patients/{id}/{meals,consultations,doses,requests}` and `GET /reminders` | `[]` for now: not stored anywhere yet, but the dashboard asks for them on load |
 | `GET /patients/{id}/chat?limit=200` | `[["doctor"\|"patient", text, at], ...]` oldest first: the conversation with this patient (see Chat) |
 | `POST /patients/{id}/chat` body `{text}` | `201 ["doctor", text, at]`: the doctor writes to the patient (1 to 2000 characters) |
+| `GET /patients/{id}/instructions?limit=200` | `[[text, at], ...]` newest first: this doctor's medical instructions to the patient |
+| `POST /patients/{id}/instructions` body `{text}` | `201 [text, at]`: the doctor gives the patient an instruction (1 to 2000 characters); the Patient App shows it |
 | `POST /patients/{id}/notifications/{nid}/ack` | `204`; records that the doctor reviewed a notification (opening a conversation reviews its messages) |
 | `POST /doctor/link-codes` body `{label}` | `201 {id, label, code, at, st: "pending", usedAt: null}`: a new single-use code for one patient (at most 50 unused: more is 409) |
 | `GET /doctor/link-codes` | this doctor's codes, pending and used, newest first |
@@ -86,6 +88,10 @@ The conversation document is made when the patient redeems a code (and by `scrip
 before chat existed, the first `GET /patients/{id}/chat` makes it. The Patient App finds its doctor through it.
 **Deploy the rules after updating** (`firebase deploy --only firestore`, from the `firebase` folder), or the Patient
 App cannot read or write the chat.
+
+The doctor's **medical instructions** are in the same conversation, `conversations/{id}/instructions`. Only this
+backend writes them; the patient reads them in **Profile > Care team > Doctor's instructions** (not behind the paid
+chat). A patient who relinks with the same doctor keeps the history.
 
 ## Create a doctor and try the API
 

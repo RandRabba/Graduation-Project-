@@ -1,4 +1,4 @@
-"""The doctor's side of the chat with a patient, and reviewing notifications.
+"""The doctor's side of the chat and the medical instructions of a patient, and reviewing notifications.
 
 The conversation lives in Firestore (``conversations/...``, see ``chat_repository.py``). The doctor
 reads and writes it here with the doctor's token; the patient reads and writes it from the Patient App
@@ -14,7 +14,7 @@ from app.auth.models import CurrentUser
 from app.core.firebase import get_db
 from app.repositories.chat_repository import ChatRepository
 from app.repositories.doctor_repository import DoctorRepository
-from app.schemas.doctor import ChatEntry, ChatIn
+from app.schemas.doctor import ChatEntry, ChatIn, InstructionEntry, InstructionIn
 from app.services import doctor_service
 
 router = APIRouter(tags=["doctor"])
@@ -52,6 +52,30 @@ def send_chat_message(
     chat.ensure_conversation(doctor.uid, patient_uid, doctor.name or doctor.email)
     stored = chat.add_doctor_message(doctor.uid, patient_uid, body.text)
     return doctor_service.chat_entry(stored)
+
+
+@router.get("/patients/{patient_id}/instructions", response_model=list[InstructionEntry])
+def read_instructions(
+    doctor: CurrentUser = Depends(require_doctor),
+    patient_uid: str = Depends(linked_patient_uid),
+    chat: ChatRepository = Depends(get_chat_repository),
+    limit: int = Query(200, ge=1, le=1000, description="Newest instructions to return"),
+):
+    """This doctor's instructions to the patient, newest first: ``[[text, Unix seconds], ...]``."""
+    entries = (doctor_service.instruction_entry(i) for i in chat.instructions(doctor.uid, patient_uid, limit=limit))
+    return [e for e in entries if e is not None]
+
+
+@router.post("/patients/{patient_id}/instructions", response_model=InstructionEntry, status_code=status.HTTP_201_CREATED)
+def add_instruction(
+    body: InstructionIn,
+    doctor: CurrentUser = Depends(require_doctor),
+    patient_uid: str = Depends(linked_patient_uid),
+    chat: ChatRepository = Depends(get_chat_repository),
+):
+    """The doctor gives the patient a medical instruction. The Patient App shows it. Answers with the stored one."""
+    chat.ensure_conversation(doctor.uid, patient_uid, doctor.name or doctor.email)
+    return doctor_service.instruction_entry(chat.add_instruction(doctor.uid, patient_uid, body.text))
 
 
 @router.post("/patients/{patient_id}/notifications/{notification_id}/ack", status_code=status.HTTP_204_NO_CONTENT)

@@ -9,6 +9,8 @@ Collections used (see firebase/README.md):
   its doctor by looking for the conversation of its own uid.
 * ``conversations/{id}/messages/{messageId}``              ``senderRole`` ('doctor' or 'patient'),
   ``senderUid``, ``text``, ``createdAt`` (server time).
+* ``conversations/{id}/instructions/{instructionId}``      the doctor's medical instructions to the patient:
+  ``doctorUid``, ``text``, ``createdAt``. Written here only; the patient can read them.
 
 The doctor's messages are written by this server only. The patient's are written by the Patient App
 straight into Firestore, under the rules in ``firebase/firestore.rules``.
@@ -60,6 +62,22 @@ class ChatRepository:
         rows = [{"id": s.id, **(s.to_dict() or {})} for s in query.stream()]
         rows.reverse()
         return rows
+
+    def instructions(self, doctor_uid: str, patient_uid: str, *, limit: int) -> list[dict[str, Any]]:
+        """The newest ``limit`` instructions, newest first."""
+        query = (
+            self._conversation(doctor_uid, patient_uid)
+            .collection("instructions")
+            .order_by("createdAt", direction=firestore.Query.DESCENDING)
+            .limit(limit)
+        )
+        return [{"id": s.id, **(s.to_dict() or {})} for s in query.stream()]
+
+    def add_instruction(self, doctor_uid: str, patient_uid: str, text: str) -> dict[str, Any]:
+        """Store a medical instruction for the patient and return it (with the server's time)."""
+        ref = self._conversation(doctor_uid, patient_uid).collection("instructions").document()
+        ref.set({"doctorUid": doctor_uid, "text": text, "createdAt": firestore.SERVER_TIMESTAMP})
+        return {"id": ref.id, **(ref.get().to_dict() or {})}
 
     def add_doctor_message(self, doctor_uid: str, patient_uid: str, text: str) -> dict[str, Any]:
         """Store a message from the doctor and return it (with the time the server gave it)."""

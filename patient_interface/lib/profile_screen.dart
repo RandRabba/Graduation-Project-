@@ -5,6 +5,7 @@ import 'auth.dart';
 import 'caregiver_screen.dart';
 import 'common.dart';
 import 'doctor_chat_screen.dart';
+import 'doctor_instructions_screen.dart';
 import 'doctor_link_screen.dart';
 import 'glucose_history_screen.dart';
 import 'l10n.dart';
@@ -84,6 +85,11 @@ class ProfileScreen extends StatelessWidget {
               Icons.medical_services_outlined,
               context.tr('chat_doctor'),
               onTap: () => _open(context, const DoctorChatScreen()),
+            ),
+            SettingsTile(
+              Icons.assignment_outlined,
+              context.tr('instructions_title'),
+              onTap: () => _open(context, const DoctorInstructionsScreen()),
             ),
             SettingsTile(
               Icons.family_restroom_rounded,

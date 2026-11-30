@@ -276,6 +276,18 @@ class ChatMessage {
   bool get fromPatient => senderRole == 'patient';
 }
 
+/// A medical instruction the doctor wrote for the patient.
+class DoctorInstruction {
+  const DoctorInstruction({
+    required this.id,
+    required this.text,
+    required this.at,
+  });
+
+  final String id, text;
+  final DateTime at;
+}
+
 /// The patient's caregiver invitation or active link.
 class CaregiverLink {
   const CaregiverLink({

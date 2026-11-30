@@ -156,6 +156,7 @@ service cloud.firestore {
     // ------------------------------------------------------------------
     // /conversations/{doctorUid}_{patientUid}  - chat between a doctor and a patient
     // /conversations/{id}/messages/{messageId}
+    // /conversations/{id}/instructions/{instructionId}
     //
     // The backend (Admin SDK, no rules) makes the conversation when the patient is linked
     // and writes the doctor's messages. The patient reads the conversation and its
@@ -187,6 +188,12 @@ service cloud.firestore {
           && request.resource.data.text.size() > 0
           && request.resource.data.text.size() <= 2000
           && request.resource.data.createdAt == request.time;
+      }
+
+      // The doctor's medical instructions: written by the backend only, read by the patient.
+      match /instructions/{instructionId} {
+        allow read: if signedIn()
+          && get(conversationPath(cid)).data.patientUid == request.auth.uid;
       }
     }
 

@@ -39,6 +39,10 @@ class ReadingOut(BaseModel):
 ChatEntry = tuple[Literal["doctor", "patient"], str, int]
 
 
+# A medical instruction as the dashboard reads it: [text, at] (at = Unix seconds)
+InstructionEntry = tuple[str, int]
+
+
 class ChatIn(BaseModel):
     text: str = Field(max_length=2000)
 
@@ -49,3 +53,7 @@ class ChatIn(BaseModel):
         if not value:
             raise ValueError("The message is empty")
         return value
+
+
+class InstructionIn(ChatIn):
+    """Same limits as a chat message: 1 to 2000 characters, not blank."""

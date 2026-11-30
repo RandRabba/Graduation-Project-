@@ -25,6 +25,10 @@ directly, under the Firestore rules, and polls every 5 seconds while the chat is
 Without a linked doctor the chat says to link first. The chat is still behind the demo "Unlock chat" button
 (`DemoEntitlementRepository`: nothing is really paid; it asks again each time the app starts).
 
+**Profile > Care team > Doctor's instructions** lists the medical instructions the doctor wrote on the dashboard,
+newest first (`lib/firestore_instructions.dart`). The app only reads them; pull down to refresh. It is not behind
+the demo "Unlock chat" button.
+
 After updating, **deploy the new rules**: `firebase deploy --only firestore` in the `firebase` folder.
 
 ## Getting Started

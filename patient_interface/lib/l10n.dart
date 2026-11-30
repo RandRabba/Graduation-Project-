@@ -394,6 +394,10 @@ abstract final class L10n {
 
     // doctor chat
     'chat_doctor': 'Chat with your doctor',
+    'instructions_title': 'Doctor’s instructions',
+    'instructions_empty': 'No instructions yet',
+    'instructions_empty_body':
+        'Medical instructions from your doctor appear here.',
     'chat_paid_title': 'Doctor chat is a paid feature',
     'chat_paid_body':
         'Unlock private messaging with {name}, your clinic’s doctor. Only you and the doctor can read it.',
@@ -968,6 +972,9 @@ abstract final class L10n {
         'الإشعارات متوقفة لتطبيق $kAppName. حُفظ التذكير لكنه لن يرن حتى تسمح بها من الإعدادات.',
 
     'chat_doctor': 'تحدّث مع طبيبك',
+    'instructions_title': 'تعليمات الطبيب',
+    'instructions_empty': 'لا توجد تعليمات بعد',
+    'instructions_empty_body': 'ستظهر هنا التعليمات الطبية من طبيبك.',
     'chat_paid_title': 'محادثة الطبيب ميزة مدفوعة',
     'chat_paid_body':
         'افتح المراسلة الخاصة مع {name}، طبيب العيادة. لا يقرأها إلا أنت والطبيب.',
