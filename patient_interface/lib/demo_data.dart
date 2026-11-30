@@ -4,6 +4,7 @@
 library;
 
 import 'common.dart';
+import 'doses.dart';
 import 'models.dart';
 import 'repositories.dart';
 
@@ -17,6 +18,7 @@ Repositories demoRepositories() {
     doctorChat: DemoDoctorChatRepository(entitlements),
     instructions: DemoDoctorInstructionRepository(),
     prescriptions: DemoPrescriptionRepository(),
+    doses: DemoDoseRepository(),
     entitlements: entitlements,
   );
 }
@@ -448,6 +450,22 @@ class DemoDoctorInstructionRepository implements DoctorInstructionRepository {
         at: now.subtract(const Duration(days: 3)),
       ),
     ];
+  }
+}
+
+/// Doses marked as taken, kept in memory only (they are gone when the app closes).
+class DemoDoseRepository implements DoseRepository {
+  final _taken = <String>{};
+
+  @override
+  Future<Set<String>> takenOn(DateTime day) async => {
+    for (final key in _taken)
+      if (key.contains('_${doseDayText(day)}_')) key,
+  };
+
+  @override
+  Future<void> setTaken(DoseSlot slot, bool taken) async {
+    taken ? _taken.add(slot.key) : _taken.remove(slot.key);
   }
 }
 

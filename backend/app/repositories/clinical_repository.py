@@ -34,6 +34,13 @@ class ClinicalRepository:
         )
         return [{"id": s.id, **(s.to_dict() or {})} for s in reversed(list(query.stream()))]
 
+    def prescriptions(self, doctor_uid: str, patient_uid: str) -> list[dict[str, Any]]:
+        """Every prescription version this doctor sent for the patient (see ``sync_prescriptions``)."""
+        collection = (
+            self._db.collection("conversations").document(conversation_id(doctor_uid, patient_uid)).collection("prescriptions")
+        )
+        return [s.to_dict() or {} for s in collection.stream()]
+
     def add_consultation(self, doctor_uid: str, patient_uid: str, record: dict[str, Any]) -> dict[str, Any]:
         """Store a consultation and return it as stored (with its new ``id``)."""
         ref = self._consultations(doctor_uid, patient_uid).document()

@@ -39,6 +39,16 @@ class ReadingOut(BaseModel):
 ChatEntry = tuple[Literal["doctor", "patient"], str, int]
 
 
+class DoseOut(BaseModel):
+    """One scheduled dose, as ``GET /patients/{id}/doses`` answers (doctor_dashboard/js/data/http.js)."""
+
+    rx: str  # the prescription line
+    ver: str  # the prescription version the dose belongs to
+    at: int  # Unix seconds: when the dose was due
+    slot: str  # before_breakfast, with_breakfast, with_lunch, with_dinner, bedtime; or the "HH:MM" time
+    taken: bool
+
+
 # A medical instruction as the dashboard reads it: [text, at] (at = Unix seconds)
 InstructionEntry = tuple[str, int]
 

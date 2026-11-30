@@ -11,6 +11,23 @@ users/{uid}.role == "doctor"                 ->   require_doctor
 doctors/{doctorUid}/patients/{patientUid}    ->   only the doctor's own patients (app/access)
 ```
 
+## Doses and adherence
+
+A prescription says "08:00 and 19:00 every day", so the backend works out the schedule itself
+(`app/services/dose_service.py`): every time of every prescription version, from the consultation that started it
+until the next version of the same medicine, its end day or the stop. The Patient App only records what the patient
+did: **My medications > Today's doses** marks a dose as taken in `patients/{uid}/doses` (one document per dose,
+named `{versionId}_{day}_{time}`). `GET /patients/{id}/doses` puts the two together for the dashboard's adherence.
+
+- A dose later today is not listed yet. One the patient has not marked counts as **missed** only 3 hours after its
+  time, so 08:05 is not a missed dose. A medicine "as needed" has no schedule; a weekly one is due on the weekday it
+  started.
+- Times are read in `CLINIC_TIMEZONE` (default `Asia/Hebron`, set it in `.env` for another clinic). The log says the
+  day and the clock time of the dose, not an absolute moment, so a patient whose phone is in another time zone still
+  matches. On Windows the zone names need the `tzdata` package (in `requirements.txt`, so run
+  `pip install -r requirements.txt` after updating); without it UTC is used and a warning is logged.
+- A dose whose patient has no prescriptions yet is `[]`, like before.
+
 ## Run
 
 ```
@@ -31,7 +48,8 @@ It needs the service-account key at `backend/secrets/firebase-service-account.js
 | `GET /doctor` | `{id, name, email}` |
 | `GET /patients` | `{"1": {name, age, sex, reportedType, linkedAt}, "2": ...}` keyed by the patient's number |
 | `GET /patients/{id}/readings?limit=500&since=<unix s>` | `[{id, v, at, src: cgm\|manual, type: FBS\|RBS\|PPBS}]`, newest first |
-| `GET /patients/{id}/{meals,doses,requests}` and `GET /reminders` | `[]` for now: not stored anywhere yet, but the dashboard asks for them on load |
+| `GET /patients/{id}/{meals,requests}` and `GET /reminders` | `[]` for now: not stored anywhere yet, but the dashboard asks for them on load |
+| `GET /patients/{id}/doses?days=30` | `[{rx, ver, at, slot, taken}, ...]` oldest first: the doses that were due in the last `days` days (1 to 90) and whether the patient marked each as taken (see Doses and adherence) |
 | `GET /patients/{id}/chat?limit=200` | `[["doctor"\|"patient", text, at], ...]` oldest first: the conversation with this patient (see Chat) |
 | `POST /patients/{id}/chat` body `{text}` | `201 ["doctor", text, at]`: the doctor writes to the patient (1 to 2000 characters) |
 | `GET /patients/{id}/consultations?limit=500` | `[{id, at, kind, mode, ...}, ...]` oldest first: this doctor's consultations with the patient, as the dashboard saved them (see Consultations and prescriptions) |

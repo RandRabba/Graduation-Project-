@@ -29,6 +29,11 @@ class Settings(BaseSettings):
     # value (CORS_ORIGIN_REGEX=) and list the real addresses in CORS_ORIGINS.
     CORS_ORIGIN_REGEX: str = r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$"
 
+    # The time zone the doctor's dose times are read in ("08:00" is 08:00 there). A prescription says "08:00",
+    # not an absolute time, so the schedule of doses is worked out in the clinic's own zone. On Windows the zone
+    # names need the `tzdata` package (in requirements.txt); without it UTC is used and a warning is logged.
+    CLINIC_TIMEZONE: str = "Asia/Hebron"
+
     # Only used by scripts/get_token.py to sign in with email + password.
     # It is the "apiKey" of the web app in patient_interface/lib/firebase_options.dart.
     # It identifies the Firebase project and is not a secret, but keep it in .env.

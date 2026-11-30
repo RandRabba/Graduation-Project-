@@ -120,6 +120,12 @@ class DoctorRepository:
 
     # ---- patient data ---------------------------------------------------
 
+    def dose_logs(self, patient_uid: str, *, since_day: str) -> list[dict[str, Any]]:
+        """The doses the patient marked as taken, from the day ``since_day`` ("YYYY-MM-DD") on."""
+        query = self._db.collection("patients").document(patient_uid).collection("doses")
+        query = query.where(filter=FieldFilter("day", ">=", since_day))
+        return [_with_id(s) for s in query.stream()]
+
     def readings(
         self, patient_uid: str, *, limit: int, since: datetime | None = None
     ) -> list[dict[str, Any]]:

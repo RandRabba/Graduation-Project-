@@ -107,6 +107,15 @@ abstract class PrescriptionRepository {
   Future<List<Prescription>> list();
 }
 
+/// The doses the patient marked as taken. The doctor's dashboard counts them for the adherence.
+abstract class DoseRepository {
+  /// The [DoseSlot.key] of every dose marked as taken on [day].
+  Future<Set<String>> takenOn(DateTime day);
+
+  /// Marks [slot] as taken, or as not taken (when it was marked by mistake).
+  Future<void> setTaken(DoseSlot slot, bool taken);
+}
+
 /// Every repository the screens use, handed down the widget tree.
 class Repositories {
   const Repositories({
@@ -116,6 +125,7 @@ class Repositories {
     required this.doctorChat,
     required this.instructions,
     required this.prescriptions,
+    required this.doses,
     required this.entitlements,
   });
 
@@ -125,6 +135,7 @@ class Repositories {
   final DoctorChatRepository doctorChat;
   final DoctorInstructionRepository instructions;
   final PrescriptionRepository prescriptions;
+  final DoseRepository doses;
   final EntitlementRepository entitlements;
 }
 

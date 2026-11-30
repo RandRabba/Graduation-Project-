@@ -327,6 +327,28 @@ class Prescription {
       status == 'active' && !isCurrent(today) ? 'completed' : status;
 }
 
+/// One dose the patient should take on one day: a time of a prescription version.
+class DoseSlot {
+  const DoseSlot({
+    required this.versionId,
+    required this.drug,
+    required this.dose,
+    required this.unit,
+    required this.day,
+    required this.time,
+  });
+
+  final String versionId, drug, unit;
+  final double dose;
+
+  /// The day as "YYYY-MM-DD" and the dose time as "HH:MM".
+  final String day, time;
+
+  /// Names the dose in the log: the id of its document in Firestore. One document per dose, so marking it twice is
+  /// one record. The backend matches the prescription version, the day and the time (not this text).
+  String get key => '${versionId}_${day}_$time';
+}
+
 /// The patient's caregiver invitation or active link.
 class CaregiverLink {
   const CaregiverLink({

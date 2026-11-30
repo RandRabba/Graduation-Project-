@@ -147,6 +147,27 @@ service cloud.firestore {
       allow create, update, delete: if isOwner(pid);
     }
 
+    // The doses the patient marked as taken: one document per dose, named
+    // {versionId}_{day}_{time} (so a dose is one record) and written only by the patient.
+    // The backend reads them (they are not shared with caregivers) to tell the doctor which
+    // scheduled doses were taken.
+    match /patients/{pid}/doses/{id} {
+      allow read: if isOwner(pid);
+      allow create, update: if isOwner(pid)
+        && request.resource.data.keys().hasOnly(['versionId', 'day', 'time', 'taken', 'at'])
+        && request.resource.data.keys().hasAll(['versionId', 'day', 'time', 'taken', 'at'])
+        && request.resource.data.versionId is string
+        && request.resource.data.versionId.size() > 0
+        && request.resource.data.versionId.size() <= 150
+        && request.resource.data.day is string
+        && request.resource.data.day.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.time is string
+        && request.resource.data.time.matches('([01][0-9]|2[0-3]):[0-5][0-9]')
+        && request.resource.data.taken is bool
+        && request.resource.data.at == request.time
+        && id == request.resource.data.versionId + '_' + request.resource.data.day + '_' + request.resource.data.time;
+    }
+
     // The patient's own notification history. Caregivers never read it:
     // they get their own copies in /caregiverNotifications.
     match /patients/{pid}/alerts/{id} {
