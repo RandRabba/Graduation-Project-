@@ -7,6 +7,7 @@ Consultations are the doctor's private record (``doctors/.../consultations``): t
 (otherwise 404).
 """
 
+from datetime import datetime, timezone
 from typing import Any
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
@@ -68,5 +69,13 @@ def sync_prescriptions(
     if len(items) > MAX_PRESCRIPTIONS:
         raise HTTPException(422, f"at most {MAX_PRESCRIPTIONS} prescriptions at once")
     chat.ensure_conversation(doctor.uid, patient_uid, doctor.name or doctor.email)
-    synced = clinical.sync_prescriptions(doctor.uid, patient_uid, [doctor_service.prescription_doc(i) for i in items])
+    taken_at = {c["id"]: c.get("at") for c in clinical.consultations(doctor.uid, patient_uid, limit=1000)}
+
+    def started_at(item: PrescriptionIn) -> datetime | None:
+        at = taken_at.get(item.consultation_id)
+        return datetime.fromtimestamp(at, timezone.utc) if isinstance(at, int) and not isinstance(at, bool) else None
+
+    synced = clinical.sync_prescriptions(
+        doctor.uid, patient_uid, [doctor_service.prescription_doc(i, started_at(i)) for i in items]
+    )
     return {"synced": synced}

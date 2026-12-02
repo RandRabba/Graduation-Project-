@@ -301,6 +301,7 @@ class Prescription {
     required this.start,
     required this.end,
     required this.status,
+    this.startAt,
   });
 
   final String id, drug, unit, route, frequency;
@@ -315,6 +316,10 @@ class Prescription {
   /// The first day, and the day the course ends (not taken on it); null when it has no end.
   final DateTime start;
   final DateTime? end;
+
+  /// The moment of the consultation that started it, when the doctor's dashboard sent it. The doses of the first
+  /// day that were due before it are not taken yet (the treatment did not exist then).
+  final DateTime? startAt;
 
   /// Taken now: active, and its course (if it has one) not over on [today].
   bool isCurrent(DateTime today) =>

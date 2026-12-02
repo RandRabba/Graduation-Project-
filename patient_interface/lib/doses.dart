@@ -16,7 +16,8 @@ String doseDayText(DateTime day) =>
 /// The doses to take on [day], by time (then drug name).
 ///
 /// Only the medications taken that day count: active, started, and the course not over. A medicine "as needed" has
-/// no schedule, and a weekly one is due on the weekday it started.
+/// no schedule, and a weekly one is due on the weekday it started. A dose due before the consultation that started
+/// the medication (the same day, earlier) is not listed, when the dashboard sent that moment.
 List<DoseSlot> dosesDueOn(Iterable<Prescription> prescriptions, DateTime day) {
   final date = DateTime(day.year, day.month, day.day);
   final slots = <DoseSlot>[];
@@ -34,6 +35,17 @@ List<DoseSlot> dosesDueOn(Iterable<Prescription> prescriptions, DateTime day) {
       if (days % 7 != 0) continue;
     }
     for (final time in p.times) {
+      final startAt = p.startAt;
+      if (startAt != null &&
+          DateTime(
+            date.year,
+            date.month,
+            date.day,
+            int.parse(time.substring(0, 2)),
+            int.parse(time.substring(3, 5)),
+          ).isBefore(startAt)) {
+        continue; // due before the consultation that started this medication
+      }
       slots.add(
         DoseSlot(
           versionId: p.id,

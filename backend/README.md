@@ -27,6 +27,9 @@ named `{versionId}_{day}_{time}`). `GET /patients/{id}/doses` puts the two toget
   matches. On Windows the zone names need the `tzdata` package (in `requirements.txt`, so run
   `pip install -r requirements.txt` after updating); without it UTC is used and a warning is logged.
 - A dose whose patient has no prescriptions yet is `[]`, like before.
+- Each prescription version stores `startAt`, the moment of the consultation that started it (set when the dashboard
+  sends it). The Patient App uses it to hide the doses of the first day that were due before the consultation.
+  Versions sent before this existed get it when the doctor presses **Send again** on the Medications tab.
 
 ## Run
 

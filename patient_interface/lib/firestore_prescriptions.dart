@@ -42,7 +42,7 @@ Prescription? prescriptionFromData(String id, Map<String, dynamic> d) {
       start == null) {
     return null;
   }
-  final times = d['times'];
+  final times = d['times'], startAt = d['startAt'];
   return Prescription(
     id: id,
     drug: drug.trim(),
@@ -58,6 +58,7 @@ Prescription? prescriptionFromData(String id, Map<String, dynamic> d) {
     start: start,
     end: parseDay(d['endDate']),
     status: status,
+    startAt: startAt is Timestamp ? startAt.toDate() : null,
   );
 }
 

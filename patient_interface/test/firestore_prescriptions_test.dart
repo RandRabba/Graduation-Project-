@@ -69,6 +69,13 @@ void main() {
       expect(p.status, 'active');
     });
 
+    test('reads the moment of the consultation that started it, when it was sent', () {
+      final at = DateTime(2026, 11, 30, 12, 20);
+      expect(prescriptionFromData('a', stored({'startAt': Timestamp.fromDate(at)}))!.startAt, at);
+      expect(prescriptionFromData('a', stored())!.startAt, isNull);
+      expect(prescriptionFromData('a', stored({'startAt': 'noon'}))!.startAt, isNull);
+    });
+
     test('a whole number stored as an int is still a dose', () {
       expect(prescriptionFromData('a', stored({'dose': 14}))!.dose, 14.0);
       expect(prescriptionFromData('a', stored({'dose': 0.5}))!.dose, 0.5);

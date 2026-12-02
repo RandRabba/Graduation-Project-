@@ -116,9 +116,13 @@ def consultation_out(doc: dict[str, Any]) -> dict[str, Any] | None:
     return {k: v for k, v in doc.items() if k not in ("createdAt", "doctorUid")}
 
 
-def prescription_doc(item: PrescriptionIn) -> dict[str, Any]:
-    """A prescription version as stored for the Patient App (dates as ``YYYY-MM-DD`` texts)."""
-    return {
+def prescription_doc(item: PrescriptionIn, started_at: datetime | None = None) -> dict[str, Any]:
+    """A prescription version as stored for the Patient App (dates as ``YYYY-MM-DD`` texts).
+
+    ``started_at`` is the moment of the consultation that started this version, when it is known: the day of a
+    version is not enough to tell that the 07:30 dose of the day of the consultation was before it.
+    """
+    doc = {
         "prescriptionId": item.prescription_id,
         "versionId": item.version_id,
         "consultationId": item.consultation_id,
@@ -132,3 +136,6 @@ def prescription_doc(item: PrescriptionIn) -> dict[str, Any]:
         "endDate": item.end_date.isoformat() if item.end_date else None,
         "status": item.status,
     }
+    if started_at is not None:
+        doc["startAt"] = started_at
+    return doc

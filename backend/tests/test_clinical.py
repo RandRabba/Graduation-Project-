@@ -162,6 +162,19 @@ def test_syncing_stores_every_version_where_the_patient_can_read_it(client, db):
     assert rows["rx-b-0@c0"]["endDate"] == "2026-11-20" and rows["rx-b-0@c0"]["status"] == "stopped"
 
 
+def test_a_version_remembers_the_moment_of_the_consultation_that_started_it(client, db):
+    cid = client.post("/api/v1/patients/1/consultations", json=consultation(), headers=DOC).json()["id"]
+    r = client.post(
+        "/api/v1/patients/1/prescriptions/sync",
+        json=[prescription(version_id=f"rx-a-0@{cid}", consultation_id=cid), prescription(version_id="rx-x@gone", consultation_id="gone")],
+        headers=DOC,
+    )
+    assert r.json() == {"synced": 2}
+    rows = stored(db, PRESCRIPTIONS)
+    assert rows[f"rx-a-0@{cid}"]["startAt"].timestamp() == AT
+    assert "startAt" not in rows["rx-x@gone"]  # its consultation is not known: only the day is
+
+
 def test_one_version_alone_is_accepted_too(client, db):
     assert client.post("/api/v1/patients/1/prescriptions/sync", json=prescription(), headers=DOC).json() == {"synced": 1}
     assert list(stored(db, PRESCRIPTIONS)) == ["rx-a-0@c1"]

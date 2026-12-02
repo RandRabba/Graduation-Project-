@@ -11,6 +11,7 @@ Prescription rx({
   String status = 'active',
   DateTime? start,
   DateTime? end,
+  DateTime? startAt,
 }) => Prescription(
   id: id,
   drug: drug,
@@ -22,6 +23,7 @@ Prescription rx({
   start: start ?? DateTime(2026, 11, 1),
   end: end,
   status: status,
+  startAt: startAt,
 );
 
 final day = DateTime(2026, 11, 28, 15, 30); // a Saturday; the time of day does not matter
@@ -69,6 +71,23 @@ void main() {
         rx(id: 'new', start: DateTime(2026, 11, 28), times: const ['09:00']),
       ], day);
       expect(slots.map((s) => s.versionId), ['short', 'new']);
+    });
+
+    test('skips the doses of the first day that were due before the consultation', () {
+      final started = rx(
+        times: const ['07:30', '12:20', '19:00'],
+        start: DateTime(2026, 11, 28),
+        startAt: DateTime(2026, 11, 28, 12, 20),
+      );
+      expect(dosesDueOn([started], day).map((s) => s.time), ['12:20', '19:00']);
+      // the next day it is due from the morning again
+      expect(
+        dosesDueOn([started], DateTime(2026, 11, 29)).map((s) => s.time),
+        ['07:30', '12:20', '19:00'],
+      );
+      // without that moment (an older prescription) only the day is known
+      final older = rx(times: const ['07:30'], start: DateTime(2026, 11, 28));
+      expect(dosesDueOn([older], day), hasLength(1));
     });
 
     test('a weekly medicine is due on the weekday it started', () {
