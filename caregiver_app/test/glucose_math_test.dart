@@ -205,5 +205,69 @@ void main() {
       expect(alertFromNotification(id: 'n', kind: 'low', time: now), isNull);
       expect(alertFromNotification(id: 'n', kind: '', time: now), isNull);
     });
+
+    test('an SOS keeps the note the patient wrote, trimmed', () {
+      final CaregiverAlert a = alertFromNotification(
+        id: 'n',
+        kind: 'sos',
+        time: now,
+        note: '  I feel dizzy  ',
+      )!;
+      expect(a.note, 'I feel dizzy');
+      expect(a.hasNote, isTrue);
+    });
+
+    test('an SOS without a note has none', () {
+      final CaregiverAlert none = alertFromNotification(id: 'n', kind: 'sos', time: now)!;
+      expect(none.note, '');
+      expect(none.hasNote, isFalse);
+
+      final CaregiverAlert blank = alertFromNotification(
+        id: 'n',
+        kind: 'sos',
+        time: now,
+        note: '   ',
+      )!;
+      expect(blank.hasNote, isFalse);
+    });
+
+    test('the message of a glucose alert is not shown as a note', () {
+      final CaregiverAlert a = alertFromNotification(
+        id: 'n',
+        kind: 'critical_low',
+        time: now,
+        glucose: 45,
+        note: 'Very low glucose',
+      )!;
+      expect(a.hasNote, isFalse);
+    });
+  });
+
+  group('contactForPatient', () {
+    const LocalizedText name = LocalizedText('Sara Omar', 'سارة عمر');
+    const LocalizedText initials = LocalizedText('SO', 'سع');
+
+    test('is the patient, with the number they saved', () {
+      final EmergencyContact c = contactForPatient(
+        name: name,
+        initials: initials,
+        phone: ' +970 59 111 2222 ',
+      );
+      expect(c.hasPhone, isTrue);
+      expect(c.phone, '+970 59 111 2222');
+      expect(c.name.en, 'Sara Omar');
+      expect(c.relation.en, 'Patient');
+      expect(c.relation.ar, 'المريض');
+      expect(c.initials.en, 'SO');
+    });
+
+    test('is empty when the patient has no number', () {
+      for (final String phone in <String>['', '   ']) {
+        final EmergencyContact c = contactForPatient(name: name, initials: initials, phone: phone);
+        expect(c.hasPhone, isFalse);
+        expect(c.phone, '');
+        expect(c.name.en, '');
+      }
+    });
   });
 }

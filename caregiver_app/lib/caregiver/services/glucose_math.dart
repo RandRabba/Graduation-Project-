@@ -36,13 +36,16 @@ PatientStatus statusFromLatest(GlucoseReading? latest) {
 
 /// A notification the patient app wrote for the caregiver as an alert, or null
 /// for a kind this app does not show. [glucose] is missing when the patient
-/// does not share glucose.
+/// does not share glucose. [note] is what the patient typed with an SOS; it is
+/// kept for an SOS only (the message of a glucose alert is the patient app's
+/// own generic text, not something the patient wrote).
 CaregiverAlert? alertFromNotification({
   required String id,
   required String kind,
   required DateTime time,
   num? glucose,
   String readingId = '',
+  String note = '',
 }) {
   final AlertKind k;
   switch (kind) {
@@ -62,6 +65,34 @@ CaregiverAlert? alertFromNotification({
     time: time,
     relatedReadingId: readingId,
     value: glucose?.round(),
+    note: k == AlertKind.sos ? note.trim() : '',
+  );
+}
+
+/// Who the caregiver calls from "Emergency contact". The patient app has no
+/// separate emergency contact yet, so this is the patient: their own phone
+/// number. Without a number the contact is empty ([EmergencyContact.hasPhone]
+/// is false) and the screens say so instead of showing a button that dials
+/// nothing.
+EmergencyContact contactForPatient({
+  required LocalizedText name,
+  required LocalizedText initials,
+  required String phone,
+}) {
+  final String number = phone.trim();
+  if (number.isEmpty) {
+    return const EmergencyContact(
+      name: LocalizedText('', ''),
+      relation: LocalizedText('', ''),
+      phone: '',
+      initials: LocalizedText('', ''),
+    );
+  }
+  return EmergencyContact(
+    name: name,
+    relation: const LocalizedText('Patient', 'المريض'),
+    phone: number,
+    initials: initials,
   );
 }
 

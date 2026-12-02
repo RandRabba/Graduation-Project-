@@ -82,8 +82,10 @@ true and builds the latest reading, the history, the chart and the summary
 from them. A reading out of range also writes an alert for the patient. A
 critical one (below 54 or above 250 mg/dL, taken in the last 3 hours) also
 writes a notification for the caregiver who has registered, and the caregiver
-app shows it as an alert; an SOS is shown the same way. Reminders and reports
-are not connected yet.
+app shows it as an alert; an SOS is shown the same way, with the note the
+patient typed (`message`). The caregiver's "Emergency contact" is the patient's
+`phone` from `users/{patientUid}`, which a linked caregiver may read. Reminders
+and reports are not connected yet.
 
 A caregiver email and a patient email must be different accounts: one email is
 one Firebase account.

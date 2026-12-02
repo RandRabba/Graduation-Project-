@@ -157,7 +157,16 @@ class AlertCard extends StatelessWidget {
                       const SizedBox(height: 10),
                       Text(s.t(alert.titleKey), style: context.hStyle(15)),
                       const SizedBox(height: 2),
-                      Text(alertValueText(alert, s), style: context.hStyle(22, FontWeight.w800)),
+                      // An SOS shows what the patient wrote instead of the word "SOS".
+                      if (alert.hasNote)
+                        Text(
+                          alert.note,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.hStyle(18, FontWeight.w700),
+                        )
+                      else
+                        Text(alertValueText(alert, s), style: context.hStyle(22, FontWeight.w800)),
                       const SizedBox(height: 4),
                       Text(s.t(alert.explKey), style: context.subStyle()),
                     ],

@@ -67,8 +67,9 @@ flutter run -d chrome --dart-define=BACKEND=firebase
 What works in this mode: registration (only for an email a patient added, checked by the
 Firestore rules), sign in, sign out, password change and reset by email, the linked patient's
 name and diabetes type, "Disconnect", and the loading / error / "no linked patient" states.
-Readings, notifications, reminders and reports are **not connected yet**: they show their empty
-states, not invented numbers. To try it before the patient app writes links, see "Try the
+The patient's readings (when they share glucose), the critical notifications (critical glucose
+and SOS, live) and the patient's phone for "Emergency contact" are connected too. Reminders and
+reports are **not connected yet**: they show their empty states, not invented numbers. To try it before the patient app writes links, see "Try the
 caregiver app before the patient app is connected" in `../firebase/README.md`.
 
 ## Theme
@@ -286,11 +287,13 @@ Navigator.of(context).push(MaterialPageRoute<void>(
 - In the default demo mode authentication is a mock: any non-empty email/password signs in; no
   tokens or persistence. The registration email check is against a single mock invited address.
   Real sign in is `--dart-define=BACKEND=firebase` (see "With Firebase").
-- In Firebase mode the emergency contact is empty (it is being removed, see the open design
-  decisions) and the patient's status is hidden until the readings are connected.
-- No SOS notification kind yet (the Patient app has an SOS action), no push notifications (the app has no
-  FCM), and the data models are not yet aligned with the backend (the Patient app's
-  `CaregiverLink`, alert `caregiver_notified`, ...).
+- In Firebase mode the emergency contact is the patient's own phone number (Profile in the
+  Patient app). The Patient app has no separate emergency contact yet. Without a number the
+  screens say so instead of showing a call button. The number is read when the caregiver signs
+  in, so a number added later shows after the next sign in or reload.
+- An SOS shows the note the patient typed (on the card and in the alert details). There are no
+  push notifications (the app has no FCM), and the data models are not yet aligned with the
+  backend (the Patient app's `CaregiverLink`, alert `caregiver_notified`, ...).
 - "Stale reading" is only a demo state; real staleness (reading older than a threshold) must be
   computed from the reading time.
 - Meals are not shown: the Patient app keeps meals in memory with no caregiver-facing model yet.

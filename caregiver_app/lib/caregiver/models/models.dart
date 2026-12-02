@@ -126,6 +126,7 @@ class CaregiverAlert {
     required this.time,
     required this.relatedReadingId,
     this.value,
+    this.note = '',
   });
 
   final String id;
@@ -136,6 +137,12 @@ class CaregiverAlert {
 
   /// Null for "repeated abnormal readings", which spans several readings.
   final int? value;
+
+  /// What the patient typed when they sent an SOS. Empty for every other kind
+  /// and when the patient wrote nothing.
+  final String note;
+
+  bool get hasNote => note.isNotEmpty;
 
   bool get isCritical => severity == AlertSeverity.critical;
 
@@ -285,6 +292,9 @@ class EmergencyContact {
   final LocalizedText relation;
   final String phone;
   final LocalizedText initials;
+
+  /// False when there is nobody to call: a live backend may not have a number.
+  bool get hasPhone => phone.trim().isNotEmpty;
 }
 
 class Patient {

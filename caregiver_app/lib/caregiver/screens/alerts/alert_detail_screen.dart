@@ -109,6 +109,19 @@ class AlertDetailScreen extends StatelessWidget {
             ),
           ),
         ),
+        if (a.hasNote) ...<Widget>[
+          const SizedBox(height: 14),
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Text(s.t('sosNote'), style: context.subStyle(12.5, FontWeight.w700)),
+                const SizedBox(height: 6),
+                Text(a.note, style: context.bodyStyle(15)),
+              ],
+            ),
+          ),
+        ],
         if (reading != null) ...<Widget>[
           const SizedBox(height: 14),
           AppCard(

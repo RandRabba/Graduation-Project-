@@ -74,35 +74,39 @@ class PatientInfoScreen extends StatelessWidget {
             children: <Widget>[
               Text(s.t('ecL'), style: t.labelMedium!.copyWith(color: pal.sub)),
               const SizedBox(height: CgGap.md),
-              Row(
-                children: <Widget>[
-                  Avatar(ec.initials.of(ar), size: 44, fontSize: 14),
-                  const SizedBox(width: CgGap.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(ec.name.of(ar), style: t.bodyLarge!.copyWith(fontWeight: FontWeight.w600)),
-                        Text.rich(
-                          TextSpan(
-                            children: <InlineSpan>[
-                              TextSpan(text: '${ec.relation.of(ar)} · '),
-                              TextSpan(text: '\u2066${ec.phone}\u2069'),
-                            ],
+              if (!ec.hasPhone)
+                Text(s.t('ecNone'), style: t.bodyMedium)
+              else ...<Widget>[
+                Row(
+                  children: <Widget>[
+                    Avatar(ec.initials.of(ar), size: 44, fontSize: 14),
+                    const SizedBox(width: CgGap.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(ec.name.of(ar), style: t.bodyLarge!.copyWith(fontWeight: FontWeight.w600)),
+                          Text.rich(
+                            TextSpan(
+                              children: <InlineSpan>[
+                                TextSpan(text: '${ec.relation.of(ar)} · '),
+                                TextSpan(text: '\u2066${ec.phone}\u2069'),
+                              ],
+                            ),
+                            style: t.bodyMedium,
                           ),
-                          style: t.bodyMedium,
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: CgGap.md),
-              EmergencyButton(
-                label: s.t('emerg'),
-                compact: true,
-                onPressed: () => showEmergencySheet(context),
-              ),
+                  ],
+                ),
+                const SizedBox(height: CgGap.md),
+                EmergencyButton(
+                  label: s.t('emerg'),
+                  compact: true,
+                  onPressed: () => showEmergencySheet(context),
+                ),
+              ],
             ],
           ),
         ),

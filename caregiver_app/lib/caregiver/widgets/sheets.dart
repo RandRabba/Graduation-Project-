@@ -105,52 +105,57 @@ class _EmergencySheet extends StatelessWidget {
         children: <Widget>[
           Text(s.t('emerg'), style: context.hStyle(18)),
           const SizedBox(height: 16),
-          Row(
-            children: <Widget>[
-              Avatar(ec.initials.of(ar), size: 48),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(ec.name.of(ar), style: context.hStyle(14)),
-                    Text(ec.relation.of(ar), style: context.subStyle(12.5)),
-                  ],
+          if (!ec.hasPhone)
+            // A live patient who has not saved a phone number: nothing to dial.
+            Text(s.t('ecNone'), style: context.bodyStyle())
+          else ...<Widget>[
+            Row(
+              children: <Widget>[
+                Avatar(ec.initials.of(ar), size: 48),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(ec.name.of(ar), style: context.hStyle(14)),
+                      Text(ec.relation.of(ar), style: context.subStyle(12.5)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(color: pal.bg, borderRadius: BorderRadius.circular(14)),
+              child: Text(
+                ec.phone,
+                textDirection: TextDirection.ltr,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.4,
+                  color: pal.text,
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(color: pal.bg, borderRadius: BorderRadius.circular(14)),
-            child: Text(
-              ec.phone,
-              textDirection: TextDirection.ltr,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.4,
-                color: pal.text,
-              ),
             ),
-          ),
-          const SizedBox(height: 14),
-          PrimaryButton(
-            label: s.t('call'),
-            icon: AppIcons.phone,
-            onPressed: () async {
-              final controller = context.cgRead;
-              final String failed = controller.strings.t('callFail');
-              Navigator.of(context).pop();
-              final bool ok = await controller.callPhone(ec.phone);
-              if (!ok && outerContext.mounted) {
-                showToast(outerContext, '$failed ${ec.phone}', aboveNav: true);
-              }
-            },
-          ),
+            const SizedBox(height: 14),
+            PrimaryButton(
+              label: s.t('call'),
+              icon: AppIcons.phone,
+              onPressed: () async {
+                final controller = context.cgRead;
+                final String failed = controller.strings.t('callFail');
+                Navigator.of(context).pop();
+                final bool ok = await controller.callPhone(ec.phone);
+                if (!ok && outerContext.mounted) {
+                  showToast(outerContext, '$failed ${ec.phone}', aboveNav: true);
+                }
+              },
+            ),
+          ],
           const SizedBox(height: 6),
           _SheetTextButton(label: s.t('close'), onTap: () => Navigator.of(context).pop()),
         ],

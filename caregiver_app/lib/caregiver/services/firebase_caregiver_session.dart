@@ -385,12 +385,14 @@ class FirebaseCaregiverSession extends ChangeNotifier implements CaregiverAuth {
     final Object? when = d['readingAt'] ?? d['createdAt'];
     final Object? glucose = d['glucose'];
     final Object? readingId = d['readingId'];
+    final Object? message = d['message'];
     return alertFromNotification(
       id: id,
       kind: kind is String ? kind : '',
       time: when is Timestamp ? when.toDate() : DateTime.now(),
       glucose: glucose is num ? glucose : null,
       readingId: readingId is String ? readingId : '',
+      note: message is String ? message : '',
     );
   }
 
@@ -444,13 +446,6 @@ class FirebaseCaregiverSession extends ChangeNotifier implements CaregiverAuth {
 
   // ---- Mapping --------------------------------------------------------------------
 
-  static const EmergencyContact _noContact = EmergencyContact(
-    name: LocalizedText('', ''),
-    relation: LocalizedText('', ''),
-    phone: '',
-    initials: LocalizedText('', ''),
-  );
-
   static LocalizedText _t(String v) => LocalizedText(v, v);
 
   static String _str(Object? v) => v is String ? v.trim() : '';
@@ -486,7 +481,13 @@ class FirebaseCaregiverSession extends ChangeNotifier implements CaregiverAuth {
       diabetesType: _diabetes(_str(d['diabetesType'])),
       doctorName: _t(''),
       clinic: _t(''),
-      emergencyContact: _noContact,
+      // The patient's own phone: the caregiver is allowed to read it with the
+      // rest of the patient's profile.
+      emergencyContact: contactForPatient(
+        name: _t(name),
+        initials: _t(_initials(name)),
+        phone: _str(d['phone']),
+      ),
       status: PatientStatus.normal,
     );
   }
