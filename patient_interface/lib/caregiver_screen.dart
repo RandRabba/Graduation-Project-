@@ -6,45 +6,11 @@ import 'theme.dart';
 
 /// Confirms, then sends an SOS notification to the caregiver.
 Future<void> sendEmergency(BuildContext context) async {
-  final p = context.palette;
-  final note = TextEditingController();
-  final ok = await showDialog<bool>(
+  final text = await showDialog<String>(
     context: context,
-    builder: (ctx) => AlertDialog(
-      icon: Icon(Icons.sos_rounded, color: p.critical, size: 36),
-      title: Text(ctx.tr('sos_title')),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(ctx.tr('sos_body'), style: ctx.text.bodyLarge),
-          const SizedBox(height: Gap.md),
-          TextField(
-            controller: note,
-            maxLength: 300,
-            maxLines: 2,
-            decoration: InputDecoration(hintText: ctx.tr('sos_hint')),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(ctx, false),
-          child: Text(ctx.tr('cancel')),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(ctx, true),
-          style: FilledButton.styleFrom(
-            backgroundColor: p.critical,
-            foregroundColor: Colors.white,
-          ),
-          child: Text(ctx.tr('sos_send')),
-        ),
-      ],
-    ),
+    builder: (_) => const _SosDialog(),
   );
-  final text = note.text.trim();
-  note.dispose();
-  if (ok != true || !context.mounted) return;
+  if (text == null || !context.mounted) return;
   try {
     final notified = await AppScope.read<CaregiverAssignment>(context).sendSos(
       patientName: context.auth.user?.fullName ?? '',
@@ -54,6 +20,65 @@ Future<void> sendEmergency(BuildContext context) async {
     showSnack(context, context.tr(notified ? 'sos_sent' : 'sos_no_caregiver'));
   } catch (e) {
     if (context.mounted) showSnack(context, errorText(context, e));
+  }
+}
+
+/// Asks for an optional note. Pops the note (empty when the patient wrote
+/// nothing) to send the SOS, or null to cancel. The text field's controller
+/// belongs to this State, so it is disposed when the dialog has left the
+/// screen and not while the dialog is still fading out (disposing it right
+/// after the dialog closed crashed the app with "TextEditingController was
+/// used after being disposed").
+class _SosDialog extends StatefulWidget {
+  const _SosDialog();
+
+  @override
+  State<_SosDialog> createState() => _SosDialogState();
+}
+
+class _SosDialogState extends State<_SosDialog> {
+  final _note = TextEditingController();
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return AlertDialog(
+      icon: Icon(Icons.sos_rounded, color: p.critical, size: 36),
+      title: Text(context.tr('sos_title')),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(context.tr('sos_body'), style: context.text.bodyLarge),
+          const SizedBox(height: Gap.md),
+          TextField(
+            controller: _note,
+            maxLength: 300,
+            maxLines: 2,
+            decoration: InputDecoration(hintText: context.tr('sos_hint')),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(context.tr('cancel')),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _note.text.trim()),
+          style: FilledButton.styleFrom(
+            backgroundColor: p.critical,
+            foregroundColor: Colors.white,
+          ),
+          child: Text(context.tr('sos_send')),
+        ),
+      ],
+    );
   }
 }
 

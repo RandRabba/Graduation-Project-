@@ -3,6 +3,13 @@
 The DMS Patient App (Flutter). It talks to Firebase directly (sign-in, readings, alerts); see
 `firebase/README.md` at the root of the repository.
 
+## Notifications and SOS
+
+**Summary > Notifications** lists the alerts a reading raised and the SOS you sent. A critical alert
+that reached your caregiver says "Caregiver notified", and "Seen by your caregiver" once they have opened
+it in their app (pull down on the list to refresh). **Emergency SOS** records an alert in your own list
+even when no caregiver was added; it only notifies a caregiver who has been added.
+
 ## Link with your doctor (needs the backend)
 
 **Profile > Link with your doctor** takes the code the doctor made in the dashboard

@@ -39,8 +39,8 @@ Field names are camelCase. Times are Firestore timestamps.
 | `links/{caregiverEmail}` | the patient | `patientUid`, `caregiverEmail`, `status` (`pending` until the caregiver registers, then `active`), `shareGlucose`, `createdAt`, `caregiverUid`, `claimedAt` |
 | `patients/{uid}/readings/{id}` | the patient | `value` (mg/dL), `at` (timestamp of the measurement), `source` (`manual`, `dexcom`, ...), `sensor`, `note`, `timing` (`fasting`, `before_meal`, `after_meal`, `random`), `createdAt`. The id is `<source>-<unix seconds>`, so the same reading cannot be stored twice |
 | `patients/{uid}/reminders/{id}` | the patient | as the patient app's `Reminder` (`assignedBy` marks doctor reminders) |
-| `patients/{uid}/alerts/{id}` | the patient | the patient's own alert history: `type` (`critical_low`, `low`, `high`, `critical_high`), `message`, `at`, `read`, `glucose`, `readingAt`, `caregiverNotified`, `createdAt`. The id is the id of the reading that raised it |
-| `caregiverNotifications/{id}` | the patient app, one per caregiver | `patientUid`, `caregiverEmail`, `kind` (`critical_low`, `critical_high`, `sos`), `readingId`, `readingAt`, `glucose` (only when the patient shares glucose), `message`, `createdAt`, `read` (the caregiver can only change `read`). A glucose notification has the id `<patientUid>_<readingId>` |
+| `patients/{uid}/alerts/{id}` | the patient | the patient's own alert history: `type` (`critical_low`, `low`, `high`, `critical_high`, or `emergency` for an SOS), `message`, `at`, `read`, `glucose`, `readingAt`, `caregiverNotified`, `createdAt`. The id is the id of the reading that raised it, or `sos-<unix ms>` for an SOS |
+| `caregiverNotifications/{id}` | the patient app, one per caregiver | `patientUid`, `caregiverEmail`, `kind` (`critical_low`, `critical_high`, `sos`), `readingId`, `readingAt`, `glucose` (only when the patient shares glucose), `message`, `createdAt`, `read` (the caregiver can only change `read`). The id is `<patientUid>_<id of the patient's alert>`: `<patientUid>_<readingId>` for a glucose notification, `<patientUid>_sos-<unix ms>` for an SOS. That is how the patient app finds the notification to see whether the caregiver has opened it |
 | `doctors/{doctorUid}/patients/{patientUid}` | the backend only (redeeming a link code; `scripts/link_patient`) | `patientUid`, `patientEmail`, `linkedAt`, `seq` (the patient's number for this doctor, the id the dashboard uses). "This doctor follows this patient." `doctors/{doctorUid}.lastSeq` is the last number given out. The rules never match `doctors/...`, so no app can read or write it |
 | `conversations/{doctorUid}_{patientUid}` | the backend (made when the patient is linked); the patient only sets `patientReadAt` | `doctorUid`, `patientUid`, `doctorName` (shown in the Patient App), `createdAt`, `patientReadAt` (when the patient last opened the chat). The Patient App finds its conversation with `where('patientUid', '==', uid)` |
 | `conversations/{id}/instructions/{instructionId}` | the backend only (the doctor's medical instructions) | `doctorUid`, `text` (1 to 2000 characters), `createdAt` (server time). The patient of the conversation can read; nobody writes from an app |
@@ -72,7 +72,10 @@ when `shareGlucose` is true, readings. They get their own notifications from
 The patient app signs up with Firebase Auth and creates `users/{uid}` with
 `role: patient`. "Add caregiver" writes `links/{caregiverEmail}` (status
 `pending`, `shareGlucose` true), and "Remove caregiver" deletes it. The SOS
-button adds a `caregiverNotifications` document (`kind: sos`). Run it with
+button writes, in one batch, an `emergency` alert in the patient's own list and (when a caregiver was
+added) a `caregiverNotifications` document (`kind: sos`). The patient's alert list then shows "Seen by
+your caregiver" once the caregiver has opened the notification (the patient may read their own
+notifications; it refreshes when the list is reopened or pulled down). Run it with
 the same Firebase project: copy `lib/firebase_options.dart` from the caregiver
 app, or run `flutterfire configure` in the patient app.
 

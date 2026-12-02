@@ -109,6 +109,57 @@ AlertItem alertFromData(String id, Map<String, dynamic> d) {
   );
 }
 
+/// Id of the caregiver's notification for the alert [alertId]. A glucose alert
+/// and an SOS are both stored under the id of what raised them, so the patient
+/// can look the notification up to see whether the caregiver has opened it.
+String notificationIdFor(String uid, String alertId) => '${uid}_$alertId';
+
+/// Id of the alert (and, through [notificationIdFor], of the notification) of
+/// an SOS sent at [at].
+String sosAlertId(DateTime at) => 'sos-${at.toUtc().millisecondsSinceEpoch}';
+
+/// The SOS as it appears in the patient's own alert list. It is already read:
+/// the patient has just sent it.
+AlertItem sosAlert({
+  required DateTime at,
+  required String message,
+  required bool notified,
+}) => AlertItem(
+  id: sosAlertId(at),
+  type: 'emergency',
+  message: message.trim(),
+  at: at,
+  read: true,
+  caregiverNotified: notified,
+);
+
+/// The notification an SOS writes for the caregiver (`createdAt` is added when
+/// saving). Not read yet.
+Map<String, Object?> sosNotificationData({
+  required String patientUid,
+  required String patientName,
+  required String caregiverEmail,
+  required String message,
+}) => <String, Object?>{
+  'patientUid': patientUid,
+  'patientName': patientName,
+  'caregiverEmail': caregiverEmail,
+  'kind': 'sos',
+  'message': message.trim(),
+  'read': false,
+};
+
+/// [alert] with the caregiver's reaction taken from [notification], the data of
+/// its caregiverNotifications document. Unchanged when the caregiver was not
+/// notified or the document could not be read (null).
+AlertItem alertWithCaregiverSeen(
+  AlertItem alert,
+  Map<String, dynamic>? notification,
+) {
+  if (alert.caregiverNotified != true || notification == null) return alert;
+  return alert.copyWith(caregiverSeen: notification['read'] == true);
+}
+
 /// The notification the caregiver receives for a critical alert. The glucose
 /// value and the text that contains it are left out when the patient does not
 /// share glucose with the caregiver.
@@ -316,7 +367,7 @@ class FirestoreGlucoseRepository implements GlucoseRepository {
       if (data['status'] != 'active') return false;
       await _docs.db
           .collection('caregiverNotifications')
-          .doc('${uid}_${alert.id}')
+          .doc(notificationIdFor(uid, alert.id))
           .set(<String, Object?>{
             ...caregiverNotificationData(
               patientUid: uid,
@@ -357,10 +408,31 @@ class FirestoreAlertRepository implements AlertRepository {
         for (final d in snap.docs) alertFromData(d.id, d.data()),
       ];
       final more = items.isNotEmpty && items.length == limit;
-      return _Page(items, more ? items.last.at : null);
+      return _Page(await _withCaregiverSeen(items), more ? items.last.at : null);
     } on FirebaseException catch (e) {
       throw AppException.of(e);
     }
+  }
+
+  /// For the alerts that notified the caregiver, looks up whether they have
+  /// opened the notification. The patient may read their own notifications.
+  /// When one cannot be read the alert simply keeps "Caregiver notified".
+  Future<List<AlertItem>> _withCaregiverSeen(List<AlertItem> items) {
+    final uid = _docs.uid;
+    return Future.wait(
+      items.map((a) async {
+        if (a.caregiverNotified != true) return a;
+        try {
+          final snap = await _docs.db
+              .collection('caregiverNotifications')
+              .doc(notificationIdFor(uid, a.id))
+              .get();
+          return alertWithCaregiverSeen(a, snap.data());
+        } on FirebaseException {
+          return a;
+        }
+      }),
+    );
   }
 
   /// Counts up to 100, which is plenty for a badge.

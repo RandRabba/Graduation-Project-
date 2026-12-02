@@ -116,6 +116,7 @@ class AlertItem {
     this.glucose,
     this.readingAt,
     this.caregiverNotified,
+    this.caregiverSeen,
   });
 
   factory AlertItem.fromJson(Map<String, dynamic> j) => AlertItem(
@@ -136,7 +137,11 @@ class AlertItem {
   final DateTime? readingAt;
   final bool? caregiverNotified;
 
-  AlertItem copyWith({bool? read}) => AlertItem(
+  /// Whether the caregiver has opened the notification: true or false once
+  /// it is known, null when the caregiver was not notified or it is not known.
+  final bool? caregiverSeen;
+
+  AlertItem copyWith({bool? read, bool? caregiverSeen}) => AlertItem(
     id: id,
     type: type,
     message: message,
@@ -145,6 +150,7 @@ class AlertItem {
     glucose: glucose,
     readingAt: readingAt,
     caregiverNotified: caregiverNotified,
+    caregiverSeen: caregiverSeen ?? this.caregiverSeen,
   );
 }
 

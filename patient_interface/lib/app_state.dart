@@ -3,6 +3,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'app_error.dart';
 import 'auth.dart';
+import 'firestore_repositories.dart'
+    show alertToData, notificationIdFor, sosAlert, sosNotificationData;
 import 'meal_analysis.dart';
 import 'models.dart';
 import 'notifications.dart';
@@ -348,26 +350,51 @@ class CaregiverAssignment extends ChangeNotifier {
     }
   }
 
-  /// Sends an SOS notification for the caregiver. Returns whether a caregiver
-  /// who has registered will see it (false: none added, or not registered yet).
+  /// Records the SOS in the patient's own alert list and, when a caregiver has
+  /// been added, sends them a notification. Returns whether a caregiver who
+  /// has registered will see it (false: none added, or not registered yet).
+  /// Both documents are written together and are named after the same SOS, so
+  /// the alert list can show whether the caregiver has opened it.
   Future<bool> sendSos({required String patientName, String? message}) async {
     final uid = _uid;
+    if (uid == null) return false;
     final mail = _email;
-    if (uid == null || mail == null) return false;
-    try {
-      await _db.collection('caregiverNotifications').add(<String, Object?>{
-        'patientUid': uid,
-        'patientName': patientName,
-        'caregiverEmail': mail,
-        'kind': 'sos',
-        'message': message ?? '',
+    final notified = mail != null && active;
+    final alert = sosAlert(
+      at: DateTime.now(),
+      message: message ?? '',
+      notified: notified,
+    );
+    final batch = _db.batch();
+    if (mail != null) {
+      batch.set(
+        _db
+            .collection('caregiverNotifications')
+            .doc(notificationIdFor(uid, alert.id)),
+        <String, Object?>{
+          ...sosNotificationData(
+            patientUid: uid,
+            patientName: patientName,
+            caregiverEmail: mail,
+            message: alert.message,
+          ),
+          'createdAt': FieldValue.serverTimestamp(),
+        },
+      );
+    }
+    batch.set(
+      _db.collection('patients').doc(uid).collection('alerts').doc(alert.id),
+      <String, Object?>{
+        ...alertToData(alert),
         'createdAt': FieldValue.serverTimestamp(),
-        'read': false,
-      });
+      },
+    );
+    try {
+      await batch.commit();
     } on FirebaseException catch (e) {
       throw AppException.of(e);
     }
-    return active;
+    return notified;
   }
 
   @override

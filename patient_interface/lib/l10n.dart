@@ -327,6 +327,7 @@ abstract final class L10n {
     'alert_high': 'High glucose',
     'alert_critical_high': 'Very high glucose',
     'alert_emergency': 'Emergency SOS',
+    'alert_body_emergency': 'You sent an emergency SOS.',
     'alert_doctor_reminder': 'New reminder from your doctor',
     'alert_other': 'Notification',
     'alert_body_critical_low':
@@ -336,6 +337,7 @@ abstract final class L10n {
     'alert_body_critical_high':
         'Your glucose was {v} mg/dL. Check ketones if advised and contact your care team.',
     'caregiver_notified': 'Caregiver notified',
+    'caregiver_seen': 'Seen by your caregiver',
     'new': 'New',
     'read': 'Read',
     'unread': 'Unread',
@@ -936,6 +938,7 @@ abstract final class L10n {
     'alert_high': 'سكر مرتفع',
     'alert_critical_high': 'سكر مرتفع جدًا',
     'alert_emergency': 'نداء طوارئ',
+    'alert_body_emergency': 'أرسلت نداء طوارئ.',
     'alert_doctor_reminder': 'تذكير جديد من طبيبك',
     'alert_other': 'إشعار',
     'alert_body_critical_low':
@@ -945,6 +948,7 @@ abstract final class L10n {
     'alert_body_critical_high':
         'كان السكر {v} mg/dL. افحص الكيتونات إن نُصحت بذلك وتواصل مع فريقك الطبي.',
     'caregiver_notified': 'تم إبلاغ مقدّم الرعاية',
+    'caregiver_seen': 'اطّلع عليه مقدّم الرعاية',
     'new': 'جديد',
     'read': 'مقروء',
     'unread': 'غير مقروء',

@@ -183,7 +183,9 @@ class _AlertCard extends StatelessWidget {
     final known = _knownTypes.contains(a.type);
     final glucose = a.glucose?.round();
     // glucose alerts are worded in the app's language; SOS keeps the patient's own message
-    final body = a.type == 'emergency' || !known || glucose == null
+    final body = a.type == 'emergency'
+        ? (a.message.isEmpty ? context.tr('alert_body_emergency') : a.message)
+        : !known || glucose == null
         ? a.message
         : context.tr('alert_body_${a.type}', {'v': glucose});
     return AppCard(
@@ -232,8 +234,14 @@ class _AlertCard extends StatelessWidget {
                         _Meta(Icons.water_drop_outlined, '$glucose mg/dL'),
                       if (a.caregiverNotified == true)
                         _Meta(
-                          Icons.family_restroom_rounded,
-                          context.tr('caregiver_notified'),
+                          a.caregiverSeen == true
+                              ? Icons.done_all_rounded
+                              : Icons.family_restroom_rounded,
+                          context.tr(
+                            a.caregiverSeen == true
+                                ? 'caregiver_seen'
+                                : 'caregiver_notified',
+                          ),
                         ),
                       _Meta(
                         a.read

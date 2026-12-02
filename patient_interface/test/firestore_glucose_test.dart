@@ -168,4 +168,101 @@ void main() {
       expect(d['kind'], 'critical_low');
     });
   });
+
+  group('SOS', () {
+    final sent = DateTime.utc(2026, 12, 2, 13, 19, 7, 250);
+
+    test('the alert and the notification are found from the same id', () {
+      expect(sosAlertId(sent), 'sos-${sent.millisecondsSinceEpoch}');
+      expect(notificationIdFor('u1', sosAlertId(sent)), 'u1_sos-${sent.millisecondsSinceEpoch}');
+      // a glucose alert uses the id of its reading, the way it always did
+      expect(notificationIdFor('u1', 'manual-1'), 'u1_manual-1');
+    });
+
+    test('two SOS sent at different moments never share an id', () {
+      expect(sosAlertId(sent), isNot(sosAlertId(sent.add(const Duration(milliseconds: 1)))));
+    });
+
+    test('the SOS in the patient list is read, and keeps the note trimmed', () {
+      final a = sosAlert(at: sent, message: '  I feel dizzy ', notified: true);
+      expect(a.type, 'emergency');
+      expect(a.message, 'I feel dizzy');
+      expect(a.read, isTrue);
+      expect(a.caregiverNotified, isTrue);
+
+      final back = alertFromData(a.id, alertToData(a));
+      expect(back.type, 'emergency');
+      expect(back.message, 'I feel dizzy');
+      expect(back.caregiverNotified, isTrue);
+      expect(back.at.toUtc(), sent);
+    });
+
+    test('an SOS without a caregiver is still recorded, as not notified', () {
+      final a = sosAlert(at: sent, message: '', notified: false);
+      expect(a.message, '');
+      expect(a.caregiverNotified, isFalse);
+    });
+
+    test('the notification for the caregiver starts unread', () {
+      final d = sosNotificationData(
+        patientUid: 'u1',
+        patientName: 'Sara',
+        caregiverEmail: 'care@example.com',
+        message: ' help ',
+      );
+      expect(d['kind'], 'sos');
+      expect(d['read'], isFalse);
+      expect(d['message'], 'help');
+      expect(d['patientUid'], 'u1');
+      expect(d['caregiverEmail'], 'care@example.com');
+      expect(d['patientName'], 'Sara');
+    });
+  });
+
+  group('what the caregiver did with a notification', () {
+    final notified = AlertItem(
+      id: 'manual-1',
+      type: 'critical_low',
+      message: '',
+      at: at,
+      read: false,
+      glucose: 45,
+      caregiverNotified: true,
+    );
+
+    test('seen once the caregiver opened it', () {
+      final a = alertWithCaregiverSeen(notified, <String, dynamic>{'read': true});
+      expect(a.caregiverSeen, isTrue);
+    });
+
+    test('not seen while it is unread', () {
+      final a = alertWithCaregiverSeen(notified, <String, dynamic>{'read': false});
+      expect(a.caregiverSeen, isFalse);
+    });
+
+    test('unknown when the notification could not be read', () {
+      expect(alertWithCaregiverSeen(notified, null).caregiverSeen, isNull);
+    });
+
+    test('an alert that did not notify the caregiver stays as it is', () {
+      final alone = AlertItem(
+        id: 'x',
+        type: 'high',
+        message: '',
+        at: at,
+        read: false,
+        caregiverNotified: false,
+      );
+      expect(alertWithCaregiverSeen(alone, <String, dynamic>{'read': true}).caregiverSeen, isNull);
+    });
+
+    test('copying an alert keeps what it already says about the caregiver', () {
+      final seen = notified.copyWith(caregiverSeen: true);
+      final read = seen.copyWith(read: true);
+      expect(read.read, isTrue);
+      expect(read.caregiverSeen, isTrue);
+      expect(read.caregiverNotified, isTrue);
+      expect(read.glucose, 45);
+    });
+  });
 }
