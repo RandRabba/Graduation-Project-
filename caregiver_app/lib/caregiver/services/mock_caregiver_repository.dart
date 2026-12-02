@@ -194,6 +194,10 @@ class MockCaregiverRepository implements CaregiverRepository {
       ? List<CaregiverAlert>.unmodifiable(_alerts)
       : _alerts.where((a) => a.isCritical).toList(growable: false);
 
+  /// The demo keeps its read state in the controller: nothing to store.
+  @override
+  Future<void> markAlertsRead(List<String> ids) async {}
+
   @override
   GlucoseReading? readingForAlert(CaregiverAlert alert) {
     for (final r in _readings) {

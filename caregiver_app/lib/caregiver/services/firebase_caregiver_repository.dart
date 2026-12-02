@@ -137,6 +137,9 @@ class FirebaseCaregiverRepository implements CaregiverRepository {
   @override
   List<CaregiverAlert> alerts(AccessLevel level) => _session.alerts;
 
+  @override
+  Future<void> markAlertsRead(List<String> ids) => _session.markAlertsRead(ids);
+
   // ---- Not connected yet -----------------------------------------------------
 
   @override

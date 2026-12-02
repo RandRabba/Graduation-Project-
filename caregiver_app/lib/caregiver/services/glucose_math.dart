@@ -38,7 +38,8 @@ PatientStatus statusFromLatest(GlucoseReading? latest) {
 /// for a kind this app does not show. [glucose] is missing when the patient
 /// does not share glucose. [note] is what the patient typed with an SOS; it is
 /// kept for an SOS only (the message of a glucose alert is the patient app's
-/// own generic text, not something the patient wrote).
+/// own generic text, not something the patient wrote). [read] is the
+/// notification's own `read` flag, which only the caregiver sets.
 CaregiverAlert? alertFromNotification({
   required String id,
   required String kind,
@@ -46,6 +47,7 @@ CaregiverAlert? alertFromNotification({
   num? glucose,
   String readingId = '',
   String note = '',
+  bool read = false,
 }) {
   final AlertKind k;
   switch (kind) {
@@ -66,6 +68,7 @@ CaregiverAlert? alertFromNotification({
     relatedReadingId: readingId,
     value: glucose?.round(),
     note: k == AlertKind.sos ? note.trim() : '',
+    read: read,
   );
 }
 

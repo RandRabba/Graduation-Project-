@@ -68,8 +68,9 @@ What works in this mode: registration (only for an email a patient added, checke
 Firestore rules), sign in, sign out, password change and reset by email, the linked patient's
 name and diabetes type, "Disconnect", and the loading / error / "no linked patient" states.
 The patient's readings (when they share glucose), the critical notifications (critical glucose
-and SOS, live) and the patient's phone for "Emergency contact" are connected too. Reminders and
-reports are **not connected yet**: they show their empty states, not invented numbers. To try it before the patient app writes links, see "Try the
+and SOS, live) and the patient's phone for "Emergency contact" are connected too. Opening an alert, or
+"Mark all as read" on the Alerts tab, sets `read: true` on the notification, so it stays read
+after a restart (read never means resolved). Reminders and reports are **not connected yet**: they show their empty states, not invented numbers. To try it before the patient app writes links, see "Try the
 caregiver app before the patient app is connected" in `../firebase/README.md`.
 
 ## Theme

@@ -5,6 +5,7 @@ import '../../state/caregiver_scope.dart';
 import '../../widgets/alert_widgets.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/app_icon.dart';
+import '../../widgets/buttons.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/patient_style.dart';
 import '../../widgets/state_view.dart';
@@ -39,6 +40,11 @@ class AlertsScreen extends StatelessWidget {
               title: s.t('noAl_t'),
               message: s.t('noAl_b'),
             ),
+          ),
+        if (fresh.isNotEmpty)
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextLinkButton(s.t('markAll'), onPressed: c.markAllRead),
           ),
         if (fresh.isNotEmpty) GroupLabel(s.t('newL')),
         for (final CaregiverAlert a in fresh)

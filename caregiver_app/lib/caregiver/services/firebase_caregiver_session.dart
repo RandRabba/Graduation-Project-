@@ -186,6 +186,22 @@ class FirebaseCaregiverSession extends ChangeNotifier implements CaregiverAuth {
     }
   }
 
+  /// Sets `read: true` on these notifications. `read` is the only field the
+  /// Firestore rules let the caregiver change. A failure is only logged: the
+  /// alert still counts as read until the app restarts.
+  Future<void> markAlertsRead(List<String> ids) async {
+    if (ids.isEmpty) return;
+    try {
+      final WriteBatch batch = _db.batch();
+      for (final String id in ids) {
+        batch.update(_db.collection('caregiverNotifications').doc(id), <String, Object?>{'read': true});
+      }
+      await batch.commit();
+    } on FirebaseException catch (e) {
+      debugPrint('Marking notifications as read: $e');
+    }
+  }
+
   Future<void> saveProfile({required String name, required String phone}) async {
     final User? user = _auth.currentUser;
     if (user == null) return;
@@ -393,6 +409,7 @@ class FirebaseCaregiverSession extends ChangeNotifier implements CaregiverAuth {
       glucose: glucose is num ? glucose : null,
       readingId: readingId is String ? readingId : '',
       note: message is String ? message : '',
+      read: d['read'] == true,
     );
   }
 

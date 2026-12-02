@@ -46,6 +46,12 @@ abstract class CaregiverRepository {
   /// Basic sees critical alerts only. Extended sees all alerts.
   List<CaregiverAlert> alerts(AccessLevel level);
 
+  /// Remembers that the caregiver has seen these alerts (by id). A live
+  /// backend stores it, so the alerts stay read after a restart. Reading an
+  /// alert never resolves it. Must not throw: a failure only means the alert
+  /// is unread again next time.
+  Future<void> markAlertsRead(List<String> ids);
+
   /// Related reading for an alert the caregiver is allowed to see.
   GlucoseReading? readingForAlert(CaregiverAlert alert);
 

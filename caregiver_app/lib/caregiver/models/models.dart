@@ -127,6 +127,7 @@ class CaregiverAlert {
     required this.relatedReadingId,
     this.value,
     this.note = '',
+    this.read = false,
   });
 
   final String id;
@@ -143,6 +144,10 @@ class CaregiverAlert {
   final String note;
 
   bool get hasNote => note.isNotEmpty;
+
+  /// The caregiver already opened it (or marked it as read), kept on the
+  /// notification itself so it survives a restart. Read is not resolved.
+  final bool read;
 
   bool get isCritical => severity == AlertSeverity.critical;
 

@@ -107,13 +107,37 @@ class CaregiverController extends ChangeNotifier {
   }
 
   // ---- Alerts ------------------------------------------------------------
+  /// Alerts opened in this session (and the demo's already-read ones). A live
+  /// backend also remembers them on the alert itself ([CaregiverAlert.read]),
+  /// so they stay read after a restart.
   final Set<String> _readAlerts = <String>{'a3', 'a4', 'a5'};
 
-  bool isRead(String id) => _readAlerts.contains(id);
+  bool isRead(String id) {
+    if (_readAlerts.contains(id)) return true;
+    for (final CaregiverAlert a in alerts) {
+      if (a.id == id) return a.read;
+    }
+    return false;
+  }
 
   /// Opening an alert only marks it as seen. It never marks it as resolved.
   void markRead(String id) {
-    if (_readAlerts.add(id)) notifyListeners();
+    if (isRead(id)) return;
+    _readAlerts.add(id);
+    notifyListeners();
+    unawaited(repository.markAlertsRead(<String>[id]));
+  }
+
+  /// "Mark all as read": every alert that is still new.
+  void markAllRead() {
+    final List<String> ids = <String>[
+      for (final CaregiverAlert a in alerts)
+        if (!isRead(a.id)) a.id,
+    ];
+    if (ids.isEmpty) return;
+    _readAlerts.addAll(ids);
+    notifyListeners();
+    unawaited(repository.markAlertsRead(ids));
   }
 
   /// Alerts the caregiver may see right now (respects access level and the
