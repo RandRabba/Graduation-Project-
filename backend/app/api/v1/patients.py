@@ -12,7 +12,7 @@ from app.access.doctor_access import get_repository, linked_patient_uid
 from app.auth.deps import require_doctor
 from app.auth.models import CurrentUser
 from app.repositories.doctor_repository import DoctorRepository
-from app.schemas.doctor import PatientOut, ReadingOut
+from app.schemas.doctor import PatientOut, ReadingOut, SosOut
 from app.services import doctor_service
 
 router = APIRouter(tags=["doctor"])
@@ -43,6 +43,26 @@ def patient_readings(
     docs = repo.readings(patient_uid, limit=limit, since=since_time)
     readings = (doctor_service.reading_out(d) for d in docs)
     return [r for r in readings if r is not None]
+
+
+@router.get("/patients/{patient_id}/sos", response_model=list[SosOut])
+def patient_sos(
+    patient_uid: str = Depends(linked_patient_uid),
+    repo: DoctorRepository = Depends(get_repository),
+    limit: int = Query(50, ge=1, le=200, description="Newest SOS calls to return"),
+):
+    """The SOS calls the patient sent, newest first: ``[{id, at, note, notified, seen}, ...]``.
+
+    ``seen`` is whether the caregiver has opened the call; it is read from the caregiver's notification, so it
+    is only looked up for calls a caregiver was told about.
+    """
+    result = []
+    for doc in repo.sos_calls(patient_uid, limit=limit):
+        notification = repo.caregiver_notification(patient_uid, doc["id"]) if doc.get("caregiverNotified") is True else None
+        sos = doctor_service.sos_out(doc, notification)
+        if sos is not None:
+            result.append(sos)
+    return result
 
 
 # ---------------------------------------------------------------------------

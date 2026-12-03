@@ -3,17 +3,19 @@
 // stable ids, so the doctor's "reviewed" state keeps working.
 //
 // { id, pid, kind, sev, at, a, auto? }
-//   kind: 'glucose' | 'request' | 'message' | 'treatment' | 'followup' | 'adherence'
+//   kind: 'glucose' | 'sos' | 'request' | 'message' | 'treatment' | 'followup' | 'adherence'
 //   sev:  'crit' (critical medical alert, shown apart) | 'warn' | 'info'
 //   auto: time the item was handled by something else (a reply, a consultation), so it counts as reviewed
 import { DAY, now } from './time.js';
 
-export const NOTIF_KINDS = ['glucose', 'request', 'message', 'treatment', 'followup', 'adherence'];
+export const NOTIF_KINDS = ['sos', 'glucose', 'request', 'message', 'treatment', 'followup', 'adherence'];
 
 export function buildNotifications(p, chat = [], t = now()) {
   const out = [], after = ts => p.consultations.find(c => c.at > ts);
   // Glucose alerts: level 2 readings are critical, other abnormal readings are warnings
   for (const a of p.alerts) out.push({ id: a.id, pid: p.id, kind: 'glucose', sev: a.st === 'crit' ? 'crit' : 'warn', at: a.at, a: { st: a.st, v: a.v, n: a.n } });
+  // SOS calls from the Patient App are always critical. The doctor reviews them by hand: nothing else handles them
+  for (const s of p.sos ?? []) out.push({ id: s.id, pid: p.id, kind: 'sos', sev: 'crit', at: s.at, a: { note: s.note ?? '', notified: !!s.notified, seen: !!s.seen } });
   // Consultation requests sent from the Patient App; a later consultation answers them
   for (const r of p.requests) out.push({ id: r.id, pid: p.id, kind: 'request', sev: r.urgent ? 'warn' : 'info', at: r.at, a: { kind: r.kind, note: r.note }, auto: after(r.at)?.at ?? null });
   // Patient messages; a later reply from the doctor counts as reviewed

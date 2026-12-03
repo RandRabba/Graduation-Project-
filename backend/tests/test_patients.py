@@ -86,6 +86,74 @@ def test_second_doctor_cannot_read_first_doctors_patient(client, db):
     assert r.json()["1"]["name"] == "Other"
 
 
+def _put_sos(db, uid, alert_id, at, message="", notified=True, read=None):
+    """An SOS as the patient app stores it, and (when read is not None) the caregiver's notification for it."""
+    db.put("patients", uid, "alerts", alert_id,
+           {"type": "emergency", "message": message, "at": at, "read": True, "caregiverNotified": notified})
+    if read is not None:
+        db.put("caregiverNotifications", f"{uid}_{alert_id}", {"kind": "sos", "patientUid": uid, "read": read})
+
+
+def test_sos_newest_first_with_note_and_seen(client, db):
+    _put_sos(db, "p1", "sos-1", T1, message="I feel dizzy", read=True)
+    _put_sos(db, "p1", "sos-2", T2, message="  ", read=False)
+    r = client.get("/api/v1/patients/1/sos", headers=DOC)
+    assert r.status_code == 200
+    assert r.json() == [
+        {"id": "sos-2", "at": int(T2.timestamp()), "note": "", "notified": True, "seen": False},
+        {"id": "sos-1", "at": int(T1.timestamp()), "note": "I feel dizzy", "notified": True, "seen": True},
+    ]
+
+
+def test_sos_without_a_caregiver_is_never_seen(client, db):
+    # Even a stray notification document does not make a call "seen" when nobody was told.
+    _put_sos(db, "p1", "sos-1", T1, notified=False, read=True)
+    assert client.get("/api/v1/patients/1/sos", headers=DOC).json() == [
+        {"id": "sos-1", "at": int(T1.timestamp()), "note": "", "notified": False, "seen": False}
+    ]
+
+
+def test_sos_notified_but_notification_missing_is_not_seen(client, db):
+    _put_sos(db, "p1", "sos-1", T1, message="help")  # no notification document
+    body = client.get("/api/v1/patients/1/sos", headers=DOC).json()
+    assert body[0]["notified"] is True and body[0]["seen"] is False
+
+
+def test_sos_ignores_other_alerts_other_patients_and_broken_documents(client, db):
+    _put_sos(db, "p1", "sos-1", T1, message="mine")
+    db.put("patients", "p1", "alerts", "reading-5", {"type": "critical_low", "message": "45", "at": T2})
+    db.put("patients", "p1", "alerts", "sos-broken", {"type": "emergency", "message": "no time"})
+    _put_sos(db, "p2", "sos-9", T2, message="not mine")
+    body = client.get("/api/v1/patients/1/sos", headers=DOC).json()
+    assert [x["id"] for x in body] == ["sos-1"]
+
+
+def test_sos_seen_is_not_taken_from_another_patients_notification(client, db):
+    # The notification id is {patientUid}_{alertId}: p2's notification cannot mark p1's call as seen.
+    _put_sos(db, "p1", "sos-1", T1, message="mine", read=False)
+    db.put("caregiverNotifications", "p2_sos-1", {"kind": "sos", "patientUid": "p2", "read": True})
+    assert client.get("/api/v1/patients/1/sos", headers=DOC).json()[0]["seen"] is False
+
+
+def test_sos_limit_and_empty(client, db):
+    assert client.get("/api/v1/patients/1/sos", headers=DOC).json() == []
+    _put_sos(db, "p1", "sos-1", T1)
+    _put_sos(db, "p1", "sos-2", T2)
+    r = client.get("/api/v1/patients/1/sos?limit=1", headers=DOC)
+    assert [x["id"] for x in r.json()] == ["sos-2"]
+    assert client.get("/api/v1/patients/1/sos?limit=0", headers=DOC).status_code == 422
+    assert client.get("/api/v1/patients/1/sos?limit=500", headers=DOC).status_code == 422
+
+
+def test_sos_needs_a_linked_doctor(client, db):
+    _put_sos(db, "p1", "sos-1", T1)
+    assert client.get("/api/v1/patients/2/sos", headers=DOC).status_code == 404
+    assert client.get("/api/v1/patients/1/sos", headers=auth("doctor2-token")).status_code == 404
+    for token in ("patient-token", "caregiver-token"):
+        assert client.get("/api/v1/patients/1/sos", headers=auth(token)).status_code == 403
+    assert client.get("/api/v1/patients/1/sos").status_code == 401
+
+
 def test_not_stored_yet_endpoints_return_empty_lists(client):
     for name in ("meals", "consultations", "doses", "requests", "instructions", "chat"):
         r = client.get(f"/api/v1/patients/1/{name}", headers=DOC)

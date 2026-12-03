@@ -13,6 +13,8 @@ Collections used (see firebase/README.md):
 * ``doctors/{doctorUid}/patients/{uid}/acks/{key}``  notifications the doctor has reviewed
   (``id`` = the dashboard's notification id, ``at``); the key is a hash of the id
 * ``patients/{uid}/readings/{id}``         the patient's glucose readings
+* ``patients/{uid}/alerts/{id}``           the patient's alerts; the ones of type ``emergency`` are SOS calls
+* ``caregiverNotifications/{uid}_{alertId}``  what the caregiver was told about an alert (``read`` = opened)
 """
 
 import hashlib
@@ -125,6 +127,23 @@ class DoctorRepository:
         query = self._db.collection("patients").document(patient_uid).collection("doses")
         query = query.where(filter=FieldFilter("day", ">=", since_day))
         return [_with_id(s) for s in query.stream()]
+
+    def sos_calls(self, patient_uid: str, *, limit: int) -> list[dict[str, Any]]:
+        """The patient's SOS calls (``emergency`` alerts), newest first; ``id`` is the document id.
+
+        Only an equality filter is used, so no composite index is needed; the few SOS calls of one patient are
+        sorted here.
+        """
+        query = self._db.collection("patients").document(patient_uid).collection("alerts")
+        query = query.where(filter=FieldFilter("type", "==", "emergency"))
+        calls = [_with_id(s) for s in query.stream()]
+        calls.sort(key=lambda c: _seconds(c.get("at")), reverse=True)
+        return calls[:limit]
+
+    def caregiver_notification(self, patient_uid: str, alert_id: str) -> dict[str, Any] | None:
+        """The notification the patient's alert ``alert_id`` made for the caregiver (``{uid}_{alertId}``); None if none."""
+        snapshot = self._db.collection("caregiverNotifications").document(f"{patient_uid}_{alert_id}").get()
+        return snapshot.to_dict() if snapshot.exists else None
 
     def readings(
         self, patient_uid: str, *, limit: int, since: datetime | None = None

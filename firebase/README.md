@@ -79,6 +79,9 @@ notifications; it refreshes when the list is reopened or pulled down). Run it wi
 the same Firebase project: copy `lib/firebase_options.dart` from the caregiver
 app, or run `flutterfire configure` in the patient app.
 
+The doctor dashboard sees SOS calls through the backend (`GET /patients/{id}/sos`), which reads the patient's
+`emergency` alerts and the matching `caregiverNotifications` document with the Admin SDK: no rule changes.
+
 Glucose readings (manual entries) are written to `patients/{uid}/readings`.
 The caregiver app listens to the newest 500 of them while `shareGlucose` is
 true and builds the latest reading, the history, the chart and the summary

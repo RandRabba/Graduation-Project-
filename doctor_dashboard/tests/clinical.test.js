@@ -6,7 +6,7 @@ import { DEFAULT_TG, classify, stRange, glucoseStats, cgmCoverage, periodStatus,
 import { deriveRegimen, scheduledDoses, adherence, syncPayload, treatmentKind } from '../js/core/medications.js';
 import { PROTOCOLS, effectiveTargets, protocolOf } from '../js/core/protocols.js';
 import { series, hourlyProfile, mealImpact, matchMealRise, dailyPostMealRise, nutritionImpact, findings, interventionFlags, priorityCompare, pearson, gmi, needsReview, requiresAttention, populationTrend, reliableTir, tirByStatus, episodes, populationInsights, aroundConsultation, HOME_SORTS, glucoseFindings, alertOrder } from '../js/core/analytics.js';
-import { buildNotifications } from '../js/core/notify.js';
+import { buildNotifications, NOTIF_KINDS } from '../js/core/notify.js';
 import { buildSampleData } from '../js/data/mock/sample-data.js';
 import { DAY, now, startOfDay } from '../js/core/time.js';
 
@@ -180,6 +180,19 @@ test('clinical priority: critical, then controlled, then normal', () => {
   const mk = (status, tir) => ({ status, flags: [], ov: { tir } });
   const list = [mk('ok', 90), mk(null, null), mk('crit', 20), mk('ctrl', 50)].sort(priorityCompare);
   assert.deepEqual(list.map(x => x.status), ['crit', 'ctrl', 'ok', null]);
+});
+
+test('notifications: an SOS call is a critical notification of its own, never handled automatically', () => {
+  const { d, p } = patient('all');
+  assert.ok(!buildNotifications(p, d.chat[1]).some(n => n.kind === 'sos'), 'patients without SOS data (test data) have none');
+  p.sos = [{ id: 'sos-1790000100000', at: 1790000100, note: 'I feel dizzy', notified: true, seen: false },
+           { id: 'sos-1790000000000', at: 1790000000, note: '', notified: false, seen: true }];
+  const ns = buildNotifications(p, d.chat[1]).filter(n => n.kind === 'sos');
+  assert.deepEqual(ns.map(n => [n.id, n.sev, n.at, n.auto]), [['sos-1790000100000', 'crit', 1790000100, undefined], ['sos-1790000000000', 'crit', 1790000000, undefined]]);
+  assert.deepEqual(ns[0].a, { note: 'I feel dizzy', notified: true, seen: false });
+  assert.deepEqual(ns[1].a, { note: '', notified: false, seen: true });
+  assert.equal(new Set(buildNotifications(p, d.chat[1]).map(n => n.id)).size, buildNotifications(p, d.chat[1]).length, 'ids stay unique');
+  assert.ok(NOTIF_KINDS.includes('sos'));
 });
 
 test('notifications: kinds, critical alerts and handled items', () => {

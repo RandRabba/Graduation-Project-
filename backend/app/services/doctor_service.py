@@ -7,7 +7,7 @@ from datetime import date, datetime
 from typing import Any
 
 from app.schemas.clinical import PrescriptionIn
-from app.schemas.doctor import ChatEntry, InstructionEntry, PatientOut, ReadingOut
+from app.schemas.doctor import ChatEntry, InstructionEntry, PatientOut, ReadingOut, SosOut
 
 
 def unix_seconds(value: Any) -> int | None:
@@ -89,6 +89,26 @@ def reading_out(doc: dict[str, Any]) -> ReadingOut | None:
         at=at,
         src=reading_source(doc.get("source")),
         type=reading_type(doc.get("timing")),
+    )
+
+
+def sos_out(doc: dict[str, Any], notification: dict[str, Any] | None = None) -> SosOut | None:
+    """One stored SOS (an ``emergency`` alert of the patient), or None when it has no time.
+
+    ``notification`` is the caregiver's notification for it (None when there is none or it could not be
+    read): the caregiver has seen the SOS when it is marked read.
+    """
+    at = unix_seconds(doc.get("at"))
+    if at is None:
+        return None
+    note = doc.get("message")
+    notified = doc.get("caregiverNotified") is True
+    return SosOut(
+        id=str(doc["id"]),
+        at=at,
+        note=note.strip() if isinstance(note, str) else "",
+        notified=notified,
+        seen=notified and (notification or {}).get("read") is True,
     )
 
 

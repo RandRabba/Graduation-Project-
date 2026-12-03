@@ -97,6 +97,8 @@ function enrich(d, s) {
       .sort((a, b) => b.at - a.at);
     x.doses = (d.doses?.[id] ?? []).slice().sort((a, b) => a.at - b.at);
     x.requests = d.requests?.[id] ?? [];
+    // SOS calls the patient sent: [{ id, at, note, notified, seen }] (API mode; test data has none)
+    x.sos = d.sos?.[id] ?? [];
     // Alerts from the backend, otherwise derived from the readings with the same rule
     x.alerts = d.alerts?.[id] ?? deriveAlerts(x.readings, x, t0 - 10 * DAY);
     // API mode: the backend's instructions only (the Patient App shows the same ones); test data also keeps this tab's

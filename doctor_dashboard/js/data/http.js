@@ -73,7 +73,7 @@ export async function loadFromApi() {
   const [doctor, patients] = await Promise.all([http.get('/doctor'), http.get('/patients')]);
   const ids = Object.keys(patients);
   const per = async path => Object.fromEntries(await Promise.all(ids.map(async id => [id, await http.get(`/patients/${id}/${path}`)])));
-  const [readings, meals, consultations, doses, requests, ins, chat, reminders] = await Promise.all([
-    per('readings'), per('meals'), per('consultations'), per('doses'), per('requests'), per('instructions'), per('chat'), http.get('/reminders')]);
-  return { doctor, patients, readings, meals, consultations, doses, requests, ins, chat, reminders };
+  const [readings, meals, consultations, doses, requests, ins, chat, sos, reminders] = await Promise.all([
+    per('readings'), per('meals'), per('consultations'), per('doses'), per('requests'), per('instructions'), per('chat'), per('sos'), http.get('/reminders')]);
+  return { doctor, patients, readings, meals, consultations, doses, requests, ins, chat, sos, reminders };
 }

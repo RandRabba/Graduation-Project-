@@ -53,6 +53,32 @@ def test_reading_out_skips_incomplete_documents():
     assert s.reading_out({"id": "a", "value": 100, "at": at}).v == 100.0
 
 
+def test_sos_out_reads_note_and_seen():
+    at = datetime(2026, 11, 27, 16, 25, tzinfo=timezone.utc)
+    sos = s.sos_out({"id": "sos-1", "at": at, "message": "  dizzy ", "caregiverNotified": True}, {"read": True})
+    assert (sos.id, sos.at, sos.note, sos.notified, sos.seen) == ("sos-1", int(at.timestamp()), "dizzy", True, True)
+    unread = s.sos_out({"id": "sos-1", "at": at, "caregiverNotified": True}, {"read": False})
+    assert (unread.note, unread.notified, unread.seen) == ("", True, False)
+
+
+def test_sos_out_is_not_seen_without_a_caregiver_or_a_notification():
+    at = datetime(2026, 11, 27, 16, 25, tzinfo=timezone.utc)
+    assert s.sos_out({"id": "a", "at": at, "caregiverNotified": False}, {"read": True}).seen is False
+    assert s.sos_out({"id": "a", "at": at}, {"read": True}).notified is False  # flag missing: nobody was told
+    assert s.sos_out({"id": "a", "at": at, "caregiverNotified": True}, None).seen is False
+    assert s.sos_out({"id": "a", "at": at, "caregiverNotified": True}, {"read": "yes"}).seen is False
+
+
+def test_sos_out_skips_documents_without_a_time():
+    assert s.sos_out({"id": "a", "message": "help", "caregiverNotified": True}) is None
+    assert s.sos_out({"id": "a", "at": 1700000000}) is None  # not a Firestore timestamp
+
+
+def test_sos_note_that_is_not_text_becomes_empty():
+    at = datetime(2026, 11, 27, tzinfo=timezone.utc)
+    assert s.sos_out({"id": "a", "at": at, "message": 5}).note == ""
+
+
 def test_patient_out_without_profile_fields():
     p = s.patient_out({"email": "x@example.com"}, {})
     assert p.name == "x@example.com"

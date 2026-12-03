@@ -49,6 +49,12 @@ Communication tab stores the instruction through the backend (`POST /patients/{i
 sees it in **Profile > Care team > Doctor's instructions**. In API mode the page shows only what the backend returns,
 with no copy kept in the browser.
 
+SOS calls from the Patient App reach the dashboard (`GET /patients/{id}/sos`): each one is a critical notification
+("SOS call from the patient") in the **Critical medical alerts** box of **Notifications**, with the patient's note and
+whether a caregiver was notified or has seen it, and it counts in the bell. **Open** goes to the chat with that
+patient and **Mark reviewed** records it (`POST /patients/{id}/notifications/sos-<unix ms>/ack`). The page does not
+refresh by itself: a new SOS shows after reloading it (F5). Test data has no SOS calls.
+
 Link codes work with the backend: **Patients > Link a patient** asks the backend for a single-use code for one
 patient. The patient types it in the Patient App (**Profile > Link with your doctor**), which sends it to the backend
 with the patient's own sign-in, and the patient then appears in the list (reload the page). Scanning the QR code in

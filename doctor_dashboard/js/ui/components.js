@@ -79,11 +79,12 @@ export const card = (cls, icon, label, value, sub = '') =>
   `<div class="card ${cls}"><div class="ico">${ic(icon)}</div><div><small>${h(label)}</small><b>${value}</b>${sub ? `<small class="csub">${sub}</small>` : ''}</div></div>`;
 
 // ===== Notifications: icon, title and detail line =====
-export const NICON = { glucose: 'alert', request: 'calendar', message: 'chat', treatment: 'pill', followup: 'clock', adherence: 'xcircle' };
+export const NICON = { glucose: 'alert', sos: 'alert', request: 'calendar', message: 'chat', treatment: 'pill', followup: 'clock', adherence: 'xcircle' };
 export function notifText(n) {
   const a = n.a;
   switch (n.kind) {
     case 'glucose': return { title: alertTitle(a), sub: '' };
+    case 'sos': return { title: t('n.sos'), sub: [a.note, t(a.seen ? 'n.sos.seen' : a.notified ? 'n.sos.notified' : 'n.sos.alone')].filter(Boolean).join(' · ') };
     case 'request': return { title: t('n.request.' + a.kind), sub: a.note };
     case 'message': return { title: t('n.message'), sub: a.text };
     case 'treatment': return { title: t('n.treatment'), sub: a.ch.map(c => c.act === 'change' && c.prev ? `${iso(c.drug)} ${medDose(c.prev)} → ${medDose(c)}` : `${t('medact.' + c.act)}: ${iso(c.drug)} ${medDose(c)}`).join(' · ') + (SYNC_READY ? '' : ' · ' + t('sync.pending_short')) };
@@ -98,6 +99,7 @@ export function notifLink(n, back = 0) {
     case 'glucose': return `patient.html?id=${n.pid}&alert=${encodeURIComponent(n.id)}${back ? '&p=' + back : ''}#t-glu`;
     case 'request': return `consultation.html?id=${n.pid}`;
     case 'message': return `chat.html?p=${n.pid}`;
+    case 'sos': return `chat.html?p=${n.pid}`;   // write to the patient; the patient's name in the row opens the file
     case 'treatment': return `patient.html?id=${n.pid}#t-med`;
     case 'followup': return `consultation.html?id=${n.pid}`;
     default: return `patient.html?id=${n.pid}#t-med`;

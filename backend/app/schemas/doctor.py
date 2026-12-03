@@ -35,6 +35,16 @@ class ReadingOut(BaseModel):
     type: Literal["FBS", "RBS", "PPBS"]
 
 
+class SosOut(BaseModel):
+    """One SOS call of the patient, as ``GET /patients/{id}/sos`` answers (doctor_dashboard/js/data/http.js)."""
+
+    id: str  # "sos-<unix ms>": the dashboard's notification id is built from it
+    at: int  # Unix seconds: when the patient sent it
+    note: str  # what the patient wrote; empty when nothing
+    notified: bool  # a caregiver was told (false: the patient has no active caregiver)
+    seen: bool  # the caregiver opened it
+
+
 # One chat message as the dashboard reads it: [who, text, at] (at = Unix seconds)
 ChatEntry = tuple[Literal["doctor", "patient"], str, int]
 
