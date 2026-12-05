@@ -1,15 +1,14 @@
 // Reports (health_reports.php): the list of generated medical reports, and one report (?p=&r=) that can be
 // printed or saved as PDF (one A4 page). The first report arrives 14 days after the patient's first glucose reading,
 // then a weekly report every 7 days (see autoReports in core/clinical.js). Display only: every number comes from
-// the same functions as before (glucoseStats, cgmCoverage, periodStatus, tirBreakdown, adherence).
+// the same functions as before (glucoseStats, cgmCoverage, periodStatus, adherence).
 import { mount } from '../ui/layout.js';
 import { t, tt, ldate, DF, dateRange, ltr, iso, RTL, chev } from '../core/i18n.js';
 import { $, h, ic, dash, signed, params, qint, url } from '../core/dom.js';
 import { DAY, startOfDay } from '../core/time.js';
-import { targets, glucoseStats, dailyAverages, tirBreakdown, cgmCoverage, periodStatus } from '../core/clinical.js';
+import { targets, glucoseStats, dailyAverages, cgmCoverage, periodStatus } from '../core/clinical.js';
 import { matchedPairs } from '../core/analytics.js';
 import { adherence } from '../core/medications.js';
-import { tirDonut } from '../ui/patient-dashboards.js';
 import { getPatients, getDoctor, reportSeen, markReportSeen } from '../data/api.js';
 import { statusPill, statusSource, patientMeta, reportTitle, avatar, avgChart, medDose, lower, empty, UNIT, consKind } from '../ui/components.js';
 
@@ -17,7 +16,7 @@ const all = await getPatients(), pid = qint('p'), rid = params().get('r');
 const rp = pid && all[pid] ? all[pid].reports.find(r => r.id === rid) : null;
 // Opening a report means the doctor received it; recorded before drawing so the counter updates at once
 if (rp) await markReportSeen(pid, rp.id);
-const head = { page: 'reports', title: t('nav.reports'), heading: t('nav.reports'), sub: t('hr.sub') };
+const head = { page: 'reports', title: t('nav.reports'), heading: t('nav.reports'), sub: '' };
 
 if (rp) {
   const p = all[pid], doc = getDoctor();
@@ -30,8 +29,8 @@ if (rp) {
   // Everything in the report is calculated only from the patient's data recorded inside the report period
   const inP = x => x.at >= start && x.at < end;
   const rs = p.readings.filter(inP), s = glucoseStats(rs, targets(p));
-  // Time in range only with enough sensor data (70% of the period's days), the same rule as everywhere else
-  const cov = cgmCoverage(rs, win, end), tirOk = cov.ok && s.tir !== null;
+  // Enough sensor data (70% of the period's days) for the period status, the same rule as everywhere else
+  const cov = cgmCoverage(rs, win, end);
   // Status of the report period (sensor data of the period, same goals); the patient's current status is shown apart
   const pst = cov.ok ? periodStatus(p, rs) : null;
   // Glucose change after meals: matched readings before and ~2 h after each meal, the same method as the
@@ -72,13 +71,10 @@ if (rp) {
   <p class="hr-strip">${sum(tt('hr2.avg'), s.avg === null ? '—' : s.avg + UNIT())}<span class="hs-sep" aria-hidden="true">·</span>${sum(tt('hr.adh'),
     ad.scheduled ? ltr(ad.pct + '%') : '—', ad.scheduled ? tt('hr2.adh_v', { a: ad.taken, b: ad.scheduled }) : tt('hr.no_adh'))}<span class="hs-sep" aria-hidden="true">·</span>${sum(tt('hr2.readings'), s.total)}</p>
 
-  <div class="hr-grid">
+  <div class="hr-grid solo">
     <section class="hr-card"><h2>${tt('chart.daily')}</h2>
       ${avgChart(dailyAverages(rs, days, end - 1), t('chart.daily'))}
       <small class="note">${tt('chart.band')}</small></section>
-    <section class="hr-card"><h2>${tt('gm.tir')}</h2>
-      ${tirOk ? `${tirDonut(tirBreakdown(rs, tg), tg, s.tir)}
-      <small class="note">${tt('glu.coverage', { d: cov.days, n: win })}</small>` : `<p class="txt">${tt('hr.tir_insuf', { d: cov.days, n: win })}</p>`}</section>
   </div>
 
   ${cons.length ? `<section class="hr-sec"><h2>${tt('hr2.tx')}</h2>

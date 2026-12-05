@@ -18,7 +18,7 @@ const meta = Object.entries({ building: d.hosp, pin: d.loc, mail: d.email }).fil
 // Messages are stored as translation keys so they show in the page language after reloading
 const done = (key, tab) => { setFlash(key); go('profile.html#' + tab); };
 
-await mount({ page: 'profile', title: t('nav.profile'), heading: t('nav.profile'), sub: t('prof.sub') }, `
+await mount({ page: 'profile', title: t('nav.profile'), heading: t('nav.profile'), sub: '' }, `
   <section class="pro">
     <form class="pav" onsubmit="return false">
       ${docAvatar(d, 'avatar xl')}

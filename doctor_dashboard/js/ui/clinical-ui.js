@@ -28,20 +28,13 @@ export function statusWhy(p) {
   if (p.statusSrc === 'backend') return `<small class="why">${tt('status.src.backend')}</small>`;
   const r = statusReason(p, p.readings);
   if (r.status !== (p.status ?? null)) return '';
-  const rs = r.reasons.slice(0, 2).map(whyPct);
+  // Time in range is not shown anywhere: its reason is left out (the status itself is unchanged)
+  const rs = r.reasons.filter(x => x.k !== 'tir_low').slice(0, 2).map(whyPct);
+  if (!rs.length) return '';
   const line = PERIOD_WHY.includes(rs[0].k) ? t('why.p14', { r: rs.map(x => t('why.' + x.k, x)).join(' · ') }) : t('why.' + rs[0].k, rs[0]);
   return `<small class="why">${h(line)}</small>`;
 }
 const para = s => (s ? `<p dir="auto">${h(s).replace(/\n/g, '<br>')}</p>` : `<p class="hint">—</p>`);
-
-// ===== Time in the five ranges (bar + legend with goals) =====
-export function tirSummary(bd, tg) {
-  if (!bd) return `<p class="txt">${tt('glu.no_cgm')}</p>`;
-  const B5 = { vhigh: ['> ' + tg.vhigh, 'lt', tg.tar2], high: [(tg.high + 1) + '–' + tg.vhigh, 'lt', tg.tar], in: [tg.low + '–' + tg.high, 'gt', tg.tir],
-    low: [tg.vlow + '–' + (tg.low - 1), 'lt', tg.tbr], vlow: ['< ' + tg.vlow, 'lt', tg.tbr2] };
-  return `<div class="tir"><div class="tirbar" role="img" aria-label="${tt('glu.tir_title')}">${Object.keys(B5).reverse().filter(k => bd.pct[k] > 0).map(k => `<i class="t-${k}" style="width:${Math.round(bd.pct[k] * 10) / 10}%" title="${h(t('glu.t.' + k) + ' ' + Math.round(bd.pct[k]) + '%')}"></i>`).join('')}</div>
-    <div class="tirleg">${Object.entries(B5).map(([k, [rng, op, goal]]) => `<div><i class="sw t-${k}"></i><span>${tt('glu.t.' + k)} <small>${ltr(rng + ' mg/dL')}</small></span><b class="${bd.met[k] ? 'met' : 'miss'}">${Math.round(bd.pct[k])}%</b><small>${tt('glu.goal_' + op, { v: goal })} ${bd.met[k] ? '✓' : '✗'}</small></div>`).join('')}</div></div>`;
-}
 
 // Recorded HbA1c values (any date), newest first, as { v, at }; a lab without its own date uses the date of its
 // consultation. Shared by the patient Overview tile and the consultation page snapshot
@@ -58,7 +51,7 @@ export function protocolBox(p) {
     <div><span>${tt('pf.type')}</span><b>${p.type ? h(tv('ptype.', p.type)) : `${tt('pf.type_unconfirmed')}${p.reportedType ? ' · ' + h(t('pat.reported_type', { v: tv('ptype.', p.reportedType) })) : ''}`}</b></div>
     <div><span>${tt('pf.protocol')}</span><b>${tt('prot.' + pr.id)} <small>v${h(pr.version)}</small></b>${pr.reviewed ? '' : `<span class="pill b-draft">${tt('prot.unreviewed')}</span>`}</div>
     <div><span>${tt('glu.target')}</span><b>${ltr(tg.low + '–' + tg.high + ' mg/dL')}</b></div>
-    <div><span>${tt('pf.goals')}</span><b>${ltr(`TIR > ${tg.tir}% · TBR < ${tg.tbr}% · TAR < ${tg.tar}%`)}</b></div>
+    <div><span>${tt('pf.goals')}</span><b>${ltr(`TBR < ${tg.tbr}% · TAR < ${tg.tar}%`)}</b></div>
     <div><span>${tt('pf.targets_src')}</span><b>${p.indivTargets ? tt('pf.indiv', { d: ldate(DF.DATE, c.at) }) : p.awaiting ? tt('pf.default_await') : tt('pf.default')}</b></div>
   </div>`;
 }
@@ -76,7 +69,7 @@ export function protocolSummary(p, id) {
     <div><span>${tt('pf.protocol')}</span><b>${tt('prot.' + pr.id)}</b>${pr.reviewed ? `<span class="pill b-ok">${tt('prot.reviewed')}</span>` : `<span class="pill b-draft">${tt('prot.unreviewed')}</span>`}</div>
   </div>
   <details class="pdet"><summary>${tt('pf.proto_details')}${chev()}</summary><div class="kv">
-    <div><span>${tt('pf.goals')}</span><b>${ltr(`TIR > ${tg.tir}% · TBR < ${tg.tbr}% · TAR < ${tg.tar}%`)}</b></div>
+    <div><span>${tt('pf.goals')}</span><b>${ltr(`TBR < ${tg.tbr}% · TAR < ${tg.tar}%`)}</b></div>
     <div><span>${tt('pf.targets_src')}</span><b>${p.indivTargets ? tt('pf.indiv', { d: ldate(DF.DATE, c.at) }) : p.awaiting ? tt('pf.default_await') : tt('pf.default')}</b></div>
     <div><span>${tt('pf.version')}</span><b>v${h(pr.version)}</b></div>
   </div><a class="lnk" href="consultation.html?id=${id}#targets">${tt('pf.edit_targets')}${chev()}</a></details>`;
@@ -192,7 +185,7 @@ export function consultationCard(c, p, open = false) {
       ${sec('cs.labs', c.labs?.length ? `<table class="tbl sm"><tbody>${c.labs.map(l => `<tr><td>${tt('lab.' + l.test)}</td><td><b>${ltr(l.v + ' ' + (LABS[l.test] ?? ''))}</b></td><td><small>${h(ldate(DF.DATE, l.at))}</small></td></tr>`).join('')}</tbody></table>` : none)}
       ${sec('cs.meds', `${changed.length ? `<ul class="mrxlist">${changed.map(medRow).join('')}</ul>` : `<p>${tt('cons.no_changes')}</p>`}
         ${kept.length ? `<ul class="mrxlist kept">${kept.map(medRow).join('')}</ul>` : ''}`)}
-      ${sec('cs.plan', `${para(c.plan)}<p class="tgt"><small>${c.protocol ? tt('prot.' + c.protocol) : ''}${c.targets ? ' · ' + ltr(`${c.targets.low}–${c.targets.high} mg/dL · TIR > ${c.targets.tir}% · TBR < ${c.targets.tbr}%`) : c.protocol ? ' · ' + tt('cf.targets_default') : ''}</small></p>`)}
+      ${sec('cs.plan', `${para(c.plan)}<p class="tgt"><small>${c.protocol ? tt('prot.' + c.protocol) : ''}${c.targets ? ' · ' + ltr(`${c.targets.low}–${c.targets.high} mg/dL · TBR < ${c.targets.tbr}%`) : c.protocol ? ' · ' + tt('cf.targets_default') : ''}</small></p>`)}
       ${sec('cs.fu', c.followUp?.at ? `<p><b>${h(ldate(DF.FOLLOW_UP, c.followUp.at))}</b>${FU_ST.includes(c.followUp.status) ? ` <span class="pill fu-${c.followUp.status}">${tt('cs.fu_st.' + c.followUp.status)}</span>` : ''}</p>
         ${c.followUp.notes ? `<p><span class="lbl2">${tt('cs.fu_reason')}:</span> <span dir="auto">${h(c.followUp.notes)}</span></p>` : ''}` : none)}
       ${c.notes ? sec('cf.notes', para(c.notes)) : ''}

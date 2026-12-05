@@ -12,7 +12,7 @@ import { statusBlock, flagChips, avatar, empty } from '../ui/components.js';
 import { monitoringView } from '../ui/patient-dashboards.js';
 
 const all = await getPatients();
-const head = { page: 'patients', title: t('nav.glucose'), heading: t('nav.glucose'), sub: t('glu.sub') };
+const head = { page: 'patients', title: t('nav.glucose'), heading: t('nav.glucose'), sub: '' };
 if (!firstPatientId(all)) {
   await mount(head, empty('empty.patients'));
 } else {

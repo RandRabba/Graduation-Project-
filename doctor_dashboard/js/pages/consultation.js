@@ -10,9 +10,8 @@ import { $, $$, h, ic, qint, url } from '../core/dom.js';
 import { now, toLocalInput, fromLocalInput, addDays, startOfDay, DAY } from '../core/time.js';
 import { FREQ, TIMING, UNITS, ROUTES, DRUGS } from '../core/medications.js';
 import { PROTOCOLS, DIABETES_TYPES, protocolsForType, defaultProtocolId } from '../core/protocols.js';
-import { CONS_MODES, CONDITIONS, LABS, bmi } from '../core/record.js';
+import { CONS_MODES, CONDITIONS, LABS } from '../core/record.js';
 import { targets, glucoseStats } from '../core/clinical.js';
-import { reliableTir } from '../core/analytics.js';
 import { setFlash, local } from '../core/storage.js';
 import { getPatients, addConsultation, getDoctor, getNotifications, TEST_ON, API_MODE } from '../data/api.js';
 import { go } from '../ui/nav.js';
@@ -45,9 +44,9 @@ if (!p) {
   const sumBar = k => `<div class="wide sumbar"><span class="sumtxt" id="sum-${k}"></span><button type="button" class="lnk" data-sumtoggle aria-expanded="false">${tt('cf.edit')}</button></div>`;
 
   // Patient snapshot (read-only): the same helpers and the same 14-day window as the patient Overview
-  // (a1cHistory, glucoseStats, reliableTir); open glucose alerts = unreviewed glucose notifications
+  // (a1cHistory, glucoseStats); open glucose alerts = unreviewed glucose notifications
   const t0 = now(), f14 = t0 - 14 * DAY, rs14 = p.readings.filter(r => r.at >= f14 && r.at < t0);
-  const s14 = glucoseStats(rs14, targets(p)), tir14 = reliableTir(p, f14, t0), a1c = a1cHistory(p)[0] ?? null;
+  const s14 = glucoseStats(rs14, targets(p)), a1c = a1cHistory(p)[0] ?? null;
   const openAl = (await getNotifications()).filter(n => n.pid === id && n.kind === 'glucose' && !n.ack).length;
   const lastCons = p.consultations.reduce((m, c) => (m === null || c.at > m ? c.at : m), null);
   const hasData = a1c || s14.total || p.regimen.active.length || lastCons !== null || openAl;
@@ -55,7 +54,6 @@ if (!p) {
   const snapBody = hasData ? `
     ${srow(tt('st4.a1c'), a1c ? `${ltr(a1c.v + LABS.hba1c)} <small>${h(Number.isFinite(a1c.at) ? ldate(DF.DATE, a1c.at) : '—')}</small>` : '—')}
     <p class="sgrp">${tt('home.14d')}</p>
-    ${srow(tt('card.tir'), tir14 ? ltr(tir14.tir + '%') : `<small>${tt('home.no_cgm')}</small>`)}
     ${srow(tt('card.avg'), s14.avg === null ? '—' : s14.avg + UNIT())}
     ${srow(tt('cf2.open_alerts'), openAl)}
     ${srow(tt('cf2.last_cons'), lastCons === null ? '—' : h(ldate(DF.DATE, lastCons)))}
@@ -90,23 +88,13 @@ if (!p) {
       <label class="wide">${tt('cf.dx_notes')}<textarea name="dx_notes" rows="2" dir="auto">${h(dx0.notes ?? '')}</textarea></label>
     </fieldset>
 
-    <fieldset class="flabs"><legend>3 · ${tt('cf2.s.measure')}</legend>
-      <label>${tt('cf.weight')} (${tt('u.kg')})<input type="number" name="weight" min="1" max="400" step="0.1"></label>
-      <label>${tt('cf.height')} (${tt('u.cm')})<input type="number" name="height" min="50" max="250"></label>
-      <label>${tt('cf.bmi')}<output id="bmi">—</output></label>
-      <label>${tt('cf.bp')} (${tt('u.mmhg')})<span class="pair"><input type="number" name="sys" min="50" max="260" aria-label="${tt('cf.sys')}" placeholder="${tt('cf.sys')}"> / <input type="number" name="dia" min="30" max="160" aria-label="${tt('cf.dia')}" placeholder="${tt('cf.dia')}"></span></label>
-      <label>${tt('cf.hr')} (${tt('u.bpm')})<input type="number" name="hr" min="20" max="250"></label>
-      <div class="wide" id="labs"></div>
-      <div class="wide"><button type="button" class="btn ghost sm" id="addLab">+ ${tt('cf.add_lab')}</button></div>
-    </fieldset>
-
-    <fieldset><legend>4 · ${tt('cf2.s.notes')}</legend>
+    <fieldset><legend>3 · ${tt('cf2.s.notes')}</legend>
       <label class="wide">${tt('cf.complaint')}<textarea name="complaint" rows="2" dir="auto"></textarea></label>
       <label class="wide">${tt('cf.history')}<textarea name="history" rows="3" dir="auto" placeholder="${tt('cf.history_ph')}"></textarea></label>
       <label class="wide">${tt('cf.exam_notes')}<textarea name="exam_notes" rows="2" dir="auto" placeholder="${tt('cf.exam_ph')}"></textarea></label>
     </fieldset>
 
-    <fieldset class="fmeds"><legend>5 · ${tt('cf2.s.meds')}</legend>
+    <fieldset class="fmeds"><legend>4 · ${tt('cf2.s.meds')}</legend>
       <div class="wide">${p.regimen.active.map(v => `<div class="medrow cur" data-rx="${h(v.rx)}">
         <div class="mhd"><b>${h(iso(v.drug))} ${h(medDose(v))}</b><small>${h(medSchedule(v))}</small>
           <select name="act-${h(v.rx)}" aria-label="${tt('cf.med_action')}">${['continue', 'change', 'stop'].map(a => `<option value="${a}">${tt('medact.' + a)}</option>`).join('')}</select></div>
@@ -118,7 +106,7 @@ if (!p) {
       <datalist id="drugs">${DRUGS.map(d => `<option value="${h(d)}">`).join('')}</datalist>
     </fieldset>
 
-    <fieldset class="fplan"><legend>6 · ${tt('cf2.s.plan')}</legend>
+    <fieldset class="fplan"><legend>5 · ${tt('cf2.s.plan')}</legend>
       <label class="wide">${tt('cf.plan')} *<textarea name="plan" rows="4" dir="auto" required placeholder="${tt('cf.plan_ph')}"></textarea></label>
       <label>${tt('cf.fu_date')}${initial ? ' *' : ''}<input type="datetime-local" name="fu_at" min="${toLocalInput(now())}" value="${toLocalInput(addDays(startOfDay(), 14) + 10 * 3600)}"></label>
       <label class="wide2">${tt('cf.fu_notes')}<input name="fu_notes" dir="auto"></label>
@@ -128,7 +116,7 @@ if (!p) {
         <label>${tt('pf.protocol')}<select name="protocol" id="prot"></select></label>
         <label>${tt('cf.t_low')}<input type="number" name="t_low" min="50" max="150" value="${tg0.low}"></label>
         <label>${tt('cf.t_high')}<input type="number" name="t_high" min="120" max="300" value="${tg0.high}"></label>
-        <label>${tt('cf.t_tir')}<input type="number" name="t_tir" min="10" max="100" value="${tg0.tir}"></label>
+        <input type="hidden" name="t_tir" value="${tg0.tir}">${/* the protocol's time-in-range goal: kept, not shown */ ''}
         <label>${tt('cf.t_tbr')}<input type="number" name="t_tbr" min="0" max="20" step="0.5" value="${tg0.tbr}"></label>
         <small class="hint wide">${tt('cf.targets_hint')}</small>
       </fieldset>
@@ -148,9 +136,6 @@ if (!p) {
   </div>`);
 
   const form = $('#cf'), F = n => form.elements.namedItem(n);
-  // BMI follows weight and height
-  const upBmi = () => { $('#bmi').textContent = bmi(+F('weight').value, +F('height').value) ?? '—'; };
-  F('weight').oninput = F('height').oninput = upBmi;
   // Protocol options follow the diabetes type; choosing one fills its default targets
   const fillProt = (keep) => {
     const ps = protocolsForType(F('type').value), cur = keep && ps.some(x => x.id === prot0) ? prot0 : ps[0].id;
@@ -166,7 +151,7 @@ if (!p) {
   const SUM = {
     dx: () => [tv('ptype.', F('type').value), F('since').value ? t('cf.since_v', { y: F('since').value }) : '',
       $$('[name="cond"]:checked').map(x => t('cond.' + x.value)).join(', ')].filter(Boolean).join(' · '),
-    tg: () => [$('#prot').selectedOptions[0]?.textContent ?? '', t('cf.sum_tg', { lo: F('t_low').value, hi: F('t_high').value, tir: F('t_tir').value, tbr: F('t_tbr').value })].filter(Boolean).join(' · '),
+    tg: () => [$('#prot').selectedOptions[0]?.textContent ?? '', t('cf.sum_tg', { lo: F('t_low').value, hi: F('t_high').value, tbr: F('t_tbr').value })].filter(Boolean).join(' · '),
   };
   const updSums = () => $$('.csum').forEach(fs => { $('#sum-' + fs.dataset.sum).textContent = SUM[fs.dataset.sum](); });
   const setOpen = (fs, open) => { fs.classList.toggle('collapsed', !open); const b = fs.querySelector('[data-sumtoggle]');
@@ -176,15 +161,6 @@ if (!p) {
     if (open) fs.querySelector('select, input, textarea')?.focus(); });
   form.addEventListener('input', updSums); form.addEventListener('change', updSums);
   updSums();
-
-  // Laboratory rows
-  let nLab = 0;
-  const addLab = () => { const i = nLab++;
-    $('#labs').insertAdjacentHTML('beforeend', `<div class="labrow"><select name="lab-${i}" aria-label="${tt('cf.lab_test')}">${Object.keys(LABS).map(k => `<option value="${k}">${tt('lab.' + k)} (${h(LABS[k])})</option>`).join('')}</select>
-      <input type="number" step="any" name="labv-${i}" aria-label="${tt('cf.lab_value')}" placeholder="${tt('cf.lab_value')}"><input type="date" name="labd-${i}" aria-label="${tt('cf.lab_date')}" value="${new Date().toISOString().slice(0, 10)}">
-      <button type="button" class="lnk del" data-rm>${tt('rem.delete')}</button></div>`); };
-  $('#addLab').onclick = addLab;
-  if (initial) addLab();
 
   // Current medications: continue / change / stop
   $$('.medrow.cur').forEach(r => { const sel = r.querySelector('select'); sel.onchange = () => {
@@ -197,7 +173,7 @@ if (!p) {
       <label>${tt('med.route')}<select name="n-${i}-route">${opt(ROUTES, 'oral', 'route.')}</select></label>${doseFields(`n-${i}-`)}
       <label class="wide">${tt('med.notes')}<input name="n-${i}-notes" dir="auto"></label></div>
       <label class="wide mreason">${tt('med.reason')} *<textarea name="n-${i}-reason" rows="2" dir="auto" placeholder="${tt('cf.reason_new_ph')}"></textarea></label></div>`); };
-  form.addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) b.closest('.labrow, .medrow').remove(); });
+  form.addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) b.closest('.medrow').remove(); });
 
   // Validation: one clear message, and the field concerned is marked and focused
   const err = (key, field) => {
@@ -213,16 +189,13 @@ if (!p) {
   form.addEventListener('input', e => { if (e.target.classList?.contains('bad')) { e.target.classList.remove('bad'); e.target.removeAttribute('aria-invalid'); } });
 
   // ===== Drafts: kept in this browser per patient until the consultation is saved or the draft is discarded =====
-  // Every field, the added laboratory and medication rows, and the action chosen for each current medication
+  // Every field, the added medication rows, and the action chosen for each current medication
   const DKEY = `dms-cdraft-${id}`;
-  const snapshot = () => ({ at: now(), labs: $$('.labrow').length, meds: $$('.medrow.new').length,
+  const snapshot = () => ({ at: now(), meds: $$('.medrow.new').length,
     v: [...form.elements].filter(x => x.name && x.name !== 'confirm' && x.type !== 'button' && x.type !== 'submit').map(x => [x.name, x.type === 'checkbox' ? (x.checked ? x.value : null) : x.value, x.type === 'checkbox']) });
   const saveDraft = manual => { local.set(DKEY, snapshot()); const s = $('#draftSt'); s.textContent = t('cf.draft_saved', { t: ldate(DF.TIME, now()) }); if (manual) s.focus?.(); };
   const restore = d => {
-    for (let i = 0; i < d.labs; i++) addLab();
     for (let i = 0; i < d.meds; i++) $('#addMed').click();
-    // the initial consultation starts with one empty lab row: keep the draft's count
-    while ($$('.labrow').length > d.labs) $$('.labrow').at(-1).remove();
     const checks = new Set(d.v.filter(x => x[2] && x[1] !== null).map(x => x[0] + '=' + x[1]));
     for (const x of form.elements) {
       if (!x.name) continue;
@@ -232,7 +205,7 @@ if (!p) {
     }
     if (F('type')) fillProt(true);
     const pv = d.v.find(y => y[0] === 'protocol'); if (pv) { $('#prot').value = pv[1]; for (const k of ['t_low', 't_high', 't_tir', 't_tbr']) { const z = d.v.find(y => y[0] === k); if (z) F(k).value = z[1]; } }
-    $$('.medrow.cur select').forEach(s => s.onchange?.()); upBmi(); updSums();
+    $$('.medrow.cur select').forEach(s => s.onchange?.()); updSums();
   };
   const draft = local.get(DKEY, null);
   if (draft?.v) {
@@ -298,8 +271,9 @@ if (!p) {
       if (!reason) return err('cf.err.reason', `n-${i}-reason`);
       meds.push({ act: 'start', rx: `rx-${Date.now().toString(36)}-${i}`, drug, route: f.get(`n-${i}-route`), ...d, notes: String(f.get(`n-${i}-notes`) ?? '').trim(), reason });
     }
-    const labs = $$('.labrow').map(r => { const s = r.querySelector('select'), i = s.name.split('-')[1];
-      return { test: s.value, v: num(f.get('labv-' + i)), at: Math.floor(Date.parse(f.get('labd-' + i)) / 1000) || at }; }).filter(l => l.v !== null);
+    // No measurements or laboratory results are recorded in the consultation form (the section was removed); the saved
+    // record keeps the same shape, with empty measurements and no labs
+    const labs = [];
     // Targets are stored only when they differ from the protocol defaults (individualized)
     const prot = String(f.get('protocol')), pd = PROTOCOLS[prot].targets;
     const tg = { low: num(f.get('t_low')), high: num(f.get('t_high')), tir: num(f.get('t_tir')), tbr: num(f.get('t_tbr')) };
@@ -309,7 +283,7 @@ if (!p) {
     // by: the signed-in doctor who documents it; status: saved records are final (a draft stays in this browser)
     const c = { at, by: getDoctor().name || null, status: 'final', kind: f.get('kind'), mode: initial ? 'in_person' : f.get('mode'), ...(f.get('urgent') ? { urgent: true } : {}),
       complaint: String(f.get('complaint') ?? '').trim(), history: String(f.get('history') ?? '').trim(),
-      exam: { weight: num(f.get('weight')), height: num(f.get('height')), sys: num(f.get('sys')), dia: num(f.get('dia')), hr: num(f.get('hr')), notes: String(f.get('exam_notes') ?? '').trim() },
+      exam: { weight: null, height: null, sys: null, dia: null, hr: null, notes: String(f.get('exam_notes') ?? '').trim() },
       dx: { type: f.get('type'), since: num(f.get('since')), conditions: f.getAll('cond'), notes: String(f.get('dx_notes') ?? '').trim() },
       labs, protocol: prot, targets: indiv, meds, plan,
       followUp: fuAt ? { at: fuAt, notes: String(f.get('fu_notes') ?? '').trim() } : null, notes: String(f.get('notes') ?? '').trim() };

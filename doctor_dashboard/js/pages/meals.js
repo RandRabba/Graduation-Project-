@@ -15,7 +15,7 @@ const pick = `<select id="pick" aria-label="${tt('common.select_patient')}">
   ${list.map(p => `<option value="${p.id}"${sel === p.id ? ' selected' : ''}>${h(p.name)}</option>`).join('')}</select>`;
 const view = nutritionView(scope, { q, all, link: o => url('meals.html', { p: sel, ...o }), extraCtl: pick });
 
-await mount({ page: 'patients', title: t('nav.meals'), heading: t('nav.meals'), sub: t('meals.sub') }, view.html);
+await mount({ page: 'patients', title: t('nav.meals'), heading: t('nav.meals'), sub: '' }, view.html);
 
 view.wire(document);
 $('#pick').onchange = e => {

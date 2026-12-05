@@ -1,8 +1,8 @@
 // Shared HTML pieces. Each returns an HTML string.
-import { t, tt, tv, ldate, DF, dateRange, ltr, iso, chev } from '../core/i18n.js';
+import { t, tt, tv, ldate, DF, ltr, iso, chev } from '../core/i18n.js';
 import { h, ic, initials, dash } from '../core/dom.js';
 import { DAY, now, today, addDays, addHours, ymd, parseYmd, startOfDay } from '../core/time.js';
-import { targets, stRange, statusHistory, dailyAverages } from '../core/clinical.js';
+import { targets, stRange, dailyAverages } from '../core/clinical.js';
 import { docPhoto, SYNC_READY } from '../data/api.js';
 import { targetLines } from './charts.js';
 
@@ -11,7 +11,7 @@ export const PST = { ok: t('st.ok'), ctrl: t('st.ctrl'), high: t('st.high'), cri
 // only the patient's overall status (badge, status history, statistics)
 export const readingLabel = st => (st === 'ctrl' ? t('st.reading.ctrl') : PST[st]);
 export const GSRC = { manual: [ic('drop'), t('src.manual')], cgm: [ic('activity'), t('src.cgm')] };
-export const RTYPE = { med: [ic('pill'), t('rtype.med')], glu: [ic('drop'), t('rtype.glu')], meal: [ic('meal'), t('rtype.meal')], visit: [ic('calendar'), t('rtype.visit')], custom: [ic('note'), t('rtype.custom')] };
+export const RTYPE = { med: [ic('pill'), t('rtype.med')], glu: [ic('drop'), t('rtype.glu')], meal: [ic('meal'), t('rtype.meal')], visit: [ic('calendar'), t('rtype.visit')], appt: [ic('calendar'), t('rtype.appt')], custom: [ic('note'), t('rtype.custom')] };
 export const RREP = { once: t('rrep.once'), daily: t('rrep.daily'), weekly: t('rrep.weekly') };
 export const RSRC = { doctor: t('rsrc.doctor'), patient: t('rsrc.patient'), system: t('rsrc.system'), prescription: t('rsrc.prescription') };
 export const RST = { up: t('rst.up'), done: t('rst.done'), missed: t('rst.missed') };
@@ -61,7 +61,8 @@ export function statusBlock(p) {
   return `<span class="stblock">${statusPill(p.status)}${p.awaiting ? awaitingPill() : ''}<small>${statusSource(p)}</small></span>`;
 }
 export const flagText = f => t('flag.' + f.k, { ...(f.a ?? {}), at: f.a?.at ? ldate(DF.DATE, f.a.at) : '' });
-export const flagChips = (flags, max = 4) => (flags.length ? `<span class="flags">${flags.slice(0, max).map(f => `<span class="flag f-${f.sev}">${h(flagText(f))}</span>`).join('')}${flags.length > max ? `<span class="flag f-info">+${flags.length - max}</span>` : ''}</span>` : '');
+// Time in range is not shown anywhere: its flag is left out of the chips (the flag itself and the sorting are unchanged)
+export const flagChips = (all, max = 4) => { const flags = all.filter(f => f.k !== 'tir_low'); return flags.length ? `<span class="flags">${flags.slice(0, max).map(f => `<span class="flag f-${f.sev}">${h(flagText(f))}</span>`).join('')}${flags.length > max ? `<span class="flag f-info">+${flags.length - max}</span>` : ''}</span>` : ''; };
 
 // Medication helpers
 // The dose and its unit stay together, and an English drug name keeps its own direction, in Arabic text
@@ -177,30 +178,17 @@ export function dayTimeline(p, url) {
 }
 export { targetLines };
 
-// ===== Status history (Overview): one compact row per week, last 3 weeks =====
-// Each week is classified with the existing rule (core/clinical statusHistory: sensor data on at least 70% of its
-// days). A week WITH readings but too little sensor coverage says so; "No readings" only when there are none.
-// The detailed readings stay in Glucose Monitoring.
-export const weekLabel = w => dateRange(w.from, w.to - 1);
-export function statusHistoryHtml(p) {
-  return `<ol class="shist2">${statusHistory(p).map(w => {
-    const k = w.st ?? (w.n ? 'insuf' : 'none');
-    const badge = w.st ? statusPill(w.st) : `<span class="pill b-none">${tt(w.n ? 'hist.insuf' : 'hist.no_readings')}</span>`;
-    const sub = w.n ? tt('hist.n_readings', { n: w.n }) + (w.st && w.tir !== null ? ' · ' + tt('hist.tir', { v: w.tir }) : '') : '';
-    return `<li class="sh-${k}"><span class="shd"><b>${h(weekLabel(w))}</b>${w.now ? `<small>${tt('hist.now')}</small>` : ''}</span>${badge}${sub ? `<small class="shn">${sub}</small>` : ''}</li>`;
-  }).join('')}</ol>`;
-}
-
 // ===== Reminders =====
 export function remWhen(ts) {
   const d = Math.round((startOfDay(ts) - today()) / DAY);
   const day = { [-1]: 'day.yesterday', 0: 'day.today', 1: 'day.tomorrow' }[d];
   return (day ? t(day) : ldate(DF.DATE, ts)) + ' · ' + ldate(DF.TIME, ts);
 }
+// One reminder row; the title is a button that opens the reminder details (reminders.js)
 export function remRow(r, pt = '', act = '') {
   const ty = RTYPE[r.type] ?? RTYPE.custom;
-  const meta = (pt !== '' ? `<a href="patient.html?id=${r.pid}#t-com">${h(pt)}</a> · ` : '') + h(ty[1] + ' · ' + RREP[r.rep]);
-  return `<div class="row ${RCL[r.st]}" data-t="${r.st}" data-s="${h(lower(r.title + ' ' + pt + ' ' + ty[1] + ' ' + RST[r.st]))}"><div class="who"><div class="ico">${ty[0]}</div><div><b>${auto(r.title)}</b><small>${meta}</small></div></div><div class="val"><span>${h(remWhen(r.at))}</span></div><div class="stat"><span class="pill">${h(RST[r.st])}</span><span class="rng">${h(RSRC[r.src] ?? '')}</span></div>${act !== '' ? `<div class="act">${act}</div>` : '<span></span>'}</div>`;
+  const meta = (pt !== '' ? `<a href="patient.html?id=${r.pid}">${h(pt)}</a> · ` : '') + h(ty[1] + ' · ' + RREP[r.rep]);
+  return `<div class="row rrow ${RCL[r.st]}" data-rem="${h(r.id)}" data-t="${r.st}" data-s="${h(lower(r.title + ' ' + pt + ' ' + ty[1] + ' ' + RST[r.st]))}"><div class="who"><div class="ico">${ty[0]}</div><div><b><button type="button" class="rtitle" aria-haspopup="dialog">${auto(r.title)}</button></b><small>${meta}</small></div></div><div class="val"><span>${h(remWhen(r.at))}</span></div><div class="stat"><span class="pill">${h(RST[r.st])}</span><span class="rng">${h(RSRC[r.src] ?? '')}</span></div>${act !== '' ? `<div class="act">${act}</div>` : '<span></span>'}</div>`;
 }
 
 // Range presets and custom dates shared by Home, Monitoring, Nutrition and Statistics (?r=7d|14d|30d or ?from=&to=)

@@ -35,7 +35,7 @@ export async function mount(opts, body) {
     return `<a href="${href}" class="${on ? 'active' : ''}${k === 'logout' ? ' nlogout' : ''}"${k === 'logout' ? ' id="logout"' : ''}${on ? ' aria-current="page"' : ''} data-tip="${tt('nav.' + k)}${n ? ' · ' + n : ''}">${ic(i)}<span class="lbl">${tt('nav.' + k)}</span>${n ? `<em class="nb" aria-label="${h(t('nav.badge', { n }))}">${n > 99 ? '99+' : n}</em>` : ''}</a>`; };
   document.body.innerHTML = `
 <aside class="side" id="side">
-  <div class="brand"><span class="logo">${ic('drop')}</span><div class="bt"><b>DMS</b><small>${tt('app.full')}</small></div>
+  <div class="brand"><a class="bhome" href="index.html" aria-label="${tt('nav.dashboard')}" title="${tt('nav.dashboard')}"><span class="logo">${ic('drop')}</span><span class="bt"><b>DMS</b><small>${tt('app.full')}</small></span></a>
     <button type="button" class="sidecol" id="sidecol" aria-controls="side" aria-expanded="${!mini}" aria-label="${tt(mini ? 'side.expand' : 'side.collapse')}" title="${tt(mini ? 'side.expand' : 'side.collapse')}">${ic('panel')}</button></div>
   <nav aria-label="${tt('side.nav')}">${NAV.map(([g, items]) => `<div class="ngroup ng-${g}" role="group" aria-labelledby="ng-${g}"><p class="nav-h" id="ng-${g}">${tt('navg.' + g)}</p>${items.map(link).join('')}</div>`).join('')}</nav>
 </aside>
@@ -98,7 +98,7 @@ export function wireTabs() {
     history.replaceState(null, '', location.pathname + location.search + '#' + b.dataset.tab);
   });
   // Old tab names (before the patient file was reorganized) still open the right tab
-  const OLD = { 't-rd': 't-glu', 't-al': 't-glu', 't-ml': 't-nut', 't-rm': 't-com', 't-ins': 't-com' };
+  const OLD = { 't-rd': 't-glu', 't-al': 't-glu', 't-ml': 't-nut', 't-rm': 't-ov', 't-ins': 't-ov', 't-com': 't-ov' };
   const fromHash = () => { const h0 = location.hash.slice(1), t0 = OLD[h0] ?? h0, tb = t0 && buttons.find(b => b.dataset.tab === t0); if (tb && !tb.classList.contains('on')) tb.click(); };
   fromHash();
   // A link to another tab of the same page changes only the hash

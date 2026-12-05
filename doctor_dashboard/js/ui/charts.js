@@ -179,7 +179,7 @@ export const bucketLabel = (b, full = false) => (b.to - b.from > 1.5 * DAY
   ? (full ? dateRange(b.from, b.to - 1) : ldate(DF.SHORT, b.from) + ' – ' + ldate(DF.SHORT, b.to - 1))
   : ldate(full ? DF.DATE : DF.SHORT_DAY, b.from));
 const bucketTip = b => [bucketLabel(b), `${t('chart.p.glu')}: ${b.avg === null ? '—' : `${b.avg} mg/dL (${b.min}–${b.max})`}`,
-  `${t('card.tir')}: ${dash(b.tir)}${b.tir === null ? '' : '%'}`, `${t('chart.p.carbs')}: ${dash(b.carbs)} ${t('unit.g')}`, `${t('chart.p.kcal')}: ${dash(b.kcal)}`,
+  `${t('chart.p.carbs')}: ${dash(b.carbs)} ${t('unit.g')}`, `${t('chart.p.kcal')}: ${dash(b.kcal)}`,
   `${t('chart.p.adh')}: ${b.adh === null ? '—' : `${b.adh}% (${b.taken}/${b.sched})`}`].join('\n');
 export const panelsLegend = () => `<div class="legend"><span><i class="lg s-glu"></i>${tt('chart.lg.avg')}</span><span><i class="lg whiskk"></i>${tt('chart.lg.range')}</span>
   <span><i class="lg bandk"></i>${tt('chart.lg.target')}</span><span><i class="lg s-carbs"></i>${tt('chart.p.carbs')}</span><span><i class="lg s-kcal"></i>${tt('chart.p.kcal')}</span>
@@ -251,31 +251,6 @@ export const carbRiseLegend = (nodata = true) => `<div class="legend"><span><i c
 export const carbRiseTable = days => dataTable([t('chart.col.period'), t('nut.rp.carbs') + ` (${t('unit.g')})`, t('nut.rp.rise') + ' (mg/dL)', t('nut.rp.col_n')],
   days.map(d => [bucketLabel(d, true), d.carbs, d.rise !== null ? riseTxt(d.rise) : d.meals ? t('st2.insufficient') : null, d.meals ? `${d.n} / ${d.meals}` : null]));
 
-// ===== Time in the five ranges per bucket (100% stacked columns, status colors) =====
-const RANGES = ['vlow', 'low', 'in', 'high', 'vhigh'];
-export function tirColumns(bs, tg, label) {
-  const L = 50, R = 704, T = 10, B = 170, H = 196, n = bs.length, cw = (R - L) / n, bw = Math.min(46, cw - 6);
-  const Y = v => r1(B - v / 100 * (B - T));
-  let o = `<svg class="chart tircols" viewBox="0 0 720 ${H}" role="img" aria-label="${h(label)}">`;
-  for (const v of [0, 50, 100]) o += `<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" class="grid faint"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" class="ax">${v}%</text>`;
-  bs.forEach((b, i) => {
-    const x = r1(L + i * cw + (cw - bw) / 2), lab = ldate(n > 8 ? DF.DAY_NUM : DF.SHORT, b.from);
-    if (n <= 16 || i % 2 === 0) o += `<text x="${r1(x + bw / 2)}" y="${H - 6}" text-anchor="middle" class="ax">${h(lab)}</text>`;
-    if (!b.bd) { o += `<rect x="${x}" y="${T}" width="${r1(bw)}" height="${B - T}" rx="3" class="nodata"><title>${h(bucketLabel(b) + ' · ' + t('glu.no_cgm_short'))}</title></rect>`; return; }
-    let acc = 0;
-    for (const k of RANGES) { const v = b.bd.pct[k]; if (v <= 0) continue;
-      const y1 = Y(acc + v), y2 = Y(acc); acc += v;
-      o += `<rect x="${x}" y="${y1}" width="${r1(bw)}" height="${r1(Math.max(0.5, y2 - y1 - 1))}" class="t-${k}"/>`; }
-    const tip = [bucketLabel(b), ...RANGES.slice().reverse().map(k => `${t('glu.t.' + k)}: ${Math.round(b.bd.pct[k])}%`)].join('\n');
-    o += `<rect x="${x - 2}" y="${T}" width="${r1(bw + 4)}" height="${B - T}" class="hit"><title>${h(tip)}</title></rect>`;
-  });
-  // TIR goal over the columns, with a halo so it stays readable
-  o += `<line x1="${L}" x2="${R}" y1="${Y(tg.tir)}" y2="${Y(tg.tir)}" class="goal"/><text x="${L + 4}" y="${Y(tg.tir) - 4}" class="ax lbl">${tt('chart.tir_goal', { v: tg.tir })}</text>`;
-  return o + '</svg>';
-}
-export const tirLegend = tg => `<div class="legend">${RANGES.slice().reverse().map(k => `<span><i class="lg t-${k}"></i>${tt('glu.t.' + k)} ${ltr(
-  { vhigh: '> ' + tg.vhigh, high: (tg.high + 1) + '–' + tg.vhigh, in: tg.low + '–' + tg.high, low: tg.vlow + '–' + (tg.low - 1), vlow: '< ' + tg.vlow }[k])}</span>`).join('')}</div>`;
-
 // ===== Ambulatory glucose profile (24-hour percentiles) =====
 // width: drawing width in viewBox units (default 720, unchanged). Wider fills a wide card at a lower height
 export function agpChart(prof, tg, label, width = 720) {
@@ -326,8 +301,8 @@ export function dataTable(head, rows, summary = t('chart.table'), open = false) 
   return `<details class="dtable"${open ? ' open' : ''}><summary>${h(summary)}${chev()}</summary><div class="tscroll"><table><thead><tr>${head.map(x => `<th>${h(x)}</th>`).join('')}</tr></thead>
     <tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c === null || c === undefined ? '—' : h(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
 }
-export const bucketTable = bs => dataTable([t('chart.col.period'), t('chart.p.glu'), t('chart.col.range'), t('card.tir'), t('chart.col.tbr'), t('chart.p.carbs'), t('chart.p.kcal'), t('chart.p.adh')],
-  bs.map(b => [bucketLabel(b, true), b.avg, b.min === null ? null : `${b.min}–${b.max}`, b.tir === null ? null : b.tir + '%', b.tbr === null ? null : b.tbr + '%', b.carbs, b.kcal, b.adh === null ? null : `${b.adh}% (${b.taken}/${b.sched})`]));
+export const bucketTable = bs => dataTable([t('chart.col.period'), t('chart.p.glu'), t('chart.col.range'), t('chart.col.tbr'), t('chart.p.carbs'), t('chart.p.kcal'), t('chart.p.adh')],
+  bs.map(b => [bucketLabel(b, true), b.avg, b.min === null ? null : `${b.min}–${b.max}`, b.tbr === null ? null : b.tbr + '%', b.carbs, b.kcal, b.adh === null ? null : `${b.adh}% (${b.taken}/${b.sched})`]));
 
 // ===== Tall segmented bar for part-to-whole (patient status distribution) =====
 export function segBar(parts, total) {
@@ -364,48 +339,6 @@ export function avgTrendChart(pts, tg, label) {
   return o + '</svg>';
 }
 export const avgTrendLegend = tg => `<div class="legend"><span><i class="lg s-glu"></i>${tt('st2.lg_avg')}</span><span><i class="lg bandk"></i>${tt('st2.lg_band')} ${ltr(tg.low + '–' + tg.high + ' mg/dL')}</span></div>`;
-
-// ===== Statistics: mean time in range per status group (three vertical bars, status colors) =====
-// groups: core/analytics tirByStatus. A group without eligible patients shows "Insufficient data", not a bar.
-// Categories (not time) follow the reading direction, so in Arabic Normal is on the right
-export function tirStatusBars(groups, goal, label) {
-  const L = 44, R = W2 - 12, T = 22, B = 172, H = 222, Y = v => r1(B - v / 100 * (B - T));
-  const gs = RTL ? [...groups].reverse() : groups, cw = (R - L) / gs.length, bw = Math.min(84, cw * 0.55);
-  let o = `<svg class="chart w2 tirst" viewBox="0 0 ${W2} ${H}" role="img" aria-label="${h(label)}">`;
-  for (const v of [0, 25, 50, 75, 100]) o += `<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" class="grid${v ? ' faint' : ''}"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" class="ax">${v}%</text>`;
-  // Value labels stay just above their own bar. They are drawn after the goal line, so the line passes behind
-  // them, and they get the panel-coloured halo (.lbl) so the dashed line never cuts through the digits
-  const vals = [];
-  gs.forEach((g, i) => {
-    const cx = r1(L + i * cw + cw / 2), x = r1(cx - bw / 2), name = t('st.' + g.st);
-    const sub = g.total ? t('st2.eligible', { n: g.n, of: g.total }) : t('st2.no_patients');
-    o += `<text x="${cx}" y="${B + 20}" text-anchor="middle" class="cat">${h(name)}</text><text x="${cx}" y="${B + 37}" text-anchor="middle" class="ax">${h(sub)}</text>`;
-    if (g.tir === null) {
-      o += `<rect x="${x}" y="${T}" width="${r1(bw)}" height="${B - T}" rx="6" class="nodata"/><text x="${cx}" y="${r1((T + B) / 2 + 4)}" text-anchor="middle" class="ax">${tt(g.total ? 'st2.insufficient' : 'st2.no_patients')}</text>`;
-      return;
-    }
-    const y = Y(g.tir), tip = [name, t('st2.tip_tir', { v: g.tir }), sub].join('\n');
-    o += `<g class="pt" tabindex="0" data-tip="${h(tip)}" aria-label="${h(tip.replace(/\n/g, ' · '))}"><rect x="${x}" y="${y}" width="${r1(bw)}" height="${r1(Math.max(1, B - y))}" rx="6" class="sb-${g.st}"/>
-      <rect x="${x - 6}" y="${T}" width="${r1(bw + 12)}" height="${B - T}" class="hit"/></g>`;
-    vals.push({ cx, y: y - 7, s: `${g.tir}%` });
-  });
-  if (goal) o += `<line x1="${L}" x2="${R}" y1="${Y(goal)}" y2="${Y(goal)}" class="goal"/>`;
-  for (const v of vals) o += `<text x="${v.cx}" y="${v.y}" text-anchor="middle" class="val lbl">${v.s}</text>`;
-  if (goal) {
-    // "TIR goal" text: at the end of the line (right end; left end in Arabic) just above it; if that overlaps a value
-    // label, just below it; then the same at the other end. Approximate text boxes in viewBox units (13px values,
-    // 12px axis text). If every place collides, the first one is used (the halo still keeps both readable)
-    const gt = t('chart.tir_goal', { v: goal }), gw = gt.replace(/[⁦-⁩]/g, '').length * 6.6, gy = Y(goal);
-    const hits = (x0, base) => vals.some(v => { const w = v.s.length * 8;
-      return v.cx + w / 2 > x0 && v.cx - w / 2 < x0 + gw && v.y + 3 > base - 10 && v.y - 11 < base + 3; });
-    const ends = [RTL ? 'left' : 'right', RTL ? 'right' : 'left'].map(e => (e === 'right'
-      ? { x: R - 4, anchor: 'end', x0: R - 4 - gw } : { x: L + 4, anchor: 'start', x0: L + 4 }));
-    const spots = ends.flatMap(e => [r1(gy - 5), r1(gy + 14)].map(y => ({ ...e, y })));
-    const s = spots.find(p => !hits(p.x0, p.y)) ?? spots[0];
-    o += `<text x="${s.x}" y="${s.y}" text-anchor="${s.anchor}" class="ax lbl">${h(gt)}</text>`;
-  }
-  return o + '</svg>';
-}
 
 // Chart text keeps about its CSS size on screen. A chart drawn wider than its viewBox would scale the text up
 // with it, so --ck (viewBox width / drawn width) shrinks it back. Shrink only (never above 1): on narrow screens

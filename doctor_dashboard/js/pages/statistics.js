@@ -9,13 +9,13 @@ import { mount } from '../ui/layout.js';
 import { t, tt, ldate, DF, ltr, chev } from '../core/i18n.js';
 import { $, $$, h, ic, qint, url } from '../core/dom.js';
 import { DAY, now } from '../core/time.js';
-import { targets, tirBreakdown } from '../core/clinical.js';
+import { targets } from '../core/clinical.js';
 import { adherence } from '../core/medications.js';
-import { mealImpact, findings, mean, tirByStatus, reliableTir, episodes, aroundConsultation } from '../core/analytics.js';
+import { mealImpact, findings, mean, reliableTir, episodes, aroundConsultation } from '../core/analytics.js';
 import { getPatients } from '../data/api.js';
 import { LABS } from '../core/record.js';
-import { PST, card, statusPill, awaitingPill, patientMeta, avatar, empty, consKind, normSearch, matchesPatient } from '../ui/components.js';
-import { glucoseTimeChart, glucoseLegend, hbars, dataTable, tirStatusBars, carbBandChart, consultChart, consultLegend, wireTips } from '../ui/charts.js';
+import { card, statusPill, awaitingPill, patientMeta, avatar, empty, consKind, normSearch, matchesPatient } from '../ui/components.js';
+import { glucoseTimeChart, glucoseLegend, hbars, carbBandChart, consultChart, consultLegend, wireTips } from '../ui/charts.js';
 
 const all = await getPatients(), list = Object.values(all);
 let sel = qint('p', 0); if (sel && !all[sel]) sel = 0;
@@ -62,8 +62,6 @@ const tile = (label, v, pv, unit, { digits = 0, note = '', na = '' } = {}) => {
 function allPatients() {
   const n = list.length, cnt = st => list.filter(p => p.status === st).length, unc = list.filter(p => !p.status).length;
   const statusCard = (cls, icon, st) => card(cls, icon, t('st2.card.' + st), cnt(st), tt('st2.of_total', { v: pct(cnt(st), n) }));
-  const goals = new Set(list.map(p => targets(p).tir)), goal = goals.size === 1 ? [...goals][0] : null;
-  const groups = tirByStatus(list, from, to);
   // Population warnings: who, not how many (the cards already give the counts). Shown only when someone matches
   const rep = list.filter(p => { const e = episodes(p, from, to); return [...e.high, ...e.low].filter(x => x.l2).length >= 2; });
   const tbr = list.filter(p => { const r = reliableTir(p, from, to); return r && r.tbr >= r.tbrGoal; });
@@ -76,24 +74,9 @@ function allPatients() {
   </section>
   ${unc ? `<p class="hint snote">${tt('st2.unclassified', { n: unc })}</p>` : ''}
   ${warn.length ? `<section class="pwarn" aria-label="${tt('st3.w.title')}">${warn.map(([k, ps, sev]) => `<div class="pw pw-${sev}">${ic('alert')}<b>${tt(k)}</b><span class="pchips">${chips(ps)}</span></div>`).join('')}</section>` : ''}
-  <section class="spanel single"><h2>${tt('st2.tir')}</h2><p class="hint">${tt('st3.tir_note')}</p>
-    <div class="tirwrap">${tirStatusBars(groups, goal, t('st2.tir'))}
-    ${dataTable([t('home.col.status'), t('st2.col_tir'), t('st2.col_eligible')], groups.map(g => [PST[g.st], g.tir === null ? t('st2.insufficient') : g.tir + '%', `${g.n} / ${g.total}`]), undefined, true)}</div></section>`;
+`;
 }
 
-// Time in ranges: the five bands from tirBreakdown (core/clinical.js) on the period's readings, the same function,
-// readings and eligibility as reliableTir (shown only when reliableTir returns a value), so 70–180 equals the TIR
-// tile. Band limits come from the patient's own targets. Lowest band first (on the right in Arabic)
-const BANDS = ['vlow', 'low', 'in', 'high', 'vhigh'];
-const bandRange = (k, tg) => ({ vlow: '< ' + tg.vlow, low: tg.vlow + '–' + (tg.low - 1), in: tg.low + '–' + tg.high, high: (tg.high + 1) + '–' + tg.vhigh, vhigh: '> ' + tg.vhigh }[k]);
-// inRange: the TIR already computed by reliableTir, shown in the bar header (the TIR tile was removed)
-function tirBandsBar(pct, tg, inRange) {
-  const item = k => `${t('glu.t.' + k)} ${bandRange(k, tg)} mg/dL: ${Math.round(pct[k])}%`;
-  return `<div class="tirbands"><small>${tt('st4.tir_bands')} · <b>${tt('glu.t.in')} ${ltr(inRange + '%')}</b></small>
-    <div class="tirbar" role="img" aria-label="${h(t('st4.tir_bands') + ': ' + BANDS.map(item).join(', '))}">${BANDS.filter(k => pct[k] > 0).map(k =>
-      `<i class="t-${k}${pct[k] < 7 ? ' thin' : ''}" style="flex:${Math.round(pct[k] * 10) / 10}" title="${h(item(k))}"><span>${Math.round(pct[k])}%</span></i>`).join('')}</div>
-    <div class="legend">${BANDS.map(k => `<span><i class="lg t-${k}"></i>${tt('glu.t.' + k)} ${ltr(bandRange(k, tg))} · <b>${ltr(Math.round(pct[k]) + '%')}</b></span>`).join('')}</div></div>`;
-}
 // Latest HbA1c from the recorded labs (any date, not only the selected period), with the previous value if any.
 // A lab recorded without its own date uses the date of its consultation
 function a1cTile(p) {
@@ -111,7 +94,6 @@ function onePatient(p) {
   const tg = targets(p), inP = x => x.at >= from && x.at < to, pf = from - span, inPrev = x => x.at >= pf && x.at < from;
   const rs = p.readings.filter(inP), prs = p.readings.filter(inPrev);
   const avg = v => (v.length ? Math.round(mean(v.map(r => r.v))) : null);
-  const tir = reliableTir(p, from, to);
   const ep = episodes(p, from, to), pep = episodes(p, pf, from);
   const cgmDays = new Set(rs.filter(r => r.src === 'cgm').map(r => Math.floor((r.at - from) / DAY))).size;
   const fnd = findings(p, from, to).filter(f => ['f.night_lows', 'f.fasting_high'].includes(f.k));
@@ -129,7 +111,7 @@ function onePatient(p) {
   // adherence (only when the patient has prescriptions). From 1280px: chart about 2/3 | side column; below: stacked
   // side first (findings, adherence), then the chart. Without side content the chart is capped (not too tall)
   const sideHtml = (fnd.length ? `<section class="pside"><h2>${tt('st4.stands_out')}</h2><ul class="findings">${fnd.map(f => `<li class="fi-${f.sev}">${h(t(f.k, f.a))}</li>`).join('')}</ul></section>` : '')
-    + (p.regimen.active.length ? `<section class="pside padh"><h2>${tt('st2.p.adh')}</h2><p class="hint">${tt('st3.adh_note')}</p>
+    + (p.regimen.active.length ? `<section class="pside padh"><h2>${tt('st2.p.adh')}</h2>
       ${byRx.length ? hbars(byRx, { unit: '%', max: 100 }) : `<p class="txt">${tt('st2.p.no_doses')}</p>`}</section>` : '');
   // No side content: one column, the chart full width. On wide screens (≥1280px when the page opens) it is drawn
   // on a wider canvas (960 instead of 720 units), so at full width it is ~380px tall instead of ~510px, without
@@ -166,7 +148,6 @@ function onePatient(p) {
       ${tile(t('st2.p.low_ep'), ep.low.length, pep.low.length, '', { note: tt('st2.p.l2_lo', { n: ep.low.filter(e => e.l2).length, v: tg.vlow }) })}
       ${a1cTile(p)}
     </section>
-    ${tir ? tirBandsBar(tirBreakdown(rs, tg).pct, tg, tir.tir) : `<p class="hint snote">${tt('st4.tir_bands')}: ${tt('st2.insufficient')} (${tt('st2.tir_rule')})</p>`}
   </section>
 
   ${trendBlock}

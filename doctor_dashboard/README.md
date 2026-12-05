@@ -66,15 +66,15 @@ the app is not built yet; the code is typed. Without the backend, see "Testing t
 |---|---|---|
 | Home: four counts; patient list with tabs All Patients (always the default) / Critical / Controlled / Normal, Sort By Name / Reading / Time / Date (latest reading), and name search (`?sort=&q=`); rows tinted by status | `index.html` | `js/pages/home.js` |
 | Patients: directory of linked patients, consultation state | `patients.html` | `js/pages/patients.js` |
-| Patient file (`?id=`): Overview, Glucose Monitoring, Nutrition, Medications, Consultations, Reports, Communication; alert review with `&alert=` | `patient.html` | `js/pages/patient.js` |
+| Patient file (`?id=`): Overview (open consultation requests at the top), Glucose Monitoring, Nutrition (per meal), Medications, Consultations, Reports; alert review with `&alert=` | `patient.html` | `js/pages/patient.js` |
 | Consultation form (`?id=`): initial face-to-face consultation, follow-ups, the only place treatment changes | `consultation.html` | `js/pages/consultation.js` |
 | Statistics: All Patients overview; patient search (name or ID) opens one patient (`?p=id`); `&r=7d\|14d\|30d` or `&from=&to=` | `statistics.html` | `js/pages/statistics.js` |
 | Monitoring (from the patient file, not in the sidebar): glucose with meals, doses, consultations; daily trend panels; patterns (`?p=&r=24h…&src=&day=`) | `glucose.html` | `js/pages/glucose.js` |
 | Nutrition (from the patient file, not in the sidebar): carbohydrate/calorie trends, meal impact, meal log | `meals.html` | `js/pages/meals.js` |
 | Reports, report detail with print / PDF (`?p=&r=`) | `reports.html` | `js/pages/reports.js` |
-| Chat | `chat.html` | `js/pages/chat.js` |
-| Reminders (medication reminders come from prescriptions) | `reminders.html` | `js/pages/reminders.js` |
-| Notifications (critical medical alerts shown apart); `alerts.html` redirects here | `notifications.html` | `js/pages/notifications.js` |
+| Chat: patient search by name; messages and medical instructions in one thread | `chat.html` | `js/pages/chat.js` |
+| Reminders (medication reminders come from prescriptions; a row opens its details; types include Appointment) | `reminders.html` | `js/pages/reminders.js` |
+| Notifications: one list of unreviewed notifications (critical first); reviewed ones move to the Archive; `alerts.html` redirects here | `notifications.html` | `js/pages/notifications.js` |
 | Profile | `profile.html` | `js/pages/profile.js` |
 | Sign in (mock mode: a Sign in button; with the backend: email and password) | `login.html` | `js/pages/login.js` |
 

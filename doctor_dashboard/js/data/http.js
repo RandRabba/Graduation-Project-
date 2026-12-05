@@ -44,7 +44,7 @@
 //   GET    /patients/{id}/chat                      [[who, text, at]]    POST same path {text} → 201 [who, text, at]
 //          (who: 'doctor' | 'patient'; oldest first, the newest 200; the conversation is shared with the Patient App.
 //           Opening it also creates the conversation of a patient linked before chat existed)
-//   GET    /reminders                               [{id, pid, type, title, at, rep, src, st}]
+//   GET    /reminders                               [{id, pid, type, title, at, rep, src, st, notes?}]  (type: med | glu | meal | visit | appt | custom)
 //   POST   /reminders                               DELETE /reminders/{id}
 //   POST   /patients/{id}/reports/{rid}/seen
 //   GET    /protocols                               clinically approved protocols (replaces core/protocols.js defaults)

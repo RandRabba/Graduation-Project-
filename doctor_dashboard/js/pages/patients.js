@@ -37,7 +37,7 @@ const card = p => {
   </article>`;
 };
 
-await mount({ page: 'patients', title: t('nav.patients'), heading: t('pats.heading'), sub: t('pats.sub') }, `
+await mount({ page: 'patients', title: t('nav.patients'), heading: t('pats.heading'), sub: '' }, `
   <div class="pats-bar">
     <h2 id="pats-n">${count(ps.length)}</h2>
     <div class="ctl">
