@@ -117,7 +117,8 @@ class SensorSession extends ChangeNotifier {
   }
 }
 
-/// The signed-in patient's glucose readings of the last [days] days, for the Summary's trend card.
+/// The signed-in patient's glucose readings, for the Summary: the last [days] days, and
+/// older days when the patient picks an older period ([ensureFrom]).
 ///
 /// Loaded once per sign-in, every page needed (not on each rebuild), then kept in step with
 /// [addAll] when the patient saves a reading. Separate from [SensorSession], whose timer
@@ -130,6 +131,12 @@ class GlucoseTrendData extends ChangeNotifier {
   GlucoseRepository? _repo;
   bool _loading = false, _loaded = false;
   Object? _error;
+
+  /// Every stored reading taken on or after this local midnight is in [readings].
+  DateTime? _coveredFrom;
+
+  /// The older-period loads, one after the other.
+  Future<void>? _older;
 
   // Bumped by every load and clear, so a slow load of an earlier account is dropped.
   int _generation = 0;
@@ -144,6 +151,34 @@ class GlucoseTrendData extends ChangeNotifier {
   /// Why the last load failed; null while loading or after a successful load.
   Object? get error => _error;
 
+  /// Whether every stored reading from the local day of [from] on has been loaded,
+  /// so numbers for a period starting there are complete.
+  bool covers(DateTime from) {
+    final c = _coveredFrom;
+    return _loaded &&
+        c != null &&
+        !DateTime(from.year, from.month, from.day).isBefore(c);
+  }
+
+  /// The readings taken from [start] on, from [before] (or the newest) back, every page.
+  Future<List<GlucoseReading>?> _fetch(
+    GlucoseRepository repo,
+    int generation, {
+    required DateTime start,
+    DateTime? before,
+  }) async {
+    final found = <GlucoseReading>[];
+    do {
+      final page = await repo.history(limit: _page, before: before);
+      if (generation != _generation) return null;
+      final items = page.items;
+      found.addAll(items.where((r) => !r.at.isBefore(start)));
+      before = page.nextBefore;
+      if (items.isEmpty || items.last.at.isBefore(start)) break;
+    } while (before != null);
+    return found;
+  }
+
   /// Loads the readings of the last [days] local days from [repo].
   Future<void> load(GlucoseRepository repo, {DateTime? now}) async {
     final generation = ++_generation;
@@ -152,23 +187,18 @@ class GlucoseTrendData extends ChangeNotifier {
     _loading = true;
     _loaded = false;
     _error = null;
+    _coveredFrom = null;
+    _older = null;
     notifyListeners();
     try {
       final n = now ?? DateTime.now();
       final start = DateTime(n.year, n.month, n.day - (days - 1));
-      final found = <GlucoseReading>[];
-      DateTime? before;
-      do {
-        final page = await repo.history(limit: _page, before: before);
-        if (generation != _generation) return;
-        final items = page.items;
-        found.addAll(items.where((r) => !r.at.isBefore(start)));
-        before = page.nextBefore;
-        if (items.isEmpty || items.last.at.isBefore(start)) break;
-      } while (before != null);
+      final found = await _fetch(repo, generation, start: start);
+      if (found == null) return;
       for (final r in found) {
         _byId[r.id] = r;
       }
+      _coveredFrom = start;
       _loaded = true;
     } catch (e) {
       if (generation == _generation) _error = e;
@@ -184,6 +214,39 @@ class GlucoseTrendData extends ChangeNotifier {
   Future<void> retry() async {
     final repo = _repo;
     if (repo != null) await load(repo);
+  }
+
+  /// Loads the readings older than what is loaded, back to the local day of [from], with
+  /// `history(before:)`. [covers] turns true only once the whole period is loaded. Throws
+  /// when a page cannot be read. Does nothing before the first load has finished, or when
+  /// the readings are dropped meanwhile (sign-out, another account).
+  Future<void> ensureFrom(DateTime from) {
+    final target = DateTime(from.year, from.month, from.day);
+    final generation = _generation;
+    // one at a time, each continuing from where the previous one ended
+    final run = (_older ?? Future<void>.value())
+        .catchError((Object _) {})
+        .then((_) => _loadOlder(target, generation));
+    _older = run;
+    return run;
+  }
+
+  Future<void> _loadOlder(DateTime target, int generation) async {
+    final repo = _repo, coveredFrom = _coveredFrom;
+    if (generation != _generation || !_loaded || repo == null) return;
+    if (coveredFrom == null || !target.isBefore(coveredFrom)) return;
+    final found = await _fetch(
+      repo,
+      generation,
+      start: target,
+      before: coveredFrom,
+    );
+    if (found == null) return;
+    for (final r in found) {
+      _byId.putIfAbsent(r.id, () => r);
+    }
+    _coveredFrom = target;
+    notifyListeners();
   }
 
   /// Adds readings the patient just saved, without reloading.
@@ -204,6 +267,8 @@ class GlucoseTrendData extends ChangeNotifier {
     _loading = false;
     _loaded = false;
     _error = null;
+    _coveredFrom = null;
+    _older = null;
     notifyListeners();
   }
 }

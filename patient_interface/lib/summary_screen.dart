@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'notifications_screen.dart';
@@ -6,6 +7,7 @@ import 'caregiver_screen.dart' show sendEmergency;
 import 'common.dart';
 import 'health_trends.dart';
 import 'l10n.dart';
+import 'models.dart';
 import 'next_plan.dart';
 import 'sensor_screen.dart' show SensorStatusPill, mmss, sensorStatus;
 import 'theme.dart';
@@ -24,6 +26,15 @@ class GlucoseStats {
     ehba1c = (average! + 46.7) / 28.7; // ADAG estimate from average glucose
   }
 
+  /// The numbers of a period's readings. The estimated HbA1c is left out (null) unless
+  /// the readings were taken on at least [kEhba1cMinDays] different days.
+  factory GlucoseStats.ofPeriod(List<GlucoseReading> readings) {
+    final s = GlucoseStats([for (final r in readings) Offset(0, r.value)]);
+    final days = {for (final r in readings) calendarDay(r.at)}.length;
+    if (days < kEhba1cMinDays) s.ehba1c = null;
+    return s;
+  }
+
   final int count;
   double? average, highest, lowest, low, inRange, high, ehba1c;
 
@@ -31,11 +42,39 @@ class GlucoseStats {
       v == null ? '--' : v.toStringAsFixed(digits);
 }
 
+/// The estimated HbA1c needs readings on at least this many different days.
+const kEhba1cMinDays = 14;
+
+/// The readings taken on the local days [from] to [to] (both included), oldest first.
+List<GlucoseReading> readingsOfDays(
+  Iterable<GlucoseReading> all,
+  DateTime from,
+  DateTime to,
+) {
+  final first = calendarDay(from), last = calendarDay(to);
+  return [
+    for (final r in all)
+      if (calendarDay(r.at) >= first && calendarDay(r.at) <= last) r,
+  ]..sort((a, b) => a.at.compareTo(b.at));
+}
+
+/// One day's readings as the glucose chart draws them: Offset(hour of day 0-24, mg/dL).
+List<Offset> dayCurve(List<GlucoseReading> readings) => [
+  for (final r in readings) Offset(r.at.hour + r.at.minute / 60, r.value),
+];
+
 class SummaryScreen extends StatefulWidget {
-  const SummaryScreen({super.key, required this.onNavigate});
+  const SummaryScreen({
+    super.key,
+    required this.onNavigate,
+    this.now = DateTime.now,
+  });
 
   /// Switches the bottom-nav tab (0 Sensor, 1 Summary, ...).
   final ValueChanged<int> onNavigate;
+
+  /// The current time; tests pass their own clock.
+  final DateTime Function() now;
 
   @override
   State<SummaryScreen> createState() => _SummaryScreenState();
@@ -45,19 +84,58 @@ class _SummaryScreenState extends State<SummaryScreen> {
   static const _ranges = [1, 7, 14, 30, 90];
 
   int _range = 0;
-  late DateTime _date;
+
+  /// The day the patient picked; null follows today, also after midnight.
+  DateTime? _picked;
+
+  /// The start of the last period whose older readings were asked for.
+  DateTime? _asked;
+  Timer? _midnight;
 
   DateTime get _today {
-    final n = DateTime.now();
+    final n = widget.now();
     return DateTime(n.year, n.month, n.day);
   }
+
+  DateTime get _date => _picked ?? _today;
 
   bool get _isToday => _date == _today;
 
   @override
   void initState() {
     super.initState();
-    _date = _today;
+    _scheduleMidnight();
+  }
+
+  @override
+  void dispose() {
+    _midnight?.cancel();
+    super.dispose();
+  }
+
+  /// Rebuilds just after midnight, so "today" moves on while the app stays open.
+  void _scheduleMidnight() {
+    final n = widget.now();
+    final next = DateTime(n.year, n.month, n.day + 1);
+    _midnight = Timer(next.difference(n) + const Duration(seconds: 1), () {
+      if (!mounted) return;
+      setState(() {});
+      _scheduleMidnight();
+    });
+  }
+
+  /// Loads the readings of an older period than the loaded one. Until then its numbers
+  /// stay "--"; a failure shows the error snackbar.
+  void _loadOlder(GlucoseTrendData trend, DateTime from) {
+    if (!trend.loaded || _asked == from) return;
+    _asked = from;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      try {
+        await trend.ensureFrom(from);
+      } catch (e) {
+        if (mounted) showSnack(context, errorText(context, e));
+      }
+    });
   }
 
   String get _label {
@@ -72,7 +150,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
   void _shift(int dir) {
     final n = _ranges[_range];
     final next = DateTime(_date.year, _date.month, _date.day + dir * n);
-    setState(() => _date = next.isAfter(_today) ? _today : next);
+    setState(() => _picked = next.isBefore(_today) ? next : null);
   }
 
   Future<void> _pickDate() async {
@@ -82,32 +160,56 @@ class _SummaryScreenState extends State<SummaryScreen> {
       firstDate: DateTime(2020),
       lastDate: _today,
     );
-    if (d != null) setState(() => _date = DateTime(d.year, d.month, d.day));
+    if (d == null) return;
+    final day = DateTime(d.year, d.month, d.day);
+    setState(() => _picked = day.isBefore(_today) ? day : null);
   }
 
   void _soon() => showSnack(context, context.tr('not_available'));
 
-  void _expandChart() => Navigator.of(context).push(
-    MaterialPageRoute(
-      fullscreenDialog: true,
-      builder: (ctx) => Scaffold(
-        appBar: AppBar(title: Text(ctx.tr('glucose_curve'))),
-        body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(Gap.lg),
-            child: GlucoseChart(
-              points: AppScope.of<SensorSession>(ctx).readings,
+  /// The selected day's chart points, or none until that day is loaded.
+  static List<Offset> _curvePoints(GlucoseTrendData trend, DateTime day) =>
+      trend.covers(day)
+      ? dayCurve(readingsOfDays(trend.readings, day, day))
+      : const [];
+
+  void _expandChart() {
+    final day = _date;
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (ctx) => Scaffold(
+          appBar: AppBar(title: Text(ctx.tr('glucose_curve'))),
+          body: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(Gap.lg),
+              child: GlucoseChart(
+                points: _curvePoints(AppScope.of<GlucoseTrendData>(ctx), day),
+              ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final s = context.sensor;
-    final stats = GlucoseStats(s.readings);
+    final trend = AppScope.of<GlucoseTrendData>(context);
+    final date = _date;
+    final from = DateTime(
+      date.year,
+      date.month,
+      date.day - (_ranges[_range] - 1),
+    );
+    // Numbers only for a fully loaded period: never old or partial ones under a new selection.
+    if (!trend.covers(from)) _loadOlder(trend, from);
+    final stats = trend.covers(from)
+        ? GlucoseStats.ofPeriod(readingsOfDays(trend.readings, from, date))
+        : GlucoseStats(const []);
+    final points = _curvePoints(trend, date);
+    final dayStats = trend.covers(date) ? GlucoseStats(points) : null;
     final hour = DateTime.now().hour;
     final greeting = hour < 12
         ? 'greet_morning'
@@ -134,7 +236,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
           _dateRow(),
           _overview(stats),
           const HealthTrendsCard(),
-          _curve(s, stats),
+          _curve(points, dayStats),
           _logs(),
           _weight(),
         ],
@@ -398,7 +500,8 @@ class _SummaryScreenState extends State<SummaryScreen> {
   }
 
   // ---------- curve ----------
-  Widget _curve(SensorSession s, GlucoseStats st) => AppCard(
+  /// The selected day: [st] is null (shown as "--") until that day is loaded.
+  Widget _curve(List<Offset> points, GlucoseStats? st) => AppCard(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -409,22 +512,26 @@ class _SummaryScreenState extends State<SummaryScreen> {
         ),
         const SizedBox(height: Gap.md),
         StatRow([
-          Stat(context.tr('readings'), value: '${st.count}', compact: true),
+          Stat(
+            context.tr('readings'),
+            value: st == null ? '--' : '${st.count}',
+            compact: true,
+          ),
           Stat(
             context.tr('in_range'),
-            value: GlucoseStats.fmt(st.inRange),
+            value: GlucoseStats.fmt(st?.inRange),
             unit: '%',
             compact: true,
           ),
           Stat(
             context.tr('lowest'),
-            value: GlucoseStats.fmt(st.lowest),
+            value: GlucoseStats.fmt(st?.lowest),
             unit: 'mg/dL',
             compact: true,
           ),
         ]),
         const SizedBox(height: Gap.lg),
-        SizedBox(height: 220, child: GlucoseChart(points: s.readings)),
+        SizedBox(height: 220, child: GlucoseChart(points: points)),
       ],
     ),
   );
