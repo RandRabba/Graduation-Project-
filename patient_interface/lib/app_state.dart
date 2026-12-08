@@ -117,6 +117,97 @@ class SensorSession extends ChangeNotifier {
   }
 }
 
+/// The signed-in patient's glucose readings of the last [days] days, for the Summary's trend card.
+///
+/// Loaded once per sign-in, every page needed (not on each rebuild), then kept in step with
+/// [addAll] when the patient saves a reading. Separate from [SensorSession], whose timer
+/// notifies every second, so that timer never reloads anything.
+class GlucoseTrendData extends ChangeNotifier {
+  static const days = 90;
+  static const _page = 200;
+
+  final Map<String, GlucoseReading> _byId = {};
+  GlucoseRepository? _repo;
+  bool _loading = false, _loaded = false;
+  Object? _error;
+
+  // Bumped by every load and clear, so a slow load of an earlier account is dropped.
+  int _generation = 0;
+
+  /// In no set order; one entry per reading id.
+  List<GlucoseReading> get readings => List.unmodifiable(_byId.values);
+  bool get loading => _loading;
+
+  /// True once a load finished; a reading added locally does not make it true.
+  bool get loaded => _loaded;
+
+  /// Why the last load failed; null while loading or after a successful load.
+  Object? get error => _error;
+
+  /// Loads the readings of the last [days] local days from [repo].
+  Future<void> load(GlucoseRepository repo, {DateTime? now}) async {
+    final generation = ++_generation;
+    _repo = repo;
+    _byId.clear(); // readings added from here on are kept, and merged by id
+    _loading = true;
+    _loaded = false;
+    _error = null;
+    notifyListeners();
+    try {
+      final n = now ?? DateTime.now();
+      final start = DateTime(n.year, n.month, n.day - (days - 1));
+      final found = <GlucoseReading>[];
+      DateTime? before;
+      do {
+        final page = await repo.history(limit: _page, before: before);
+        if (generation != _generation) return;
+        final items = page.items;
+        found.addAll(items.where((r) => !r.at.isBefore(start)));
+        before = page.nextBefore;
+        if (items.isEmpty || items.last.at.isBefore(start)) break;
+      } while (before != null);
+      for (final r in found) {
+        _byId[r.id] = r;
+      }
+      _loaded = true;
+    } catch (e) {
+      if (generation == _generation) _error = e;
+    } finally {
+      if (generation == _generation) {
+        _loading = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  /// Loads again after a failure, from the repository of the last load.
+  Future<void> retry() async {
+    final repo = _repo;
+    if (repo != null) await load(repo);
+  }
+
+  /// Adds readings the patient just saved, without reloading.
+  void addAll(Iterable<GlucoseReading> readings) {
+    var changed = false;
+    for (final r in readings) {
+      _byId[r.id] = r;
+      changed = true;
+    }
+    if (changed) notifyListeners();
+  }
+
+  /// Forgets everything (sign-out). A load still running is ignored when it ends.
+  void clear() {
+    _generation++;
+    _byId.clear();
+    _repo = null;
+    _loading = false;
+    _loaded = false;
+    _error = null;
+    notifyListeners();
+  }
+}
+
 /// Meals the user has analyzed, newest first. In memory only, like [AppSettings].
 class MealLog extends ChangeNotifier {
   final List<MealEntry> _entries = [];

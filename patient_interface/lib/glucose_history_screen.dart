@@ -93,6 +93,7 @@ class _GlucoseHistoryScreenState extends State<GlucoseHistoryScreen> {
       builder: (_) => const _AddReadingSheet(),
     );
     if (added == null || !mounted) return;
+    AppScope.read<GlucoseTrendData>(context).addAll(added.created);
     final alerts = added.alerts;
     showSnack(
       context,

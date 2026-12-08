@@ -575,6 +575,7 @@ abstract final class L10n {
     'selected_value': 'Selected',
     'trend_empty': 'No {metric} records in this period',
     'trend_empty_body': 'Try a longer period, or add new records.',
+    'trend_error': 'Could not load your glucose readings.',
     'trend_semantics': '{metric} chart with {n} points',
     'plan_card_title': 'Generate Your Next Plan',
     'plan_card_body':
@@ -1173,6 +1174,7 @@ abstract final class L10n {
     'selected_value': 'المحدد',
     'trend_empty': 'لا توجد سجلات {metric} في هذه الفترة',
     'trend_empty_body': 'جرّب فترة أطول أو أضف سجلات جديدة.',
+    'trend_error': 'تعذّر تحميل قراءات السكر.',
     'trend_semantics': 'مخطط {metric} يحتوي على {n} نقطة',
     'plan_card_title': 'أنشئ خطتك التالية',
     'plan_card_body':

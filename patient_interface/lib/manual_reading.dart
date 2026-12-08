@@ -70,6 +70,7 @@ class _ManualReadingCardState extends State<ManualReadingCard> {
         return;
       }
       AppScope.read<SensorSession>(context).addLocal(at, value);
+      AppScope.read<GlucoseTrendData>(context).addAll(res.created);
       AppScope.read<AlertInbox>(context).refresh();
       _focus.unfocus();
       setState(

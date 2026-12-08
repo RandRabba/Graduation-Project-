@@ -1,7 +1,9 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'app_state.dart';
 import 'common.dart';
 import 'l10n.dart';
+import 'models.dart';
 import 'theme.dart';
 
 /// Bars for daily totals (food), a line for levels (glucose, weight, HbA1c).
@@ -41,56 +43,82 @@ enum HealthMetric {
 
 typedef TrendPoint = ({DateTime day, double value});
 
-/// Sample records for the trends card (UI demo — not loaded from the server).
-/// Seeded, so the same chart shows on every launch.
-abstract final class SampleTrends {
-  static final _cache = <HealthMetric, List<TrendPoint>>{};
+/// The local calendar day of [d] as a whole number. Counted from the date, not from
+/// hours, so a day that is 23 or 25 hours long (daylight saving) still counts as one.
+int calendarDay(DateTime d) =>
+    DateTime.utc(d.year, d.month, d.day).millisecondsSinceEpoch ~/
+    Duration.millisecondsPerDay;
 
-  static List<TrendPoint> of(HealthMetric m) => _cache[m] ??= _make(m);
+/// One period of the trends card: the points to draw and the numbers above the chart.
+class TrendWindow {
+  const TrendWindow({
+    required this.from,
+    required this.to,
+    required this.points,
+    this.average,
+    this.lowest,
+    this.highest,
+  });
 
-  static List<TrendPoint> _make(HealthMetric m) {
-    final rnd = math.Random(m.index + 7);
-    final n = DateTime.now();
-    final today = DateTime(n.year, n.month, n.day);
-    DateTime day(int ago) => DateTime(today.year, today.month, today.day - ago);
-    double wobble(double base, double spread) =>
-        base + (rnd.nextDouble() * 2 - 1) * spread;
-    switch (m) {
-      case HealthMetric.hba1c:
-        // a lab result every month or so: none in the last week
-        return [
-          (day: day(70), value: 7.8),
-          (day: day(41), value: 7.4),
-          (day: day(12), value: 7.1),
-        ];
-      case HealthMetric.weight:
-        return [
-          for (var ago = 89; ago >= 0; ago -= 3)
-            (day: day(ago), value: 80.2 + ago * .025 + wobble(0, .35)),
-        ];
-      default:
-        final (base, spread) = switch (m) {
-          HealthMetric.glucose => (142.0, 28.0),
-          HealthMetric.carbs => (175.0, 45.0),
-          HealthMetric.protein => (82.0, 18.0),
-          HealthMetric.fat => (64.0, 16.0),
-          _ => (1900.0, 280.0),
-        };
-        return [
-          for (var ago = 89; ago >= 0; ago--)
-            // a gentle improvement over the three months
-            (day: day(ago), value: wobble(base + ago * spread * .004, spread)),
-        ];
-    }
+  /// First and last local day of the period (both included), at midnight.
+  final DateTime from, to;
+
+  /// Oldest first. Only days (or weeks) that have readings: no zeros for gaps.
+  final List<TrendPoint> points;
+
+  /// Of the individual readings in the period, not of the points. Null without readings.
+  final double? average, lowest, highest;
+}
+
+/// The glucose trend of the [days] local calendar days up to and including [now]'s day.
+///
+/// Periods under 90 days get one point per day; 90 days get one point per block of 7
+/// days, counted from the first day of the period and placed on that first day. A point
+/// is the mean of the readings of its day or block. [readings] may come in any order.
+TrendWindow glucoseTrend(
+  Iterable<GlucoseReading> readings, {
+  required DateTime now,
+  required int days,
+}) {
+  final to = DateTime(now.year, now.month, now.day);
+  final from = DateTime(to.year, to.month, to.day - (days - 1));
+  final first = calendarDay(from), last = calendarDay(to);
+  final block = days >= 90 ? 7 : 1;
+  final groups = <int, List<double>>{};
+  final values = <double>[];
+  for (final r in readings) {
+    final d = calendarDay(r.at);
+    if (d < first || d > last) continue;
+    values.add(r.value);
+    groups.putIfAbsent((d - first) ~/ block, () => []).add(r.value);
   }
+  double mean(List<double> v) => v.reduce((a, b) => a + b) / v.length;
+  final blocks = groups.keys.toList()..sort();
+  return TrendWindow(
+    from: from,
+    to: to,
+    points: [
+      for (final b in blocks)
+        (
+          day: DateTime(from.year, from.month, from.day + b * block),
+          value: mean(groups[b]!),
+        ),
+    ],
+    average: values.isEmpty ? null : mean(values),
+    lowest: values.isEmpty ? null : values.reduce(math.min),
+    highest: values.isEmpty ? null : values.reduce(math.max),
+  );
 }
 
 /// Lets the patient pick a measurement and a period, and charts it.
+///
+/// Glucose comes from the patient's stored readings ([GlucoseTrendData]). No other
+/// measurement is stored yet, so their charts show the empty state.
 class HealthTrendsCard extends StatefulWidget {
-  const HealthTrendsCard({super.key, this.data = SampleTrends.of});
+  const HealthTrendsCard({super.key, this.now = DateTime.now});
 
-  /// Where the points come from. Defaults to the built-in sample records.
-  final List<TrendPoint> Function(HealthMetric) data;
+  /// The current time; tests pass a fixed one.
+  final DateTime Function() now;
 
   @override
   State<HealthTrendsCard> createState() => _HealthTrendsCardState();
@@ -103,31 +131,6 @@ class _HealthTrendsCardState extends State<HealthTrendsCard> {
   int _period = 0;
   int? _selected;
 
-  /// Points inside the period. 3 months of daily values are grouped by week so bars stay readable.
-  List<TrendPoint> get _points {
-    final days = _periods[_period];
-    final n = DateTime.now();
-    final from = DateTime(n.year, n.month, n.day - (days - 1));
-    final inRange = [
-      for (final p in widget.data(_metric))
-        if (!p.day.isBefore(from)) p,
-    ];
-    final daily =
-        _metric != HealthMetric.weight && _metric != HealthMetric.hba1c;
-    if (days < 90 || !daily) return inRange;
-    final weeks = <int, List<TrendPoint>>{};
-    for (final p in inRange) {
-      weeks.putIfAbsent(p.day.difference(from).inDays ~/ 7, () => []).add(p);
-    }
-    return [
-      for (final w in weeks.values)
-        (
-          day: w.first.day,
-          value: w.map((p) => p.value).reduce((a, b) => a + b) / w.length,
-        ),
-    ];
-  }
-
   void _pick(HealthMetric m) => setState(() {
     _metric = m;
     _selected = null;
@@ -136,12 +139,18 @@ class _HealthTrendsCardState extends State<HealthTrendsCard> {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final points = _points;
-    final values = [for (final x in points) x.value];
+    final trend = AppScope.of<GlucoseTrendData>(context);
+    final glucose = _metric == HealthMetric.glucose;
+    // Until the readings are loaded the numbers stay empty, even if a reading was added meanwhile.
+    final ready = !glucose || trend.loaded;
+    final window = glucoseTrend(
+      glucose && ready ? trend.readings : const <GlucoseReading>[],
+      now: widget.now(),
+      days: _periods[_period],
+    );
+    final points = window.points;
     String fmt(double v) => v.toStringAsFixed(_metric.digits);
-    final avg = values.isEmpty
-        ? null
-        : values.reduce((a, b) => a + b) / values.length;
+    final avg = window.average;
     final selected = _selected != null && _selected! < points.length
         ? points[_selected!]
         : null;
@@ -192,13 +201,13 @@ class _HealthTrendsCardState extends State<HealthTrendsCard> {
             ),
             Stat(
               context.tr('lowest'),
-              value: values.isEmpty ? '--' : fmt(values.reduce(math.min)),
+              value: window.lowest == null ? '--' : fmt(window.lowest!),
               unit: _metric.unit,
               compact: true,
             ),
             Stat(
               context.tr('highest'),
-              value: values.isEmpty ? '--' : fmt(values.reduce(math.max)),
+              value: window.highest == null ? '--' : fmt(window.highest!),
               unit: _metric.unit,
               compact: true,
             ),
@@ -214,11 +223,17 @@ class _HealthTrendsCardState extends State<HealthTrendsCard> {
           const SizedBox(height: Gap.lg),
           SizedBox(
             height: 220,
-            child: points.isEmpty
+            child: !ready && trend.error != null
+                ? _failed(trend)
+                : !ready
+                ? _loading()
+                : points.isEmpty
                 ? _empty()
                 : _TrendChart(
                     key: ValueKey('${_metric.name}-$_period'),
                     points: points,
+                    from: window.from,
+                    to: window.to,
                     metric: _metric,
                     selected: _selected,
                     onSelect: (i) =>
@@ -250,7 +265,8 @@ class _HealthTrendsCardState extends State<HealthTrendsCard> {
     );
   }
 
-  Widget _empty() {
+  /// The frame of the empty, loading and error states.
+  Widget _placeholder(List<Widget> children) {
     final p = context.palette;
     return Container(
       width: double.infinity,
@@ -262,35 +278,64 @@ class _HealthTrendsCardState extends State<HealthTrendsCard> {
       padding: const EdgeInsets.all(Gap.lg),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          IconCircle(_metric.icon, size: 44, color: p.muted),
-          const SizedBox(height: Gap.md),
-          Text(
-            context.tr('trend_empty', {'metric': context.tr(_metric.labelKey)}),
-            textAlign: TextAlign.center,
-            style: context.text.titleMedium,
-          ),
-          const SizedBox(height: Gap.xs),
-          Text(
-            context.tr('trend_empty_body'),
-            textAlign: TextAlign.center,
-            style: context.text.bodyMedium,
-          ),
-        ],
+        children: children,
       ),
     );
   }
+
+  Widget _empty() => _placeholder([
+    IconCircle(_metric.icon, size: 44, color: context.palette.muted),
+    const SizedBox(height: Gap.md),
+    Text(
+      context.tr('trend_empty', {'metric': context.tr(_metric.labelKey)}),
+      textAlign: TextAlign.center,
+      style: context.text.titleMedium,
+    ),
+    const SizedBox(height: Gap.xs),
+    Text(
+      context.tr('trend_empty_body'),
+      textAlign: TextAlign.center,
+      style: context.text.bodyMedium,
+    ),
+  ]);
+
+  Widget _loading() => _placeholder([
+    const CircularProgressIndicator(),
+    const SizedBox(height: Gap.md),
+    Text(context.tr('loading'), style: context.text.bodyMedium),
+  ]);
+
+  Widget _failed(GlucoseTrendData trend) => _placeholder([
+    IconCircle(Icons.cloud_off_rounded, size: 44, color: context.palette.muted),
+    const SizedBox(height: Gap.md),
+    Text(
+      context.tr('trend_error'),
+      textAlign: TextAlign.center,
+      style: context.text.titleMedium,
+    ),
+    const SizedBox(height: Gap.sm),
+    TextButton.icon(
+      onPressed: trend.loading ? null : trend.retry,
+      icon: const Icon(Icons.refresh_rounded),
+      label: Text(context.tr('retry')),
+    ),
+  ]);
 }
 
 class _TrendChart extends StatelessWidget {
   const _TrendChart({
     super.key,
     required this.points,
+    required this.from,
+    required this.to,
     required this.metric,
     required this.selected,
     required this.onSelect,
   });
   final List<TrendPoint> points;
+
+  /// First and last day of the period: the chart's horizontal extent.
+  final DateTime from, to;
   final HealthMetric metric;
   final int? selected;
   final ValueChanged<int> onSelect;
@@ -302,6 +347,8 @@ class _TrendChart extends StatelessWidget {
       builder: (context, c) {
         final painter = _TrendPainter(
           points: points,
+          from: from,
+          to: to,
           metric: metric,
           palette: context.palette,
           selected: selected,
@@ -327,12 +374,15 @@ class _TrendChart extends StatelessWidget {
 class _TrendPainter extends CustomPainter {
   _TrendPainter({
     required this.points,
+    required this.from,
+    required this.to,
     required this.metric,
     required this.palette,
     required this.selected,
     required this.dateLabel,
   });
   final List<TrendPoint> points;
+  final DateTime from, to;
   final HealthMetric metric;
   final AppPalette palette;
   final int? selected;
@@ -367,11 +417,18 @@ class _TrendPainter extends CustomPainter {
     return 10 * mag;
   }
 
-  double _x(int i, double w) => points.length == 1
-      ? _left + w / 2
-      : metric.style == TrendStyle.bars
-      ? _left + w * (i + .5) / points.length
-      : _left + w * i / (points.length - 1);
+  /// Where [day] sits across the period, so days without records leave a visible gap.
+  /// Bars get one slot per day; a line runs from the first day to the last.
+  double _xDay(DateTime day, double w) {
+    final i = calendarDay(day) - calendarDay(from);
+    final span = calendarDay(to) - calendarDay(from);
+    if (metric.style == TrendStyle.bars) {
+      return _left + w * (i + .5) / (span + 1);
+    }
+    return span == 0 ? _left + w / 2 : _left + w * i / span;
+  }
+
+  double _x(int i, double w) => _xDay(points[i].day, w);
 
   int nearest(double dx, double width) {
     final w = width - _left - _right;
@@ -424,20 +481,22 @@ class _TrendPainter extends CustomPainter {
       _text(canvas, label, Offset(0, y(v) - 7));
     }
 
-    // first, middle and last dates along the bottom
-    final idx = {0, points.length ~/ 2, points.length - 1};
-    for (final i in idx) {
+    // the period's first, middle and last dates along the bottom (fixed places, so
+    // they never overlap however few days have records)
+    final span = calendarDay(to) - calendarDay(from);
+    for (final ago in {0, span ~/ 2, span}) {
+      final day = DateTime(from.year, from.month, from.day + ago);
       _text(
         canvas,
-        dateLabel(points[i].day),
-        Offset(_x(i, w), size.height - 18),
+        dateLabel(day),
+        Offset(_xDay(day, w), size.height - 18),
         centered: true,
       );
     }
 
     final color = palette.primaryBright;
     if (metric.style == TrendStyle.bars) {
-      final slot = w / points.length;
+      final slot = w / (span + 1);
       final bw = math.max(2.0, math.min(22.0, slot * .62));
       for (var i = 0; i < points.length; i++) {
         final x = _x(i, w);
@@ -512,6 +571,8 @@ class _TrendPainter extends CustomPainter {
   @override
   bool shouldRepaint(_TrendPainter old) =>
       old.points != points ||
+      old.from != from ||
+      old.to != to ||
       old.metric != metric ||
       old.selected != selected ||
       old.palette != palette;

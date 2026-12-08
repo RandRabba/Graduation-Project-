@@ -45,6 +45,7 @@ class _CgmAppState extends State<CgmApp> {
 
   final _settings = AppSettings();
   final _sensor = SensorSession();
+  final _trend = GlucoseTrendData();
   final _meals = MealLog();
   final _caregiver = CaregiverAssignment();
   final _nav = GlobalKey<NavigatorState>();
@@ -77,10 +78,12 @@ class _CgmAppState extends State<CgmApp> {
       case AuthStatus.signedIn:
         _caregiver.bind(_auth.user!.id);
         _sensor.loadToday(_repos.glucose).catchError((_) {});
+        _trend.load(_repos.glucose);
         _inbox.refresh();
         _reminders.load().catchError((_) {});
       case AuthStatus.signedOut:
         _sensor.remove();
+        _trend.clear();
         _meals.clear();
         _caregiver.unbind();
         _inbox.unread = 0;
@@ -96,6 +99,7 @@ class _CgmAppState extends State<CgmApp> {
     for (final n in [
       _settings,
       _sensor,
+      _trend,
       _meals,
       _caregiver,
       _auth,
@@ -114,36 +118,39 @@ class _CgmAppState extends State<CgmApp> {
       notifier: _settings,
       child: AppScope<SensorSession>(
         notifier: _sensor,
-        child: AppScope<MealLog>(
-          notifier: _meals,
-          child: AppScope<AuthSession>(
-            notifier: _auth,
-            child: AppScope<AlertInbox>(
-              notifier: _inbox,
-              child: AppScope<ReminderList>(
-                notifier: _reminders,
-                child: AppScope<CaregiverAssignment>(
-                  notifier: _caregiver,
-                  child: ListenableBuilder(
-                    listenable: _settings,
-                    builder: (context, _) => MaterialApp(
-                      navigatorKey: _nav,
-                      debugShowCheckedModeBanner: false,
-                      title: kAppName,
-                      theme: _light,
-                      darkTheme: _dark,
-                      themeMode: _settings.themeMode,
-                      locale: _settings.locale,
-                      supportedLocales: L10n.supported,
-                      localizationsDelegates:
-                          GlobalMaterialLocalizations.delegates,
-                      home: ListenableBuilder(
-                        listenable: _auth,
-                        builder: (context, _) => switch (_auth.status) {
-                          AuthStatus.signedIn => const AppShell(),
-                          AuthStatus.signedOut => const LoginScreen(),
-                          AuthStatus.unknown => const _Splash(),
-                        },
+        child: AppScope<GlucoseTrendData>(
+          notifier: _trend,
+          child: AppScope<MealLog>(
+            notifier: _meals,
+            child: AppScope<AuthSession>(
+              notifier: _auth,
+              child: AppScope<AlertInbox>(
+                notifier: _inbox,
+                child: AppScope<ReminderList>(
+                  notifier: _reminders,
+                  child: AppScope<CaregiverAssignment>(
+                    notifier: _caregiver,
+                    child: ListenableBuilder(
+                      listenable: _settings,
+                      builder: (context, _) => MaterialApp(
+                        navigatorKey: _nav,
+                        debugShowCheckedModeBanner: false,
+                        title: kAppName,
+                        theme: _light,
+                        darkTheme: _dark,
+                        themeMode: _settings.themeMode,
+                        locale: _settings.locale,
+                        supportedLocales: L10n.supported,
+                        localizationsDelegates:
+                            GlobalMaterialLocalizations.delegates,
+                        home: ListenableBuilder(
+                          listenable: _auth,
+                          builder: (context, _) => switch (_auth.status) {
+                            AuthStatus.signedIn => const AppShell(),
+                            AuthStatus.signedOut => const LoginScreen(),
+                            AuthStatus.unknown => const _Splash(),
+                          },
+                        ),
                       ),
                     ),
                   ),
