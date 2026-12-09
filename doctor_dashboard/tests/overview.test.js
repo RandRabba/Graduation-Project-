@@ -156,9 +156,38 @@ test('the compact legend lists the daily min–max lines, like the default one',
 
 test('the trend card links to the Glucose Monitoring tab; no event strip in the Overview', () => {
   const html = view(ps[0]);
-  assert.match(html, /<a class="lnk" href="#t-glu" data-goto="t-glu">Open Glucose Monitoring/);
+  assert.match(html, /<a class="btn ghost sm ovbtn" href="#t-glu" data-goto="t-glu"><span>Open Glucose Monitoring<\/span>/);
   assert.match(text(html), /Glucose trend – last 14 days/);
   assert.doesNotMatch(html, /ev-miss|class="cmark"/);
+});
+
+// The actions of the section headers: small outline buttons, label then an arrow icon (no typed chevron)
+const headerButtons = html => [...html.matchAll(/<a class="btn ghost sm ovbtn"[^>]*>.*?<\/a>/gs)].map(m => m[0]);
+test('the header actions are small outline buttons with an arrow icon, not text links with a typed chevron', () => {
+  const p = ps.find(x => x.regimen.active.length) ?? ps[0], n0 = notifsOf(p)[0] ?? notifsOf(ps[0])[0];
+  for (const html of [view(p, n0 ? [{ ...n0, ack: null }] : []), view(p, [])]) {
+    const bs = headerButtons(html);
+    assert.equal(bs.length, 3);   // All notifications (header or empty line), Open Glucose Monitoring, Medications
+    assert.deepEqual(bs.map(b => b.match(/href="([^"]+)"/)[1]).sort(), ['#t-glu', '#t-med', `notifications.html?p=${p.id}`].sort());
+    for (const b of bs) {
+      assert.match(b, /<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"\/><path d="m13 6 6 6-6 6"\/><\/svg><\/a>$/);
+      assert.doesNotMatch(b, /›|‹|class="lc/);
+    }
+    assert.match(html, /data-goto="t-glu"/);
+    assert.match(html, /data-goto="t-med"/);
+    // no header text link with a typed chevron is left in the Overview
+    assert.doesNotMatch(html, /<a class="lnk"[^>]*>[^<]*<span class="lc"/);
+  }
+  // the empty line keeps its wording beside the button
+  assert.match(text(view(p, [])), /No unreviewed notifications\. All notifications/);
+});
+
+test('the arrow is one of the line icons; English and Arabic keep the same keys', async () => {
+  const { ICONS } = await import('../js/core/icons-data.js');
+  assert.equal(ICONS.arrowright, '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>');
+  assert.deepEqual(Object.keys(ar).filter(k => !(k in en)), []);
+  assert.deepEqual(Object.keys(en).filter(k => !(k in ar)), []);
+  for (const k of ['ov.all_notif', 'ov.to_meds', 'ov.to_glu']) assert.ok(en[k] && ar[k], k);
 });
 
 test('English and Arabic have the same keys', () => {

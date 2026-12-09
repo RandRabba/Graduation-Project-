@@ -1547,7 +1547,7 @@ html[data-side=mini] .side .bhome .bt{display:none}
 .pdet-t[aria-expanded=true] .i{transform:rotate(180deg)}
 .kv.pdet{margin:10px 0 0}
 .kv.pdet[hidden]{display:none}
-:root:not([data-theme=dark]) .psum-act .btn.ghost{color:#0b6f93}
+:root:not([data-theme=dark]) :is(.psum-act .btn.ghost,.btn.ghost.ovbtn){color:#0b6f93}
 @media(prefers-reduced-motion:reduce){.pdet-t .i{transition:none}}
 /* ===== My Patients: the whole card opens the patient's file (js/ui/patient-card.js). The name's ::after covers the
    card (one real link: keyboard, middle-click and "open in new tab" work); the New consultation button stays above
@@ -1572,3 +1572,11 @@ html[data-side=mini] .side .bhome .bt{display:none}
 @media(max-width:1100px){.ptable.att4 .pr{position:relative;padding-inline-end:36px}.ptable.att4 .pr .open{position:absolute;inset-inline-end:14px;top:50%;transform:translateY(-50%)}}
 @media(max-width:1100px){.ptable.att4 .pr{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){.ptable.att4 .pr{grid-template-columns:1fr 1fr}}
+/* ===== Overview section headers: the action as a small outline button, label then arrow (js/ui/overview.js hbtn).
+   Title at the inline start, button at the inline end; on a narrow line the button drops under the title ===== */
+.ovbtn{display:inline-flex;align-items:center;gap:6px;align-self:center;flex:none}
+.ovbtn .i{width:14px;height:14px}
+[dir=rtl] .ovbtn .i{transform:scaleX(-1)}
+:is(.ovnotif,.ovtrend,.ovtx)>.bar.sub{flex-wrap:wrap;gap:8px 12px}
+.ovnone .ovbtn{margin-inline-start:auto;padding:3px 10px}
+.ovnone .ovbtn .i{width:13px;height:13px}

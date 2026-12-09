@@ -9,7 +9,7 @@
 //      1 unit = 1 px so it stays about 190 px tall) beside Treatment & follow-up (unchanged)
 //   5. Diabetes type, protocol and targets (unchanged)
 // Every number comes from the same core functions as before; this module only arranges and draws them.
-import { t, tt, ldate, DF, chev } from '../core/i18n.js';
+import { t, tt, ldate, DF } from '../core/i18n.js';
 import { h, ic, url } from '../core/dom.js';
 import { DAY, now as nowTs, today, addDays } from '../core/time.js';
 import { targets, glucoseStats, dailyMinMax } from '../core/clinical.js';
@@ -20,6 +20,9 @@ import { dailyTrendChart, dailyTrendLegend, wireTips } from './charts.js';
 import { treatmentSummary, protocolSummary, wireDisclosures } from './clinical-ui.js';
 
 export const OV_NOTIF_SHOWN = 3;
+// A section header's action: a small outline button, its label then an arrow (mirrored in Arabic by the CSS, .ovbtn).
+// goto: a tab of this page (wired by clinical-ui wireTabLinks through data-goto); otherwise a link to another page
+const hbtn = (href, key, goto = null) => `<a class="btn ghost sm ovbtn" href="${h(href)}"${goto ? ` data-goto="${goto}"` : ''}><span>${tt(key)}</span>${ic('arrowright')}</a>`;
 const tone = st => ({ ok: 'c-ok', ctrl: 'c-ctrl', crit: 'c-high', low: 'c-high' }[st] || 'c-info');
 
 // The numbers of the tiles: the same 14-day window and functions as the Statistics page
@@ -49,10 +52,10 @@ export function overviewView(p, { id, notifs, t0 = nowTs(), width = 720 }) {
   const none = !rst.count;
 
   const notifSec = `<section class="ovnotif">${openN.length ? `<div class="bar sub"><h2>${tt('pf.open_notif')} <small class="hint">(${openN.length})</small></h2>
-      <a class="lnk" href="${allLink}">${tt('ov.all_notif')}${chev()}</a></div>
+      ${hbtn(allLink, 'ov.all_notif')}</div>
     <div class="list">${openN.slice(0, OV_NOTIF_SHOWN).map(n => { const x = notifText(n);
       return `<a class="row compact ${n.sev === 'crit' ? 'crit' : n.sev === 'warn' ? 'ctrl' : 'info'}" href="${h(notifLink(n))}"><div class="who"><div class="ico">${ic(NICON[n.kind])}</div><div><b>${h(x.title)}</b><small>${h(ldate(DF.DATE_TIME, n.at))}${x.sub ? ' · ' + auto(x.sub) : ''}</small></div></div><span>${tt('common.chev')}</span></a>`; }).join('')}</div>`
-    : `<p class="ovnone">${ic('bell')}<span>${tt('n.none_open')}</span><a class="lnk" href="${allLink}">${tt('ov.all_notif')}${chev()}</a></p>`}</section>`;
+    : `<p class="ovnone">${ic('bell')}<span>${tt('n.none_open')}</span>${hbtn(allLink, 'ov.all_notif')}</p>`}</section>`;
 
   const reqSec = openReq.length ? `<section class="ovreq" aria-labelledby="ov-req"><h2 class="sub" id="ov-req">${tt('com2.req_h')} <small class="hint">(${openReq.length})</small></h2>
       <div class="reqs">${openReq.map(r => `<article class="reqcard rq-${r.urgent ? 'urgent' : 'open'}"><div class="rq-h">${ic('calendar')}<b>${tt('n.request.' + r.kind)}</b>${r.urgent ? `<span class="pill b-ctrl">${tt('n.urgent')}</span>` : ''}</div>
@@ -70,13 +73,13 @@ export function overviewView(p, { id, notifs, t0 = nowTs(), width = 720 }) {
 
   // Treatment & follow-up: beside the trend when the patient has active medication, else a slim strip under it
   const noMeds = !p.regimen.active.length;
-  const txCard = `<section class="ovbox ovtx"><div class="bar sub"><h2>${tt('ov.tx_fu')}</h2><a class="lnk" href="#t-med" data-goto="t-med">${tt('ov.to_meds')}${chev()}</a></div>${treatmentSummary(p, t0)}</section>`;
+  const txCard = `<section class="ovbox ovtx"><div class="bar sub"><h2>${tt('ov.tx_fu')}</h2>${hbtn('#t-med', 'ov.to_meds', 't-med')}</div>${treatmentSummary(p, t0)}</section>`;
   const chart = w => dailyTrendChart(trend14, tg, t('ov.trend'), w, { compact: true });
   const html = `${notifSec}
     ${reqSec}
     ${tiles}
     <div class="ovtop${noMeds ? ' solo' : ''}">
-      <section class="ovsec ovtrend"><div class="bar sub"><h2>${tt('ov.trend')}</h2><a class="lnk" href="#t-glu" data-goto="t-glu">${tt('ov.to_glu')}${chev()}</a></div>
+      <section class="ovsec ovtrend"><div class="bar sub"><h2>${tt('ov.trend')}</h2>${hbtn('#t-glu', 'ov.to_glu', 't-glu')}</div>
         <div class="ovchart" data-ovchart>${chart(width)}</div>${dailyTrendLegend(tg, trend14, { compact: true })}</section>
       ${noMeds ? '' : txCard}
     </div>
