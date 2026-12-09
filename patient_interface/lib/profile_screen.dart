@@ -7,6 +7,7 @@ import 'common.dart';
 import 'doctor_chat_screen.dart';
 import 'doctor_instructions_screen.dart';
 import 'doctor_link_screen.dart';
+import 'email_change.dart' show kEmailPattern;
 import 'glucose_history_screen.dart';
 import 'l10n.dart';
 import 'models.dart';
@@ -363,13 +364,41 @@ class _PersonalInfoPageState extends State<_PersonalInfoPage> {
     if (d != null) setState(() => _dob = d);
   }
 
-  void _save() {
+  // Taps while the email is being changed are ignored (the button looks the same).
+  bool _saving = false;
+
+  /// Saves the details. A new email is changed first, through the backend; if that is
+  /// refused the old email stays, the error is shown and the page stays open, but the
+  /// other details are still saved.
+  Future<void> _save() async {
+    if (_saving) return;
+    final auth = AppScope.read<AuthSession>(context);
+    final oldEmail = _user?.email ?? '';
+    final newEmail = _email.text.trim().toLowerCase();
+    String? emailError;
+    if (newEmail != oldEmail.toLowerCase()) {
+      if (!kEmailPattern.hasMatch(newEmail)) {
+        emailError = context.tr('v_email');
+      } else {
+        _saving = true;
+        try {
+          await auth.changeEmail(newEmail);
+        } catch (e) {
+          if (mounted) emailError = errorText(context, e);
+        } finally {
+          _saving = false;
+        }
+        if (!mounted) return;
+      }
+    }
+
     final phone = _phone.text.trim();
-    AppScope.read<AuthSession>(context).updateUser(
+    auth.updateUser(
       AppUser(
         id: _user?.id ?? 'local',
         role: 'patient',
-        email: _email.text.trim(),
+        email:
+            auth.user?.email ?? oldEmail, // the new one only once it is changed
         fullName: _name.text.trim(),
         dateOfBirth: _dob,
         diabetesType: _type,
@@ -377,6 +406,10 @@ class _PersonalInfoPageState extends State<_PersonalInfoPage> {
         doctorId: _user?.doctorId,
       ),
     );
+    if (emailError != null) {
+      showSnack(context, emailError);
+      return;
+    }
     showSnack(context, context.tr('info_saved'));
     Navigator.pop(context);
   }

@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
 import 'app_error.dart';
+import 'email_change.dart';
 import 'models.dart';
 
 enum AuthStatus { unknown, signedOut, signedIn }
@@ -157,8 +158,42 @@ class AuthSession extends ChangeNotifier {
     return u.getIdToken();
   }
 
-  /// Replace the cached profile and save it. The role and the email never
-  /// change (the Firestore rules refuse it).
+  /// Changes the sign-in email at once: the backend changes Firebase Authentication and
+  /// the profile together, then the patient is signed in again with the custom token it
+  /// answers, so the session goes on. Throws an [AppException], and nothing changes, when
+  /// the backend refuses.
+  Future<void> changeEmail(String email, {EmailChangeService? service}) async {
+    final s = service ?? EmailChangeService(idToken: idToken);
+    final EmailChangeResult result;
+    try {
+      result = await s.change(email);
+    } finally {
+      if (service == null) s.close();
+    }
+    final u = user;
+    if (u != null) {
+      user = AppUser(
+        id: u.id,
+        role: u.role,
+        email: result.email,
+        fullName: u.fullName,
+        dateOfBirth: u.dateOfBirth,
+        diabetesType: u.diabetesType,
+        phone: u.phone,
+        doctorId: u.doctorId,
+      );
+      notifyListeners();
+    }
+    try {
+      await _auth.signInWithCustomToken(result.token);
+    } catch (e) {
+      // The email has changed already; the current session goes on until it ends by itself.
+      debugPrint('Could not renew the session after the email change: $e');
+    }
+  }
+
+  /// Replace the cached profile and save it. The role and the email are not
+  /// written here: the email changes only through [changeEmail].
   void updateUser(AppUser u) {
     user = u;
     notifyListeners();

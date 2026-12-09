@@ -501,6 +501,9 @@ abstract final class L10n {
     'your_caregiver': 'Your caregiver',
     'status_assigned': 'Assigned',
     'info_saved': 'Personal information saved.',
+    'err_email_taken': 'This email is already used by another account.',
+    'err_email_caregiver':
+        'This email belongs to a caregiver, so it cannot be used for a patient account.',
 
     // link with your doctor (a code made in the doctor dashboard)
     'link_doctor_title': 'Link with your doctor',
@@ -1102,6 +1105,8 @@ abstract final class L10n {
     'your_caregiver': 'مقدّم الرعاية',
     'status_assigned': 'معيّن',
     'info_saved': 'تم حفظ المعلومات الشخصية.',
+    'err_email_taken': 'هذا البريد مستخدم في حساب آخر.',
+    'err_email_caregiver': 'هذا البريد خاص بمقدّم رعاية، فلا يمكن استخدامه لحساب مريض.',
 
     // الربط مع الطبيب (رمز يُنشأ في لوحة الطبيب)
     'link_doctor_title': 'الربط مع طبيبك',
