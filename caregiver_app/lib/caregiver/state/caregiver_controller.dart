@@ -197,17 +197,24 @@ class CaregiverController extends ChangeNotifier {
   }
 
   // ---- Settings ----------------------------------------------------------
-  final Map<String, bool> _notif = <String, bool>{
-    'high': true,
-    'low': true,
-    'rep': true,
-    'rem': true,
-  };
+  // Notification choices of the demo; a live backend keeps its own (stored).
+  final Map<String, bool> _notif = defaultNotificationPrefs();
 
-  bool notifEnabled(String key) => _notif[key] ?? true;
+  /// Whether the caregiver wants this kind of notification. Critical alerts
+  /// (`crit`) are always on.
+  bool notifEnabled(String key) {
+    if (key == 'crit') return true;
+    return (isLive ? repository.notificationPrefs[key] : _notif[key]) ?? true;
+  }
 
+  /// Shows the choice at once and asks the repository to store it. `crit`
+  /// cannot be switched off and is never stored.
   void setNotif(String key, bool value) {
+    if (key == 'crit') return;
     _notif[key] = value;
+    // a live backend shows the new value at once and puts the old one back if
+    // the save fails (it notifies through [CaregiverRepository.changes])
+    unawaited(repository.saveNotificationPrefs(<String, bool>{key: value}));
     notifyListeners();
   }
 
@@ -278,6 +285,9 @@ class CaregiverController extends ChangeNotifier {
     _dataState = DataState.normal;
     _profileName = null;
     _profilePhone = null;
+    _notif
+      ..clear()
+      ..addAll(defaultNotificationPrefs());
     resetFilters();
   }
 

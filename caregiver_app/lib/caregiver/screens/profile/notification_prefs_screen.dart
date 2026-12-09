@@ -16,8 +16,10 @@ class _PrefItem {
   final String? noteKey;
 }
 
-/// Notification preferences. Critical alerts are always on. This screen
-/// stores the preferences; delivery is the backend's job.
+/// Notification preferences. Critical alerts (and SOS) are always on. The
+/// other choices are stored per caregiver (with Firebase in the caregiver's own
+/// `users/{uid}`, in memory for the demo) but nothing reads them yet: the only
+/// notifications today are critical alerts and SOS, written by the patient app.
 class NotificationPrefsScreen extends StatelessWidget {
   const NotificationPrefsScreen({super.key});
 

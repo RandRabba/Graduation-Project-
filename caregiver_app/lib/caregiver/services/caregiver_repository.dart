@@ -2,6 +2,28 @@ import 'package:flutter/foundation.dart' show Listenable;
 
 import '../models/models.dart';
 
+/// The notification choices a caregiver can switch off: high, low, repeated
+/// abnormal readings and reminder updates. Critical alerts (`crit`) are not
+/// one of them: they are always on and never stored.
+const List<String> kNotificationPrefKeys = <String>['high', 'low', 'rep', 'rem'];
+
+/// Every choice on: what a caregiver starts with.
+Map<String, bool> defaultNotificationPrefs() =>
+    <String, bool>{for (final String k in kNotificationPrefKeys) k: true};
+
+/// The choices stored in `users/{uid}.notificationPrefs`. Only the known keys
+/// are read; a missing key, or a value that is not a bool, means on.
+Map<String, bool> notificationPrefsFrom(Object? stored) {
+  final Map<String, bool> prefs = defaultNotificationPrefs();
+  if (stored is Map) {
+    for (final String k in kNotificationPrefKeys) {
+      final Object? v = stored[k];
+      if (v is bool) prefs[k] = v;
+    }
+  }
+  return prefs;
+}
+
 /// Data source for the Caregiver module.
 ///
 /// Every method receives the caregiver's [AccessLevel] and must return only
@@ -33,6 +55,15 @@ abstract class CaregiverRepository {
 
   /// Saves the caregiver's own name and phone.
   Future<void> saveCaregiverProfile({required String name, required String phone});
+
+  /// The caregiver's notification choices, by key of [kNotificationPrefKeys].
+  /// A missing key means on. They are only stored: no notification reads them
+  /// yet (the only notifications today are critical alerts and SOS).
+  Map<String, bool> get notificationPrefs;
+
+  /// Stores these choices (usually one key). Must not throw: a live backend
+  /// puts the previous value back when the save fails.
+  Future<void> saveNotificationPrefs(Map<String, bool> prefs);
 
   /// Latest reading, or null when the patient has none.
   GlucoseReading? latestReading({required bool stale});

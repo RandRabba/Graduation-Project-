@@ -198,6 +198,19 @@ class MockCaregiverRepository implements CaregiverRepository {
   @override
   Future<void> markAlertsRead(List<String> ids) async {}
 
+  // Notification choices: in memory only, gone when the app restarts.
+  final Map<String, bool> _notificationPrefs = defaultNotificationPrefs();
+
+  @override
+  Map<String, bool> get notificationPrefs => Map<String, bool>.unmodifiable(_notificationPrefs);
+
+  @override
+  Future<void> saveNotificationPrefs(Map<String, bool> prefs) async {
+    for (final MapEntry<String, bool> e in prefs.entries) {
+      if (kNotificationPrefKeys.contains(e.key)) _notificationPrefs[e.key] = e.value;
+    }
+  }
+
   @override
   GlucoseReading? readingForAlert(CaregiverAlert alert) {
     for (final r in _readings) {

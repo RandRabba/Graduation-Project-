@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 
 import '../models/models.dart';
 import 'caregiver_auth.dart';
+import 'caregiver_repository.dart' show defaultNotificationPrefs, kNotificationPrefKeys, notificationPrefsFrom;
 import 'glucose_math.dart';
 
 /// Where the signed-in caregiver stands with a patient.
@@ -45,6 +46,11 @@ class FirebaseCaregiverSession extends ChangeNotifier implements CaregiverAuth {
   /// The critical notifications the patient app sent to this caregiver, newest
   /// first (critical glucose readings and SOS).
   List<CaregiverAlert> alerts = const <CaregiverAlert>[];
+
+  /// The caregiver's notification choices, from their own `users/{uid}`
+  /// document (`notificationPrefs`). Every choice is on until loaded, and
+  /// again after sign-out.
+  Map<String, bool> notificationPrefs = defaultNotificationPrefs();
 
   StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _linkSub;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _readingsSub;
@@ -220,6 +226,38 @@ class FirebaseCaregiverSession extends ChangeNotifier implements CaregiverAuth {
     }
   }
 
+  /// Shows the new choices at once, then stores each changed key on its own
+  /// (`notificationPrefs.<key>`) in the caregiver's own `users/{uid}`; the role
+  /// and the email are never written. When the save fails the previous value
+  /// comes back, so the switch never shows a choice that was not stored.
+  Future<void> saveNotificationPrefs(Map<String, bool> prefs) async {
+    final User? user = _auth.currentUser;
+    final Map<String, bool> changes = <String, bool>{
+      for (final MapEntry<String, bool> e in prefs.entries)
+        if (kNotificationPrefKeys.contains(e.key)) e.key: e.value,
+    };
+    if (user == null || changes.isEmpty) return;
+    final Map<String, bool> before = notificationPrefs;
+    notificationPrefs = <String, bool>{...before, ...changes};
+    _notify();
+    try {
+      await _db.collection('users').doc(user.uid).update(<String, Object?>{
+        for (final MapEntry<String, bool> e in changes.entries) 'notificationPrefs.${e.key}': e.value,
+      });
+    } on FirebaseException catch (e) {
+      debugPrint('Saving notification preferences: $e');
+      // Signed out meanwhile: the choices are already back to the defaults.
+      if (_auth.currentUser?.uid != user.uid) return;
+      notificationPrefs = <String, bool>{
+        ...notificationPrefs,
+        for (final MapEntry<String, bool> e in changes.entries)
+          // a later switch of the same key keeps its own value
+          if (notificationPrefs[e.key] == e.value) e.key: before[e.key] ?? true,
+      };
+      _notify();
+    }
+  }
+
   // ---- Internals ---------------------------------------------------------------
 
   /// Loads the caregiver's profile, checks the role and starts listening to
@@ -254,6 +292,7 @@ class FirebaseCaregiverSession extends ChangeNotifier implements CaregiverAuth {
         return SignInOutcome.patientAccount;
       }
       profile = _profileFrom(email, data);
+      notificationPrefs = notificationPrefsFrom(data['notificationPrefs']);
       await _watchLink(email, user.uid);
       return SignInOutcome.caregiver;
     } on FirebaseException {
@@ -436,6 +475,7 @@ class FirebaseCaregiverSession extends ChangeNotifier implements CaregiverAuth {
     patient = null;
     patientUid = null;
     shareGlucose = false;
+    notificationPrefs = defaultNotificationPrefs();
     _loadedPatientUid = null;
     _watchReadings();
     _watchAlerts(linked: false);

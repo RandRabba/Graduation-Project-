@@ -107,6 +107,14 @@ class FirebaseCaregiverRepository implements CaregiverRepository {
   Future<void> saveCaregiverProfile({required String name, required String phone}) =>
       _session.saveProfile(name: name, phone: phone);
 
+  /// Stored in the caregiver's own `users/{uid}` document.
+  @override
+  Map<String, bool> get notificationPrefs => _session.notificationPrefs;
+
+  @override
+  Future<void> saveNotificationPrefs(Map<String, bool> prefs) =>
+      _session.saveNotificationPrefs(prefs);
+
   // ---- Readings ---------------------------------------------------------------
 
   @override
