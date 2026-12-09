@@ -1528,3 +1528,14 @@ html[data-side=mini] .side .bhome .bt{display:none}
 .chart .htoff{fill:var(--s-glu);stroke:var(--panel);stroke-width:1.5;cursor:pointer;outline:none}
 .chart .htoff:hover,.chart .htoff:focus-visible{stroke:var(--text)}
 .lg.offk{width:0;height:0;border-radius:0;background:none;border-inline:6px solid transparent;border-bottom:10px solid var(--s-glu)}
+/* ===== Patient file, Overview (js/ui/overview.js): notifications first, four tiles, the compact 14-day trend ===== */
+.ovnotif{margin-bottom:18px}
+.ovnotif>.bar.sub{margin-top:0}
+.ovnotif>.ovnone{margin-top:0}
+.ovtrend>.bar.sub{margin:22px 0 10px}
+.ovtrend>.bar.sub h2{font-size:16px}
+/* the compact chart is drawn 1 unit = 1 px (about 190 px tall with its frame), so it never stretches */
+.ovtrend .ovchart .chart.dtrend{max-width:none;width:100%}
+/* compact chart: the daily min–max lines thin and light, behind the daily average dots (other pages keep .whisk as is) */
+.ovchart .chart .whisk{stroke-width:1.5;opacity:.4}
+.ovtrend .legend .lg.whiskk{width:2px}

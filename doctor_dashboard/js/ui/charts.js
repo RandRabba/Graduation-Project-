@@ -92,20 +92,31 @@ export const glucoseLegend = (tg, extra = true) => `<div class="legend"><span><i
 export const TREND_LIMITED = 3;
 // width: drawing width in viewBox units (default 720). Wider fills a wide container at a lower height without
 // stretching text or markers (the height stays 194 units)
-export function dailyTrendChart(days, tg, label, width = 720) {
-  const W = width, L = 46, R = W - 14, T = 24, B = 170, H = 194, n = days.length, cw = (R - L) / n;
+// compact (opt-in, the patient file's Overview): 182 units tall (drawn 1 unit = 1 px, see ui/overview.js), value ticks
+// on a nice step of 100 or more (at most 6), and only as many date labels as fit. The daily min–max lines stay (drawn
+// light by the Overview's CSS, .ovchart .whisk), so the axis that reaches every value shows why. Without it the chart
+// is drawn exactly as before
+export function dailyTrendChart(days, tg, label, width = 720, { compact = false } = {}) {
+  const W = width, L = 46, R = W - 14, T = compact ? 28 : 24, H = compact ? 182 : 194, B = H - 24, n = days.length, cw = (R - L) / n;
   const vs = days.filter(d => d.avg !== null).map(d => d.avg);
   // y-axis from the data: day averages and min/max, always the whole target band, ~10% padding, round ticks
   const ex = days.filter(d => d.min != null && d.max != null).flatMap(d => [d.min, d.max]);
   const lo = Math.min(tg.low, ...vs, ...ex), hi = Math.max(tg.high, ...vs, ...ex), pad = Math.max(10, (hi - lo) * 0.1);
-  const step = hi - lo + 2 * pad > 240 ? 50 : hi - lo + 2 * pad > 120 ? 40 : 20;
-  const V0 = Math.max(0, Math.floor((lo - pad) / step) * step), V1 = Math.ceil((hi + pad) / step) * step;
+  let step = hi - lo + 2 * pad > 240 ? 50 : hi - lo + 2 * pad > 120 ? 40 : 20;
+  let V0 = Math.max(0, Math.floor((lo - pad) / step) * step), V1 = Math.ceil((hi + pad) / step) * step;
+  // compact: the smallest nice step that gives at most 6 ticks (the axis still reaches every value, nothing is cut)
+  if (compact) for (step of [100, 200, 250, 500, 1000, 2000]) {
+    V0 = Math.max(0, Math.floor((lo - pad) / step) * step); V1 = Math.ceil((hi + pad) / step) * step;
+    if ((V1 - V0) / step + 1 <= 6) break;
+  }
   const X = i => r1(L + cw * (i + 0.5)), Y = v => r1(B - (v - V0) / (V1 - V0) * (B - T));
   let o = `<svg class="chart dtrend" viewBox="0 0 ${W} ${H}" role="img" aria-label="${h(label)}">
     <rect x="${L}" y="${Y(tg.high)}" width="${R - L}" height="${r1(Y(tg.low) - Y(tg.high))}" class="band"/>`;
   for (let v = V0; v <= V1; v += step) o += `<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" class="grid${v === V0 ? '' : ' faint'}"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" class="ax">${v}</text>`;
   o += `<text x="${L - 6}" y="10" text-anchor="end" class="ax">mg/dL</text>`;
-  days.forEach((d, i) => { if (n <= 8 || i % 2 === (n - 1) % 2) o += `<text x="${X(i)}" y="${H - 4}" text-anchor="middle" class="ax">${h(ldate(DF.SHORT, d.day))}</text>`; });
+  // date labels: every other day (compact: as many as fit, about 48 units each), always the last day
+  const every = compact ? Math.max(2, Math.ceil(48 / cw)) : 2;
+  days.forEach((d, i) => { if (n <= 8 || (n - 1 - i) % every === 0) o += `<text x="${X(i)}" y="${H - 4}" text-anchor="middle" class="ax">${h(ldate(DF.SHORT, d.day))}</text>`; });
   if (!vs.length) return o + `<text x="${(L + R) / 2}" y="${(T + B) / 2}" text-anchor="middle" class="ax">${tt('glu.none_period')}</text></svg>`;
   // line segments only between consecutive days that have readings
   const segs = []; let cur = [];
@@ -127,7 +138,8 @@ export function dailyTrendChart(days, tg, label, width = 720) {
   return o + '</svg>';
 }
 // days (optional, the same days as the chart): "Fewer than N readings" and "No readings" only when such days exist
-export const dailyTrendLegend = (tg, days = null) => `<div class="legend"><span><i class="lg s-glu"></i>${tt('ov.tr.lg_avg')}</span><span><i class="lg whiskk"></i>${tt('ov.tr.lg_range')}</span><span><i class="lg bandk"></i>${tt('glu.target')} ${ltr(tg.low + '–' + tg.high + ' mg/dL')}</span>
+// compact: the legend of the compact chart (the same entries; kept so the Overview can call it the same way)
+export const dailyTrendLegend = (tg, days = null, { compact = false } = {}) => `<div class="legend"><span><i class="lg s-glu"></i>${tt('ov.tr.lg_avg')}</span><span><i class="lg whiskk"></i>${tt('ov.tr.lg_range')}</span><span><i class="lg bandk"></i>${tt('glu.target')} ${ltr(tg.low + '–' + tg.high + ' mg/dL')}</span>
   ${!days || days.some(d => d.avg !== null && d.n < TREND_LIMITED) ? `<span><i class="lg limk"></i>${tt('ov.tr.lg_limited', { n: TREND_LIMITED })}</span>` : ''}${!days || days.some(d => d.avg === null) ? `<span><i class="lg nodk"></i>${tt('ov.tr.lg_none')}</span>` : ''}</div>`;
 
 // ===== Stacked panels sharing one time axis: glucose, carbs, calories, adherence =====

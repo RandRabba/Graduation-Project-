@@ -1,55 +1,35 @@
 // Patient file: Overview, Glucose Monitoring, Nutrition, Medications, Consultations, Reports.
 // Reviewing a glucose alert (?alert=<id>) happens here, after looking at the patient's data.
 // Treatment can only be changed by documenting a consultation (consultation.html).
-// Messages and medical instructions are on the Chat page; open consultation requests are at the top of the Overview.
+// Messages and medical instructions are on the Chat page; the Overview tab is drawn by ui/overview.js.
 import { mount } from '../ui/layout.js';
 import { t, tt, ldate, DF, chev } from '../core/i18n.js';
 import { $, h, ic, params, qint, url } from '../core/dom.js';
-import { DAY, now, today, addDays } from '../core/time.js';
-import { targets, glucoseStats, dailyMinMax } from '../core/clinical.js';
-import { episodes } from '../core/analytics.js';
-import { LABS } from '../core/record.js';
+import { now } from '../core/time.js';
 import { getPatients, getNotifications, isAcked, ackNotification, syncPrescriptions, getReadings } from '../data/api.js';
 import { go } from '../ui/nav.js';
 import { takeFlash, local } from '../core/storage.js';
-import { readingLabel, statusPill, patientMeta, alertTitle, reportTitle, avatar, card,
-  notifText, notifLink, NICON, lower, empty, UNIT, auto } from '../ui/components.js';
-import { wireTips, dailyTrendChart, dailyTrendLegend } from '../ui/charts.js';
+import { statusPill, patientMeta, alertTitle, reportTitle, avatar, lower, empty, auto } from '../ui/components.js';
+import { wireTips } from '../ui/charts.js';
 import { monitoringView, nutritionView } from '../ui/patient-dashboards.js';
 import { mountHealthTrends } from '../ui/health-trends.js';
+import { overviewView } from '../ui/overview.js';
 import { TREND_DAYS_MAX, trendRange } from '../core/trends.js';
-import { activeMedsTable, consultationCard, wireTabLinks, alertBasis, treatmentSummary, protocolSummary, statusWhy, a1cHistory } from '../ui/clinical-ui.js';
+import { activeMedsTable, consultationCard, wireTabLinks, alertBasis, statusWhy } from '../ui/clinical-ui.js';
 
 const all = await getPatients(), id = qint('id'), p = all[id];
 if (!p) {
   await mount({ page: 'patients', title: t('common.not_found'), heading: t('common.not_found'), sub: '' }, empty('common.not_found'));
 } else {
-  const tg = targets(p), t0 = now(), q = params();
+  const t0 = now(), q = params();
   const aid = q.get('alert'), alert = aid ? p.alerts.find(a => a.id === aid) : null;
   const back = url('notifications.html', { p: qint('p') });
   const done = alert ? isAcked(id, alert.id) : null;
   const notifs = (await getNotifications()).filter(n => n.pid === id);
   const TABS = { 't-ov': 'tab.ov', 't-glu': 'tab.glu', 't-nut': 'tab.nut', 't-med': 'tab.med', 't-con': 'tab.con', 't-rp': 'tab.rp' };
-  // Overview numbers: the same 14-day window and the same functions as the Statistics page (from = now − 14 days,
-  // to = now): average (glucoseStats), low episodes
-  const f14 = t0 - 14 * DAY, rs14 = p.readings.filter(r => r.at >= f14 && r.at < t0);
-  const s14 = glucoseStats(rs14, tg), ep14 = episodes(p, f14, t0);
-  const last = p.readings[0];
-  // Latest HbA1c from the recorded labs (any date), with the previous value; a lab without its own date uses the
-  // date of its consultation (same reading of the record as the Statistics tile)
-  const a1c = a1cHistory(p);   // ui/clinical-ui.js, also used by the consultation page snapshot
-  const a1cWhen = x => (Number.isFinite(x.at) ? ldate(DF.DATE, x.at) : '—');
-  // Treatment & follow-up card: beside the trend when the patient has active medication, else a slim strip under it
-  const noMeds = !p.regimen.active.length;
-  const txCard = `<section class="ovbox ovtx"><div class="bar sub"><h2>${tt('ov.tx_fu')}</h2><a class="lnk" href="#t-med" data-goto="t-med">${tt('ov.to_meds')}${chev()}</a></div>${treatmentSummary(p, t0)}</section>`;
-  // Overview trend: daily average of the actual readings of each of the last 14 calendar days (today included)
-  // plus the lowest / highest reading of each day (same days, core/clinical dailyMinMax)
-  const mm14 = dailyMinMax(p.readings, 14);
-  const trend14 = Array.from({ length: 14 }, (_, i) => { const day = addDays(today(), i - 13), end = addDays(day, 1);
-    const vs = p.readings.filter(r => r.at >= day && r.at < end).map(r => r.v);
-    return { day, n: vs.length, avg: vs.length ? Math.round(vs.reduce((a, v) => a + v, 0) / vs.length) : null,
-      min: mm14[i][1]?.min ?? null, max: mm14[i][1]?.max ?? null }; });
-  const openN = notifs.filter(n => !n.ack).sort((a, b) => b.at - a.at);
+  // Overview (ui/overview.js): notifications, open requests, the four 14-day tiles, the compact trend beside Treatment &
+  // follow-up, and the diabetes type, protocol and targets
+  const ov = overviewView(p, { id, notifs, t0 });
 
   // The complete Glucose Monitoring and Nutrition dashboards (ui/patient-dashboards.js, also used by the standalone
   // routes), always for THIS patient (the id in the URL). Each tab keeps its own filters in the URL under its own
@@ -76,11 +56,7 @@ if (!p) {
   const flash = takeFlash();
   // An unsaved consultation draft for this patient in this browser (consultation.js), shown above the saved records
   const draft = local.get(`dms-cdraft-${id}`, null)?.v ? local.get(`dms-cdraft-${id}`, null) : null;
-  const tone = st => ({ ok: 'c-ok', ctrl: 'c-ctrl', crit: 'c-high', low: 'c-high' }[st] || 'c-info');
 
-  // Consultation requests not handled yet (their notification is not reviewed), urgent first, then newest: shown at
-  // the top of the Overview
-  const openReq = p.requests.filter(r => !notifs.find(x => x.id === r.id)?.ack).sort((a, b) => (!!b.urgent - !!a.urgent) || (b.at - a.at));
 
   // Topbar heading: "Patient file" (like "Statistics", "My Patients"), no subtitle; the name, age, sex and type are
   // only in the header card below. The browser tab title stays the patient's name
@@ -107,37 +83,7 @@ if (!p) {
   </div>
 
   <section class="tab" id="t-ov">
-    ${openReq.length ? `<section class="ovreq" aria-labelledby="ov-req"><h2 class="sub" id="ov-req">${tt('com2.req_h')} <small class="hint">(${openReq.length})</small></h2>
-      <div class="reqs">${openReq.map(r => `<article class="reqcard rq-${r.urgent ? 'urgent' : 'open'}"><div class="rq-h">${ic('calendar')}<b>${tt('n.request.' + r.kind)}</b>${r.urgent ? `<span class="pill b-ctrl">${tt('n.urgent')}</span>` : ''}</div>
-        <small class="rq-at">${h(ldate(DF.DATE_TIME, r.at))}</small>${r.note ? `<p class="rq-note">${auto(r.note)}</p>` : ''}
-        <a class="btn sm" href="consultation.html?id=${id}">${tt('com.req_doc')}</a></article>`).join('')}</div></section>` : ''}
-    <!-- Tiles (responsive, no empty cells), all on the 14-day window of the Statistics page -->
-    <div class="stats ovtiles">
-      ${card(last ? tone(last.st) : 'c-info', 'drop', t('home.last'), last ? h(last.v) + UNIT() : '—', last ? `${h(readingLabel(last.st))} · ${h(ldate(DF.DATE_TIME, last.at))}` : tt('empty.readings'))}
-      ${card('c-avg', 'activity', t('card.avg'), s14.avg === null ? '—' : s14.avg + UNIT(), s14.total ? tt('ov.avg_sub', { n: s14.total }) : tt('home.14d'))}
-      ${card('c-avg', 'trend', t('st2.p.low_ep'), ep14.low.length, tt('st2.p.l2_lo', { n: ep14.low.filter(e => e.l2).length, v: tg.vlow }))}
-      ${a1c.length ? card('c-avg', 'report', t('st4.a1c'), h(a1c[0].v) + h(LABS.hba1c), `<span class="sl nw">${h(a1cWhen(a1c[0]))}</span>${a1c.length > 1
-        ? `<span class="sl">${t('ov.a1c_prev', { v: h(a1c[1].v + LABS.hba1c), d: `<span class="nw">${h(a1cWhen(a1c[1]))}</span>` })}</span>` : ''}`) : ''}
-    </div>
-
-    <!-- With active medication: trend ≈2/3 | Treatment & follow-up (stretched). Without: the trend full width (drawn
-         1000 units wide on screens ≥1280px when the page opens, so ≈300px tall) and Treatment & follow-up as one slim
-         strip of three columns under it. Below: diabetes type, protocol and targets. Stacked below 1280px -->
-    <div class="ovtop${noMeds ? ' solo' : ''}">
-      <section class="ovsec ovtrend"><h2 class="sub">${tt('ov.trend')}</h2>
-        ${dailyTrendChart(trend14, tg, t('ov.trend'), noMeds && matchMedia('(min-width:1280px)').matches ? 1000 : 720)}${dailyTrendLegend(tg, trend14)}</section>
-      ${noMeds ? '' : txCard}
-    </div>
-    ${noMeds ? txCard.replace('class="ovbox ovtx"', 'class="ovbox ovtx ovstrip"') : ''}
-    <div class="ovgrid">
-      <section class="ovbox"><h2 class="sub">${tt('pf.targets')}</h2>${protocolSummary(p, id)}</section>
-    </div>
-
-    ${openN.length ? `<div class="bar sub"><h2>${tt('pf.open_notif')} <small class="hint">(${openN.length})</small></h2>
-      <a class="lnk" href="${h(url('notifications.html', { p: id }))}">${tt('ov.all_notif')}${chev()}</a></div>
-    <div class="list">${openN.slice(0, 5).map(n => { const x = notifText(n);
-      return `<a class="row compact ${n.sev === 'crit' ? 'crit' : n.sev === 'warn' ? 'ctrl' : 'info'}" href="${h(notifLink(n))}"><div class="who"><div class="ico">${ic(NICON[n.kind])}</div><div><b>${h(x.title)}</b><small>${h(ldate(DF.DATE_TIME, n.at))}${x.sub ? ' · ' + auto(x.sub) : ''}</small></div></div><span>${tt('common.chev')}</span></a>`; }).join('')}</div>`
-    : `<p class="ovnone">${ic('bell')}<span>${tt('n.none_open')}</span><a class="lnk" href="${h(url('notifications.html', { p: id }))}">${tt('ov.all_notif')}${chev()}</a></p>`}
+    ${ov.html}
   </section>
 
   <section class="tab" id="t-glu" hidden>
@@ -178,7 +124,7 @@ if (!p) {
     resync.disabled = false;
   };
   // each dashboard wires only its own controls (date form, meal log), once at load; switching tabs only shows / hides
-  glu.wire($('#t-glu')); nut.wire($('#t-nut'));
+  ov.wire($('#t-ov')); glu.wire($('#t-glu')); nut.wire($('#t-nut'));
   wireTabLinks(); wireTips();
   // Awaiting banner: full text on Overview, a slim one-line strip (title + button) on the other tabs. Every tab
   // switch (click, hash, "go to" links) goes through a tab button click, so one listener keeps it in sync

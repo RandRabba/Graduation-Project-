@@ -325,7 +325,6 @@ export default {
     "ov.tx_fu": "Treatment & follow-up",
     "ov.to_meds": "Medications",
     "ov.adh_pct": "{v}% of doses taken (last 14 days)",
-    "ov.a1c_prev": "Previous: {v} · {d}",
     "ab.details": "Details",
     "ov.all_notif": "All notifications",
     "pf.type_confirmed": "Confirmed",
@@ -1124,5 +1123,9 @@ export default {
     "ht.curve_lg": "Readings of the day",
     "ht.in_range_note": "In range: the share of the day's readings within the target range, manual readings included (not sensor time in range).",
     "ht.off_tip": "{v} mg/dL · {t} · above {max} mg/dL, drawn at the top edge of the chart",
-    "ht.off_lg": "Above {max} mg/dL (drawn at the top edge)"
+    "ht.off_lg": "Above {max} mg/dL (drawn at the top edge)",
+    "ov.to_glu": "Open Glucose Monitoring",
+    "ov.in_range_sub": "{n} of {t} readings · target {r} mg/dL",
+    "ov.lowest": "Lowest Glucose",
+    "ov.low_l2": "Low episodes below {v} mg/dL: {n}"
 };
