@@ -1,6 +1,7 @@
 // My Patients: a searchable directory of the patients assigned to the doctor. One card per patient, tinted by the
 // calculated clinical status (Normal / Controlled / Critical — never set here), with the latest glucose reading,
-// the last consultation and the next follow-up, and two actions: View Profile (primary), New Consultation.
+// the last consultation and the next follow-up. The whole card opens the patient's file (ui/patient-card.js); its one
+// button starts a new consultation.
 // Search by name or patient ID and the status filter work together; rendering is one pass over the list, so it
 // stays fast with hundreds of patients.
 // "Link a patient" (header button): a dialog where the doctor creates a single-use code for one patient and gives it
@@ -8,34 +9,17 @@
 // createLinkCode / listLinkCodes / cancelLinkCode). Only linked patients are listed on this page (getPatients).
 // No test-only controls here: in mock mode the link flow is tested from the console (window.dmsLinkNext, README).
 import { mount } from '../ui/layout.js';
-import { t, tt, tv, ldate, DF } from '../core/i18n.js';
+import { t, tt, ldate, DF } from '../core/i18n.js';
 import { $, h, ic } from '../core/dom.js';
 import { getPatients, createLinkCode, listLinkCodes, cancelLinkCode } from '../data/api.js';
-import { PST, statusPill, awaitingPill, avatar, UNIT, consKind, matchesPatient } from '../ui/components.js';
+import { PST, matchesPatient } from '../ui/components.js';
+import { patientCard } from '../ui/patient-card.js';
 
 const sorted = all => Object.values(all).sort((a, b) => a.name.localeCompare(b.name) || a.id - b.id);
 let ps = sorted(await getPatients());
-// Age, diabetes type and treatment only (the directory line)
-const meta = p => [p.age != null ? t('pat.years', { n: p.age }) : null, p.type ? tv('ptype.', p.type) : p.reportedType ? t('pat.reported_type', { v: tv('ptype.', p.reportedType) }) : null,
-  p.treat ? tv('treat.', p.treat) : null].filter(Boolean).join(' · ') || t('pat.no_profile');
 const count = n => tt(n === 1 ? 'pats.count_one' : 'pats.count', { n });
 
-const card = p => {
-  const l = p.readings[0], lc = p.consultations.at(-1), st = p.status ?? 'none';
-  return `<article class="pcard st-${st}" aria-label="${h(p.name)}">
-    <div class="pc-id">${avatar(p.name)}<div><a class="pc-name" href="patient.html?id=${p.id}" dir="auto">${h(p.name)}</a>
-      <small>${tt('st2.pid', { id: p.id })} · ${h(meta(p))}</small></div></div>
-    <div class="pc-st"><span class="pc-l">${tt('home.col.status')}</span><span class="stblock">${statusPill(p.status)}${p.awaiting ? awaitingPill() : ''}</span></div>
-    <div class="pc-gl"><span class="pc-l">${tt('home4.col.last')}</span>${l
-      ? `<bdi class="qty"><b class="v r-${l.st}">${h(l.v)}</b>${UNIT()}</bdi><small>${h(ldate(DF.DATE_TIME, l.at))}</small>`
-      : `<small>${tt('pats.no_readings')}</small>`}</div>
-    <div class="pc-cons"><span class="pc-l">${tt('pats.last_cons')}</span>${lc
-      ? `<span>${h(ldate(DF.DATE, lc.at))}</span><small>${h(consKind(lc.kind))}</small>` : `<small>${tt('pats.no_cons')}</small>`}
-      <small class="fu">${tt('pats.next_fu', { d: p.followUp ? ldate(DF.DATE, p.followUp.at) : t('pf.no_fu') })}</small></div>
-    <div class="pc-act"><a class="btn sm" href="patient.html?id=${p.id}">${tt('pats.view')}</a>
-      <a class="btn ghost sm" href="consultation.html?id=${p.id}">${ic('steth')} ${p.awaiting ? tt('cons.new_initial') : tt('cons.new')}</a></div>
-  </article>`;
-};
+const card = patientCard;   // ui/patient-card.js: the whole card opens the file
 
 await mount({ page: 'patients', title: t('nav.patients'), heading: t('pats.heading'), sub: '' }, `
   <div class="pats-bar">

@@ -1539,3 +1539,36 @@ html[data-side=mini] .side .bhome .bt{display:none}
 /* compact chart: the daily min–max lines thin and light, behind the daily average dots (other pages keep .whisk as is) */
 .ovchart .chart .whisk{stroke-width:1.5;opacity:.4}
 .ovtrend .legend .lg.whiskk{width:2px}
+/* ===== Overview, "Diabetes type, protocol and targets": the two actions under the card (js/ui/clinical-ui.js
+   protocolSummary) as small outline buttons; "View protocol details" opens the panel under them ===== */
+.psum-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.psum-act .btn{display:inline-flex;align-items:center;gap:6px;align-self:auto}
+.pdet-t .i{transition:transform .15s}
+.pdet-t[aria-expanded=true] .i{transform:rotate(180deg)}
+.kv.pdet{margin:10px 0 0}
+.kv.pdet[hidden]{display:none}
+:root:not([data-theme=dark]) .psum-act .btn.ghost{color:#0b6f93}
+@media(prefers-reduced-motion:reduce){.pdet-t .i{transition:none}}
+/* ===== My Patients: the whole card opens the patient's file (js/ui/patient-card.js). The name's ::after covers the
+   card (one real link: keyboard, middle-click and "open in new tab" work); the New consultation button stays above
+   it. The removed View button's place holds a decorative chevron ===== */
+.pcard{position:relative;cursor:pointer;transition:box-shadow .15s,filter .15s}
+.pcard .pc-name::after{content:'';position:absolute;inset:0;border-radius:inherit;z-index:0}
+.pcard .pc-act .btn{position:relative;z-index:1}
+.pcard:hover{box-shadow:0 6px 18px rgba(10,30,50,.16);filter:brightness(.985)}
+[data-theme=dark] .pcard:hover{box-shadow:0 6px 18px rgba(0,0,0,.45);filter:brightness(1.12)}
+.pcard .pc-name:focus-visible{outline:none}
+.pcard:has(.pc-name:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+@supports not selector(:has(*)){.pcard:focus-within{outline:2px solid var(--accent);outline-offset:2px}}
+/* the button fills the column (as wide as the widest of any card, so every card's button starts at the same x),
+   the chevron after it */
+.pc-act{grid-template-columns:1fr auto;align-items:center;column-gap:12px}
+.pc-go{font-size:22px;line-height:1;color:var(--mute)}
+@media(max-width:1100px){.pc-act{grid-template-columns:1fr auto}}   /* (the earlier rule made it two equal halves) */
+@media(prefers-reduced-motion:reduce){.pcard{transition:none}}
+/* Home attention list: the rows were already whole links; only the chevron is left of the "Open profile" label */
+.ptable.att4 .ph,.ptable.att4 .pr{grid-template-columns:minmax(200px,1.8fr) minmax(150px,1.1fr) minmax(130px,1fr) minmax(130px,1fr) 28px}
+.ptable.att4 .pr .open{font-size:20px;font-weight:400;line-height:1;color:var(--mute)}
+@media(max-width:1100px){.ptable.att4 .pr{position:relative;padding-inline-end:36px}.ptable.att4 .pr .open{position:absolute;inset-inline-end:14px;top:50%;transform:translateY(-50%)}}
+@media(max-width:1100px){.ptable.att4 .pr{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.ptable.att4 .pr{grid-template-columns:1fr 1fr}}

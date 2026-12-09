@@ -62,7 +62,7 @@ function row(p) {
     <span role="cell" data-l="${tt('home.col.status')}"><span class="stblock">${statusPill(p.status)}${p.awaiting ? awaitingPill() : ''}</span></span>
     <span role="cell" data-l="${tt('home4.col.last')}">${l ? `<bdi class="qty"><b class="v r-${l.st}">${h(l.v)}</b>${UNIT()}</bdi>${l.st !== p.status ? `<small>${h(readingLabel(l.st))}</small>` : ''}` : `<small>${tt('common.no_data')}</small>`}</span>
     <span role="cell" data-l="${tt('home4.col.when')}">${l ? `<span class="when">${h(ldate(DF.DATE, l.at))}</span><small>${h(ldate(DF.TIME, l.at))}</small>` : '<small>—</small>'}</span>
-    <span class="open">${tt('home2.open_btn')} ${tt('common.chev')}</span></a>`;
+    <span class="open" aria-hidden="true">${tt('common.chev')}</span></a>`;
 }
 
 function render() {

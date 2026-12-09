@@ -68,11 +68,25 @@ export function protocolSummary(p, id) {
     <div><span>${tt('glu.target')}</span><b>${ltr(tg.low + '–' + tg.high + ' mg/dL')}</b></div>
     <div><span>${tt('pf.protocol')}</span><b>${tt('prot.' + pr.id)}</b>${pr.reviewed ? `<span class="pill b-ok">${tt('prot.reviewed')}</span>` : `<span class="pill b-draft">${tt('prot.unreviewed')}</span>`}</div>
   </div>
-  <details class="pdet"><summary>${tt('pf.proto_details')}${chev()}</summary><div class="kv">
+  <div class="psum-act"><button type="button" class="btn ghost sm pdet-t" data-disclose aria-expanded="false" aria-controls="pdet-${id}">${ic('chevdown')}<span>${tt('pf.proto_details')}</span></button>
+    <a class="btn ghost sm" href="consultation.html?id=${id}#targets">${ic('steth')}<span>${tt('pf.edit_targets')}</span></a></div>
+  <div class="kv pdet" id="pdet-${id}" hidden>
     <div><span>${tt('pf.goals')}</span><b>${ltr(`TBR < ${tg.tbr}% · TAR < ${tg.tar}%`)}</b></div>
     <div><span>${tt('pf.targets_src')}</span><b>${p.indivTargets ? tt('pf.indiv', { d: ldate(DF.DATE, c.at) }) : p.awaiting ? tt('pf.default_await') : tt('pf.default')}</b></div>
     <div><span>${tt('pf.version')}</span><b>v${h(pr.version)}</b></div>
-  </div><a class="lnk" href="consultation.html?id=${id}#targets">${tt('pf.edit_targets')}${chev()}</a></details>`;
+  </div>`;
+}
+// Disclosure buttons ([data-disclose], e.g. "View protocol details"): show / hide the element named by aria-controls
+// and keep aria-expanded in step. root: wire only the buttons inside it; safe to call again
+export function wireDisclosures(root = document) {
+  root.querySelectorAll('[data-disclose]').forEach(b => {
+    if (b.dataset.discloseOn) return; b.dataset.discloseOn = '1';
+    b.addEventListener('click', () => {
+      const panel = document.getElementById(b.getAttribute('aria-controls')); if (!panel) return;
+      const open = b.getAttribute('aria-expanded') !== 'true';
+      b.setAttribute('aria-expanded', open); panel.hidden = !open;
+    });
+  });
 }
 // Overview summary: current prescriptions (one line each) and the next follow-up, from the existing records only
 // Each active medication with its adherence over the last 14 days: core/medications adherence() with the same window

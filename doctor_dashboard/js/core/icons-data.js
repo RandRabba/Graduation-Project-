@@ -21,6 +21,7 @@ export const ICONS = {
     "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>",
     "calendar": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/>",
     "shield": "<path d=\"M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z\"/>",
+    "chevdown": "<path d=\"m6 9 6 6 6-6\"/>",
     "steth": "<path d=\"M6 3v5a4 4 0 0 0 8 0V3\"/><path d=\"M10 12v2a5 5 0 0 0 10 0v-2\"/><circle cx=\"20\" cy=\"10\" r=\"2\"/>",
     "check": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m8 12 3 3 5-6\"/>",
     "xcircle": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m9 9 6 6M15 9l-6 6\"/>",

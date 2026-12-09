@@ -17,7 +17,7 @@ import { episodes } from '../core/analytics.js';
 import { readingStats } from '../core/trends.js';
 import { readingLabel, card, notifText, notifLink, NICON, UNIT, auto } from './components.js';
 import { dailyTrendChart, dailyTrendLegend, wireTips } from './charts.js';
-import { treatmentSummary, protocolSummary } from './clinical-ui.js';
+import { treatmentSummary, protocolSummary, wireDisclosures } from './clinical-ui.js';
 
 export const OV_NOTIF_SHOWN = 3;
 const tone = st => ({ ok: 'c-ok', ctrl: 'c-ctrl', crit: 'c-high', low: 'c-high' }[st] || 'c-info');
@@ -88,6 +88,7 @@ export function overviewView(p, { id, notifs, t0 = nowTs(), width = 720 }) {
   // The chart is drawn at the width it really has (1 unit = 1 px, so it keeps its height and text size), again when
   // the window is resized or the Overview tab is shown after being hidden
   const wire = root => {
+    wireDisclosures(root);   // "View protocol details"
     const fit = () => {
       const box = root.querySelector('[data-ovchart]'), svg = box?.querySelector('svg');
       if (!svg) return;
