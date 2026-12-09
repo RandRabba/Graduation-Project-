@@ -38,6 +38,8 @@ export function stRange(st, tg, v = null) {
 // 3 hours) form one episode, reported with its most extreme value (highest, or lowest for lows) and the time it
 // started. This avoids an alert for every hourly sensor value (alarm fatigue). Manual readings alert on their own.
 export const ALERT_GAP = 3 * 3600;
+// How far back the dashboard derives low / critical alerts from the readings (data/api.js; the backend sends none)
+export const ALERT_DAYS = 10;
 export function deriveAlerts(rs, p, since) {
   const tg = targets(p), out = [], t = now();
   const kind = x => { const st = x.st ?? classify(x.v, tg);

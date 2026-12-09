@@ -9,13 +9,15 @@ import { DAY, now, today, addDays } from '../core/time.js';
 import { targets, glucoseStats, dailyMinMax } from '../core/clinical.js';
 import { episodes } from '../core/analytics.js';
 import { LABS } from '../core/record.js';
-import { getPatients, getNotifications, isAcked, ackNotification, syncPrescriptions } from '../data/api.js';
+import { getPatients, getNotifications, isAcked, ackNotification, syncPrescriptions, getReadings } from '../data/api.js';
 import { go } from '../ui/nav.js';
 import { takeFlash, local } from '../core/storage.js';
 import { readingLabel, statusPill, patientMeta, alertTitle, reportTitle, avatar, card,
   notifText, notifLink, NICON, lower, empty, UNIT, auto } from '../ui/components.js';
 import { wireTips, dailyTrendChart, dailyTrendLegend } from '../ui/charts.js';
 import { monitoringView, nutritionView } from '../ui/patient-dashboards.js';
+import { mountHealthTrends } from '../ui/health-trends.js';
+import { TREND_DAYS_MAX, trendRange } from '../core/trends.js';
 import { activeMedsTable, consultationCard, wireTabLinks, alertBasis, treatmentSummary, protocolSummary, statusWhy, a1cHistory } from '../ui/clinical-ui.js';
 
 const all = await getPatients(), id = qint('id'), p = all[id];
@@ -52,16 +54,24 @@ if (!p) {
   // The complete Glucose Monitoring and Nutrition dashboards (ui/patient-dashboards.js, also used by the standalone
   // routes), always for THIS patient (the id in the URL). Each tab keeps its own filters in the URL under its own
   // names, so changing one never resets the other, and every link keeps ?id= and returns to the same tab:
-  //   Monitoring: mr / mf / mt (period), src (sensor / manual)     Nutrition: nr / nf / nt (period)
-  const NS = { glu: { r: 'mr', from: 'mf', to: 'mt', src: 'src' }, nut: { r: 'nr', from: 'nf', to: 'nt' } };
+  //   Monitoring: hp (reporting period: overview, trends and alerts), cd (glucose curve day)
+  //   Nutrition: nr / nf / nt (period)
+  const NS = { glu: { r: 'mr', from: 'mf', to: 'mt', src: 'src', hp: 'hp', cd: 'cd' }, nut: { r: 'nr', from: 'nf', to: 'nt' } };
   const own = ns => new URLSearchParams(Object.entries(NS[ns]).filter(([, v]) => q.get(v) !== null).map(([k, v]) => [k, q.get(v)]));
+  // The values are read from the address as it is now (not as the page opened): the Glucose Monitoring controls update
+  // it in place (history.replaceState), so a later link never undoes a choice made since the page opened
   const tabLink = (ns, tab) => o => {
-    const keep = Object.fromEntries(Object.values(NS).flatMap(n => Object.values(n)).map(v => [v, q.get(v)]));
+    const cur = new URLSearchParams(location.search);
+    const keep = Object.fromEntries(Object.values(NS).flatMap(n => Object.values(n)).map(v => [v, cur.get(v)]));
     for (const [k, v] of Object.entries(o)) keep[NS[ns][k] ?? k] = v;
     return url('patient.html', { id, ...keep }, tab);
   };
   const glu = monitoringView(p, { q: own('glu'), link: tabLink('glu', 't-glu'),
-    alerts: { href: a => url('patient.html', { id, alert: a.id }, 't-glu'), ackedAt: a => isAcked(id, a.id) }, presets: false, file: true });
+    alerts: { href: a => url('patient.html', { id, alert: a.id }, 't-glu'), ackedAt: a => isAcked(id, a.id) }, presets: false, file: true,
+    // Period, overview, trends and curve: this patient's readings of the last 3 months, loaded when the tab is first
+    // shown; a new period also redraws the alerts (onPeriod)
+    trends: (el, onPeriod) => mountHealthTrends(el, { p, q: own('glu'), link: tabLink('glu', 't-glu'), onPeriod,
+      load: () => getReadings(id, trendRange(now(), TREND_DAYS_MAX).from) }) });
   const nut = nutritionView([p], { q: own('nut'), link: tabLink('nut', 't-nut'), presets: false, file: true });
   const flash = takeFlash();
   // An unsaved consultation draft for this patient in this browser (consultation.js), shown above the saved records

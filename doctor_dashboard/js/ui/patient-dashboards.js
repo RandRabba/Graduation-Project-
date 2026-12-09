@@ -4,15 +4,17 @@
 // analytics.js). The caller decides where the dashboard lives through `q` (its period / filters, with the keys
 // r, from, to, src, day) and `link(o)` (the URL for changed values), so two dashboards can sit on one page with
 // independent filters.
-import { t, tt, ldate, DF, ltr, chev } from '../core/i18n.js';
+import { t, tt, ldate, DF, ltr, chev, dateRange } from '../core/i18n.js';
 import { h, signed } from '../core/dom.js';
-import { DAY, today, addDays } from '../core/time.js';
-import { targets, glucoseStats, stRange, IMPACT } from '../core/clinical.js';
+import { DAY, now, today, addDays } from '../core/time.js';
+import { targets, glucoseStats, stRange, IMPACT, ALERT_DAYS } from '../core/clinical.js';
 import { nutritionImpact, findings, gmi, hourlyProfile, alertOrder } from '../core/analytics.js';
 import { PROTOCOLS } from '../core/protocols.js';
 import { readingLabel, card, readRange, rangeControls, wireRange, empty, UNIT } from './components.js';
 import { glucoseTimeChart, glucoseLegend, wireTips, hbars, mealScatter, agpChart, agpLegend } from './charts.js';
 import { mealLog, wireMealLog, alertBasis } from './clinical-ui.js';
+import { trendRange } from '../core/trends.js';
+import { periodOfQuery } from './health-trends.js';
 
 // The query value of a period / filter with its own range keys, current values merged into every link
 function periodOf(q, keys) {
@@ -27,8 +29,10 @@ function periodOf(q, keys) {
 // alerts: { href(a) → review URL, ackedAt(a) → review time or null } to list the patient's glucose alerts.
 // presets: false shows only the From / To dates; the default period stays the last 14 days.
 // file: true (patient file only; glucose.html never passes it) renders the patient-file layout (monitoringFile)
-export function monitoringView(p, { q, link, extraCtl = '', alerts = null, presets = true, file = false }) {
-  if (file) return monitoringFile(p, { q, link, alerts });
+// trends(el, onPeriod): patient file only, mounts the period, Glucose overview, Glucose trends and Glucose curve
+// (ui/health-trends.js) into el; onPeriod(days) redraws the Glucose alerts for a new period
+export function monitoringView(p, { q, link, extraCtl = '', alerts = null, presets = true, file = false, trends = null }) {
+  if (file) return monitoringFile(p, { q, link, alerts, trends });
   const tg = targets(p), KEYS = ['24h', '7d', '14d', '30d'];
   const { rg, base } = periodOf(q, KEYS), { from, to } = rg;
   const src = ['cgm', 'manual'].includes(q.get('src')) ? q.get('src') : 'all';
@@ -100,32 +104,28 @@ function wireAllAlerts(root, n) {
 }
 
 // ===== Glucose Monitoring, patient file layout (patient.html#t-glu) =====
-// Row 1: Glucose trend (period select, average + GMI, trend chart, legend), full width.
-// Row 2: Recent readings (the last 24 hours, newest first, source chips, View all). Row 3: Glucose alerts, collapsed.
-// The period select (24 hours / 7 / 14 days, default 14; the URL key r, never custom dates; an unknown value, also
-// an old 30-day link, is 14 days) drives the trend, average, GMI and the alerts. The period is "now − N → now"
-// (readRange, the same window as glucose.html's presets; at 24 hours the chart axis shows hours, timeTicks), the
-// same window as the Overview tab and the Statistics page at 14 days, with the same functions (glucoseStats, gmi),
-// so the numbers match. Recent readings never depend on the period: now − 24 hours → now.
-const FILE_KEYS = ['24h', '7d', '14d'], RECENT_SHOWN = 10;
-function monitoringFile(p, { q, link, alerts }) {
-  const tg = targets(p);
-  const rg = readRange(new URLSearchParams(FILE_KEYS.includes(q.get('r')) ? { r: q.get('r') } : {}), '14d', FILE_KEYS), { from, to } = rg;
-  const period = p.readings.filter(r => r.at >= from && r.at < to);
-  const st = glucoseStats(period, tg);
-  // Glucose alerts of the period in the usual order (alertOrder: unreviewed first, then most severe, then newest);
-  // the first ALERTS_SHOWN visible, the rest behind "Show all alerts"
-  const al = alerts ? p.alerts.filter(a => a.at >= from && a.at < to).sort(alertOrder(alerts.ackedAt)) : [];
+// One reporting period (7 / 30 / 90 local calendar days up to today, the URL key hp, default 7) drives the overview,
+// the trends and the alerts; the daily curve has its own day; Recent readings never depend on either.
+//   Period, A. Glucose overview, B. Glucose trends (the one main chart), C. Daily glucose curve: ui/health-trends.js,
+//      mounted into [data-htrends] by trends(el, onPeriod), which loads this patient's 3 months of readings itself
+//   D. Glucose alerts of the period (collapsed; unreviewed first, then most severe, then newest), with its dates. The
+//      dashboard derives alerts from the last ALERT_DAYS days of readings (data/api.js): a longer period says so
+//   E. Recent readings (the last 24 hours, newest first, source chips, View all)
+const RECENT_SHOWN = 10;
+function monitoringFile(p, { q, alerts, trends = null }) {
+  const tg = targets(p), to = now();
+  // D. Glucose alerts of a period; the first ALERTS_SHOWN visible, the rest behind "Show all alerts"
+  const alertsSec = days => {
+    const { from, to: lastDay } = trendRange(now(), days), end = addDays(lastDay, 1);
+    const al = alerts ? p.alerts.filter(a => a.at >= from && a.at < end).sort(alertOrder(alerts.ackedAt)) : [];
+    return { n: al.length, html: alerts ? `<details class="msec adv galerts"><summary><h2>${tt('pf.glu_alerts')} <small class="hint">(${al.length}) · ${h(dateRange(from, lastDay))}</small></h2>${chev()}</summary>
+    ${days > ALERT_DAYS ? `<p class="hint galnote">${tt('ht.alerts_note', { n: ALERT_DAYS })}</p>` : ''}
+    ${al.length > ALERTS_SHOWN ? `<p class="gall"><button type="button" class="lnk" data-allalerts aria-expanded="false">${tt('mon.all_alerts', { n: al.length })}${chev()}</button></p>` : ''}
+    <div class="alist">${al.map(alertRow(p, tg, alerts, true)).join('') || empty('file.no_alerts')}</div></details>` : '' };
+  };
+  const al = alertsSec(periodOfQuery(q));
 
-  // Card A: Glucose trend
-  const sel = `<select class="gper" aria-label="${tt('glu.range')}">${FILE_KEYS.map(k => `<option value="${k}"${k === rg.key ? ' selected' : ''}>${tt('st2.r.' + k)}</option>`).join('')}</select>`;
-  const trend = `<section class="gcard gtrend"><div class="gc-h"><h2>${tt('mon.trend')}</h2>${sel}</div>
-    <div class="gkpi"><div><span>${tt('glu.card.avg')}</span><b>${st.avg === null ? '—' : `${ltr(st.avg)} <small>${tt('unit.mgdl')}</small>`}</b></div>
-      <div><span>${tt('gm.gmi')}</span><b>${st.avg === null ? '—' : ltr(gmi(st.avg) + '%')}</b></div></div>
-    ${glucoseTimeChart({ rs: period, tg, from, to, label: t('mon.trend'), events: false })}
-    ${glucoseLegend(tg, false)}</section>`;
-
-  // Row 2: Recent readings, now − 24 hours → now, newest first. Today / Yesterday / short date + time; the type
+  // E. Recent readings, now − 24 hours → now, newest first. Today / Yesterday / short date + time; the type
   // (FBS / PPBS) only on manual readings (sensor readings always carry the default "RBS"), its column only while a
   // shown row has one. Chips (only for a source that has readings) filter this table only
   const since = to - DAY, recent = p.readings.filter(r => r.at >= since && r.at <= to).sort((a, b) => b.at - a.at);
@@ -143,21 +143,20 @@ function monitoringFile(p, { q, link, alerts }) {
       ${recent.length ? `${chips}<button type="button" class="lnk gmore" aria-expanded="false" hidden></button>` : ''}</div>${recentBody}</section>`;
 
   const html = `<div class="pdash mon file" data-dash="glu">
-  <div class="grow1 solo">${trend}</div>
-  ${recentSec}
-  ${alerts ? `<details class="msec adv galerts"><summary><h2>${tt('pf.glu_alerts')} <small class="hint">(${al.length})</small></h2>${chev()}</summary>
-    ${al.length > ALERTS_SHOWN ? `<p class="gall"><button type="button" class="lnk" data-allalerts aria-expanded="false">${tt('mon.all_alerts', { n: al.length })}${chev()}</button></p>` : ''}
-    <div class="alist">${al.map(alertRow(p, tg, alerts, true)).join('') || empty('file.no_alerts')}</div></details>` : ''}</div>`;
+  <div class="htmount" data-htrends></div>
+  <div class="galwrap" data-galerts>${al.html}</div>
+  ${recentSec}</div>`;
 
   const wire = root => {
-    wireAllAlerts(root, al.length);
-    // Period: re-render this tab in place (no reload, the scroll position stays) and keep the choice in the URL
-    const per = root.querySelector('.gper');
-    if (per) per.onchange = () => {
-      const href = link({ r: per.value, from: null, to: null, src: null }), v = monitoringFile(p, { q: new URLSearchParams({ r: per.value }), link, alerts });
-      root.innerHTML = v.html; v.wire(root); wireTips(root); history.replaceState(history.state, '', href);
-      root.querySelector('.gper')?.focus();
-    };
+    wireAllAlerts(root, al.n);
+    // A–C; a new period redraws the alerts only (their open / closed state stays)
+    if (trends) trends(root.querySelector('[data-htrends]'), days => {
+      const box = root.querySelector('[data-galerts]'), open = box.querySelector('details')?.open;
+      const v = alertsSec(days);
+      box.innerHTML = v.html;
+      if (open) box.querySelector('details')?.setAttribute('open', '');
+      wireAllAlerts(root, v.n);
+    });
     // Recent readings: source chips + View all / Show less (the same table, scrollable when expanded)
     const tb = root.querySelector('.grecent'), more = root.querySelector('.gmore');
     if (!tb) return;
@@ -180,7 +179,7 @@ function monitoringFile(p, { q, link, alerts }) {
     more.onclick = () => { open = !open; apply(); if (!open) tb.parentElement.scrollTop = 0; };
     apply();
   };
-  return { html, wire, rg, period };
+  return { html, wire };
 }
 
 // ===== Nutrition =====

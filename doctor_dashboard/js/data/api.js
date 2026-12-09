@@ -10,7 +10,7 @@ import { CONFIG } from '../config.js';
 import { LANG, t, iso } from '../core/i18n.js';
 import { local, getScenario, setScenario, state, updateState } from '../core/storage.js';
 import { DAY, now } from '../core/time.js';
-import { targets, cleanReadings, overallStatus, autoReports, reminderStatus, deriveAlerts, overviewStats, impactOf, STATUSES } from '../core/clinical.js';
+import { targets, cleanReadings, overallStatus, autoReports, reminderStatus, deriveAlerts, overviewStats, impactOf, STATUSES, ALERT_DAYS } from '../core/clinical.js';
 import { deriveRegimen, syncPayload, treatmentKind, TIMING } from '../core/medications.js';
 import { PROTOCOLS, protocolOf, effectiveTargets, defaultProtocolId } from '../core/protocols.js';
 import { interventionFlags } from '../core/analytics.js';
@@ -100,7 +100,7 @@ function enrich(d, s) {
     // SOS calls the patient sent: [{ id, at, note, notified, seen }] (API mode; test data has none)
     x.sos = d.sos?.[id] ?? [];
     // Alerts from the backend, otherwise derived from the readings with the same rule
-    x.alerts = d.alerts?.[id] ?? deriveAlerts(x.readings, x, t0 - 10 * DAY);
+    x.alerts = d.alerts?.[id] ?? deriveAlerts(x.readings, x, t0 - ALERT_DAYS * DAY);
     // API mode: the backend's instructions only (the Patient App shows the same ones); test data also keeps this tab's
     x.ins = MOCK ? [...(s.ins[id] ?? []), ...(d.ins?.[id] ?? [])] : (d.ins?.[id] ?? []);
     // Overall status: normal / controlled / critical only. From the backend when it sends one; otherwise
@@ -116,6 +116,25 @@ function enrich(d, s) {
   return out;
 }
 export const firstPatientId = ps => Number(Object.keys(ps)[0] ?? 0) || null;
+
+// ===== Glucose readings of one patient over a longer period (patient file: Health trends, Glucose curve) =====
+// getPatients() keeps the newest 500 readings of each patient (the backend's default), enough for the 14-day pages;
+// 3 months of readings can be more. This asks the backend for every reading since `since` (Unix seconds), up to
+// READINGS_MAX, for this patient only (the same linked-patient route, so another doctor's patient is still 404).
+// Answers { readings (classified, newest first), partial, oldest }: partial is true when the backend sent READINGS_MAX
+// readings, so older ones may be missing; every reading from `oldest` on is complete (newest first, nothing skipped).
+// Test data: the readings the dataset already has, never partial.
+export const READINGS_MAX = 2000;
+export async function getReadings(pid, since) {
+  const p = (await getPatients())[pid];
+  if (!p) return { readings: [], partial: false, oldest: null };
+  if (MOCK) return { readings: p.readings.filter(r => r.at >= since), partial: false, oldest: null };
+  const raw = await http.get(`/patients/${pid}/readings?since=${Math.max(0, Math.floor(since))}&limit=${READINGS_MAX}`);
+  const list = Array.isArray(raw) ? raw : [];
+  const partial = list.length >= READINGS_MAX;
+  const oldest = list.reduce((m, r) => (Number.isFinite(r?.at) && (m === null || r.at < m) ? r.at : m), null);
+  return { readings: cleanReadings(list, targets(p)), partial, oldest: partial ? oldest : null };
+}
 
 // ===== Consultations (the only way to change treatment) =====
 // Test data: kept in this browser. API mode: the backend stores it (and gives it its id), then the treatment is sent
