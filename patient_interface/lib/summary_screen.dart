@@ -665,6 +665,7 @@ class TimeInRangeBar extends StatelessWidget {
         child: segments.isEmpty
             ? ColoredBox(color: p.border, child: const SizedBox.expand())
             : Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (final (v, c) in segments)
                     Expanded(
