@@ -101,10 +101,7 @@ class LocalReminderScheduler implements ReminderScheduler {
         >();
     // exact alarms need a permission the user may not have granted; inexact can be a few minutes late
     final exact = await android?.canScheduleExactNotifications() ?? true;
-    final now = DateTime.now();
-    for (final r in reminders) {
-      final next = r.enabled && !r.completed ? r.nextAfter(now) : null;
-      if (next == null || r.id == null) continue;
+    for (final (r, next) in remindersToSchedule(reminders, DateTime.now())) {
       await _plugin.zonedSchedule(
         id: notificationId(r.id!),
         scheduledDate: tz.TZDateTime.from(next, tz.local),
@@ -130,9 +127,26 @@ class LocalReminderScheduler implements ReminderScheduler {
   }
 }
 
-/// Stable 28-bit id from the reminder's hex id, so rescheduling replaces rather than duplicates.
+/// What [ReminderScheduler.sync] schedules: each saved reminder that is on, not done and
+/// still has a time ahead of [now] (a one-off in the past has already rung), with that time.
+List<(Reminder, DateTime)> remindersToSchedule(
+  List<Reminder> reminders,
+  DateTime now,
+) => [
+  for (final r in reminders)
+    if (r.id != null && r.enabled && !r.completed)
+      if (r.nextAfter(now) case final next?) (r, next),
+];
+
+/// Stable notification id for a reminder: the 32-bit FNV-1a hash of the whole reminder id,
+/// kept to 31 bits so it is a positive Android `int`. The same id always gives the same
+/// number (unlike [String.hashCode]), so rescheduling replaces rather than duplicates.
 int notificationId(String reminderId) {
-  final hex = reminderId.replaceAll(RegExp('[^0-9a-fA-F]'), '');
-  return int.tryParse(hex.padRight(7, '0').substring(0, 7), radix: 16) ??
-      reminderId.hashCode & 0x0FFFFFFF;
+  var h = 0x811c9dc5;
+  for (final c in reminderId.codeUnits) {
+    h ^= c;
+    // h * 0x01000193 (the FNV prime, 2^24 + 0x193) split so it stays exact on every platform
+    h = (((h << 24) & 0xFFFFFFFF) + h * 0x193) & 0xFFFFFFFF;
+  }
+  return h & 0x7FFFFFFF;
 }

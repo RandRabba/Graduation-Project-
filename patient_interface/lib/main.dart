@@ -31,15 +31,15 @@ class CgmApp extends StatefulWidget {
   final AuthSession? auth;
   final ReminderScheduler? scheduler;
 
-  /// Reminders, glucose, alerts and doctor chat. By default: glucose readings are stored in
-  /// Firestore; the rest are still the example records in demo_data.dart.
+  /// Reminders, glucose, alerts and doctor chat. By default: stored in Firestore
+  /// (firebaseRepositories); purchases are still the example records in demo_data.dart.
   final Repositories? repos;
 
   @override
   State<CgmApp> createState() => _CgmAppState();
 }
 
-class _CgmAppState extends State<CgmApp> {
+class _CgmAppState extends State<CgmApp> with WidgetsBindingObserver {
   static final _light = buildTheme(Brightness.light);
   static final _dark = buildTheme(Brightness.dark);
 
@@ -64,8 +64,19 @@ class _CgmAppState extends State<CgmApp> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _auth.addListener(_onAuth);
     _auth.restore();
+  }
+
+  /// Back in the app: read the reminders again (another device, or a reminder that ended
+  /// while away) and make the device's schedule match them.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed &&
+        _auth.status == AuthStatus.signedIn) {
+      _reminders.load().catchError((_) {});
+    }
   }
 
   /// Loads the patient's data on sign-in and wipes it on sign-out.
@@ -95,6 +106,7 @@ class _CgmAppState extends State<CgmApp> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _auth.removeListener(_onAuth);
     for (final n in [
       _settings,

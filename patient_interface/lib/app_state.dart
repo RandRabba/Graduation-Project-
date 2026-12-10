@@ -328,6 +328,12 @@ class AlertInbox extends ChangeNotifier {
 }
 
 /// The patient's reminders, mirrored onto the device's notification schedule.
+///
+/// The device schedule is changed by one sync at a time, and always ends up matching the
+/// latest list: a sync asked for while another runs waits, and only the newest waiting list
+/// is applied, so an older sync can never bring back a reminder deleted since.
+/// Results that arrive after [clear] (sign-out) are dropped, so one account's reminders are
+/// never shown or scheduled for the next.
 class ReminderList extends ChangeNotifier {
   ReminderList(this._repo, this.scheduler);
   final ReminderRepository _repo;
@@ -336,11 +342,26 @@ class ReminderList extends ChangeNotifier {
   List<Reminder> _items = [];
   bool _loaded = false;
 
+  /// Changes on every [clear]: work started before it belongs to the previous account.
+  int _account = 0;
+
+  /// Changes on every [load] and local change: an older load must not overwrite them.
+  int _version = 0;
+
+  /// The list the device should end up with, while a sync is running; null when none waits.
+  List<Reminder>? _pendingSync;
+  Future<void>? _syncing;
+
   List<Reminder> get items => List.unmodifiable(_items);
   bool get loaded => _loaded;
 
+  /// Reads the reminders again and makes the device schedule match them.
   Future<void> load() async {
-    _items = await _repo.list();
+    final account = _account;
+    final version = ++_version;
+    final items = await _repo.list();
+    if (account != _account || version != _version) return;
+    _items = items;
     _loaded = true;
     notifyListeners();
     await _sync();
@@ -348,20 +369,30 @@ class ReminderList extends ChangeNotifier {
 
   /// Creates or updates [r] and returns the saved copy.
   Future<Reminder> save(Reminder r) async {
+    final account = _account;
     final saved = await _repo.save(r);
-    _replace(saved);
+    if (account == _account) await _replace(saved);
     return saved;
   }
 
-  Future<void> toggle(Reminder r, bool enabled) async =>
-      _replace(await _repo.setEnabled(r.id!, enabled));
+  Future<void> toggle(Reminder r, bool enabled) async {
+    final account = _account;
+    final saved = await _repo.setEnabled(r.id!, enabled);
+    if (account == _account) await _replace(saved);
+  }
 
   /// Marks [r] done (or not done again). Done reminders stop ringing.
-  Future<void> setCompleted(Reminder r, bool completed) async =>
-      _replace(await _repo.save(r.copyWith(completed: completed)));
+  Future<void> setCompleted(Reminder r, bool completed) async {
+    final account = _account;
+    final saved = await _repo.save(r.copyWith(completed: completed));
+    if (account == _account) await _replace(saved);
+  }
 
   Future<void> remove(Reminder r) async {
+    final account = _account;
     await _repo.delete(r.id!);
+    if (account != _account) return;
+    _version++;
     _items = [..._items.where((x) => x.id != r.id)];
     notifyListeners();
     await _sync();
@@ -369,29 +400,43 @@ class ReminderList extends ChangeNotifier {
 
   /// Forget everything on sign-out, including scheduled notifications.
   Future<void> clear() async {
+    _account++;
+    _version++;
     _items = [];
     _loaded = false;
     notifyListeners();
-    try {
-      await scheduler.cancelAll();
-    } catch (e) {
-      debugPrint('Could not cancel reminders: $e');
-    }
+    await _sync(); // an empty list: cancels every reminder notification
   }
 
-  void _replace(Reminder saved) {
+  Future<void> _replace(Reminder saved) async {
+    _version++;
     _items = [..._items.where((x) => x.id != saved.id), saved]
       ..sort((a, b) => a.dueAt.compareTo(b.dueAt));
     notifyListeners();
-    _sync();
+    await _sync();
   }
 
-  Future<void> _sync() async {
+  /// Asks for the device schedule to match the current list. Completes once a sync that
+  /// includes this list has finished.
+  Future<void> _sync() {
+    _pendingSync = List.unmodifiable(_items);
+    return _syncing ??= _runSyncs();
+  }
+
+  Future<void> _runSyncs() async {
     try {
-      await scheduler.sync(_items);
-    } catch (e) {
-      // saving must not fail because the OS refused a notification
-      debugPrint('Could not schedule reminders: $e');
+      while (_pendingSync != null) {
+        final list = _pendingSync!;
+        _pendingSync = null;
+        try {
+          await scheduler.sync(list);
+        } catch (e) {
+          // saving must not fail because the OS refused a notification
+          debugPrint('Could not schedule reminders: $e');
+        }
+      }
+    } finally {
+      _syncing = null;
     }
   }
 }
