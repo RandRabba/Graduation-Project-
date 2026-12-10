@@ -6,6 +6,7 @@ import { $, $$, h, ic } from '../core/dom.js';
 import { TEST_ON, API_MODE, getDoctor, openNotifications, missedReminders, newReports, isSignedOut, signOut } from '../data/api.js';
 import { signOut as authSignOut, requireSignIn } from '../data/auth.js';
 import { docAvatar, demoTag } from './components.js';
+import { installErrorBanner } from './actions.js';
 
 // Sidebar groups: [group, [[page key, icon, href, counter?], ...]]. Nutrition and Glucose Monitoring are patient tabs, not here
 const NAV = [
@@ -55,6 +56,8 @@ export async function mount(opts, body) {
   ${body}
 </main>`;
   wireCommon();
+  // From now on a failure that nothing handled shows a visible message (ui/actions.js), never a silent no-op
+  installErrorBanner();
   // Log out: no confirmation. With the backend: end the Firebase sign-in of this tab (data/auth.js), then the login
   // page; mock mode: set the signed-out state (data/api.js), then the login page
   $('#logout').onclick = async e => {

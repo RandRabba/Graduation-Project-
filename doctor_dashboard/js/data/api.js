@@ -18,7 +18,7 @@ import { buildNotifications } from '../core/notify.js';
 import { buildSampleData } from './mock/sample-data.js';
 import { buildDemoData, demoReviewed } from './mock/demo-patients.js';
 import { http, loadFromApi, loadSos } from './http.js';
-import { getIdToken, tokenUid, redirectToLogin } from './auth.js';
+import { getIdToken, tokenUid, currentUid, redirectToLogin } from './auth.js';
 import { readCache, writeCache } from './cache.js';
 import { makeLinkCode, LINK_CODE_RE } from '../core/linkcode.js';
 import { visiblePatients, redeemCode } from '../core/linking.js';
@@ -307,8 +307,10 @@ export async function signIn() { local.set(SIGNED_OUT, undefined); }
 // loadFromApi fetches together with the first page data (raw.doctor), so no page makes a second request for it.
 // Before that data arrives the name is empty: no other name is ever shown in its place. Demo data shows a neutral
 // "Demo doctor". Neither mode lets the profile change them, and they are never read from or written to 'dms-doctor'.
-// What stays in this browser ('dms-doctor'): the local profile fields (specialty, hospital, phone, location) and the
-// preferences (glucose unit, notifications, photo); the language is 'dms-lang' (core/i18n.js).
+// What stays in this browser: the local profile fields (specialty, hospital, phone, location) and the preferences
+// (glucose unit, notifications, photo); the language is 'dms-lang' (core/i18n.js). Demo data keeps them in
+// 'dms-doctor'; with the backend each account has its own entry, 'dms-doctor@<uid>', so a field shows only if this
+// doctor typed it here (never a demo value, never another account's, never a built-in default).
 export const DOC_KEY = 'dms-doctor';
 export const IDENTITY = ['name', 'email'];
 const DOC_DEFAULT = { spec: '', hosp: '', phone: '', loc: '', joined: null, status: null,
@@ -316,15 +318,19 @@ const DOC_DEFAULT = { spec: '', hosp: '', phone: '', loc: '', joined: null, stat
 // The bundled picture is part of the demo only; with the backend a doctor without an uploaded photo shows initials
 export const DEFAULT_PHOTO = 'assets/img/doctor.png';
 const withoutIdentity = o => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([k]) => !IDENTITY.includes(k)));
-const storedDoctor = () => withoutIdentity(local.get(DOC_KEY, {}));
+const docKey = () => { if (MOCK) return DOC_KEY; const uid = currentUid(); return uid ? `${DOC_KEY}@${uid}` : null; };
+const storedDoctor = () => { const k = docKey(); return k ? withoutIdentity(local.get(k, {})) : {}; };
+// The specialization is only what the doctor typed: the account role ("doctor") is never shown as one
+const noRoleAsSpec = d => (/^\s*doctor\s*$/i.test(String(d.spec ?? '')) ? { ...d, spec: '' } : d);
 // Once per page load: an older version kept an edited name and email in 'dms-doctor'; drop them (never used)
 { const s = local.get(DOC_KEY, null); if (s && typeof s === 'object' && IDENTITY.some(k => k in s)) local.set(DOC_KEY, withoutIdentity(s)); }
 const identity = () => (MOCK ? { name: t('demo.doctor'), email: '' } : { name: raw?.doctor?.name ?? '', email: raw?.doctor?.email ?? '' });
 // Reading has no side effect: nothing is written here
-export function getDoctor() { return { ...DOC_DEFAULT, ...storedDoctor(), ...identity(), lang: LANG }; }
+export function getDoctor() { return noRoleAsSpec({ ...DOC_DEFAULT, ...storedDoctor(), ...identity(), lang: LANG }); }
 export async function saveDoctor(fields) {
   // TODO(backend): store the profile with PUT /doctor (not implemented yet); until then it stays in this browser
-  local.set(DOC_KEY, { ...storedDoctor(), ...withoutIdentity(fields) });
+  const k = docKey();
+  if (k) local.set(k, { ...storedDoctor(), ...withoutIdentity(fields) });
 }
 export function docPhoto(d = getDoctor()) { return d.photo === 'default' ? (MOCK ? DEFAULT_PHOTO : '') : (d.photo || ''); }
 

@@ -3,9 +3,15 @@ import { mount, wireSegFilter } from '../ui/layout.js';
 import { t, tt, ldate, DF } from '../core/i18n.js';
 import { $, $$, h, qint, url } from '../core/dom.js';
 import { now, addDays, ymd, toLocalInput, fromLocalInput } from '../core/time.js';
-import { getPatients, getReminders, addReminder, deleteReminder } from '../data/api.js';
+import { getPatients, getReminders, addReminder, deleteReminder, API_MODE } from '../data/api.js';
 import { go } from '../ui/nav.js';
-import { RTYPE, RREP, RST, RSRC, card, remRow, remWhen, empty } from '../ui/components.js';
+import { RTYPE, RREP, RST, card, remRow, remWhen, remOrigin, empty } from '../ui/components.js';
+import { saveThen } from '../ui/actions.js';
+
+// The backend cannot store a reminder for a patient yet (no POST /reminders), so with real data the form is shown
+// disabled with a note. Turn this on when the backend and the Patient App support doctor reminders. Demo data: unchanged
+const REMINDER_SEND_READY = false;
+const canSend = !API_MODE || REMINDER_SEND_READY, off = canSend ? '' : ' disabled';
 
 const all = await getPatients(), sel = qint('p');
 const back = url('reminders.html', { p: sel });
@@ -38,24 +44,25 @@ await mount({ page: 'reminders', title: t('nav.reminders'), heading: t('nav.remi
   </section>
 
   <h2 class="sub" id="new">${tt('rem.new')}</h2>
-  <form class="rform" id="rform" novalidate>
+  ${canSend ? '' : `<p class="hint rnote" id="rnote">${tt('rem.send_na')}</p>`}
+  <form class="rform" id="rform" novalidate${canSend ? '' : ' aria-describedby="rnote"'}>
     <p class="warn" id="err" hidden></p>
-    <label>${tt('rem.patient')}<select name="pid" required>
+    <label>${tt('rem.patient')}<select name="pid" required${off}>
       <option value="">${tt('rem.choose')}</option>
       ${Object.values(all).map(x => `<option value="${x.id}"${sel === x.id ? ' selected' : ''}>${h(x.name)}</option>`).join('')}
     </select></label>
-    <label>${tt('rem.type')}<select name="type">${opts(FORM_TYPES, 'glu')}</select></label>
-    <label class="wide">${tt('rem.title')}<input name="title" dir="auto" required maxlength="120" placeholder="${tt('rem.title_ph')}"></label>
-    <label>${tt('rem.at')}<input type="datetime-local" name="at" required min="${toLocalInput(now())}"></label>
-    <label>${tt('rem.repeat')}<select name="rep">${opts(RREP, 'once')}</select></label>
-    <label class="wide">${tt('rem.notes')}<textarea name="notes" rows="2" dir="auto" maxlength="500"></textarea></label>
-    <button type="submit" class="btn">${tt('rem.add')}</button>
+    <label>${tt('rem.type')}<select name="type"${off}>${opts(FORM_TYPES, 'glu')}</select></label>
+    <label class="wide">${tt('rem.title')}<input name="title" dir="auto" required maxlength="120" placeholder="${tt('rem.title_ph')}"${off}></label>
+    <label>${tt('rem.at')}<input type="datetime-local" name="at" required min="${toLocalInput(now())}"${off}></label>
+    <label>${tt('rem.repeat')}<select name="rep"${off}>${opts(RREP, 'once')}</select></label>
+    <label class="wide">${tt('rem.notes')}<textarea name="notes" rows="2" dir="auto" maxlength="500"${off}></textarea></label>
+    <button type="submit" class="btn"${off}>${tt('rem.add')}</button>
   </form>
 
   <h2 class="sub">${tt('rem.list')}</h2>
   <section class="list" id="rl">
     ${items.map(r => remRow(r, all[r.pid].name, r.src === 'doctor' && r.type !== 'visit'
-      ? `<button class="lnk del" data-del="${h(r.id)}">${tt('rem.delete')}</button>` : `<small>${tt(r.src === 'prescription' ? 'rem.from_rx' : r.type === 'visit' ? 'rem.from_cons' : 'rem.view_only')}</small>`)).join('') || empty('rem.none')}
+      ? `<button class="lnk del" data-del="${h(r.id)}">${tt('rem.delete')}</button>` : '')).join('') || empty('rem.none')}
   </section>
 
   <dialog class="remdlg" id="remdlg" aria-labelledby="rd-h"><div class="lc-in"><h2 id="rd-h" dir="auto"></h2><dl class="rdl" id="rd-dl"></dl></div>
@@ -80,7 +87,7 @@ const openRem = r => {
     [t('rem.type'), h(ty[1])],
     [t('rem.repeat'), h(RREP[r.rep] ?? '')],
     [t('rem.status'), `<span class="pill">${h(RST[r.st])}</span>`],
-    [t('rem.added_by'), h(RSRC[r.src] ?? '')],
+    [t('rem.added_by'), h(remOrigin(r)?.[2] ?? '')],
     [t('rem.notes'), r.notes ? `<span class="rd-notes" dir="auto">${h(r.notes)}</span>` : `<span class="rd-none">${tt('rem.no_notes')}</span>`]];
   $('#rd-dl').innerHTML = rows.map(([k, v]) => `<dt>${h(k)}</dt><dd>${v}</dd>`).join('');
   if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
@@ -101,8 +108,13 @@ $('#rform').onsubmit = async e => {
   const title = String(f.get('title') ?? '').trim(), ts = fromLocalInput(String(f.get('at') ?? ''));
   const notes = String(f.get('notes') ?? '').trim();   // optional
   const err = !all[pid] || !FORM_TYPES[type] || !RREP[rep] || !title || !ts ? 'rem.err_fields' : ts <= now() ? 'rem.err_past' : '';
-  if (err) { const el = $('#err'); el.textContent = t(err); el.hidden = false; return; }
-  await addReminder({ pid, type, title, at: ts, rep, ...(notes ? { notes } : {}) });
-  go(back);
+  const show = key => { const el = $('#err'); el.textContent = t(key); el.hidden = false; };
+  if (!canSend) return show('rem.send_na');
+  if (err) return show(err);
+  // Saved: back to the list. Not saved: say so, keep what was typed, and let the doctor try again
+  const btn = e.target.querySelector('button[type=submit]');
+  btn.disabled = true;
+  await saveThen(() => addReminder({ pid, type, title, at: ts, rep, ...(notes ? { notes } : {}) }),
+    { done: () => go(back), fail: () => { show('rem.err_save'); btn.disabled = false; } });
 };
 

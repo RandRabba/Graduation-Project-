@@ -13,7 +13,6 @@ export const readingLabel = st => (st === 'ctrl' ? t('st.reading.ctrl') : PST[st
 export const GSRC = { manual: [ic('drop'), t('src.manual')], cgm: [ic('activity'), t('src.cgm')] };
 export const RTYPE = { med: [ic('pill'), t('rtype.med')], glu: [ic('drop'), t('rtype.glu')], meal: [ic('meal'), t('rtype.meal')], visit: [ic('calendar'), t('rtype.visit')], appt: [ic('calendar'), t('rtype.appt')], custom: [ic('note'), t('rtype.custom')] };
 export const RREP = { once: t('rrep.once'), daily: t('rrep.daily'), weekly: t('rrep.weekly') };
-export const RSRC = { doctor: t('rsrc.doctor'), patient: t('rsrc.patient'), system: t('rsrc.system'), prescription: t('rsrc.prescription') };
 export const RST = { up: t('rst.up'), done: t('rst.done'), missed: t('rst.missed') };
 const RCL = { up: 'info', done: 'ok', missed: 'high' };
 export const UNIT = () => ` <span>${tt('unit.mgdl')}</span>`;
@@ -107,6 +106,25 @@ export function notifLink(n, back = 0) {
   }
 }
 
+// Notifications page row. A row is one card: its title is the row's only link to the notification (a "stretched link": its ::after covers the
+// row, see .nrow in style.css), so a click anywhere on the card opens it, and Ctrl/Cmd/middle-click and Enter work.
+// The link only navigates; nothing is marked reviewed by opening. The patient's name and the "Mark reviewed" button
+// sit above the link and keep their own action; "Mark reviewed" is the row's only visible control. A small chevron at
+// the end of the row (like the patient cards' .pc-go) hints that the card opens. Only SOS rows keep the faint tint.
+export function notifRow(n, pt = '', back = 0) {
+  const x = notifText(n), lnk = notifLink(n, back);
+  const handled = n.ack && n.auto && n.ack === n.auto;
+  return `<div class="row nrow ${n.sev === 'crit' ? 'crit' : n.sev === 'warn' ? 'ctrl' : 'info'}${n.kind === 'sos' ? ' sos' : ''}" data-t="${n.kind}" data-s="${h(lower(x.title + ' ' + x.sub + ' ' + pt))}">
+    <div class="who"><div class="ico">${ic(NICON[n.kind])}</div><div><b><a class="nopen" href="${h(lnk)}">${h(x.title)}</a></b><small><a class="npat" href="patient.html?id=${n.pid}" dir="auto">${h(pt)}</a>${x.sub ? ` · ${auto(x.sub)}` : ''}</small></div></div>
+    <div class="val"><span>${h(ldate(DF.DATE_TIME, n.at))}</span></div>
+    <div class="stat"><span class="pill">${tt('nk.' + n.kind)}</span>${n.sev === 'crit' ? `<span class="rng">${tt('n.urgent')}</span>` : ''}</div>
+    <div class="act">${n.ack ? `<small>${handled ? tt('n.handled', { d: ldate(DF.DATE_TIME, n.ack) }) : tt('al.reviewed', { d: ldate(DF.DATE_TIME, n.ack) })}</small>`
+      : n.kind === 'glucose' ? ''
+      : `<button class="btn sm" data-ack="${h(n.id)}" data-pid="${n.pid}">${tt('n.mark')}</button>`}</div>
+    <span class="nchev" aria-hidden="true">${tt('common.chev')}</span>
+  </div>`;
+}
+
 // Demo data marker (every page, the login page included, while the demo data is in use): neutral, no accent and no
 // status color, so it never reads as a status or as something to press
 export const demoTag = () => `<span class="demo-tag" title="${tt('demo.badge_hint')}">${tt('demo.badge')}</span>`;
@@ -189,10 +207,24 @@ export function remWhen(ts) {
   return (day ? t(day) : ldate(DF.DATE, ts)) + ' · ' + ldate(DF.TIME, ts);
 }
 // One reminder row; the title is a button that opens the reminder details (reminders.js)
+// Where a reminder comes from, from its own data (data/api.js derivedReminders builds the automatic ones by fixed rules,
+// no model): medication reminders from the active prescription and the dose log (src 'prescription'), the follow-up
+// visit from the consultation that planned it (type 'visit'); src 'doctor' otherwise = added by the doctor with the
+// form; 'patient' = set in the Patient App; 'system' = the follow-up protocol. [kind, icon, label]
+export function remOrigin(r) {
+  if (r.src === 'prescription') return ['auto', 'pill', t('rorig.rx')];
+  if (r.type === 'visit') return ['auto', 'steth', t('rorig.cons')];
+  if (r.src === 'doctor') return ['you', 'user', t('rorig.you')];
+  if (r.src === 'patient') return ['patient', 'users', t('rorig.patient')];
+  if (r.src === 'system') return ['auto', 'calendar', t('rorig.system')];
+  return null;
+}
+const originChip = r => { const o = remOrigin(r); return o ? `<span class="rorig o-${o[0]}">${ic(o[1])}<span>${h(o[2])}</span></span>` : ''; };
+// act: extra controls of the row (Delete for the doctor's own reminders); the origin chip is always the last column
 export function remRow(r, pt = '', act = '') {
   const ty = RTYPE[r.type] ?? RTYPE.custom;
   const meta = (pt !== '' ? `<a href="patient.html?id=${r.pid}">${h(pt)}</a> · ` : '') + h(ty[1] + ' · ' + RREP[r.rep]);
-  return `<div class="row rrow ${RCL[r.st]}" data-rem="${h(r.id)}" data-t="${r.st}" data-s="${h(lower(r.title + ' ' + pt + ' ' + ty[1] + ' ' + RST[r.st]))}"><div class="who"><div class="ico">${ty[0]}</div><div><b><button type="button" class="rtitle" aria-haspopup="dialog">${auto(r.title)}</button></b><small>${meta}</small></div></div><div class="val"><span>${h(remWhen(r.at))}</span></div><div class="stat"><span class="pill">${h(RST[r.st])}</span><span class="rng">${h(RSRC[r.src] ?? '')}</span></div>${act !== '' ? `<div class="act">${act}</div>` : '<span></span>'}</div>`;
+  return `<div class="row rrow ${RCL[r.st]}" data-rem="${h(r.id)}" data-t="${r.st}" data-s="${h(lower(r.title + ' ' + pt + ' ' + ty[1] + ' ' + RST[r.st]))}"><div class="who"><div class="ico">${ty[0]}</div><div><b><button type="button" class="rtitle" aria-haspopup="dialog">${auto(r.title)}</button></b><small>${meta}</small></div></div><div class="val"><span>${h(remWhen(r.at))}</span></div><div class="stat"><span class="pill">${h(RST[r.st])}</span></div><div class="act">${act}${originChip(r)}</div></div>`;
 }
 
 // Range presets and custom dates shared by Home, Monitoring, Nutrition and Statistics (?r=7d|14d|30d or ?from=&to=)

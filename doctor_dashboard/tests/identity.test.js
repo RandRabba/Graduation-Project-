@@ -13,9 +13,14 @@ globalThis.localStorage = store(true);
 globalThis.location = { pathname: '/doctor_dashboard/profile.html', search: '', hash: '', replace() {} };
 globalThis.document = globalThis.document ?? { documentElement: {}, cookie: '' };
 
-// What an older version left in this browser: an edited name and email next to real preferences
-mem.set('dms-doctor', JSON.stringify({ name: 'Dr. Old Local Name', email: 'old@local.example', spec: 'Endocrinology', unit: 'mmol/L' }));
-mem.set('dms-auth', JSON.stringify({ idToken: 'id-1', refreshToken: 'r-1', exp: Date.now() + 3600e3 }));   // signed in
+// What an older version (or the demo) left in this browser's shared entry: an edited name and email, and profile
+// fields this account never typed
+mem.set('dms-doctor', JSON.stringify({ name: 'Dr. Old Local Name', email: 'old@local.example', hosp: 'Birzeit Medical Center', loc: 'Ramallah, Palestine', spec: 'doctor', unit: 'mmol/L' }));
+// What this account (uid d1) typed on this browser
+mem.set('dms-doctor@d1', JSON.stringify({ spec: 'Endocrinology', unit: 'mmol/L' }));
+const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+const jwt = uid => `${b64({ alg: 'none' })}.${b64({ user_id: uid, sub: uid })}.sig`;
+mem.set('dms-auth', JSON.stringify({ idToken: jwt('d1'), refreshToken: 'r-1', exp: Date.now() + 3600e3 }));   // signed in as d1
 
 const json = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => body });
 const calls = [];
@@ -30,7 +35,7 @@ globalThis.fetch = async url => {
 };
 const api = await import('../js/data/api.js');
 const en = (await import('../js/i18n/en.js')).default, ar = (await import('../js/i18n/ar.js')).default;
-const stored = () => JSON.parse(mem.get('dms-doctor'));
+const stored = () => JSON.parse(mem.get('dms-doctor@d1'));
 const here = new URL('.', import.meta.url);
 const src = rel => readFileSync(new URL(rel, here), 'utf8');
 
@@ -41,7 +46,33 @@ test('the backend is the default data source here', () => {
 });
 
 test('an old name and email in this browser are dropped when the page loads; preferences are kept', () => {
+  assert.deepEqual(JSON.parse(mem.get('dms-doctor')), { hosp: 'Birzeit Medical Center', loc: 'Ramallah, Palestine', spec: 'doctor', unit: 'mmol/L' });
   assert.deepEqual(stored(), { spec: 'Endocrinology', unit: 'mmol/L' });
+});
+
+test('with the backend the profile shows only what this account typed: no demo values, no defaults, never the role', async () => {
+  const d = api.getDoctor();
+  assert.equal(d.hosp, '');
+  assert.equal(d.loc, '');
+  assert.equal(d.phone, '');
+  assert.equal(d.spec, 'Endocrinology');
+  // another account on the same browser sees nothing of d1's
+  const keep = mem.get('dms-auth');
+  mem.set('dms-auth', JSON.stringify({ idToken: jwt('d2'), refreshToken: 'r-2', exp: Date.now() + 3600e3 }));
+  try {
+    const o = api.getDoctor();
+    assert.deepEqual([o.spec, o.hosp, o.loc, o.phone, o.unit], ['', '', '', '', 'mg/dL']);
+    await api.saveDoctor({ spec: 'doctor' });   // the role typed as a specialization is not shown as one
+    assert.equal(api.getDoctor().spec, '');
+    mem.delete('dms-doctor@d2');
+  } finally { mem.set('dms-auth', keep); }
+  // signed out: no local profile at all, and nothing is saved
+  mem.delete('dms-auth');
+  try {
+    assert.equal(api.getDoctor().spec, '');
+    await api.saveDoctor({ hosp: 'X' });
+    assert.equal([...mem.keys()].filter(k => k.startsWith('dms-doctor@')).join(), 'dms-doctor@d1');
+  } finally { mem.set('dms-auth', keep); }
 });
 
 test('before the data arrives there is no name at all, and the photo is initials', () => {
@@ -62,11 +93,11 @@ test('name and email come from GET /doctor, fetched once with the first page dat
 });
 
 test('reading the doctor never writes to storage', () => {
-  const before = writes, snapshot = mem.get('dms-doctor');
+  const before = writes, snapshot = mem.get('dms-doctor@d1');
   for (let i = 0; i < 5; i++) api.getDoctor();
   api.docPhoto();
   assert.equal(writes, before);
-  assert.equal(mem.get('dms-doctor'), snapshot);
+  assert.equal(mem.get('dms-doctor@d1'), snapshot);
 });
 
 test('saving never stores a name or email, and they keep coming from the account', async () => {
@@ -83,7 +114,7 @@ test('saving never stores a name or email, and they keep coming from the account
 });
 
 test('a name or email put into storage by hand is ignored', () => {
-  mem.set('dms-doctor', JSON.stringify({ ...stored(), name: 'Injected', email: 'x@y.z' }));
+  mem.set('dms-doctor@d1', JSON.stringify({ ...stored(), name: 'Injected', email: 'x@y.z' }));
   assert.equal(api.getDoctor().name, 'Dr. Account');
   assert.equal(api.getDoctor().email, 'account@example.com');
 });

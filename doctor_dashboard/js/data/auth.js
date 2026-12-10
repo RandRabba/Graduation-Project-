@@ -29,6 +29,8 @@ export function signOut() { session.set(KEY, undefined); clearCache(); }
 
 // The Firebase uid inside an ID token (its `user_id` / `sub` claim), or null. Read only to bind the cached page data
 // to the account that loaded it; it is not a check of the token (the backend verifies every token it receives).
+// The uid of the account signed in in this tab (from its saved ID token), or null
+export const currentUid = () => tokenUid(saved()?.idToken);
 export function tokenUid(token) {
   try {
     const part = String(token).split('.')[1];
