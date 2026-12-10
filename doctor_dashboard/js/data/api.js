@@ -270,24 +270,32 @@ function derivedReminders(p) {
   if (p.followUp && p.followUp.at > t0) out.push({ id: `visit-${p.followUp.cid}`, pid: p.id, type: 'visit', title: t('rem.visit_title'), at: p.followUp.at, rep: 'once', src: 'doctor', st: 'up' });
   return out;
 }
+// API mode: the doctor's own reminders come only from the backend (GET /reminders, stored where the Patient App reads
+// them); nothing kept in this browser is added, so a reminder never shows twice. Demo data: the browser's list as before
 export async function getReminders() {
   const d = await dataset(), s = state(), ps = await getPatients();
-  return [...(d.reminders ?? []), ...s.rem, ...Object.values(ps).flatMap(derivedReminders)]
-    .filter(x => !s.remdel.includes(x.id) && ps[x.pid])
+  return [...(d.reminders ?? []), ...(MOCK ? s.rem : []), ...Object.values(ps).flatMap(derivedReminders)]
+    .filter(x => !(MOCK && s.remdel.includes(x.id)) && ps[x.pid])
     .map(x => ({ ...x, st: reminderStatus(x) }))
     .sort((a, b) => a.at - b.at);
 }
 export async function missedReminders() { return (await getReminders()).filter(r => r.st === 'missed').length; }
+// API mode: POST /patients/{pid}/reminders stores it for the Patient App and answers with the stored reminder; the list
+// shows it after the page reloads (the write drops the cached page data). A failure rejects; nothing is kept locally.
 export async function addReminder(r) {
+  if (!MOCK) {
+    const { pid, type, title, at, rep, notes } = r;
+    return http.post(`/patients/${pid}/reminders`, { type, title, at, rep, ...(notes ? { notes } : {}) });
+  }
   const rem = { id: 'r' + Date.now().toString(36), src: 'doctor', st: 'up', ...r };
-  if (!MOCK) await http.post('/reminders', rem);
   updateState(s => { s.rem.push(rem); });
+  return rem;
 }
 // The doctor can delete only the reminders she created by hand (not prescription or visit reminders)
 export async function deleteReminder(id) {
   const r = (await getReminders()).find(x => x.id === id && x.src === 'doctor' && x.type !== 'visit');
   if (!r) return;
-  if (!MOCK) await http.del(`/reminders/${id}`);
+  if (!MOCK) { await http.del(`/patients/${r.pid}/reminders/${encodeURIComponent(id)}`); return; }
   updateState(s => { s.remdel.push(id); });
 }
 

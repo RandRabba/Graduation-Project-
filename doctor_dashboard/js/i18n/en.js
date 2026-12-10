@@ -184,6 +184,7 @@ export default {
     "rem.err_fields": "Please fill in all fields.",
     "rem.err_past": "The reminder time must be later than now.",
     "rem.err_save": "The reminder could not be saved. Please try again.",
+    "rem.err_delete": "The reminder could not be deleted. Please try again.",
     "rem.send_na": "Sending reminders to the patient's app is not available yet.",
     "err.not_saved": "Something went wrong. Your change was not saved.",
     "err.dismiss": "Dismiss",

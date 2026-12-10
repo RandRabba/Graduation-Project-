@@ -44,8 +44,12 @@
 //   GET    /patients/{id}/chat                      [[who, text, at]]    POST same path {text} → 201 [who, text, at]
 //          (who: 'doctor' | 'patient'; oldest first, the newest 200; the conversation is shared with the Patient App.
 //           Opening it also creates the conversation of a patient linked before chat existed)
-//   GET    /reminders                               [{id, pid, type, title, at, rep, src, st, notes?}]  (type: med | glu | meal | visit | appt | custom)
-//   POST   /reminders                               DELETE /reminders/{id}
+//   GET    /reminders                               [{id, pid, type, title, at, rep, src: 'doctor', st, notes?}]  this doctor's
+//          reminders, soonest first (type: glu | meal | appt | custom; st: up | done | missed)
+//   POST   /patients/{id}/reminders                 {type, title, at, rep, notes?} → 201 the stored reminder (stored where the
+//          Patient App reads and schedules it; at in the future; rep: once | daily | weekly)
+//   DELETE /patients/{id}/reminders/{rid}           204 (only this doctor's own reminders)
+//          Medication and follow-up visit reminders are not stored: the dashboard derives them (data/api.js)
 //   POST   /patients/{id}/reports/{rid}/seen
 //   GET    /protocols                               clinically approved protocols (replaces core/protocols.js defaults)
 import { CONFIG } from '../config.js';

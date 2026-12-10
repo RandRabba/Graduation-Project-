@@ -44,9 +44,9 @@ test('the reminder form: a rejected save shows the message, keeps the values and
   assert.match(submit, /btn\.disabled = true;/);
 });
 
-test('with real data the reminder form is disabled with a note, behind one switch; demo data unchanged', () => {
+test('the reminder form can be disabled with a note behind one switch (off with real data only); demo data unchanged', () => {
   const p = src('../js/pages/reminders.js');
-  assert.match(p, /^const REMINDER_SEND_READY = false;$/m);
+  assert.match(p, /^const REMINDER_SEND_READY = (true|false);$/m);
   assert.match(p, /const canSend = !API_MODE \|\| REMINDER_SEND_READY, off = canSend \? '' : ' disabled';/);
   assert.match(p, /\$\{canSend \? '' : `<p class="hint rnote" id="rnote">\$\{tt\('rem\.send_na'\)\}<\/p>`\}/);
   // every control of the form, the button included, is disabled when sending is not available

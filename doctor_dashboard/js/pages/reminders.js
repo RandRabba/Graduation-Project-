@@ -8,9 +8,9 @@ import { go } from '../ui/nav.js';
 import { RTYPE, RREP, RST, card, remRow, remWhen, remOrigin, empty } from '../ui/components.js';
 import { saveThen } from '../ui/actions.js';
 
-// The backend cannot store a reminder for a patient yet (no POST /reminders), so with real data the form is shown
-// disabled with a note. Turn this on when the backend and the Patient App support doctor reminders. Demo data: unchanged
-const REMINDER_SEND_READY = false;
+// With real data the reminder is stored by the backend where the Patient App reads it (POST /patients/{id}/reminders).
+// Setting this to false shows the form disabled with a note instead. Demo data: unchanged
+const REMINDER_SEND_READY = true;
 const canSend = !API_MODE || REMINDER_SEND_READY, off = canSend ? '' : ' disabled';
 
 const all = await getPatients(), sel = qint('p');
@@ -70,7 +70,12 @@ await mount({ page: 'reminders', title: t('nav.reminders'), heading: t('nav.remi
 
 wireSegFilter('#rl', c => { $('#cnt').textContent = c; });
 $('#pick').onchange = e => { location.href = url('reminders.html', { p: Number(e.target.value) }); };
-document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { await deleteReminder(b.dataset.del); go(back); });
+// Deleted: back to the list. Not deleted: say so (the row stays)
+document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+  b.disabled = true;
+  await saveThen(() => deleteReminder(b.dataset.del), { done: () => go(back), fail: () => {
+    const el = $('#err'); el.textContent = t('rem.err_delete'); el.hidden = false; b.disabled = false; el.scrollIntoView?.({ block: 'center' }); } });
+});
 
 // Reminder details: a click on a row (or on its title button, also with the keyboard) opens a dialog with everything
 // recorded for that reminder. Links and buttons inside the row keep their own action
