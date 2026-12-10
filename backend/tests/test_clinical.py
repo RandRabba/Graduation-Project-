@@ -15,7 +15,7 @@ AT = int(T0.timestamp())
 def consultation(**changes):
     """What the dashboard's consultation form saves (js/pages/consultation.js), with a start and a change."""
     record = {
-        "at": AT, "by": "Dr. Roa", "status": "final", "kind": "initial", "mode": "in_person",
+        "at": AT, "by": "Typed In The Form", "status": "final", "kind": "initial", "mode": "in_person",
         "complaint": "Thirst and tiredness", "history": "Two years of type 2",
         "exam": {"weight": 82, "height": 171, "sys": 128, "dia": 82, "hr": 74, "notes": ""},
         "dx": {"type": "type2", "since": 2, "conditions": ["hypertension"], "notes": ""},
@@ -61,12 +61,49 @@ def test_saving_a_consultation_stores_it_for_the_doctor_only_and_returns_it_with
     assert not [p for p in db._store if p[0] == "conversations"]  # nothing the patient could read
 
 
-def test_the_record_is_kept_exactly_as_sent(client, db):
+def test_the_record_is_kept_exactly_as_sent_except_the_author(client, db):
     sent = consultation()
     got = client.post("/api/v1/patients/1/consultations", json=sent, headers=DOC).json()
     del got["id"]
-    assert got == sent  # nulls, nested objects, and the medication actions with only their own keys
+    assert got == {**sent, "by": "Dr. Roa"}  # nulls, nested objects, and the medication actions with only their own keys
     assert got["meds"][1] == {"act": "stop", "rx": "rx-old", "drug": "Gliclazide", "reason": "Low readings"}
+
+
+def test_the_author_is_the_signed_in_doctor_whatever_the_form_says(client, db):
+    got = client.post("/api/v1/patients/1/consultations", json=consultation(by="Someone Else"), headers=DOC).json()
+    assert got["by"] == "Dr. Roa"
+    assert stored(db, CONSULTATIONS)[got["id"]]["by"] == "Dr. Roa"
+
+
+def test_the_author_is_set_when_the_form_sends_none(client, db):
+    sent = consultation()
+    del sent["by"]
+    got = client.post("/api/v1/patients/1/consultations", json=sent, headers=DOC).json()
+    assert got["by"] == "Dr. Roa"
+    assert stored(db, CONSULTATIONS)[got["id"]]["by"] == "Dr. Roa"
+
+
+def test_the_author_is_the_email_when_the_doctor_has_no_name(client, db):
+    db.put("users", "doc1", {"role": "doctor", "email": "roa@example.com"})
+    got = client.post("/api/v1/patients/1/consultations", json=consultation(), headers=DOC).json()
+    assert got["by"] == "roa@example.com"
+    assert stored(db, CONSULTATIONS)[got["id"]]["by"] == "roa@example.com"
+
+
+def test_a_second_doctor_is_stored_as_themselves(client, db):
+    db.put("doctors", "doc2", {"lastSeq": 1})
+    db.put("doctors", "doc2", "patients", "p1", {"patientUid": "p1", "linkedAt": T0, "seq": 1})
+    got = client.post("/api/v1/patients/1/consultations", json=consultation(by="Dr. Roa"), headers=auth("doctor2-token")).json()
+    assert got["by"] == "Dr. Second"
+    rows = stored(db, ("doctors", "doc2", "patients", "p1", "consultations"))
+    assert rows[got["id"]]["by"] == "Dr. Second"
+    assert not stored(db, CONSULTATIONS)  # nothing written for the first doctor
+
+
+def test_a_stored_consultation_is_returned_with_its_author_unchanged(client, db):
+    db.put(*CONSULTATIONS, "old", {**consultation(by="Written Before The Rule"), "createdAt": T0})
+    got = client.get("/api/v1/patients/1/consultations", headers=DOC).json()
+    assert [c["by"] for c in got] == ["Written Before The Rule"]
 
 
 def test_a_field_the_form_gets_later_is_not_lost(client):

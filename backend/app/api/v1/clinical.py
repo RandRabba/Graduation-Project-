@@ -48,8 +48,13 @@ def add_consultation(
     doctor: CurrentUser = Depends(require_doctor),
     clinical: ClinicalRepository = Depends(get_clinical_repository),
 ):
-    """Save a consultation. Answers with the stored record, including the ``id`` the server gave it."""
-    return clinical.add_consultation(doctor.uid, patient_uid, body.stored())
+    """Save a consultation. Answers with the stored record, including the ``id`` the server gave it.
+
+    The author (``by``) is always the signed-in doctor (their profile name, or their email when the profile has no
+    name), whatever the form sent: a client can't write a consultation in someone else's name. Consultations stored
+    before this rule are left as they are."""
+    record = {**body.stored(), "by": doctor.name or doctor.email}
+    return clinical.add_consultation(doctor.uid, patient_uid, record)
 
 
 @router.post("/patients/{patient_id}/prescriptions/sync")
