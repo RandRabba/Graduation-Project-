@@ -36,9 +36,9 @@ await mount({ page: 'profile', title: t('nav.profile'), heading: t('nav.profile'
 
   <section class="stats">
     <div class="card c-avg"><div class="ico">${ic('steth')}</div><div><small>${tt('prof.card.spec')}</small><strong dir="auto">${d.spec !== '' ? h(d.spec) : '—'}</strong></div></div>
-    <div class="card c-ok"><div class="ico">${ic('users')}</div><div><small>${tt('prof.card.pats')}</small><b>${nPatients}</b></div></div>
-    <div class="card c-high"><div class="ico">${ic('calendar')}</div><div><small>${tt('prof.card.joined')}</small><b>${d.joined ? h(ldate(DF.MONTH, d.joined)) : '—'}</b></div></div>
-    <div class="card c-ok"><div class="ico">${ic('shield')}</div><div><small>${tt('prof.card.status')}</small>${d.status ? `<span class="pill on">${h(tv('acct.', d.status))}</span>` : '<b>—</b>'}</div></div>
+    <div class="card c-avg"><div class="ico">${ic('users')}</div><div><small>${tt('prof.card.pats')}</small><b>${nPatients}</b></div></div>
+    <div class="card c-avg"><div class="ico">${ic('calendar')}</div><div><small>${tt('prof.card.joined')}</small><b>${d.joined ? h(ldate(DF.MONTH, d.joined)) : '—'}</b></div></div>
+    <div class="card c-avg"><div class="ico">${ic('shield')}</div><div><small>${tt('prof.card.status')}</small>${d.status ? `<span class="pill on">${h(tv('acct.', d.status))}</span>` : '<b>—</b>'}</div></div>
   </section>
 
   ${flash ? `<p class="okmsg">${tt(flash)}</p>` : ''}

@@ -34,7 +34,7 @@ await mount({ page: 'reminders', title: t('nav.reminders'), heading: t('nav.remi
     ${card('c-avg', 'calendar', t('rem.card.today'), nToday)}
     ${card('c-info', 'clock', t('rem.card.week'), nWeek)}
     ${card('c-high', 'xcircle', t('rem.card.missed'), nMiss)}
-    ${card('c-ok', 'check', t('rem.card.adh'), adh)}
+    ${card('c-avg', 'check', t('rem.card.adh'), adh)}
   </section>
 
   <h2 class="sub" id="new">${tt('rem.new')}</h2>

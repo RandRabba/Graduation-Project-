@@ -221,7 +221,7 @@ export function nutritionView(scope, { q, link, all = null, extraCtl = '', detai
     <div class="ctl">${rangeControls(rg, url, presets ? KEYS : [])}${extraCtl}</div></div>
   ${file ? '' : `<p class="tgline">${tt('nut.range_note', { a: ldate(DF.DATE, from), b: ldate(DF.DATE, to - 1) })}</p>`}
   <section class="stats">
-    ${card('c-ctrl', 'trend', t('meals.card.rise'), ni.rise === null ? '—' : ltr(signed(ni.rise)) + UNIT(), (ni.total && !ni.matched ? tt('st2.insufficient') + ' · ' : '') + tt('nut.matched_of', { n: ni.matched, t: ni.total }))}
+    ${card('c-avg', 'trend', t('meals.card.rise'), ni.rise === null ? '—' : ltr(signed(ni.rise)) + UNIT(), (ni.total && !ni.matched ? tt('st2.insufficient') + ' · ' : '') + tt('nut.matched_of', { n: ni.matched, t: ni.total }))}
     ${card('c-high', 'alert', t('meals.card.hi'), ni.matched ? ni.high : '—', tt('nut.card.hi_sub2', { n: ni.matched, v: IMPACT.high }))}
   </section>
 
