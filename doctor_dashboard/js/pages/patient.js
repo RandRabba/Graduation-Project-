@@ -6,7 +6,7 @@ import { mount } from '../ui/layout.js';
 import { t, tt, ldate, DF, chev } from '../core/i18n.js';
 import { $, h, ic, params, qint, url } from '../core/dom.js';
 import { now } from '../core/time.js';
-import { getPatients, getNotifications, isAcked, ackNotification, syncPrescriptions, getReadings } from '../data/api.js';
+import { getPatients, getNotifications, isAcked, ackNotification, syncPrescriptions, getReadings, prefetchReadings } from '../data/api.js';
 import { go } from '../ui/nav.js';
 import { takeFlash, local } from '../core/storage.js';
 import { statusPill, patientMeta, alertTitle, reportTitle, avatar, lower, empty, auto } from '../ui/components.js';
@@ -17,7 +17,11 @@ import { overviewView } from '../ui/overview.js';
 import { TREND_DAYS_MAX, trendRange } from '../core/trends.js';
 import { activeMedsTable, consultationCard, wireTabLinks, alertBasis, statusWhy } from '../ui/clinical-ui.js';
 
-const all = await getPatients(), id = qint('id'), p = all[id];
+// Opened on Glucose Monitoring (#t-glu, or its old names): its readings are requested now, in parallel with the page data,
+// instead of after it. Same request and checks as later; on another tab they still load when that tab is first shown
+const id = qint('id'), gluFrom = trendRange(now(), TREND_DAYS_MAX).from;
+const readingsEarly = ['#t-glu', '#t-rd', '#t-al'].includes(location.hash) ? prefetchReadings(id, gluFrom) : null;
+const all = await getPatients(), p = all[id];
 if (!p) {
   await mount({ page: 'patients', title: t('common.not_found'), heading: t('common.not_found'), sub: '' }, empty('common.not_found'));
 } else {
@@ -51,7 +55,7 @@ if (!p) {
     // Period, overview, trends and curve: this patient's readings of the last 3 months, loaded when the tab is first
     // shown; a new period also redraws the alerts (onPeriod)
     trends: (el, onPeriod) => mountHealthTrends(el, { p, q: own('glu'), link: tabLink('glu', 't-glu'), onPeriod,
-      load: () => getReadings(id, trendRange(now(), TREND_DAYS_MAX).from) }) });
+      load: () => getReadings(id, gluFrom, readingsEarly) }) });
   const nut = nutritionView([p], { q: own('nut'), link: tabLink('nut', 't-nut'), presets: false, file: true });
   const flash = takeFlash();
   // An unsaved consultation draft for this patient in this browser (consultation.js), shown above the saved records

@@ -17,7 +17,9 @@ import { interventionFlags } from '../core/analytics.js';
 import { buildNotifications } from '../core/notify.js';
 import { buildSampleData } from './mock/sample-data.js';
 import { buildDemoData, demoReviewed } from './mock/demo-patients.js';
-import { http, loadFromApi } from './http.js';
+import { http, loadFromApi, loadSos } from './http.js';
+import { getIdToken, tokenUid, redirectToLogin } from './auth.js';
+import { readCache, writeCache } from './cache.js';
 import { makeLinkCode, LINK_CODE_RE } from '../core/linkcode.js';
 import { visiblePatients, redeemCode } from '../core/linking.js';
 
@@ -39,8 +41,30 @@ async function dataset() {
   if (raw) return raw;
   const scn = getScenario();
   if (MOCK) raw = !TEST_ON ? { patients: {} } : scn === 'demo' ? buildDemoData({ lang: LANG }) : buildSampleData({ lang: LANG, scenario: scn });
-  else raw = await loadFromApi();
+  else raw = await apiDataset();
   return raw;
+}
+// Backend data for this page: the copy another page of this tab loaded less than 30 seconds ago (data/cache.js), or a
+// fresh load. The copy is used only after this tab's Firebase session gives a valid ID token (refreshed with Firebase
+// when needed) for the SAME uid that loaded it; without one the doctor goes to the login page and nothing is shown.
+// SOS calls are safety-critical, so they are never taken from the copy: the copy is saved without them, and a page
+// that uses the copy asks the backend for every patient's SOS calls (once per page load: the result is kept in `raw`).
+// If that fails the page fails to load, as a fresh load would; it never shows older SOS data instead.
+// useFreshData(): the page ignores the copy and loads everything fresh (Notifications page).
+let freshOnly = false;
+export function useFreshData() { freshOnly = true; }
+const withoutSos = ({ sos, ...rest }) => rest;
+async function apiDataset() {
+  const token = await getIdToken();
+  if (!token) return redirectToLogin();
+  const uid = tokenUid(token);
+  const kept = uid && !freshOnly ? readCache(uid) : null;
+  if (kept) return { ...kept, sos: await loadSos(Object.keys(kept.patients ?? {})) };
+  const fresh = await loadFromApi();
+  // Kept only if the same account is still signed in now that the data has arrived
+  const after = await getIdToken();
+  if (uid && after && tokenUid(after) === uid) writeCache(uid, withoutSos(fresh));
+  return fresh;
 }
 
 // ===== Patients =====
@@ -125,11 +149,25 @@ export const firstPatientId = ps => Number(Object.keys(ps)[0] ?? 0) || null;
 // readings, so older ones may be missing; every reading from `oldest` on is complete (newest first, nothing skipped).
 // Test data: the readings the dataset already has, never partial.
 export const READINGS_MAX = 2000;
-export async function getReadings(pid, since) {
+const readingsPath = (pid, since) => `/patients/${pid}/readings?since=${Math.max(0, Math.floor(since))}&limit=${READINGS_MAX}`;
+// Starts the readings request now, while the page data is still loading (patient.html opened on Glucose Monitoring),
+// so the two run in parallel. The same request with the same checks (the token; the backend answers only for a patient
+// linked to this doctor). Returns a handle for getReadings, or null in demo mode; an error is kept for getReadings to
+// report, never thrown here.
+export function prefetchReadings(pid, since) {
+  if (MOCK || !Number.isInteger(pid) || pid < 1) return null;
+  const pending = http.get(readingsPath(pid, since)).then(value => ({ value }), error => ({ error }));
+  return { pid, since, pending };
+}
+// pre: a handle from prefetchReadings for the same patient and period, used instead of a new request
+export async function getReadings(pid, since, pre = null) {
+  const early = pre && pre.pid === pid && pre.since === since ? pre.pending : null;
   const p = (await getPatients())[pid];
   if (!p) return { readings: [], partial: false, oldest: null };
   if (MOCK) return { readings: p.readings.filter(r => r.at >= since), partial: false, oldest: null };
-  const raw = await http.get(`/patients/${pid}/readings?since=${Math.max(0, Math.floor(since))}&limit=${READINGS_MAX}`);
+  let raw;
+  if (early) { const r = await early; if (r.error) throw r.error; raw = r.value; }
+  else raw = await http.get(readingsPath(pid, since));
   const list = Array.isArray(raw) ? raw : [];
   const partial = list.length >= READINGS_MAX;
   const oldest = list.reduce((m, r) => (Number.isFinite(r?.at) && (m === null || r.at < m) ? r.at : m), null);
@@ -264,20 +302,31 @@ export function isSignedOut() { return MOCK && local.get(SIGNED_OUT, false) === 
 export async function signOut() { local.set(SIGNED_OUT, true); }
 export async function signIn() { local.set(SIGNED_OUT, undefined); }
 
-// ===== Doctor profile and preferences (kept in this browser until the backend stores them) =====
-const DOC_DEFAULT = { name: CONFIG.doctorName, spec: '', hosp: '', email: '', phone: '', loc: '', joined: null, status: null,
-  unit: 'mg/dL', notif: { crit: 1, msg: 1, rem: 1, req: 1, fu: 1, email: 0 }, photo: 'default', pw: null };
+// ===== Doctor identity, profile and preferences =====
+// Identity (name, email) is never the browser's: with the backend it is the signed-in account, GET /doctor, which
+// loadFromApi fetches together with the first page data (raw.doctor), so no page makes a second request for it.
+// Before that data arrives the name is empty: no other name is ever shown in its place. Demo data shows a neutral
+// "Demo doctor". Neither mode lets the profile change them, and they are never read from or written to 'dms-doctor'.
+// What stays in this browser ('dms-doctor'): the local profile fields (specialty, hospital, phone, location) and the
+// preferences (glucose unit, notifications, photo); the language is 'dms-lang' (core/i18n.js).
+export const DOC_KEY = 'dms-doctor';
+export const IDENTITY = ['name', 'email'];
+const DOC_DEFAULT = { spec: '', hosp: '', phone: '', loc: '', joined: null, status: null,
+  unit: 'mg/dL', notif: { crit: 1, msg: 1, rem: 1, req: 1, fu: 1, email: 0 }, photo: MOCK ? 'default' : null, pw: null };
+// The bundled picture is part of the demo only; with the backend a doctor without an uploaded photo shows initials
 export const DEFAULT_PHOTO = 'assets/img/doctor.png';
-// With the backend the name and email come from the signed-in account (loaded with the first page data, see loadFromApi);
-// what the doctor edits in the profile is kept in this browser and wins
-const fromBackend = () => (raw?.doctor ? { name: raw.doctor.name, email: raw.doctor.email } : {});
-export function getDoctor() { return { ...DOC_DEFAULT, ...fromBackend(), ...(local.get('dms-doctor', {}) ?? {}), lang: LANG }; }
+const withoutIdentity = o => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([k]) => !IDENTITY.includes(k)));
+const storedDoctor = () => withoutIdentity(local.get(DOC_KEY, {}));
+// Once per page load: an older version kept an edited name and email in 'dms-doctor'; drop them (never used)
+{ const s = local.get(DOC_KEY, null); if (s && typeof s === 'object' && IDENTITY.some(k => k in s)) local.set(DOC_KEY, withoutIdentity(s)); }
+const identity = () => (MOCK ? { name: t('demo.doctor'), email: '' } : { name: raw?.doctor?.name ?? '', email: raw?.doctor?.email ?? '' });
+// Reading has no side effect: nothing is written here
+export function getDoctor() { return { ...DOC_DEFAULT, ...storedDoctor(), ...identity(), lang: LANG }; }
 export async function saveDoctor(fields) {
-  const d = { ...(local.get('dms-doctor', {}) ?? {}), ...fields };
   // TODO(backend): store the profile with PUT /doctor (not implemented yet); until then it stays in this browser
-  local.set('dms-doctor', d);
+  local.set(DOC_KEY, { ...storedDoctor(), ...withoutIdentity(fields) });
 }
-export function docPhoto(d = getDoctor()) { return d.photo === 'default' ? DEFAULT_PHOTO : (d.photo || ''); }
+export function docPhoto(d = getDoctor()) { return d.photo === 'default' ? (MOCK ? DEFAULT_PHOTO : '') : (d.photo || ''); }
 
 // ===== Patient linking: one link code per patient =====
 // The doctor creates a code for ONE specific patient and gives it to them; the patient types it in the Patient App

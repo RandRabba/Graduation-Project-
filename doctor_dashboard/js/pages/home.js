@@ -29,7 +29,8 @@ const greet = getDoctor().name;
 const sumCard = (k, cls, icon, label, sub, n) => `<${k ? `button type="button" data-f="${k}" aria-controls="att"` : 'div'} class="card sumcard ${cls}">
   <span class="ico">${ic(icon)}</span><span><small>${tt(label)}</small><b>${n}</b>${sub ? `<small class="csub">${sub}</small>` : ''}</span></${k ? 'button' : 'div'}>`;
 
-await mount({ page: 'dashboard', title: t('dash.title'), heading: t('dash.greet.morning', { name: greet }), sub: '', greet }, `
+// No name yet (the account has none, or the data has not arrived): the plain page title, never an empty greeting
+await mount({ page: 'dashboard', title: t('dash.title'), heading: greet ? t('dash.greet.morning', { name: greet }) : t('dash.title'), sub: '', greet }, `
   <section class="stats four" aria-label="${tt('home2.summary')}">
     ${sumCard('all', 'c-info', 'users', 'home.total', '', count('all'))}
     ${sumCard('crit', 'c-high', 'alert', 'stat.crit', '', count('crit'))}

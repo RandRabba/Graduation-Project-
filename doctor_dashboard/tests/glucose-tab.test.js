@@ -9,7 +9,7 @@ const mem = new Map();
 const store = () => ({ getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k), clear: () => mem.clear() });
 globalThis.sessionStorage = store();
 globalThis.localStorage = store();
-globalThis.location = { pathname: '/doctor_dashboard/patient.html', search: '', hash: '', replace() {} };
+globalThis.location = { pathname: '/doctor_dashboard/patient.html', search: '?data=mock', hash: '', replace() {} };   // the demo data, chosen explicitly
 globalThis.document = globalThis.document ?? { documentElement: {}, cookie: '' };
 
 const { getPatients } = await import('../js/data/api.js');   // test data (the default data source)

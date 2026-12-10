@@ -1,4 +1,4 @@
-// Login page.
+// Login page. It never uses ui/layout.js mount, so the sign-in guard there can't send it back to itself.
 // Mock mode (CONFIG.dataSource 'mock'): there are no accounts. The doctor is signed in by default, "Log out" in the
 // sidebar sets a signed-out flag, and the "Sign in" button here clears it and opens the dashboard (data/api.js).
 // API mode (CONFIG.dataSource 'api'): doctor sign-in with the backend. Firebase email + password through
@@ -9,6 +9,7 @@ import { $, ic } from '../core/dom.js';
 import { CONFIG } from '../config.js';
 import { isSignedOut, signIn as mockSignIn } from '../data/api.js';
 import { signIn, signOut, checkDoctor, isSignedIn, safeNext, AuthError } from '../data/auth.js';
+import { demoTag } from '../ui/components.js';
 
 const root = document.documentElement;
 root.lang = LANG; root.dir = DIR;
@@ -16,12 +17,14 @@ document.title = 'DMS · ' + t('login.title');
 const brand = `<div class="brand"><span class="logo">${ic('drop')}</span><div class="bt"><b>DMS</b><small>${tt('app.full')}</small></div></div>`;
 
 if (CONFIG.dataSource !== 'api') {
-  // Mock mode: one card with a "Sign in" button (no account needed)
+  // Mock mode (only with ?data=mock, see core/datasource.js): one card with a "Sign in" button (no account needed) and
+  // the "Demo data" tag, as on every other page
   const out = isSignedOut();
   document.body.innerHTML = `
 <main class="authwrap">
   <section class="authcard" aria-labelledby="login-h">
     ${brand}
+    ${demoTag()}
     <h1 id="login-h">${tt('login.title')}</h1>
     <p class="hint">${tt(out ? 'login.signed_out' : 'login.intro')}</p>
     <button type="button" class="btn" id="signin">${tt('login.title')}</button>

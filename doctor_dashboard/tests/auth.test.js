@@ -95,6 +95,30 @@ test('redirectToLogin remembers the page and never resolves', async () => {
   assert.equal(location.replaced, 'login.html?next=' + encodeURIComponent('patient.html?id=2#t-meds'));
 });
 
+test('the page guard: signed out goes to the login page with ?next=, signed in stays', async () => {
+  reset();
+  const away = auth.requireSignIn();
+  assert.ok(away instanceof Promise);
+  assert.equal(await leaves(away), true);
+  assert.equal(location.replaced, 'login.html?next=' + encodeURIComponent('patient.html?id=2#t-meds'));
+  reset(); mem.set('dms-auth', JSON.stringify({ idToken: 'tok', refreshToken: 'r', exp: Date.now() + 3_600_000 }));
+  assert.equal(auth.requireSignIn(), null);
+  assert.equal(location.replaced, null);
+});
+
+test('the page guard never redirects the login page itself (no loop), and its ?next= is kept', () => {
+  reset();
+  const page = { pathname: location.pathname, search: location.search, hash: location.hash };
+  Object.assign(location, { pathname: '/doctor_dashboard/login.html', search: '?next=' + encodeURIComponent('patient.html?id=2#t-meds'), hash: '' });
+  try {
+    assert.equal(auth.onLoginPage(), true);
+    assert.equal(auth.requireSignIn(), null);
+    assert.equal(location.replaced, null);
+    assert.equal(auth.safeNext(new URLSearchParams(location.search).get('next')), 'patient.html?id=2#t-meds');
+  } finally { Object.assign(location, page); }
+  assert.equal(auth.onLoginPage(), false);
+});
+
 test('checkDoctor tells a doctor, another role, a bad token and a missing server apart', async () => {
   reset(); mem.set('dms-auth', JSON.stringify({ idToken: 'tok', refreshToken: 'r', exp: Date.now() + 3_600_000 }));
   for (const [answer, expected] of [[200, 'ok'], [403, 'not_doctor'], [401, 'rejected'], [500, 'unreachable']]) {

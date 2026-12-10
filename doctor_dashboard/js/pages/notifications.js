@@ -6,10 +6,13 @@ import { mount } from '../ui/layout.js';
 import { t, tt, ldate, DF, chev } from '../core/i18n.js';
 import { $, $$, h, ic, qint, url } from '../core/dom.js';
 import { NOTIF_KINDS } from '../core/notify.js';
-import { getPatients, getNotifications, ackNotification } from '../data/api.js';
+import { getPatients, getNotifications, ackNotification, useFreshData } from '../data/api.js';
 import { go } from '../ui/nav.js';
 import { notifText, notifLink, NICON, lower, empty, auto } from '../ui/components.js';
 
+// Opened, this page reads everything fresh from the backend, never the 30-second page-data copy (data/cache.js), so a
+// new SOS call, glucose alert, request or message shows at once
+useFreshData();
 const all = await getPatients(), sel = qint('p');
 const items = (await getNotifications()).filter(n => !sel || n.pid === sel);
 // Active: not reviewed, critical first, then newest. Archive: reviewed, most recently reviewed first

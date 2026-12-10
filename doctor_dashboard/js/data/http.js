@@ -50,16 +50,25 @@
 //   GET    /protocols                               clinically approved protocols (replaces core/protocols.js defaults)
 import { CONFIG } from '../config.js';
 import { getIdToken, signOut, redirectToLogin } from './auth.js';
+import { clearCache } from './cache.js';
 
 async function request(method, path, body) {
-  const token = await getIdToken();
-  if (!token) return redirectToLogin();
-  const headers = { Authorization: `Bearer ${token}` };
-  if (body) headers['Content-Type'] = 'application/json';
-  const res = await fetch(CONFIG.apiBaseUrl + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
-  if (res.status === 401) { signOut(); return redirectToLogin(); }
-  if (!res.ok) throw new Error(`${method} ${path}: ${res.status}`);
-  return res.status === 204 ? null : res.json();
+  // Every write (any method but GET), whatever its result, drops the cached page data (data/cache.js) before it is
+  // sent and again when it ends, so no page shows data from before the change. Writes always go to the backend.
+  const write = method !== 'GET';
+  if (write) clearCache();
+  try {
+    const token = await getIdToken();
+    if (!token) return redirectToLogin();
+    const headers = { Authorization: `Bearer ${token}` };
+    if (body) headers['Content-Type'] = 'application/json';
+    const res = await fetch(CONFIG.apiBaseUrl + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+    if (res.status === 401) { signOut(); return redirectToLogin(); }   // signOut also drops the cache
+    if (!res.ok) throw new Error(`${method} ${path}: ${res.status}`);
+    return res.status === 204 ? null : res.json();
+  } finally {
+    if (write) clearCache();
+  }
 }
 export const http = {
   get: p => request('GET', p),
@@ -69,6 +78,13 @@ export const http = {
 };
 
 // Raw dataset in the same shape as buildSampleData(), loaded from the API
+// The SOS calls of these patients, always from the backend (never from the page-data cache, data/cache.js): one
+// GET /patients/{id}/sos per patient, in parallel, with the same token and the same doctor-patient checks as the rest.
+// Any failure rejects (no older copy is used instead).
+export async function loadSos(ids) {
+  return Object.fromEntries(await Promise.all(ids.map(async id => [id, await http.get(`/patients/${id}/sos`)])));
+}
+
 export async function loadFromApi() {
   const [doctor, patients] = await Promise.all([http.get('/doctor'), http.get('/patients')]);
   const ids = Object.keys(patients);

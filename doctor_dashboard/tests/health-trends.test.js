@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 
 globalThis.localStorage = globalThis.localStorage ?? { getItem: () => null, setItem() {}, removeItem() {} };
 globalThis.sessionStorage = globalThis.sessionStorage ?? { getItem: () => null, setItem() {}, removeItem() {} };
-globalThis.location = globalThis.location ?? { pathname: '/doctor_dashboard/patient.html', search: '', hash: '', replace() {} };
+globalThis.location = globalThis.location ?? { pathname: '/doctor_dashboard/patient.html', search: '?data=mock', hash: '', replace() {} };   // the demo data, chosen explicitly
 globalThis.document = globalThis.document ?? { documentElement: {}, cookie: '' };
 const { glucoseTrend, trendRange, calendarDay, axisBounds, niceStep, periodReadings, readingStats, missedDoses, consultationMarks,
   groupByBlock, dayReadings, hourOfDay, latestDay, TREND_DAYS_MAX, TREND_PERIODS, tickLabels, CURVE_MAX } = await import('../js/core/trends.js');

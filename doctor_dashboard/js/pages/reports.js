@@ -63,7 +63,7 @@ if (rp) {
   <article class="hrep">
   <div class="card c-info head hr-head">
     ${avatar(p.name, 'avatar big')}
-    <div><b class="nm">${h(reportTitle(rp))}</b><small>${h(p.name)} · ${h(patientMeta(p))}</small><small>${tt('hr.period', { p: period, doc: doc.name })}</small></div>
+    <div><b class="nm">${h(reportTitle(rp))}</b><small>${h(p.name)} · ${h(patientMeta(p))}</small><small>${doc.name ? tt('hr.period', { p: period, doc: doc.name }) : tt('hr.period_only', { p: period })}</small></div>
     <span class="stblock"><small>${tt('hr.st_period')}</small>${pst ? statusPill(pst) : `<span class="pill b-none">${tt('home.no_cgm')}</span>`}
       ${showNow ? `<small>${tt('hr.st_now')}</small>${statusPill(p.status)}<small>${statusSource(p)}</small>` : ''}</span>
   </div>

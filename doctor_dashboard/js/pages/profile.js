@@ -1,5 +1,6 @@
 // Doctor profile: photo, information, security, notifications and preferences (language, appearance, glucose unit).
-// Saved in this browser until the backend stores them (getDoctor / saveDoctor in data/api.js).
+// Name and email belong to the account (with the backend: GET /doctor) and are shown read-only, never edited here.
+// Everything else is saved in this browser until the backend stores it (getDoctor / saveDoctor in data/api.js).
 import { mount } from '../ui/layout.js';
 import { t, tt, tv, ldate, DF, LANG, setLang } from '../core/i18n.js';
 import { $, $$, h, ic } from '../core/dom.js';
@@ -12,7 +13,9 @@ import { docAvatar } from '../ui/components.js';
 
 // The patients first: with the backend, the doctor's name arrives with that data (getDoctor)
 const nPatients = Object.keys(await getPatients()).length, d = getDoctor(), flash = takeFlash();
-const F = [['name', 'text'], ['spec', 'text'], ['hosp', 'text'], ['email', 'email'], ['phone', 'tel'], ['loc', 'text']];
+// ACCOUNT: from the account, always read-only. LOCAL: what the Edit button unlocks, kept in this browser only
+const ACCOUNT = [['name', 'text'], ['email', 'email']];
+const LOCAL = [['spec', 'text'], ['hosp', 'text'], ['phone', 'tel'], ['loc', 'text']];
 const TABS = { 't-info': 'prof.tab.info', 't-sec': 'prof.tab.sec', 't-not': 'prof.tab.not', 't-pref': 'prof.tab.pref' };
 const meta = Object.entries({ building: d.hosp, pin: d.loc, mail: d.email }).filter(([, v]) => v !== '');
 // Messages are stored as translation keys so they show in the page language after reloading
@@ -25,7 +28,7 @@ await mount({ page: 'profile', title: t('nav.profile'), heading: t('nav.profile'
       <label class="cam" title="${tt('prof.change_photo')}">${ic('camera')}<input type="file" id="photo" accept="image/jpeg,image/png,image/webp" aria-label="${tt('prof.change_photo')}"></label>
     </form>
     <div class="pinfo">
-      <h2><span dir="auto">${h(d.name)}</span> <button type="button" class="pen js-edit" aria-label="${tt('prof.edit')}">${ic('pencil')}</button></h2>
+      <h2><span dir="auto">${h(d.name)}</span></h2>
       <p dir="auto">${d.spec !== '' ? h(d.spec) : tt('prof.spec_unset')}</p>
       <div class="pmeta">${meta.map(([i, v]) => `<span>${ic(i)}<bdi>${h(v)}</bdi></span>`).join('') || `<span class="hint">${tt('prof.meta_unset')}</span>`}</div>
       ${docPhoto(d) ? `<div class="nophoto"><button type="button" class="lnk del" id="nophoto">${tt('prof.remove_photo')}</button></div>` : ''}
@@ -49,7 +52,10 @@ await mount({ page: 'profile', title: t('nav.profile'), heading: t('nav.profile'
   <section class="tab" id="t-info">
     <form class="pform" id="pinfo" novalidate>
       <p class="warn" id="ierr" hidden></p>
-      ${F.map(([k, type]) => `<label>${tt('prof.f.' + k)}<input type="${type}" name="${k}" value="${h(d[k])}" dir="auto" placeholder="${tt('prof.not_set')}" required readonly></label>`).join('')}
+      <p class="hint" id="acct-note">${tt('prof.from_account')}</p>
+      ${ACCOUNT.map(([k, type]) => `<label>${tt('prof.f.' + k)}<input type="${type}" name="${k}" value="${h(d[k])}" dir="auto" placeholder="${tt('prof.not_set')}" readonly aria-readonly="true" aria-describedby="acct-note"></label>`).join('')}
+      <p class="hint" id="local-note">${tt('prof.local_only')}</p>
+      ${LOCAL.map(([k, type]) => `<label>${tt('prof.f.' + k)}<input type="${type}" name="${k}" value="${h(d[k])}" dir="auto" placeholder="${tt('prof.not_set')}" required readonly data-local aria-describedby="local-note"></label>`).join('')}
       <div class="pact"><button type="submit" class="btn">${tt('prof.save')}</button><a class="btn ghost" href="profile.html">${tt('prof.cancel')}</a></div>
     </form>
   </section>
@@ -118,19 +124,20 @@ $('#photo').onchange = e => {
 const np = $('#nophoto');
 if (np) np.onclick = async () => { await saveDoctor({ photo: null }); done('prof.msg.photo_removed', 't-info'); };
 
-// The edit button opens the fields for typing
+// The edit button opens the local fields for typing (never the account's name and email), cursor in the first one
 const pinfo = $('#pinfo');
 $$('.js-edit').forEach(b => b.onclick = () => {
   document.querySelector('.tabs button[data-tab="t-info"]').click();
   pinfo.classList.add('editing');
-  pinfo.querySelectorAll('input[readonly]').forEach(i => { i.readOnly = false; });
-  pinfo.querySelector('input[name=name]').focus();
+  const open = [...pinfo.querySelectorAll('input[data-local]')];
+  open.forEach(i => { i.readOnly = false; });
+  open[0].focus();
 });
 pinfo.onsubmit = async e => {
   e.preventDefault();
-  const v = Object.fromEntries(F.map(([k]) => [k, String(new FormData(pinfo).get(k) ?? '').trim()]));
+  // Only the editable (local) fields are read, required and saved
+  const v = Object.fromEntries(LOCAL.map(([k]) => [k, String(new FormData(pinfo).get(k) ?? '').trim()]));
   if (Object.values(v).includes('')) return showErr('#ierr', 'prof.msg.fields');
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) return showErr('#ierr', 'prof.msg.email');
   await saveDoctor(v);
   done('prof.msg.updated', 't-info');
 };

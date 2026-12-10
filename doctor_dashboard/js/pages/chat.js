@@ -8,6 +8,7 @@ import { today, addDays } from '../core/time.js';
 import { getPatients, firstPatientId, getChat, sendMessage, addInstruction, getNotifications, ackNotification } from '../data/api.js';
 import { go } from '../ui/nav.js';
 import { CONFIG } from '../config.js';
+import { clearCache } from '../data/cache.js';
 import { statusPill, patientMeta, avatar, empty, matchesPatient } from '../ui/components.js';
 
 const all = await getPatients();
@@ -79,6 +80,7 @@ if (!id) {
   // Enter sends, Shift+Enter adds a new line
   ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
   // API mode: the patient writes from the Patient App, so look for new messages every 15 seconds (this reloads the page;
-  // never while the tab is hidden or the doctor has started a reply)
-  if (CONFIG.dataSource === 'api') setInterval(() => { if (!document.hidden && !ta.value.trim()) location.reload(); }, 15000);
+  // never while the tab is hidden or the doctor has started a reply). The 30-second page-data copy (data/cache.js) is
+  // dropped first, so the reload reads the conversation fresh from the backend
+  if (CONFIG.dataSource === 'api') setInterval(() => { if (!document.hidden && !ta.value.trim()) { clearCache(); location.reload(); } }, 15000);
 }

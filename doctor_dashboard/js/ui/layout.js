@@ -4,8 +4,8 @@ import '../core/theme.js';
 import { t, tt, LANG, DIR } from '../core/i18n.js';
 import { $, $$, h, ic } from '../core/dom.js';
 import { TEST_ON, API_MODE, getDoctor, openNotifications, missedReminders, newReports, isSignedOut, signOut } from '../data/api.js';
-import { signOut as authSignOut } from '../data/auth.js';
-import { docAvatar } from './components.js';
+import { signOut as authSignOut, requireSignIn } from '../data/auth.js';
+import { docAvatar, demoTag } from './components.js';
 
 // Sidebar groups: [group, [[page key, icon, href, counter?], ...]]. Nutrition and Glucose Monitoring are patient tabs, not here
 const NAV = [
@@ -15,11 +15,15 @@ const NAV = [
   // Log out: last item of the sidebar; signs out (mock: data/api.js signOut, backend: data/auth.js signOut) and opens the login page
   ['account', [['profile', 'user', 'profile.html'], ['logout', 'logout', 'login.html']]],
 ];
+// With the backend: not signed in in this tab -> the login page at once (?next= brings the doctor back to this page),
+// when a page first loads this module, before it asks for data or draws anything. login.html never loads this module.
+const AWAY = API_MODE ? requireSignIn() : null;
 // Collapsed (icons only) is remembered per browser; boot.js applies it before drawing (html[data-side=mini])
 const SIDE_KEY = 'dms-side';
 
 // opts: {page, title, heading, sub, greet?}, body: HTML of the page content
 export async function mount(opts, body) {
+  if (AWAY) return AWAY;   // not signed in (see above): the page script stops here, nothing is drawn
   // Signed out (mock mode: only after "Log out"): every dashboard page goes to the login page instead. The returned
   // promise never resolves, so the page script stops here and nothing of the dashboard is drawn
   if (isSignedOut()) { location.replace('login.html'); return new Promise(() => {}); }
@@ -28,7 +32,7 @@ export async function mount(opts, body) {
   if (TEST_ON) root.dataset.mode = 'test';
   document.title = 'DMS · ' + opts.title;
   const counts = { reports: await newReports(), missed: await missedReminders(), open: await openNotifications() };
-  const doc = getDoctor();   // after the data: with the backend the doctor's name arrives with it
+  const doc = getDoctor();   // after the data: with the backend the doctor's name and email arrive with it (GET /doctor)
   const mini = root.dataset.side === 'mini';
   // A link: icon, label (kept for screen readers when collapsed), optional count badge; data-tip = collapsed tooltip
   const link = ([k, i, href, c]) => { const n = c ? counts[c] : 0, on = k === opts.page;
@@ -44,6 +48,7 @@ export async function mount(opts, body) {
   <header class="top">
     <button id="menu" class="icon menu" aria-label="${tt('top.menu')}" aria-controls="side" aria-expanded="false">${ic('menu')}</button>
     <div class="hello"><div><h1 id="greet"${opts.greet ? ` data-name="${h(opts.greet)}"` : ''}>${h(opts.heading)}</h1>${opts.sub ? `<p>${h(opts.sub)}</p>` : ''}</div></div>
+    ${API_MODE ? '' : demoTag()}
     <a class="icon" href="notifications.html" aria-label="${counts.open ? tt('top.notif_open', { n: counts.open }) : tt('nav.notifications')}" title="${tt('nav.notifications')}">${ic('bell')}${counts.open ? `<i>${counts.open}</i>` : ''}</a>
     <a class="user" href="profile.html" aria-label="${tt('top.profile')}">${docAvatar(doc)}<div><b>${h(doc.name)}</b><small>${h(doc.spec)}</small></div></a>
   </header>

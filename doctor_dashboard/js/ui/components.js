@@ -107,6 +107,10 @@ export function notifLink(n, back = 0) {
   }
 }
 
+// Demo data marker (every page, the login page included, while the demo data is in use): neutral, no accent and no
+// status color, so it never reads as a status or as something to press
+export const demoTag = () => `<span class="demo-tag" title="${tt('demo.badge_hint')}">${tt('demo.badge')}</span>`;
+
 // Doctor's photo, or initials without "Dr."
 export function docAvatar(d, cls = 'avatar') {
   const p = docPhoto(d);

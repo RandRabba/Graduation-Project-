@@ -6,6 +6,7 @@
 // account is a doctor (backend/app/auth); nothing is trusted from the browser.
 import { CONFIG } from '../config.js';
 import { session } from '../core/storage.js';
+import { clearCache } from './cache.js';
 
 const KEY = 'dms-auth';
 const SIGN_IN_URL = 'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword';
@@ -23,7 +24,20 @@ const save = (idToken, refreshToken, expiresInSeconds) =>
   session.set(KEY, { idToken, refreshToken, exp: Date.now() + Number(expiresInSeconds) * 1000 });
 
 export const isSignedIn = () => !!saved()?.refreshToken;
-export function signOut() { session.set(KEY, undefined); }
+// Signing out (the button, a refused refresh, a 401 in http.js) also drops the cached page data (data/cache.js)
+export function signOut() { session.set(KEY, undefined); clearCache(); }
+
+// The Firebase uid inside an ID token (its `user_id` / `sub` claim), or null. Read only to bind the cached page data
+// to the account that loaded it; it is not a check of the token (the backend verifies every token it receives).
+export function tokenUid(token) {
+  try {
+    const part = String(token).split('.')[1];
+    if (!part) return null;
+    const json = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(part.replace(/-/g, '+').replace(/_/g, '/')), ch => ch.charCodeAt(0))));
+    const uid = json.user_id ?? json.sub;
+    return typeof uid === 'string' && uid !== '' ? uid : null;
+  } catch (e) { return null; }
+}
 
 async function post(url, init) {
   let res;
@@ -34,6 +48,7 @@ async function post(url, init) {
 }
 
 export async function signIn(email, password) {
+  clearCache();   // a new sign-in never sees data cached for the previous one
   const r = await post(SIGN_IN_URL, {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email: String(email).trim(), password, returnSecureToken: true }),
@@ -79,6 +94,13 @@ export function redirectToLogin() {
   location.replace('login.html' + (NEXT_RE.test(here) && !here.startsWith('login.html') ? `?next=${encodeURIComponent(here)}` : ''));
   return new Promise(() => {});   // the page is leaving: whoever was waiting for data never continues
 }
+
+// Every dashboard page (ui/layout.js mount) calls this before drawing anything when the data comes from the backend:
+// without a sign-in in this tab it goes to the login page, remembering the page (?next=). The login page itself never
+// redirects (it does not use mount, and this checks the page too), so there is no loop. Returns null when the page may
+// be drawn, otherwise the never-resolving promise of redirectToLogin.
+export const onLoginPage = () => /(^|\/)login\.html$/.test(location.pathname ?? '');
+export function requireSignIn() { return isSignedIn() || onLoginPage() ? null : redirectToLogin(); }
 
 // After a successful sign-in: is this account a doctor, and is the backend reachable?
 // 'ok' | 'not_doctor' | 'rejected' | 'unreachable'
