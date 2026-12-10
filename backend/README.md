@@ -52,7 +52,10 @@ It needs the service-account key at `backend/secrets/firebase-service-account.js
 | `GET /patients` | `{"1": {name, age, sex, reportedType, linkedAt}, "2": ...}` keyed by the patient's number |
 | `GET /patients/{id}/readings?limit=500&since=<unix s>` | `[{id, v, at, src: cgm\|manual, type: FBS\|RBS\|PPBS}]`, newest first |
 | `GET /patients/{id}/sos?limit=50` | `[{id, at, note, notified, seen}]` newest first: the SOS calls the patient sent (the `emergency` alerts of `patients/{uid}/alerts`). `id` is `sos-<unix ms>`, `at` is Unix seconds, `note` is what the patient wrote (may be empty), `notified` is whether a caregiver was told, and `seen` whether that caregiver has opened it (read from `caregiverNotifications/{uid}_{id}`) |
-| `GET /patients/{id}/{meals,requests}` and `GET /reminders` | `[]` for now: not stored anywhere yet, but the dashboard asks for them on load |
+| `GET /patients/{id}/{meals,requests}` | `[]` for now: not stored anywhere yet, but the dashboard asks for them on load |
+| `POST /patients/{id}/reminders` body `{type: glu\|meal\|appt\|custom, title, at, rep: once\|daily\|weekly, notes?}` | `201 {id, pid, type, title, at, rep, src: "doctor", st: "up", notes?}`: a reminder for a linked patient (see Reminders). `title` 1 to 120 characters, `at` Unix seconds in the future, `notes` up to 500 characters; other fields are ignored |
+| `GET /reminders` | `[{id, pid, type, title, at, rep, src: "doctor", st: up\|done\|missed, notes?}]` soonest first: the reminders this doctor set, for the patients linked now (at most 100 per patient) |
+| `DELETE /patients/{id}/reminders/{reminderId}` | `204`: deletes one of this doctor's own reminders; the patient's own or another doctor's answer `404` |
 | `GET /patients/{id}/doses?days=30` | `[{rx, ver, at, slot, taken}, ...]` oldest first: the doses that were due in the last `days` days (1 to 90) and whether the patient marked each as taken (see Doses and adherence) |
 | `GET /patients/{id}/chat?limit=200` | `[["doctor"\|"patient", text, at], ...]` oldest first: the conversation with this patient (see Chat) |
 | `POST /patients/{id}/chat` body `{text}` | `201 ["doctor", text, at]`: the doctor writes to the patient (1 to 2000 characters) |
@@ -176,5 +179,19 @@ email and password, and every request carries the ID token.
 What works: sign-in and sign-out, the doctor's patients, their readings and the
 status and alerts the dashboard calculates from them. What does not exist yet,
 so it fails or stays empty: consultations, prescriptions, instructions,
-reports, reminders, and saving the doctor's profile (it stays in the browser).
+reports, and saving the doctor's profile (it stays in the browser).
+
+### Reminders
+
+A reminder the doctor sets is stored in `patients/{patientUid}/reminders`, the
+collection the Patient App reads and schedules on the phone
+(`patient_interface/lib/firestore_reminders.dart`), with exactly its fields:
+`title`, `description` (the notes, or `''`), `category` (`glu` -> `glucose`,
+`meal` -> `meal`, `appt` -> `appointment`, `custom` -> `general`), `dueAt`
+(Timestamp), `repeat` (`once` -> `none`, `daily`, `weekly`), `enabled: true`,
+`completed: false`, `source: "doctor"`, `assignedBy` (the doctor's name, or the
+email without a name: the app shows it as "Doctor"), `createdAt` and `updatedAt`
+(server times). One more field, `assignedByUid` (the doctor's uid, which the
+app ignores), says which doctor set it, so a doctor lists and deletes only
+their own. The patient must be linked to the doctor (otherwise `404`).
 `scripts/link_patient` still links a patient straight from the terminal.

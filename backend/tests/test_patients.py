@@ -159,8 +159,7 @@ def test_not_stored_yet_endpoints_return_empty_lists(client):
         r = client.get(f"/api/v1/patients/1/{name}", headers=DOC)
         assert r.status_code == 200 and r.json() == [], name
         assert client.get(f"/api/v1/patients/2/{name}", headers=DOC).status_code == 404, name
-    assert client.get("/api/v1/reminders", headers=DOC).json() == []
-    assert client.get("/api/v1/reminders", headers=auth("patient-token")).status_code == 403
+    # GET /reminders is now stored and tested in test_reminders.py
 
 
 def test_cors_allows_the_dashboard_origin_only(client):

@@ -84,8 +84,3 @@ def _empty_list_route(name: str) -> None:
 
 for _name in _NOT_STORED_YET:
     _empty_list_route(_name)
-
-
-@router.get("/reminders", response_model=list)
-def reminders(_: CurrentUser = Depends(require_doctor)):
-    return []
