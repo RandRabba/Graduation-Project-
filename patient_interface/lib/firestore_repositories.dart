@@ -311,6 +311,34 @@ class FirestoreGlucoseRepository implements GlucoseRepository {
     return _AddResult(created, duplicates, raised);
   }
 
+  /// The newest readings, sent again after every change. The app uses it to
+  /// notice what the sensor simulator stores.
+  Stream<List<GlucoseReading>> watchNewest({int limit = 20}) => _docs.readings
+      .orderBy('at', descending: true)
+      .limit(limit)
+      .snapshots()
+      .map(
+        (snap) => <GlucoseReading>[
+          for (final d in snap.docs) readingFromData(d.id, d.data()),
+        ],
+      );
+
+  /// The alert for a reading that something else stored (the sensor simulator),
+  /// by the same rules as [add]. Null when it raises none, or already has its
+  /// alert, so opening the app again never alerts twice.
+  Future<AlertItem?> alertForStored(GlucoseReading r) async {
+    if (alertFor(r.value) == null) return null;
+    if ((await _docs.alerts.doc(r.id).get()).exists) return null;
+    return _raiseAlert(r);
+  }
+
+  /// Whether this patient's account is a test one (`users/{uid}.testAccount`,
+  /// set in the Firebase console).
+  Future<bool> isTestAccount() async {
+    final snap = await _docs.db.collection('users').doc(_docs.uid).get();
+    return snap.data()?['testAccount'] == true;
+  }
+
   /// Stores the alert [r] raises, if any, and notifies the caregiver when it is
   /// critical. The reading is already saved, so a failure here must not make
   /// the save look failed: the alert is then simply missing.

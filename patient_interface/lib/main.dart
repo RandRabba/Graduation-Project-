@@ -11,12 +11,14 @@ import 'firebase_options.dart';
 import 'firestore_repositories.dart';
 import 'l10n.dart';
 import 'meals_screen.dart';
+import 'models.dart';
 import 'notifications.dart';
 import 'profile_screen.dart';
 import 'push.dart';
 import 'push_firebase.dart';
 import 'repositories.dart';
 import 'sensor_screen.dart';
+import 'simulator_inbox.dart';
 import 'summary_screen.dart';
 import 'theme.dart';
 
@@ -70,6 +72,10 @@ class _CgmAppState extends State<CgmApp> with WidgetsBindingObserver {
   late final _push =
       widget.push ??
       (pushSupported && widget.repos == null ? _firebasePush() : null);
+  /// Alerts for readings made by the sensor simulator (test accounts only).
+  /// None with injected repositories (tests).
+  late final _simulator = widget.repos == null ? _simulatorInbox() : null;
+
   AuthStatus? _status;
 
   @override
@@ -101,6 +107,34 @@ class _CgmAppState extends State<CgmApp> with WidgetsBindingObserver {
       _tr('push_channel_desc', 'Tells you when your doctor writes to you.'),
     ),
   );
+
+  SimulatorInbox _simulatorInbox() {
+    final glucose = FirestoreGlucoseRepository();
+    return SimulatorInbox(
+      isTestAccount: glucose.isTestAccount,
+      readings: glucose.watchNewest,
+      raiseAlert: glucose.alertForStored,
+      onNew: _onSimulated,
+    );
+  }
+
+  /// Simulator readings arrived: show them like readings the patient saved, and
+  /// say that they are simulated.
+  void _onSimulated(
+    List<GlucoseReading> readings,
+    List<AlertItem> alerts,
+    bool live,
+  ) {
+    if (!mounted) return;
+    _sensor.loadToday(_repos.glucose).catchError((_) {});
+    _trend.addAll(readings);
+    _inbox.refresh();
+    if (!live && alerts.isEmpty) return;
+    final label = _tr('simulator_new_reading', 'Simulator reading');
+    _messenger.currentState?.showSnackBar(
+      SnackBar(content: Text('$label: ${readings.first.value.round()} mg/dL')),
+    );
+  }
 
   /// A tapped notification: the chat with the doctor, on top of the signed-in patient's home (after the first frame,
   /// so it also works when the tap started the app).
@@ -149,7 +183,9 @@ class _CgmAppState extends State<CgmApp> with WidgetsBindingObserver {
         _inbox.refresh();
         _reminders.load().catchError((_) {});
         _push?.signedIn();
+        _simulator?.start();
       case AuthStatus.signedOut:
+        _simulator?.stop();
         _sensor.remove();
         _trend.clear();
         _weights.clear();
@@ -166,6 +202,7 @@ class _CgmAppState extends State<CgmApp> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _auth.removeListener(_onAuth);
+    _simulator?.stop();
     for (final n in [
       _settings,
       _sensor,
