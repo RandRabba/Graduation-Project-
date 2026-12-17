@@ -233,6 +233,14 @@ class _AlertCard extends StatelessWidget {
                       if (!a.read) StatusPill(context.tr('new'), p.primary),
                     ],
                   ),
+                  if (a.simulated) ...[
+                    const SizedBox(height: Gap.xs),
+                    StatusPill(
+                      context.tr('source_simulator'),
+                      p.primary,
+                      icon: Icons.science_outlined,
+                    ),
+                  ],
                   const SizedBox(height: Gap.xs),
                   Text(body, style: context.text.bodyLarge),
                   const SizedBox(height: Gap.sm),

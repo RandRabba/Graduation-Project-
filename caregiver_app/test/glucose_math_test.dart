@@ -15,6 +15,35 @@ void main() {
   // Friday 27 Nov 2026, 15:00
   final DateTime now = DateTime(2026, 11, 27, 15);
 
+  group('simulated alerts', () {
+    test('an alert of a simulator reading is marked', () {
+      final CaregiverAlert a = alertFromNotification(
+        id: 'uid_simulator-1797511304',
+        kind: 'critical_low',
+        time: now,
+        glucose: 47,
+        readingId: 'simulator-1797511304',
+      )!;
+      expect(a.simulated, isTrue);
+    });
+
+    test('other alerts and an SOS are not', () {
+      for (final (String kind, String readingId) in <(String, String)>[
+        ('critical_low', 'manual-1797511304'),
+        ('critical_high', 'dexcom-1797511304'),
+        ('sos', ''),
+      ]) {
+        final CaregiverAlert a = alertFromNotification(
+          id: 'x',
+          kind: kind,
+          time: now,
+          readingId: readingId,
+        )!;
+        expect(a.simulated, isFalse, reason: readingId);
+      }
+    });
+  });
+
   group('classifyGlucose', () {
     test('uses the same bands as the patient app', () {
       expect(classifyGlucose(53), GlucoseClass.critLow);

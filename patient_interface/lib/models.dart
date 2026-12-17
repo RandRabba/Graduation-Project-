@@ -141,6 +141,10 @@ class AlertItem {
   /// it is known, null when the caregiver was not notified or it is not known.
   final bool? caregiverSeen;
 
+  /// Raised by a reading of the sensor simulator: a glucose alert is stored
+  /// under its reading's id, which starts with the reading's source.
+  bool get simulated => id.startsWith('simulator-');
+
   AlertItem copyWith({bool? read, bool? caregiverSeen}) => AlertItem(
     id: id,
     type: type,

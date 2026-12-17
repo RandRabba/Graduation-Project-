@@ -68,6 +68,12 @@ void main() {
     expect(h.source.hasListener, isFalse);
   });
 
+  test('an alert is marked simulated only for a simulator reading', () {
+    expect(_alert(_reading('simulator-1797511304')).simulated, isTrue);
+    expect(_alert(_reading('manual-1797511304')).simulated, isFalse);
+    expect(_alert(_reading('sos-1797511304000')).simulated, isFalse);
+  });
+
   test('only simulator readings are handled', () async {
     final h = _Harness();
     await h.inbox.start();

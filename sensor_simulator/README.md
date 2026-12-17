@@ -22,7 +22,8 @@ and `createdAt`. These are real documents in the project's Firestore, under the 
 
 - Alerts and caregiver notifications come from the Patient App, so it has to be open and signed
   in as the same test patient. It applies its usual rules and marks the reading "Simulator".
-- The alert and the notification themselves are not marked as simulated yet.
+- Alerts and notifications from these readings are labelled "Simulator" in the Patient and
+  Caregiver apps.
 - The doctor dashboard shows them as sensor (CGM) readings until the backend is updated.
 - The `testAccount` check prevents mistakes; it is not a security boundary.
 

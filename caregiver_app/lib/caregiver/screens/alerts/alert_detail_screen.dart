@@ -89,6 +89,10 @@ class AlertDetailScreen extends StatelessWidget {
                             Expanded(child: Text(whenLabel(a.time, s), style: context.subStyle())),
                           ],
                         ),
+                        if (a.simulated) ...<Widget>[
+                          const SizedBox(height: 8),
+                          const SimulatedChip(),
+                        ],
                         const SizedBox(height: 12),
                         Semantics(
                           header: true,
