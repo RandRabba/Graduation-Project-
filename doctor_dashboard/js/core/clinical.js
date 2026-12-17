@@ -15,7 +15,8 @@ export const targets = p => ({ ...DEFAULT_TG, ...(p?.targets ?? {}) });
 export const insulinTreated = p => p?.type === 'Type 1' || p?.treat === 'insulin';
 
 // critical = level 2 (below 54 or above 250), low = below the minimum, normal = in range,
-// controlled = above range without reaching level 2
+// 'ctrl' = above range without reaching level 2 (a READING labelled "Above target"; the patient status 'ctrl' is
+// labelled "Abnormal", see overallStatus)
 export function classify(v, tg) {
   if (v < tg.vlow || v > tg.vhigh) return 'crit';
   if (v < tg.low) return 'low';
@@ -116,8 +117,8 @@ export function periodStatus(p, rs) {
 }
 // Fallback only when the backend doesn't send the overall status. One of three, from the patient's
 // targets and last 14 days: critical if the latest reading is level 2 or a below-54 / below-70 / above-250
-// limit is exceeded; controlled if time in range or time above 180 misses its goal; otherwise normal.
-// Without sensor data: by the latest reading (in range = normal, otherwise controlled)
+// limit is exceeded; 'ctrl' (shown as Abnormal) if time in range or time above 180 misses its goal; otherwise normal.
+// Without sensor data: by the latest reading (in range = normal, otherwise 'ctrl' / Abnormal, which then also covers a low reading of 54–69)
 export function overallStatus(p, rs) {
   if (!rs.length) return null;
   if (rs[0].st === 'crit') return 'crit';

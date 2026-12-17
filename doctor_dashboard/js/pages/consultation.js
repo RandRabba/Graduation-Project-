@@ -1,8 +1,11 @@
 // Document a consultation (?id=<patient>). The first one is the initial face-to-face assessment at the clinic.
 // This form is the ONLY place where medication is started, changed or stopped, and every change needs a reason.
 // Consultation records are not edited afterwards; a correction is documented as a new consultation.
-// Layout: header (back, patient, kind and date, draft line) → form (≈2/3: six numbered sections, sticky save bar)
-// | read-only Patient snapshot (≈1/3, sticky; from 1100px, otherwise a collapsed section at the top).
+// Layout: Back, header (patient, kind and date, draft line) → form (≈2/3) | read-only Patient snapshot (≈1/3, sticky,
+// from 1100px; otherwise a collapsed section above the form). The form has six numbered sections, in clinical order:
+// 1 Visit information · 2 Patient profile · 3 Clinical assessment · 4 Medications · 5 Treatment plan · 6 Protocol and
+// individual targets (2 and 6 are one summary line with Edit on a follow-up). Required fields are marked *; the save
+// bar (sticky at the bottom; the page keeps room under the last field so it never covers one) lists what is missing.
 // Every field keeps its name, so the saved record and the drafts are exactly as before
 import { mount } from '../ui/layout.js';
 import { t, tt, tv, ldate, DF, iso, ltr, chev } from '../core/i18n.js';
@@ -15,15 +18,16 @@ import { targets, glucoseStats } from '../core/clinical.js';
 import { setFlash, local } from '../core/storage.js';
 import { getPatients, addConsultation, getDoctor, getNotifications, TEST_ON, API_MODE } from '../data/api.js';
 import { go } from '../ui/nav.js';
-import { patientMeta, medDose, medSchedule, empty, UNIT } from '../ui/components.js';
+import { patientMeta, medDose, medSchedule, UNIT, backLink, emptyState } from '../ui/components.js';
 import { a1cHistory } from '../ui/clinical-ui.js';
+import { listen } from '../ui/scope.js';
 
 const all = await getPatients(), id = qint('id'), p = all[id];
 // No subtitle: the patient's name is in the header under the topbar
 const head = { page: 'patients', title: t('cons.form_title'), heading: t('cons.form_title'), sub: '' };
 
 if (!p) {
-  await mount(head, empty('common.not_found'));
+  await mount(head, `<div class="pagebar">${backLink('patients.html', 'pats.back')}</div>${emptyState('users', 'file.not_found', 'file.not_found_sub')}`);
 } else {
   // Two consultation types only: Initial (first, face to face) or Follow-up. Urgency is a separate flag (c.urgent)
   const initial = p.awaiting, kinds = initial ? ['initial'] : ['follow_up'];
@@ -61,9 +65,12 @@ if (!p) {
     ${p.regimen.active.length ? `<ul class="smeds">${p.regimen.active.map(v => `<li><b dir="auto">${h(iso(v.drug))}</b> ${h(medDose(v))}</li>`).join('')}</ul>` : `<p class="txt">${tt('cf.no_active')}</p>`}`
     : `<p class="txt">${tt('cf2.no_data')}</p>`;
 
+  // Required fields carry a visible marker (and the note at the top of the form says what it means)
+  const REQ = `<abbr class="req" title="${tt('cf3.required')}">*</abbr>`;
+  const sec = (n, key, descKey = '') => `<legend><span class="snum">${n}</span><span class="stitle">${tt(key)}</span></legend>${descKey ? `<p class="sdesc wide">${tt(descKey)}</p>` : ''}`;
   await mount(head, `
+  <div class="pagebar">${backLink(`patient.html?id=${id}#t-con`, 'cf2.back')}</div>
   <div class="cnhead">
-    <a class="lnk" href="patient.html?id=${id}#t-con">${chev(true)}${tt('cf2.back')}</a>
     <div class="cnhead-t"><b class="nm" dir="auto">${h(p.name)}</b><small>${h(patientMeta(p))}</small></div>
     <p class="cnhead-k"><b>${tt('cons.kind.' + kinds[0])}</b><span aria-hidden="true">·</span><span id="hDate"></span></p>
     <div id="hDraft"></div>
@@ -72,63 +79,65 @@ if (!p) {
   <div class="cwrap">
   <details class="snap" id="snap"><summary><h2>${tt('cf2.snapshot')}</h2>${chev()}</summary><div class="snapb">${snapBody}</div></details>
   <form class="cform" id="cf" novalidate>
+    <p class="reqnote">${tt('cf3.req_note', { m: '*' })}</p>
 
-    <fieldset><legend>1 · ${tt('cf.visit')}</legend>
+    <fieldset class="fs-visit">${sec(1, 'cf3.s.visit')}
       <label>${tt('cf.kind')}<select name="kind">${opt(kinds, kinds[0], 'cons.kind.')}</select></label>
       <label>${tt('cf.mode')}<select name="mode"${initial ? ' disabled' : ''}>${opt(initial ? ['in_person'] : CONS_MODES, 'in_person', 'cons.mode.')}</select></label>
-      <label>${tt('cf.date')}<input type="datetime-local" name="at" required value="${toLocalInput(now())}" max="${toLocalInput(now() + 60)}"></label>
+      <label><span class="ltxt">${tt('cf.date')} ${REQ}</span><input type="datetime-local" name="at" required value="${toLocalInput(now())}" max="${toLocalInput(now() + 60)}"></label>
       ${initial ? '' : `<label class="chk urg"><input type="checkbox" name="urgent"> ${tt('cs.urgent')}</label>`}
     </fieldset>
 
-    <fieldset${initial ? '' : ' class="csum collapsed" data-sum="dx"'}><legend>2 · ${tt('cf2.s.profile')}</legend>${initial ? '' : sumBar('dx')}
-      <label>${tt('pf.type')} *<select name="type" required>${opt(DIABETES_TYPES, type0, 'ptype.')}</select>
+    <fieldset${initial ? ' class="fs-profile"' : ' class="fs-profile csum collapsed" data-sum="dx"'}>${sec(2, 'cf2.s.profile')}${initial ? '' : sumBar('dx')}
+      <label><span class="ltxt">${tt('pf.type')} ${REQ}</span><select name="type" required>${opt(DIABETES_TYPES, type0, 'ptype.')}</select>
         ${p.typeConfirmed ? '' : `<small class="hint">${tt('cf.type_reported', { v: tv('ptype.', p.reportedType ?? '') || '—' })}</small>`}</label>
       <label>${tt('cf.since')}<input type="number" name="since" min="1930" max="${new Date().getFullYear()}" value="${h(dx0.since ?? '')}"></label>
       <div class="wide"><span class="lab">${tt('cf.conditions')}</span><div class="checks">${CONDITIONS.map(k => `<label><input type="checkbox" name="cond" value="${k}"${dx0.conditions?.includes(k) ? ' checked' : ''}> ${tt('cond.' + k)}</label>`).join('')}</div></div>
       <label class="wide">${tt('cf.dx_notes')}<textarea name="dx_notes" rows="2" dir="auto">${h(dx0.notes ?? '')}</textarea></label>
     </fieldset>
 
-    <fieldset><legend>3 · ${tt('cf2.s.notes')}</legend>
+    <fieldset class="fs-assess">${sec(3, 'cf3.s.assess')}
       <label class="wide">${tt('cf.complaint')}<textarea name="complaint" rows="2" dir="auto"></textarea></label>
       <label class="wide">${tt('cf.history')}<textarea name="history" rows="3" dir="auto" placeholder="${tt('cf.history_ph')}"></textarea></label>
       <label class="wide">${tt('cf.exam_notes')}<textarea name="exam_notes" rows="2" dir="auto" placeholder="${tt('cf.exam_ph')}"></textarea></label>
     </fieldset>
 
-    <fieldset class="fmeds"><legend>4 · ${tt('cf2.s.meds')}</legend>
+    <fieldset class="fmeds">${sec(4, 'cf2.s.meds', 'cf3.meds_desc')}
       <div class="wide">${p.regimen.active.map(v => `<div class="medrow cur" data-rx="${h(v.rx)}">
         <div class="mhd"><b>${h(iso(v.drug))} ${h(medDose(v))}</b><small>${h(medSchedule(v))}</small>
           <select name="act-${h(v.rx)}" aria-label="${tt('cf.med_action')}">${['continue', 'change', 'stop'].map(a => `<option value="${a}">${tt('medact.' + a)}</option>`).join('')}</select></div>
         <div class="mchange" hidden>${doseFields(`c-${v.rx}-`, v)}</div>
-        <label class="wide mreason" hidden>${tt('med.reason')} *<textarea name="reason-${h(v.rx)}" rows="2" dir="auto" placeholder="${tt('cf.reason_ph')}"></textarea></label>
-      </div>`).join('') || `<p class="txt">${tt('cf.no_active')}</p>`}</div>
+        <label class="wide mreason" hidden><span class="ltxt">${tt('med.reason')} ${REQ}</span><textarea name="reason-${h(v.rx)}" rows="2" dir="auto" placeholder="${tt('cf.reason_ph')}"></textarea></label>
+      </div>`).join('') || `<p class="state-line">${ic('pill')}<span>${tt('cf.no_active')}</span></p>`}</div>
       <div class="wide" id="newMeds"></div>
-      <div class="wide"><button type="button" class="btn ghost sm" id="addMed">+ ${tt('cf.add_med')}</button></div>
+      <div class="wide"><button type="button" class="btn secondary sm" id="addMed">+ ${tt('cf.add_med')}</button></div>
       <datalist id="drugs">${DRUGS.map(d => `<option value="${h(d)}">`).join('')}</datalist>
     </fieldset>
 
-    <fieldset class="fplan"><legend>5 · ${tt('cf2.s.plan')}</legend>
-      <label class="wide">${tt('cf.plan')} *<textarea name="plan" rows="4" dir="auto" required placeholder="${tt('cf.plan_ph')}"></textarea></label>
-      <label>${tt('cf.fu_date')}${initial ? ' *' : ''}<input type="datetime-local" name="fu_at" min="${toLocalInput(now())}" value="${toLocalInput(addDays(startOfDay(), 14) + 10 * 3600)}"></label>
+    <fieldset class="fplan">${sec(5, 'cf3.s.plan')}
+      <label class="wide"><span class="ltxt">${tt('cf.plan')} ${REQ}</span><textarea name="plan" rows="4" dir="auto" required placeholder="${tt('cf.plan_ph')}"></textarea></label>
+      <label><span class="ltxt">${tt('cf.fu_date')}${initial ? ` ${REQ}` : ''}</span><input type="datetime-local" name="fu_at" min="${toLocalInput(now())}" value="${toLocalInput(addDays(startOfDay(), 14) + 10 * 3600)}"></label>
       <label class="wide2">${tt('cf.fu_notes')}<input name="fu_notes" dir="auto"></label>
       <label class="wide">${tt('cf.notes')}<textarea name="notes" rows="2" dir="auto"></textarea></label>
-      <fieldset id="targets" class="wide csub${initial ? '' : ' csum collapsed'}"${initial ? '' : ' data-sum="tg"'}><legend>${tt('cf.targets')}</legend>${initial ? '' : sumBar('tg')}
-        <p class="hint wide protnote">${tt('cf.prot_short')}</p>
-        <label>${tt('pf.protocol')}<select name="protocol" id="prot"></select></label>
-        <label>${tt('cf.t_low')}<input type="number" name="t_low" min="50" max="150" value="${tg0.low}"></label>
-        <label>${tt('cf.t_high')}<input type="number" name="t_high" min="120" max="300" value="${tg0.high}"></label>
-        <input type="hidden" name="t_tir" value="${tg0.tir}">${/* the protocol's time-in-range goal: kept, not shown */ ''}
-        <label>${tt('cf.t_tbr')}<input type="number" name="t_tbr" min="0" max="20" step="0.5" value="${tg0.tbr}"></label>
-        <small class="hint wide">${tt('cf.targets_hint')}</small>
-      </fieldset>
     </fieldset>
 
-    <div class="cbar" role="region" aria-label="${tt('cf.save')}">
+    <fieldset id="targets" class="fprot${initial ? '' : ' csum collapsed'}"${initial ? '' : ' data-sum="tg"'}>${sec(6, 'cf.targets')}${initial ? '' : sumBar('tg')}
+      <p class="hint wide protnote">${tt('cf.prot_short')}</p>
+      <label>${tt('pf.protocol')}<select name="protocol" id="prot"></select></label>
+      <label>${tt('cf.t_low')}<input type="number" name="t_low" min="50" max="150" value="${tg0.low}"></label>
+      <label>${tt('cf.t_high')}<input type="number" name="t_high" min="120" max="300" value="${tg0.high}"></label>
+      <input type="hidden" name="t_tir" value="${tg0.tir}">${/* the protocol's time-in-range goal: kept, not shown */ ''}
+      <label>${tt('cf.t_tbr')}<input type="number" name="t_tbr" min="0" max="20" step="0.5" value="${tg0.tbr}"></label>
+      <small class="hint wide">${tt('cf.targets_hint')}</small>
+    </fieldset>
+
+    <div class="cbar" role="region" aria-label="${tt('cf3.actions')}">
       <p class="warn" id="err" hidden role="alert"></p>
-      <label class="confirm"><input type="checkbox" name="confirm" required> <span>${initial ? tt('cf.confirm_initial') : tt('cf.confirm')}</span></label>
+      <label class="confirm"><input type="checkbox" name="confirm" required> <span>${initial ? tt('cf.confirm_initial') : tt('cf.confirm')} ${REQ}</span></label>
       <div class="cbar-row">
-        <button type="button" class="lnk cmiss" id="missBtn"></button><span class="cdone" id="missOk" hidden>${ic('check')} ${tt('cf2.complete')}</span>
-        <small class="hint" id="draftSt" role="status"></small>
-        <div class="pact"><a class="btn ghost" href="patient.html?id=${id}#t-con">${tt('prof.cancel')}</a><button type="button" class="btn ghost" id="draftBtn">${tt('cf.save_draft')}</button><button type="submit" class="btn">${tt('cf.save')}</button></div>
+        <div class="cbar-st"><button type="button" class="lnk cmiss" id="missBtn"></button><span class="cdone" id="missOk" hidden>${ic('check')} ${tt('cf2.complete')}</span>
+          <small class="hint" id="draftSt" role="status"></small></div>
+        <div class="pact"><a class="btn text" href="patient.html?id=${id}#t-con">${tt('prof.cancel')}</a><button type="button" class="btn outline" id="draftBtn">${tt('cf.save_draft')}</button><button type="submit" class="btn">${tt('cf.save')}</button></div>
       </div>
     </div>
     <p class="hint csaved">${TEST_ON ? tt('cf.saved_local') : tt('cf.saved_where')}</p>
@@ -169,10 +178,10 @@ if (!p) {
   let nMed = 0;
   $('#addMed').onclick = () => { const i = nMed++;
     $('#newMeds').insertAdjacentHTML('beforeend', `<div class="medrow new" data-new="${i}"><div class="mhd"><b>${tt('cf.new_med')}</b><button type="button" class="lnk del" data-rm>${tt('rem.delete')}</button></div>
-      <div class="mchange"><label class="wide2">${tt('med.col.drug')} *<input name="n-${i}-drug" list="drugs" dir="auto" required></label>
+      <div class="mchange"><label class="wide2"><span class="ltxt">${tt('med.col.drug')} ${REQ}</span><input name="n-${i}-drug" list="drugs" dir="auto" required></label>
       <label>${tt('med.route')}<select name="n-${i}-route">${opt(ROUTES, 'oral', 'route.')}</select></label>${doseFields(`n-${i}-`)}
       <label class="wide">${tt('med.notes')}<input name="n-${i}-notes" dir="auto"></label></div>
-      <label class="wide mreason">${tt('med.reason')} *<textarea name="n-${i}-reason" rows="2" dir="auto" placeholder="${tt('cf.reason_new_ph')}"></textarea></label></div>`); };
+      <label class="wide mreason"><span class="ltxt">${tt('med.reason')} ${REQ}</span><textarea name="n-${i}-reason" rows="2" dir="auto" placeholder="${tt('cf.reason_new_ph')}"></textarea></label></div>`); };
   form.addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) b.closest('.medrow').remove(); });
 
   // Validation: one clear message, and the field concerned is marked and focused
@@ -225,7 +234,7 @@ if (!p) {
   F('at').addEventListener('input', upDate); F('at').addEventListener('change', upDate); upDate();
   // Patient snapshot: open beside the form from 1100px; a collapsed section above the form on smaller screens
   const snap = $('#snap'), wideQ = matchMedia('(min-width:1100px)');
-  const fitSnap = () => { snap.open = wideQ.matches; }; fitSnap(); wideQ.addEventListener('change', fitSnap);
+  const fitSnap = () => { snap.open = wideQ.matches; }; fitSnap(); listen(wideQ, 'change', fitSnap);
   snap.querySelector('summary').addEventListener('click', e => { if (wideQ.matches) e.preventDefault(); });
   // Save bar: required fields that are still empty (the fields the Save check asks for); a click goes to the first
   const required = () => [F('at'), F('type'), F('plan'), initial ? F('fu_at') : null,

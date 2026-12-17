@@ -1,25 +1,43 @@
-// Doctor profile: photo, information, security, notifications and preferences (language, appearance, glucose unit).
-// Name and email belong to the account (with the backend: GET /doctor) and are shown read-only, never edited here.
-// Everything else is saved in this browser until the backend stores it (getDoctor / saveDoctor in data/api.js).
+// Doctor profile: a compact header (photo, name, specialization, email), then four tabs.
+//  - Profile: one vertical form (full name, email, specialization, hospital / clinic, phone, location). The fields are
+//    read-only until Edit profile; typing changes nothing saved; Save changes validates and saves, Cancel puts the saved
+//    values back. Leaving the page with unsaved edits asks first.
+//    Where it is stored (data/api.js saveDoctor): with the backend, the name and the details go to PUT /doctor (the
+//    doctor's own users document in Firestore: fullName + doctorProfile); the email is the Firebase Authentication
+//    sign-in email, changed only in Security. Demo data: this browser.
+//  - Security: change password, and change the sign-in email (both confirm the current password with Firebase
+//    Authentication, data/auth.js). Log out stays in the sidebar.
+//  - Notifications and Preferences: as before (kept in this browser; display settings only).
 import { mount } from '../ui/layout.js';
-import { t, tt, tv, ldate, DF, LANG, setLang } from '../core/i18n.js';
+import { t, tt, LANG, setLang } from '../core/i18n.js';
 import { $, $$, h, ic } from '../core/dom.js';
 import { setFlash, takeFlash } from '../core/storage.js';
 import { setTheme } from '../core/theme.js';
-import { getPatients, getDoctor, saveDoctor, docPhoto, API_MODE } from '../data/api.js';
-import { signOut } from '../data/auth.js';
+import { loadDoctor, getDoctor, saveDoctor, docPhoto, API_MODE } from '../data/api.js';
+import { changePassword, requestEmailChange } from '../data/auth.js';
 import { go } from '../ui/nav.js';
 import { docAvatar } from '../ui/components.js';
+import { listen, guardLeave } from '../ui/scope.js';
 
-// The patients first: with the backend, the doctor's name arrives with that data (getDoctor)
-const nPatients = Object.keys(await getPatients()).length, d = getDoctor(), flash = takeFlash();
-// ACCOUNT: from the account, always read-only. LOCAL: what the Edit button unlocks, kept in this browser only
-const ACCOUNT = [['name', 'text'], ['email', 'email']];
-const LOCAL = [['spec', 'text'], ['hosp', 'text'], ['phone', 'tel'], ['loc', 'text']];
+// Only the doctor is needed here (not the patients' data), so the page shows as soon as GET /doctor answers
+let d = await loadDoctor();
+const flash = takeFlash();
+// The form's fields, top to bottom. name: editable only with the backend (it is the account's name); email: never here
+const FIELDS = [['name', 'text', 'name'], ['email', 'email', 'email'], ['spec', 'text', 'organization-title'], ['hosp', 'text', 'organization'],
+  ['phone', 'tel', 'tel'], ['loc', 'text', 'address-level2']];
+const EDITABLE = API_MODE ? ['name', 'spec', 'hosp', 'phone', 'loc'] : ['spec', 'hosp', 'phone', 'loc'];
 const TABS = { 't-info': 'prof.tab.info', 't-sec': 'prof.tab.sec', 't-not': 'prof.tab.not', 't-pref': 'prof.tab.pref' };
-const meta = Object.entries({ building: d.hosp, pin: d.loc, mail: d.email }).filter(([, v]) => v !== '');
-// Messages are stored as translation keys so they show in the page language after reloading
 const done = (key, tab) => { setFlash(key); go('profile.html#' + tab); };
+const req = `<abbr class="req" title="${tt('cf3.required')}">*</abbr>`;
+const NA = !API_MODE ? `<p class="state-line">${ic('info')}<span>${tt('prof2.demo_na')}</span></p>` : '';
+
+const header = () => `<div class="pinfo">
+      <h2><span dir="auto">${h(d.name || t('prof.not_set'))}</span></h2>
+      <p dir="auto">${d.spec !== '' ? h(d.spec) : tt('prof.spec_unset')}</p>
+      <div class="pmeta">${[['mail', d.email], ['building', d.hosp], ['pin', d.loc]].filter(([, v]) => v).map(([i, v]) => `<span>${ic(i)}<bdi>${h(v)}</bdi></span>`).join('')}</div>
+      ${docPhoto(d) ? `<div class="nophoto"><button type="button" class="btn text sm del" id="nophoto">${tt('prof.remove_photo')}</button></div>` : ''}
+      <p class="warn" id="perr" hidden></p>
+    </div>`;
 
 await mount({ page: 'profile', title: t('nav.profile'), heading: t('nav.profile'), sub: '' }, `
   <section class="pro">
@@ -27,53 +45,57 @@ await mount({ page: 'profile', title: t('nav.profile'), heading: t('nav.profile'
       ${docAvatar(d, 'avatar xl')}
       <label class="cam" title="${tt('prof.change_photo')}">${ic('camera')}<input type="file" id="photo" accept="image/jpeg,image/png,image/webp" aria-label="${tt('prof.change_photo')}"></label>
     </form>
-    <div class="pinfo">
-      <h2><span dir="auto">${h(d.name)}</span></h2>
-      <p dir="auto">${d.spec !== '' ? h(d.spec) : tt('prof.spec_unset')}</p>
-      <div class="pmeta">${meta.map(([i, v]) => `<span>${ic(i)}<bdi>${h(v)}</bdi></span>`).join('') || `<span class="hint">${tt('prof.meta_unset')}</span>`}</div>
-      ${docPhoto(d) ? `<div class="nophoto"><button type="button" class="lnk del" id="nophoto">${tt('prof.remove_photo')}</button></div>` : ''}
-      <p class="warn" id="perr" hidden></p>
-    </div>
-    <button type="button" class="btn ghost js-edit">${ic('pencil')} ${tt('prof.edit_btn')}</button>
+    <div id="phead">${header()}</div>
   </section>
 
-  <section class="stats">
-    <div class="card c-avg"><div class="ico">${ic('steth')}</div><div><small>${tt('prof.card.spec')}</small><strong dir="auto">${d.spec !== '' ? h(d.spec) : '—'}</strong></div></div>
-    <div class="card c-avg"><div class="ico">${ic('users')}</div><div><small>${tt('prof.card.pats')}</small><b>${nPatients}</b></div></div>
-    <div class="card c-avg"><div class="ico">${ic('calendar')}</div><div><small>${tt('prof.card.joined')}</small><b>${d.joined ? h(ldate(DF.MONTH, d.joined)) : '—'}</b></div></div>
-    <div class="card c-avg"><div class="ico">${ic('shield')}</div><div><small>${tt('prof.card.status')}</small>${d.status ? `<span class="pill on">${h(tv('acct.', d.status))}</span>` : '<b>—</b>'}</div></div>
-  </section>
-
-  ${flash ? `<p class="okmsg">${tt(flash)}</p>` : ''}
+  ${flash ? `<p class="okmsg" role="status">${tt(flash)}</p>` : ''}
   <div class="tabs pills">
     ${Object.entries(TABS).map(([k, v]) => `<button data-tab="${k}" class="${k === 't-info' ? 'on' : ''}">${tt(v)}</button>`).join('')}
   </div>
 
   <section class="tab" id="t-info">
-    <form class="pform" id="pinfo" novalidate>
-      <p class="warn" id="ierr" hidden></p>
-      <p class="hint" id="acct-note">${tt('prof.from_account')}</p>
-      ${ACCOUNT.map(([k, type]) => `<label>${tt('prof.f.' + k)}<input type="${type}" name="${k}" value="${h(d[k])}" dir="auto" placeholder="${tt('prof.not_set')}" readonly aria-readonly="true" aria-describedby="acct-note"></label>`).join('')}
-      <p class="hint" id="local-note">${tt('prof.local_only')}</p>
-      ${LOCAL.map(([k, type]) => `<label>${tt('prof.f.' + k)}<input type="${type}" name="${k}" value="${h(d[k])}" dir="auto" placeholder="${tt('prof.not_set')}" required readonly data-local aria-describedby="local-note"></label>`).join('')}
-      <div class="pact"><button type="submit" class="btn">${tt('prof.save')}</button><a class="btn ghost" href="profile.html">${tt('prof.cancel')}</a></div>
-    </form>
+    <section class="psec" aria-labelledby="pi-h">
+      <div class="psec-h"><div><h2 id="pi-h">${tt('prof2.info')}</h2><p class="hint">${tt(API_MODE ? 'prof2.info_note' : 'prof2.info_note_demo')}</p></div>
+        <button type="button" class="btn outline" id="edit">${ic('pencil')}<span>${tt('prof.edit_btn')}</span></button></div>
+      <form class="vform" id="pinfo" novalidate>
+        <p class="okmsg" id="iok" role="status" hidden></p>
+        <p class="warn" id="ierr" role="alert" hidden></p>
+        ${FIELDS.map(([k, type, ac]) => `<label class="vf"><span>${tt('prof.f.' + k)}${k === 'name' && API_MODE ? ` ${req}` : ''}</span>
+          <input type="${type}" name="${k}" value="${h(d[k] ?? '')}" dir="auto" autocomplete="${ac}" placeholder="${tt('prof.not_set')}" readonly
+            maxlength="${k === 'phone' ? 30 : 120}"${EDITABLE.includes(k) ? ' data-edit' : ' aria-readonly="true"'}${k === 'name' && API_MODE ? ' required minlength="2"' : ''}>
+          ${k === 'email' ? `<small class="hint">${tt(API_MODE ? 'prof2.email_note' : 'prof2.email_note_demo')}</small>` : ''}
+          ${k === 'name' && !API_MODE ? `<small class="hint">${tt('prof2.name_demo')}</small>` : ''}</label>`).join('')}
+        <div class="vact" hidden><button type="button" class="btn text" id="cancel">${tt('prof.cancel')}</button><button type="submit" class="btn" id="save">${tt('prof.save')}</button></div>
+      </form>
+    </section>
   </section>
 
   <section class="tab" id="t-sec" hidden>
-    <form class="pform editing" id="pw" novalidate>
-      <p class="warn" id="pwerr"${d.pw ? ' hidden' : ''}>${d.pw ? '' : tt('prof.msg.pw_na')}</p>
-      <input type="text" name="username" autocomplete="username" value="${h(d.email)}" hidden>${/* for password managers */ ''}
-      <label>${tt('prof.pw.cur')}<input type="password" name="cur" required autocomplete="current-password"></label>
-      <label>${tt('prof.pw.new')}<input type="password" name="new" required minlength="8" autocomplete="new-password"></label>
-      <label>${tt('prof.pw.conf')}<input type="password" name="conf" required minlength="8" autocomplete="new-password"></label>
-      <small class="hint">${tt('prof.pw.hint')}</small>
-      <div class="pact"><button type="submit" class="btn">${tt('prof.pw.btn')}</button></div>
-    </form>
-    ${API_MODE ? `<div class="pform one editing so">
-      <p class="hint">${tt('prof.signout_hint')}</p>
-      <div class="pact"><button type="button" class="btn ghost" id="signout">${tt('prof.signout')}</button></div>
-    </div>` : ''}
+    <section class="psec" aria-labelledby="pw-h">
+      <div class="psec-h"><div><h2 id="pw-h">${tt('prof.pw.btn')}</h2><p class="hint">${tt('prof.pw.hint')}</p></div></div>
+      ${NA}
+      <form class="vform editing" id="pw" novalidate>
+        <p class="okmsg" id="pwok" role="status" hidden></p>
+        <p class="warn" id="pwerr" role="alert" hidden></p>
+        <input type="text" name="username" autocomplete="username" value="${h(d.email)}" hidden>${/* for password managers */ ''}
+        <label class="vf"><span>${tt('prof.pw.cur')}</span><input type="password" name="cur" required autocomplete="current-password"${API_MODE ? '' : ' disabled'}></label>
+        <label class="vf"><span>${tt('prof.pw.new')}</span><input type="password" name="new" required minlength="8" autocomplete="new-password"${API_MODE ? '' : ' disabled'}></label>
+        <label class="vf"><span>${tt('prof.pw.conf')}</span><input type="password" name="conf" required minlength="8" autocomplete="new-password"${API_MODE ? '' : ' disabled'}></label>
+        <div class="vact"><button type="submit" class="btn"${API_MODE ? '' : ' disabled'}>${tt('prof.pw.btn')}</button></div>
+      </form>
+    </section>
+    <section class="psec" aria-labelledby="em-h">
+      <div class="psec-h"><div><h2 id="em-h">${tt('prof2.email_h')}</h2><p class="hint">${tt('prof2.email_how')}</p></div></div>
+      ${NA}
+      <form class="vform editing" id="em" novalidate>
+        <p class="okmsg" id="emok" role="status" hidden></p>
+        <p class="warn" id="emerr" role="alert" hidden></p>
+        <label class="vf"><span>${tt('prof2.email_cur')}</span><input type="email" value="${h(d.email)}" readonly aria-readonly="true" dir="ltr"></label>
+        <label class="vf"><span>${tt('prof2.email_new')}</span><input type="email" name="email" required autocomplete="email" dir="ltr"${API_MODE ? '' : ' disabled'}></label>
+        <label class="vf"><span>${tt('prof.pw.cur')}</span><input type="password" name="cur" required autocomplete="current-password"${API_MODE ? '' : ' disabled'}></label>
+        <div class="vact"><button type="submit" class="btn"${API_MODE ? '' : ' disabled'}>${tt('prof2.email_btn')}</button></div>
+      </form>
+    </section>
   </section>
 
   <section class="tab" id="t-not" hidden>
@@ -98,9 +120,10 @@ await mount({ page: 'profile', title: t('nav.profile'), heading: t('nav.profile'
     </form>
   </section>`);
 
-const showErr = (sel, key) => { const el = $(sel); el.textContent = t(key); el.hidden = false; };
+const msg = (sel, key, vars) => { const el = $(sel); if (!key) { el.hidden = true; el.textContent = ''; return; } el.textContent = t(key, vars); el.hidden = false; };
+const showErr = (sel, key) => msg(sel, key);
 
-// Photo: JPG, PNG or WEBP up to 2 MB; the type is checked by decoding the image, not by the file name
+// Photo: JPG, PNG or WEBP up to 2 MB; the type is checked by decoding the image, not by the file name (this browser)
 $('#photo').onchange = e => {
   const f = e.target.files[0];
   if (!f) return showErr('#perr', 'prof.msg.photo_choose');
@@ -121,39 +144,86 @@ $('#photo').onchange = e => {
   };
   reader.readAsDataURL(f);
 };
-const np = $('#nophoto');
-if (np) np.onclick = async () => { await saveDoctor({ photo: null }); done('prof.msg.photo_removed', 't-info'); };
+const wireNoPhoto = () => { const np = $('#nophoto'); if (np) np.onclick = async () => { await saveDoctor({ photo: null }); done('prof.msg.photo_removed', 't-info'); }; };
+wireNoPhoto();
 
-// The edit button opens the local fields for typing (never the account's name and email), cursor in the first one
-const pinfo = $('#pinfo');
-$$('.js-edit').forEach(b => b.onclick = () => {
-  document.querySelector('.tabs button[data-tab="t-info"]').click();
-  pinfo.classList.add('editing');
-  const open = [...pinfo.querySelectorAll('input[data-local]')];
-  open.forEach(i => { i.readOnly = false; });
-  open[0].focus();
-});
+// ===== Profile information: explicit Edit → Save / Cancel =====
+const pinfo = $('#pinfo'), editBtn = $('#edit'), act = pinfo.querySelector('.vact');
+const inputs = () => EDITABLE.map(k => pinfo.elements.namedItem(k));
+const savedValues = () => Object.fromEntries(EDITABLE.map(k => [k, String(d[k] ?? '')]));
+const current = () => Object.fromEntries(EDITABLE.map(k => [k, String(pinfo.elements.namedItem(k).value).trim()]));
+const dirty = () => pinfo.classList.contains('editing') && Object.entries(current()).some(([k, v]) => v !== String(d[k] ?? '').trim());
+const setEditing = on => {
+  pinfo.classList.toggle('editing', on); act.hidden = !on; editBtn.hidden = on;
+  inputs().forEach(i => { i.readOnly = !on; i.removeAttribute('aria-invalid'); });
+  if (on) inputs()[0].focus();
+};
+const restore = () => { const v = savedValues(); inputs().forEach(i => { i.value = v[i.name]; }); };
+editBtn.onclick = () => { msg('#iok'); msg('#ierr'); setEditing(true); };
+$('#cancel').onclick = () => { restore(); msg('#ierr'); setEditing(false); };
+// Validation (the same limits as the backend): name 2–120 characters; phone digits, spaces and + ( ) -; others ≤ 120
+const PHONE_RE = /^[0-9+()\-\s]*$/;
+function invalid(v) {
+  if (API_MODE && v.name.length < 2) return ['name', 'prof2.err.name'];
+  if (v.phone && (!PHONE_RE.test(v.phone) || v.phone.length > 30)) return ['phone', 'prof2.err.phone'];
+  for (const k of ['name', 'spec', 'hosp', 'loc']) if (v[k] !== undefined && v[k].length > 120) return [k, 'prof2.err.long'];
+  return null;
+}
 pinfo.onsubmit = async e => {
   e.preventDefault();
-  // Only the editable (local) fields are read, required and saved
-  const v = Object.fromEntries(LOCAL.map(([k]) => [k, String(new FormData(pinfo).get(k) ?? '').trim()]));
-  if (Object.values(v).includes('')) return showErr('#ierr', 'prof.msg.fields');
-  await saveDoctor(v);
-  done('prof.msg.updated', 't-info');
+  if (!pinfo.classList.contains('editing')) return;
+  msg('#iok'); msg('#ierr');
+  const v = current(), bad = invalid(v);
+  if (bad) { const f = pinfo.elements.namedItem(bad[0]); f.setAttribute('aria-invalid', 'true'); f.focus(); return msg('#ierr', bad[1]); }
+  const save = $('#save'); save.disabled = true;
+  try {
+    await saveDoctor(v);
+  } catch (err) {
+    save.disabled = false;
+    return msg('#ierr', 'prof2.err.save');   // nothing was changed: the form keeps the doctor's edits
+  }
+  save.disabled = false;
+  d = getDoctor();
+  restore(); setEditing(false);
+  $('#phead').innerHTML = header(); wireNoPhoto();
+  const u = $('#top-user b'); if (u) u.textContent = d.name;
+  msg('#iok', 'prof.msg.updated');
 };
+// Unsaved edits are not lost silently: the browser asks before leaving the page
+listen(globalThis, 'beforeunload', e => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
+// ... and moving to another dashboard page asks too
+guardLeave(() => !dirty() || confirm(t('prof2.leave_q')));
 
-// Sign out (only with the backend: the sign-in lives in this tab)
-const so = $('#signout');
-if (so) so.onclick = () => { signOut(); location.replace('login.html'); };
-
-// There is no real password before sign-in is connected to the backend, so a made-up one isn't checked
-$('#pw').onsubmit = e => {
+// ===== Security: password and sign-in email (Firebase Authentication) =====
+const AUTH_MSG = { INVALID_LOGIN_CREDENTIALS: 'prof.msg.pw_cur', WEAK_PASSWORD: 'prof.msg.pw_rule', TOO_MANY_ATTEMPTS_TRY_LATER: 'prof2.err.many',
+  SESSION: 'prof2.err.session', NETWORK: 'prof2.err.network', EMAIL_EXISTS: 'prof2.err.email_used', INVALID_EMAIL: 'prof.msg.email',
+  SAME_EMAIL: 'prof2.err.email_same', USER_DISABLED: 'prof2.err.session' };
+const authMsg = e => AUTH_MSG[e?.code] ?? 'prof2.err.auth';
+$('#pw').onsubmit = async e => {
   e.preventDefault();
-  const f = new FormData(e.target), nw = String(f.get('new') ?? '');
-  if (!d.pw) return showErr('#pwerr', 'prof.msg.pw_na');
-  if (nw.length < 8 || !/[A-Z]/.test(nw) || !/\d/.test(nw)) return showErr('#pwerr', 'prof.msg.pw_rule');
-  if (nw !== f.get('conf')) return showErr('#pwerr', 'prof.msg.pw_match');
-  showErr('#pwerr', 'prof.msg.pw_na');   // changing the password needs the backend
+  if (!API_MODE) return;
+  const form = e.target, f = new FormData(form), cur = String(f.get('cur') ?? ''), nw = String(f.get('new') ?? '');
+  msg('#pwok'); msg('#pwerr');
+  if (!cur) return msg('#pwerr', 'prof2.err.cur');
+  if (nw.length < 8 || !/[A-Z]/.test(nw) || !/\d/.test(nw)) return msg('#pwerr', 'prof.msg.pw_rule');
+  if (nw !== f.get('conf')) return msg('#pwerr', 'prof.msg.pw_match');
+  if (nw === cur) return msg('#pwerr', 'prof2.err.pw_same');
+  const btn = form.querySelector('button[type=submit]'); btn.disabled = true;
+  try { await changePassword(cur, nw); form.reset(); msg('#pwok', 'prof.msg.pw_ok'); }
+  catch (err) { msg('#pwerr', authMsg(err)); }
+  finally { btn.disabled = false; }
+};
+$('#em').onsubmit = async e => {
+  e.preventDefault();
+  if (!API_MODE) return;
+  const form = e.target, f = new FormData(form), email = String(f.get('email') ?? '').trim(), cur = String(f.get('cur') ?? '');
+  msg('#emok'); msg('#emerr');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return msg('#emerr', 'prof.msg.email');
+  if (!cur) return msg('#emerr', 'prof2.err.cur');
+  const btn = form.querySelector('button[type=submit]'); btn.disabled = true;
+  try { await requestEmailChange(cur, email); form.reset(); msg('#emok', 'prof2.email_sent', { e: email }); }
+  catch (err) { msg('#emerr', authMsg(err)); }
+  finally { btn.disabled = false; }
 };
 
 $('#notif').onsubmit = async e => {
@@ -164,11 +234,12 @@ $('#notif').onsubmit = async e => {
 };
 
 // Language: saved and applied by reloading in the new language
-$$('[data-lang]').forEach(a => a.onclick = e => { e.preventDefault(); setLang(a.dataset.lang); go('profile.html#t-pref'); });
+// (a full reload: the language is chosen when the dashboard's scripts start)
+$$('[data-lang]').forEach(a => a.onclick = e => { e.preventDefault(); setLang(a.dataset.lang); history.replaceState(null, '', 'profile.html#t-pref'); location.reload(); });
 // Appearance changes at once and is saved automatically, without a Save button
 const seg = $$('#themeSeg button');
 const mark = () => seg.forEach(x => { const on = x.dataset.v === document.documentElement.dataset.themePref; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
 seg.forEach(b => b.onclick = () => { setTheme(b.dataset.v); mark(); });
-addEventListener('storage', mark);
+listen(globalThis, 'storage', mark);
 mark();
 $('#unit').onchange = async e => { await saveDoctor({ unit: e.target.value === 'mmol/L' ? 'mmol/L' : 'mg/dL' }); done('prof.msg.prefs_ok', 't-pref'); };

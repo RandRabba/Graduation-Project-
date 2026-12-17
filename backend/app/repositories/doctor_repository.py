@@ -13,6 +13,7 @@ Collections used (see firebase/README.md):
 * ``doctors/{doctorUid}/patients/{uid}/acks/{key}``  notifications the doctor has reviewed
   (``id`` = the dashboard's notification id, ``at``); the key is a hash of the id
 * ``patients/{uid}/readings/{id}``         the patient's glucose readings
+* ``patients/{uid}/weights/{id}``          the patient's body weights (never shared with caregivers)
 * ``patients/{uid}/alerts/{id}``           the patient's alerts; the ones of type ``emergency`` are SOS calls
 * ``caregiverNotifications/{uid}_{alertId}``  what the caregiver was told about an alert (``read`` = opened)
 """
@@ -23,6 +24,8 @@ from typing import Any
 
 from google.cloud import firestore
 from google.cloud.firestore import FieldFilter
+
+from app.repositories.chat_repository import conversation_id
 
 
 def _with_id(snapshot) -> dict[str, Any]:
@@ -42,6 +45,35 @@ class DoctorRepository:
     def user_profile(self, uid: str) -> dict[str, Any] | None:
         snapshot = self._db.collection("users").document(uid).get()
         return snapshot.to_dict() if snapshot.exists else None
+
+    def save_doctor_profile(self, uid: str, name: str, profile: dict[str, str]) -> None:
+        """The doctor's own name (``fullName``, the field every app reads) and details
+        (``doctorProfile``). Only these fields change; role and email are left alone."""
+        self._db.collection("users").document(uid).update(
+            {"fullName": name, "doctorProfile": {**profile, "updatedAt": firestore.SERVER_TIMESTAMP}}
+        )
+
+    def sync_profile_email(self, uid: str, email: str) -> bool:
+        """Keep ``users/{uid}.email`` equal to the sign-in email (after a verified email change).
+        Returns whether it changed."""
+        ref = self._db.collection("users").document(uid)
+        snapshot = ref.get()
+        if not snapshot.exists or not email or (snapshot.to_dict() or {}).get("email") == email:
+            return False
+        ref.update({"email": email})
+        return True
+
+    def rename_in_conversations(self, doctor_uid: str, name: str) -> int:
+        """The doctor's name copied on each existing conversation (the Patient App shows it).
+        Only existing conversations are updated; none is created. Returns how many changed."""
+        changed = 0
+        for link in self.linked_patients(doctor_uid):
+            ref = self._db.collection("conversations").document(conversation_id(doctor_uid, link["id"]))
+            snapshot = ref.get()
+            if snapshot.exists and (snapshot.to_dict() or {}).get("doctorName") != name:
+                ref.update({"doctorName": name})
+                changed += 1
+        return changed
 
     # ---- doctor <-> patient links --------------------------------------
 
@@ -91,6 +123,19 @@ class DoctorRepository:
                 return link["id"]
         return None
 
+    def link_seq(self, doctor_uid: str, patient_uid: str) -> int | None:
+        """The number of this patient for this doctor, or None when the patient is not (or no longer) linked."""
+        snapshot = self._links(doctor_uid).document(patient_uid).get()
+        if not snapshot.exists:
+            return None
+        link = snapshot.to_dict() or {}
+        if self._has_seq(link):
+            return link["seq"]
+        for other in self.linked_patients(doctor_uid):  # an old link without a number yet
+            if other["id"] == patient_uid:
+                return other["seq"]
+        return None
+
     def link(self, doctor_uid: str, patient_uid: str, patient_email: str) -> tuple[int, bool]:
         """Link a patient. Returns (the patient's number, whether a link was created).
 
@@ -120,6 +165,20 @@ class DoctorRepository:
         ack = self._links(doctor_uid).document(patient_uid).collection("acks").document(key)
         ack.set({"id": notification_id, "at": firestore.SERVER_TIMESTAMP})
 
+    def acknowledgements(self, doctor_uid: str, patient_uid: str) -> list[dict[str, Any]]:
+        """Every notification of this patient the doctor reviewed: ``[{id, at}]`` (see ``acknowledge``)."""
+        out = []
+        for snap in self._links(doctor_uid).document(patient_uid).collection("acks").stream():
+            data = snap.to_dict() or {}
+            if isinstance(data.get("id"), str) and data["id"]:
+                out.append({"id": data["id"], "at": data.get("at")})
+        return out
+
+    def is_acknowledged(self, doctor_uid: str, patient_uid: str, notification_id: str) -> bool:
+        """Whether the doctor reviewed this notification (see ``acknowledge``)."""
+        key = hashlib.sha256(notification_id.encode("utf-8")).hexdigest()[:32]
+        return self._links(doctor_uid).document(patient_uid).collection("acks").document(key).get().exists
+
     # ---- patient data ---------------------------------------------------
 
     def dose_logs(self, patient_uid: str, *, since_day: str) -> list[dict[str, Any]]:
@@ -144,6 +203,16 @@ class DoctorRepository:
         """The notification the patient's alert ``alert_id`` made for the caregiver (``{uid}_{alertId}``); None if none."""
         snapshot = self._db.collection("caregiverNotifications").document(f"{patient_uid}_{alert_id}").get()
         return snapshot.to_dict() if snapshot.exists else None
+
+    def weights(
+        self, patient_uid: str, *, limit: int, since: datetime | None = None
+    ) -> list[dict[str, Any]]:
+        """Newest weights first; ``id`` is the document id."""
+        query = self._db.collection("patients").document(patient_uid).collection("weights")
+        if since is not None:
+            query = query.where(filter=FieldFilter("at", ">=", since))
+        query = query.order_by("at", direction=firestore.Query.DESCENDING).limit(limit)
+        return [_with_id(s) for s in query.stream()]
 
     def readings(
         self, patient_uid: str, *, limit: int, since: datetime | None = None

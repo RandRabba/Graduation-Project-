@@ -22,6 +22,7 @@ import 'firestore_doses.dart';
 import 'firestore_instructions.dart';
 import 'firestore_prescriptions.dart';
 import 'firestore_reminders.dart';
+import 'firestore_weights.dart';
 import 'models.dart';
 import 'repositories.dart';
 
@@ -36,6 +37,7 @@ Repositories firebaseRepositories() {
     instructions: FirestoreDoctorInstructionRepository(),
     prescriptions: FirestorePrescriptionRepository(),
     doses: FirestoreDoseRepository(),
+    weights: FirestoreWeightRepository(),
     entitlements: entitlements,
   );
 }

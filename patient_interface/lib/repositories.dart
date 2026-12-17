@@ -1,9 +1,11 @@
-/// Contracts for the reminders, glucose record, alert history and doctor chat features.
+/// Contracts for the reminders, glucose record, weight record, alert history and doctor chat features.
 /// The app uses the example instances in demo_data.dart until real ones exist.
 library;
 
 import 'package:flutter/widgets.dart';
+import 'health_reports.dart' show HealthReportsApi;
 import 'models.dart';
+import 'weight.dart';
 
 /// One page of a newest-first list. Pass [nextBefore] back to load older items.
 abstract class Paged<T> {
@@ -81,13 +83,21 @@ abstract class DoctorChatRepository {
   /// The one doctor every patient talks to.
   Future<Person> doctor();
 
-  /// Newest first, messages sent before [before] when given.
+  /// Newest first, messages sent before [before] when given (loading earlier messages).
   Future<Paged<ChatMessage>> history({int limit = 50, DateTime? before});
 
-  /// Messages that arrived after [after], oldest first, for polling.
-  Future<List<ChatMessage>> since(DateTime after);
+  /// The newest [limit] messages, oldest first: first as they are, then again every time a
+  /// message is added or saved (the conversation's real-time listener, no polling). A message
+  /// the patient is sending is in it at once, with [ChatMessage.pending], under the id given to
+  /// [send]. Errors: [PaymentRequired], AppException.
+  Stream<List<ChatMessage>> watch({int limit = 50});
 
-  Future<ChatMessage> send(String text);
+  /// A new message id, made on the phone, so the message can be shown before it is saved.
+  String newMessageId();
+
+  /// Saves the message [text] under [id] (from [newMessageId]). Completes when the server has
+  /// stored it; sending the same [id] again after a failure never stores it twice.
+  Future<void> send(String id, String text);
 
   Future<bool> hasUnread();
 
@@ -116,6 +126,21 @@ abstract class DoseRepository {
   Future<void> setTaken(DoseSlot slot, bool taken);
 }
 
+/// The patient's weight records (scale and manual). Only the patient and, through the
+/// backend, their linked doctor can read them; caregivers cannot.
+abstract class WeightRepository {
+  /// Newest first, readings measured before [before] when given.
+  Future<Paged<WeightReading>> history({int limit = 50, DateTime? before});
+
+  /// The newest reading, or null when there is none.
+  Future<WeightReading?> latest();
+
+  /// Stores [r] and returns the saved copy (with its id), or null when the same
+  /// reading (same source and second) is already stored. Throws
+  /// `AppException('v_weight')` when [r] is not valid.
+  Future<WeightReading?> add(WeightReading r);
+}
+
 /// Every repository the screens use, handed down the widget tree.
 class Repositories {
   const Repositories({
@@ -126,7 +151,9 @@ class Repositories {
     required this.instructions,
     required this.prescriptions,
     required this.doses,
+    required this.weights,
     required this.entitlements,
+    this.healthReports,
   });
 
   final ReminderRepository reminders;
@@ -136,7 +163,12 @@ class Repositories {
   final DoctorInstructionRepository instructions;
   final PrescriptionRepository prescriptions;
   final DoseRepository doses;
+  final WeightRepository weights;
   final EntitlementRepository entitlements;
+
+  /// The automatic health reports (backend API). Null: the screens use the real backend
+  /// client with the signed-in patient's token; tests put a fake here.
+  final HealthReportsApi? healthReports;
 }
 
 class RepositoryScope extends InheritedWidget {

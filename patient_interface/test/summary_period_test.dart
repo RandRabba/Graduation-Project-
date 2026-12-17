@@ -57,6 +57,7 @@ class Harness {
   Harness(List<GlucoseReading> stored) : repo = FakeGlucoseRepository(stored);
   final FakeGlucoseRepository repo;
   final data = GlucoseTrendData();
+  WeightData weights = WeightData();
   DateTime clock = today;
 
   Future<void> load() => data.load(repo, now: clock);
@@ -73,8 +74,11 @@ class Harness {
           notifier: AlertInbox(_NoAlerts()),
           child: AppScope<GlucoseTrendData>(
             notifier: data,
-            child: Scaffold(
-              body: SummaryScreen(onNavigate: (_) {}, now: () => clock),
+            child: AppScope<WeightData>(
+              notifier: weights,
+              child: Scaffold(
+                body: SummaryScreen(onNavigate: (_) {}, now: () => clock),
+              ),
             ),
           ),
         ),

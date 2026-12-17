@@ -51,6 +51,7 @@ It needs the service-account key at `backend/secrets/firebase-service-account.js
 | `GET /doctor` | `{id, name, email}` |
 | `GET /patients` | `{"1": {name, age, sex, reportedType, linkedAt}, "2": ...}` keyed by the patient's number |
 | `GET /patients/{id}/readings?limit=500&since=<unix s>` | `[{id, v, at, src: cgm\|manual, type: FBS\|RBS\|PPBS}]`, newest first |
+| `GET /patients/{id}/weights?limit=200&since=<unix s>` | `[{id, kg, heightCm, bmi, at, src: mi_scale_2\|manual}]`, newest first: the body weights the Patient App stored (`patients/{uid}/weights`, from the Mi Smart Scale 2 or typed in). `heightCm` is the height given with that reading and `bmi` is worked out from it (both null without a height). Doctors only, linked patients only; caregivers never see weights |
 | `GET /patients/{id}/sos?limit=50` | `[{id, at, note, notified, seen}]` newest first: the SOS calls the patient sent (the `emergency` alerts of `patients/{uid}/alerts`). `id` is `sos-<unix ms>`, `at` is Unix seconds, `note` is what the patient wrote (may be empty), `notified` is whether a caregiver was told, and `seen` whether that caregiver has opened it (read from `caregiverNotifications/{uid}_{id}`) |
 | `GET /patients/{id}/{meals,requests}` | `[]` for now: not stored anywhere yet, but the dashboard asks for them on load |
 | `POST /patients/{id}/reminders` body `{type: glu\|meal\|appt\|custom, title, at, rep: once\|daily\|weekly, notes?}` | `201 {id, pid, type, title, at, rep, src: "doctor", st: "up", notes?}`: a reminder for a linked patient (see Reminders). `title` 1 to 120 characters, `at` Unix seconds in the future, `notes` up to 500 characters; other fields are ignored |
@@ -150,6 +151,113 @@ python -m scripts.get_token roa@example.com
 from `patient_interface/lib/firebase_options.dart`. In Swagger press
 **Authorize** and paste the token (it lasts one hour), then try `GET /me`,
 `GET /patients` and `GET /patients/1/readings` (use a number from `/patients`).
+
+## Health reports (automatic, every 14 days)
+
+Code: `app/reports/` (periods, enrollment, collect, summary, pdf, store, access, job, `fonts/`),
+`app/api/v1/reports.py`, `scripts/run_reports.py`, `scripts/run_test_reports.py`. Tests: `tests/test_reports_*.py`.
+
+**What happens.** Every patient account with stored health data (a glucose reading, a weight or a dose marked as
+taken) is enrolled automatically: the local day of the earliest stored record is the patient's anchor
+(`reportEnrollment/{uid}`, written once, never moved). Periods are 14 local days (`CLINIC_TIMEZONE`) from the
+anchor. When a period has ended **and** 3 more hours have passed (the dose grace: a 22:00 dose may still be marked
+until 01:00), the job makes its report: a summary of the stored data only (a value is shown only with enough data;
+missing data is listed) and two PDFs, English and Arabic, kept in private Firestore documents
+(`healthReports/{patientUid}_{firstDay}`, PDFs in `pdfChunks_en` / `pdfChunks_ar`, 700 KB chunks, SHA-256 checked on
+every read). A period without any health data is recorded as skipped: no PDF, no notification.
+
+**The PDF** (A4, reportlab; IBM Plex Sans Arabic embedded, SIL OFL, `app/reports/fonts/OFL.txt`; Arabic shaped with
+`arabic-reshaper` and ordered with `python-bidi`): DMS header, patient information (name, report reference, date of
+birth and age, diabetes type, height, linked doctor, period, generation time, time zone; never a Firebase id),
+summary tiles, blood glucose (count, lowest, highest, mean, ranges, by timing, daily chart), every reading in a table
+that repeats its header on each page, weight and BMI (measured values and the calculated BMI marked as such, chart),
+medications (dose, frequency and times, scheduled / taken / missed / adherence per medicine), patient notes, the
+comparison with the previous period, factual observations (no diagnosis), the data not available, and a space for
+the doctor's notes. A test report says TEST REPORT on every page.
+
+**Delivery: the link is the authorization.** Redeeming the doctor's link code (`POST /link-codes/redeem`, the
+Patient App says at that step that reports will be shared) is the only authorization: there is no other consent
+step. A report goes automatically to every doctor linked to the patient when it is made; each delivery keeps the
+link's number (`linkSeq`; a new link always gets a new number). A doctor can open a report only while **still
+linked under that same link** (checked on each request): unlinking (`python -m scripts.link_patient <doctor>
+<patient> --remove`) hides every report from that doctor at once, other linked doctors keep theirs, and linking
+again later does not bring back earlier reports. A doctor linked after a report was made never receives it. The
+patient always keeps their reports, with or without a linked doctor. Nothing is deleted. (The `reportSharing`
+documents of the earlier consent design, if any exist, are no longer read.)
+
+**Reliability.** Exactly once: the report id is fixed per period and claimed with create-if-absent; deliveries and the
+patient's alert are create-if-absent too. A failed attempt waits 5, 10, 20, 40 min... (at most 6 h) and the report
+is marked `failed` after `REPORTS_MAX_ATTEMPTS` (5). A run after downtime makes every missed period, oldest first.
+Every step is in the report's `events` (claimed, generated, skipped_no_data, attempt_failed, failed, delivered,
+not_delivered, patient_alert, viewed, downloaded); logs carry ids and statuses only. Doctors are found through the
+patient's conversations (one is made with every link); if making it failed when linking, the dashboard makes it on
+its next load and delivery starts from the next run.
+
+**Notifications.** In-app only. The patient's "report ready" alert (`patients/{uid}/alerts/report-{id}`) is written
+when `REPORTS_PATIENT_ALERTS=true`: keep it `false` until the Patient App version that knows this alert type is
+installed (the current app has no text for it). The dashboard lists received reports with `GET /reports`
+(`reviewed` follows the existing `POST /patients/{n}/notifications/report-{id}/ack`). Push notifications while an
+app is closed are not part of this (they need Firebase Cloud Messaging in the apps; no billing change is needed to
+send them from this backend, but each app needs FCM set up).
+
+**Endpoints** (`/api/v1`): patient: `GET /me/reports`, `GET /me/reports/{id}/pdf?lang=en|ar`; doctor:
+`GET /reports`, `GET /patients/{n}/reports`, `GET /patients/{n}/reports/{id}/pdf?lang=en|ar`. Lists include test
+reports with `"test": true`. A report the caller may not read answers 404. PDFs are sent with `Cache-Control: no-store`. `POST /internal/reports/run` (header
+`X-Reports-Token`) is for a hosted scheduler and is disabled (404) unless `REPORTS_JOB_TOKEN` is set.
+
+### Test mode: a TEST REPORT every 30 minutes (manual, off by default)
+
+For trying reports end to end without waiting 14 days. Nothing is scheduled: it runs only while the command runs,
+and stops with Ctrl+C (or `--once` for a single cycle). Each 30-minute cycle (:00 / :30 UTC) makes one report of the
+last 14 local days up to now for **one** patient, labelled TEST REPORT, kept apart (`testHealthReports`, ids
+`test_<uid>_<YYYYMMDDTHHMM>`), with the same claim / retry / delivery / access rules as real reports. The real job
+never sees these reports and the production period stays 14 days.
+
+It refuses to start unless `REPORTS_TEST_MODE=true` **and** either the Firestore emulator is used
+(`FIRESTORE_EMULATOR_HOST`), or `--test-accounts` is given and the patient's `users` document has `testAccount: true`
+(then only doctors with `testAccount: true` receive test reports; a real patient or doctor never does). Example on
+the emulator (Command Prompt, backend folder):
+```
+set FIRESTORE_EMULATOR_HOST=127.0.0.1:8181
+set REPORTS_TEST_MODE=true
+python -m scripts.run_test_reports --patient-email test.patient@example.com          (Ctrl+C stops)
+python -m scripts.run_test_reports --patient-email test.patient@example.com --once
+```
+
+### Running the job: Windows Task Scheduler (development)
+
+The job is `python -m scripts.run_reports` (it does not need the API server). `scripts\run_reports.cmd` runs it from
+the backend folder with `.venv` and appends to `logs\reports.log` (kept out of git).
+
+**Limit:** it runs only while this computer is on, awake and signed in to the network. Missed hours are not lost: the
+next run makes every period that became due meanwhile. For production use a managed scheduler (below).
+
+1. Check it by hand first (writes nothing):
+   ```
+   python -m scripts.run_reports --dry-run
+   ```
+   It prints one JSON line; `due` lists the report ids that a real run would make now.
+2. Create an hourly task (Command Prompt, from the `backend` folder; nothing is deployed):
+   ```
+   schtasks /Create /TN "DMS Health Reports" /SC HOURLY /MO 1 /TR "\"%CD%\scripts\run_reports.cmd\"" /RL LIMITED /F
+   ```
+   In Task Scheduler (taskschd.msc), task properties: **Conditions**: untick "Start the task only if the computer is
+   on AC power" for a laptop, and tick "Wake the computer to run this task" if wanted; **Settings**: tick "Run task as
+   soon as possible after a scheduled start is missed" and "If the task is already running: Do not start a new
+   instance".
+3. Test it: `schtasks /Run /TN "DMS Health Reports"`, then read `logs\reports.log` and
+   `schtasks /Query /TN "DMS Health Reports" /V /FO LIST` ("Last Result" 0 = success).
+4. Remove it: `schtasks /Delete /TN "DMS Health Reports" /F`.
+
+A real run (not `--dry-run`) writes reports to the Firebase project of `secrets/firebase-service-account.json`. To try
+it without touching that project, start the Firestore emulator (`firebase emulators:start --only firestore` in
+`firebase/`) and set `FIRESTORE_EMULATOR_HOST=127.0.0.1:8080` in the same Command Prompt before running the script.
+
+### Production: Cloud Run + Cloud Scheduler (not set up)
+
+Deploy the backend (or only the job, as a Cloud Run job) and let Cloud Scheduler call it every hour: either run the
+job container, or `POST /api/v1/internal/reports/run` with the header `X-Reports-Token` set to `REPORTS_JOB_TOKEN`
+(store it in Secret Manager). Both need billing on the Google Cloud project; the job code does not change.
 
 ## Tests
 

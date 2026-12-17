@@ -6,8 +6,12 @@
 /// patient's by this app. The permissions are in `firebase/firestore.rules`: the patient reads
 /// the conversation and writes their own messages while linked, nothing else.
 ///
-/// The screen polls (`since`), so a listener is not needed.
+/// The screen listens to the conversation in real time ([FirestoreDoctorChatRepository.watch],
+/// Firestore's `snapshots()`): a message the doctor sends shows at once, without polling, and the
+/// patient's own message shows at once too (Firestore's local copy, "pending") until it is saved.
 library;
+
+import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -24,33 +28,72 @@ const kMaxChatText = 2000;
 const chatMessageKeys = {'senderRole', 'senderUid', 'text', 'createdAt'};
 
 /// The message the patient sends, as stored. The time is the server's, never the phone's.
-Map<String, Object?> chatMessageToData(String uid, String text) => <String, Object?>{
-  'senderRole': 'patient',
-  'senderUid': uid,
-  'text': text.trim(),
-  'createdAt': FieldValue.serverTimestamp(),
-};
+Map<String, Object?> chatMessageToData(String uid, String text) =>
+    <String, Object?>{
+      'senderRole': 'patient',
+      'senderUid': uid,
+      'text': text.trim(),
+      'createdAt': FieldValue.serverTimestamp(),
+    };
 
 /// A stored message, or null when the document is incomplete (no text, no time, unknown sender).
-ChatMessage? chatMessageFromData(String id, Map<String, dynamic> d) {
+///
+/// [pendingAt]: the message is still being saved (Firestore's local copy). Its server time is not
+/// known yet (`createdAt` is null until then), so [pendingAt], the phone's time, is used meanwhile.
+ChatMessage? chatMessageFromData(
+  String id,
+  Map<String, dynamic> d, {
+  DateTime? pendingAt,
+}) {
   final role = d['senderRole'];
   final text = d['text'];
   final time = d['createdAt'];
   if ((role != 'doctor' && role != 'patient') ||
       text is! String ||
       text.trim().isEmpty ||
-      time is! Timestamp) {
+      (time is! Timestamp && pendingAt == null)) {
     return null;
   }
-  final at = time.toDate();
+  final at = time is Timestamp ? time.toDate() : pendingAt!;
   return ChatMessage(
     id: id,
     senderRole: role as String,
     text: text,
     at: at,
     createdAt: utcIso(at),
+    pending: pendingAt != null,
   );
 }
+
+/// Newest first (the listener's order) to oldest first (the screen's), without what is incomplete.
+/// [sentAt]: when this phone sent its messages still being saved.
+List<ChatMessage> chatMessagesFromDocs(
+  Iterable<({String id, Map<String, dynamic> data, bool pending})> newestFirst,
+  Map<String, DateTime> sentAt,
+) {
+  final out = <ChatMessage>[];
+  for (final d in newestFirst) {
+    final m = chatMessageFromData(
+      d.id,
+      d.data,
+      pendingAt: d.pending ? (sentAt[d.id] ?? DateTime.now()) : null,
+    );
+    if (m != null) out.add(m);
+  }
+  return out.reversed.toList();
+}
+
+final _random = Random.secure();
+const _idChars =
+    'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+
+/// A new document id like Firestore's own (20 letters and digits), made on the phone.
+String newChatMessageId() => String.fromCharCodes(
+  List.generate(
+    20,
+    (_) => _idChars.codeUnitAt(_random.nextInt(_idChars.length)),
+  ),
+);
 
 /// The doctor of a conversation. Only the name is stored there.
 Person doctorFromConversation(Map<String, dynamic> d) {
@@ -98,9 +141,8 @@ class FirestoreDoctorChatRepository implements DoctorChatRepository {
   DocumentReference<Map<String, dynamic>>? _found;
   String? _foundFor;
 
-  // Newest time seen by history/since (not by send), so polling does not read the last message
-  // again every time, and never skips a message that arrived before the one just sent.
-  Timestamp? _newest;
+  // When this phone sent each message, shown as its time until the server's is known.
+  final _sentAt = <String, DateTime>{};
 
   String get _me {
     final id = _uid();
@@ -131,7 +173,6 @@ class FirestoreDoctorChatRepository implements DoctorChatRepository {
         if (y is! Timestamp) return -1;
         return y.compareTo(x);
       });
-    if (_foundFor != me || _found?.id != docs.first.id) _newest = null;
     _found = docs.first.reference;
     _foundFor = me;
     return docs.first;
@@ -146,21 +187,9 @@ class FirestoreDoctorChatRepository implements DoctorChatRepository {
     DocumentReference<Map<String, dynamic>> conversation,
   ) => conversation.collection('messages');
 
-  void _seen(Timestamp t) {
-    final n = _newest;
-    if (n == null || t.compareTo(n) > 0) _newest = t;
-  }
-
-  List<ChatMessage> _parse(QuerySnapshot<Map<String, dynamic>> snap) {
-    final out = <ChatMessage>[];
-    for (final d in snap.docs) {
-      final m = chatMessageFromData(d.id, d.data());
-      if (m == null) continue;
-      _seen(d.data()['createdAt'] as Timestamp);
-      out.add(m);
-    }
-    return out;
-  }
+  List<ChatMessage> _parse(QuerySnapshot<Map<String, dynamic>> snap) => [
+    for (final d in snap.docs) ?chatMessageFromData(d.id, d.data()),
+  ];
 
   @override
   Future<Person> doctor() async {
@@ -192,41 +221,49 @@ class FirestoreDoctorChatRepository implements DoctorChatRepository {
   }
 
   @override
-  Future<List<ChatMessage>> since(DateTime after) async {
+  Stream<List<ChatMessage>> watch({int limit = 50}) async* {
     await _check();
+    final DocumentReference<Map<String, dynamic>> conversation;
     try {
-      final newest = _newest;
-      final from =
-          newest != null &&
-              newest.toDate().millisecondsSinceEpoch >=
-                  after.millisecondsSinceEpoch
-          ? newest
-          : Timestamp.fromDate(after);
-      final snap = await _messages(await _conversation())
-          .where('createdAt', isGreaterThan: from)
-          .orderBy('createdAt')
-          .get();
-      return _parse(snap);
+      conversation = await _conversation();
     } on FirebaseException catch (e) {
       throw AppException.of(e);
     }
+    // One listener on this conversation's newest messages. Firestore answers at once with its
+    // local copy (a message being sent included), then with every change the server reports,
+    // and reconnects by itself after a break (what was missed comes in the next answer).
+    yield* _messages(conversation)
+        .orderBy('createdAt', descending: true)
+        .limit(limit)
+        .snapshots(includeMetadataChanges: true)
+        .handleError(
+          (Object e) => throw AppException.of(e),
+          test: (e) => e is FirebaseException,
+        )
+        .map(
+          (snap) => chatMessagesFromDocs([
+            for (final d in snap.docs)
+              (id: d.id, data: d.data(), pending: d.metadata.hasPendingWrites),
+          ], _sentAt),
+        );
   }
 
   @override
-  Future<ChatMessage> send(String text) async {
+  String newMessageId() => newChatMessageId();
+
+  @override
+  Future<void> send(String id, String text) async {
     await _check();
     final body = text.trim();
     if (body.isEmpty || body.runes.length > kMaxChatText) {
       throw const AppException('error_generic');
     }
     try {
-      final ref = _messages(await _conversation()).doc();
+      final ref = _messages(await _conversation()).doc(id);
+      _sentAt.putIfAbsent(id, DateTime.now);
+      // One write; the listener shows the message at once and again with the server's time.
       await ref.set(chatMessageToData(_me, body));
-      // read back, to get the time the server gave the message
-      final stored = await ref.get();
-      final m = chatMessageFromData(stored.id, stored.data() ?? const {});
-      if (m == null) throw const AppException('error_generic');
-      return m;
+      _sentAt.remove(id);
     } on FirebaseException catch (e) {
       throw AppException.of(e);
     }

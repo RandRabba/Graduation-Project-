@@ -6,6 +6,10 @@ import 'models.dart';
 import 'repositories.dart';
 import 'theme.dart';
 
+/// True while the chat with the doctor is on screen (the app is in front and the conversation is shown): a push
+/// notification about a new message then shows nothing, the conversation updates by itself (push.dart).
+final doctorChatOnScreen = ValueNotifier<bool>(false);
+
 /// Messages with the clinic's doctor. A paid feature: shows the offer until it's unlocked.
 class DoctorChatScreen extends StatefulWidget {
   const DoctorChatScreen({super.key});
@@ -114,12 +118,6 @@ class _DoctorChatScreenState extends State<DoctorChatScreen> {
   }
 }
 
-class _Pending {
-  _Pending(this.text);
-  final String text;
-  bool failed = false;
-}
-
 class _ChatView extends StatefulWidget {
   const _ChatView({required this.doctor, required this.onLocked});
   final Person doctor;
@@ -131,118 +129,135 @@ class _ChatView extends StatefulWidget {
   State<_ChatView> createState() => _ChatViewState();
 }
 
+/// The conversation, live: one real-time listener on it ([DoctorChatRepository.watch]) while
+/// the screen is open, no polling. A doctor's message shows as soon as it is stored. The
+/// patient's own message shows at once ("Sending…"), under the id it is saved with, so the
+/// listener's copy replaces it instead of adding a second one; it shows "Not sent" with Retry
+/// when saving fails, and Retry saves it under the same id. After a break in the connection,
+/// Firestore reconnects by itself and the listener brings what was missed.
 class _ChatViewState extends State<_ChatView> with WidgetsBindingObserver {
-  static const _poll = Duration(seconds: 5);
+  static const _window = 50;
 
   final _ctrl = TextEditingController();
   final _scroll = ScrollController();
-  final _messages = <ChatMessage>[];
-  final _pending = <_Pending>[];
 
-  // Where polling continues from: the newest message that came from the server (history or
-  // polling), not one just sent, so a doctor's reply that arrived meanwhile is not skipped.
-  DateTime? _cursor;
-  Timer? _timer;
-  bool _loading = true, _older = false, _hasMore = false, _polling = false;
+  // Every message shown, by id: the listener's newest ones, earlier ones loaded on demand, and
+  // the patient's own still being saved. Messages are never deleted, so none is removed.
+  final _byId = <String, ChatMessage>{};
+  // The patient's messages that could not be saved (shown with Retry).
+  final _failed = <String>{};
+
+  StreamSubscription<List<ChatMessage>>? _sub;
+  bool _loading = true, _older = false, _hasMore = false, _olderLoaded = false;
+  bool _foreground = true, _unreadWhileAway = false;
   Object? _error;
 
   DoctorChatRepository get _chat => context.repos.doctorChat;
+
+  /// Oldest first by the server's time; messages still being saved last, in the order sent.
+  List<ChatMessage> get _messages {
+    final all = _byId.values.toList();
+    all.sort((a, b) {
+      if (a.pending != b.pending) return a.pending ? 1 : -1;
+      final c = a.at.compareTo(b.at);
+      return c != 0 ? c : a.id.compareTo(b.id);
+    });
+    return all;
+  }
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _loadLatest();
+    doctorChatOnScreen.value = true;
+    _listen();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _timer?.cancel();
+    doctorChatOnScreen.value = false;
+    _sub?.cancel();
     _ctrl.dispose();
     _scroll.dispose();
     super.dispose();
   }
 
-  // only poll while the app is in the foreground
+  // A doctor's message counts as read only while the chat is on screen.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      _startPolling();
-      _fetchNew();
-    } else {
-      _timer?.cancel();
+    _foreground = state == AppLifecycleState.resumed;
+    doctorChatOnScreen.value = _foreground;
+    if (_foreground && _unreadWhileAway) {
+      _unreadWhileAway = false;
+      _markRead();
     }
   }
 
-  void _startPolling() {
-    _timer?.cancel();
-    _timer = Timer.periodic(_poll, (_) => _fetchNew());
-  }
-
-  Future<void> _loadLatest() async {
+  void _listen() {
+    _sub?.cancel();
     setState(() {
       _loading = true;
       _error = null;
     });
-    try {
-      final page = await _chat.history(limit: 50);
-      if (!mounted) return;
-      setState(() {
-        _messages
-          ..clear()
-          ..addAll(page.items.reversed);
-        _hasMore = page.nextBefore != null;
-        _cursor = page.items.isEmpty ? null : page.items.first.at;
-      });
-      _markRead();
-      _toEnd();
-      _startPolling();
-    } on PaymentRequired {
-      if (mounted) widget.onLocked();
-    } catch (e) {
-      if (mounted) setState(() => _error = e);
-    } finally {
-      if (mounted) setState(() => _loading = false);
-    }
-  }
-
-  Future<void> _fetchNew() async {
-    if (_polling || _loading || _error != null) return;
-    _polling = true;
-    try {
-      final incoming = await _chat.since(
-        _cursor ?? DateTime.fromMillisecondsSinceEpoch(0),
-      );
-      if (!mounted) return;
-      for (final m in incoming) {
-        if (_cursor == null || m.at.isAfter(_cursor!)) _cursor = m.at;
-      }
-      final fresh = _merge(incoming);
-      if (fresh > 0) {
-        _markRead();
-        _toEnd();
-      }
-    } catch (_) {
-      // transient; the next poll retries
-    } finally {
-      _polling = false;
-    }
+    var first = true;
+    _sub = _chat
+        .watch(limit: _window)
+        .listen(
+          (list) {
+            if (!mounted) return;
+            var added = false, fromDoctor = false;
+            setState(() {
+              for (final m in list) {
+                final old = _byId[m.id];
+                if (old == null) {
+                  added = true;
+                  if (!m.fromPatient) fromDoctor = true;
+                }
+                // a message being saved keeps the patient's copy until the server's time is known
+                if (old == null || !m.pending) _byId[m.id] = m;
+                if (!m.pending) _failed.remove(m.id);
+              }
+              if (!_olderLoaded) _hasMore = list.length >= _window;
+              _loading = false;
+            });
+            if (first || fromDoctor) {
+              if (_foreground) {
+                _markRead();
+              } else {
+                _unreadWhileAway = true;
+              }
+            }
+            if (first || added) _toEnd();
+            first = false;
+          },
+          onError: (Object e) {
+            if (!mounted) return;
+            if (e is PaymentRequired) {
+              widget.onLocked();
+              return;
+            }
+            setState(() {
+              _error = e;
+              _loading = false;
+            });
+          },
+        );
   }
 
   Future<void> _loadOlder() async {
-    if (_older || _messages.isEmpty) return;
+    final confirmed = _messages.where((m) => !m.pending);
+    if (_older || confirmed.isEmpty) return;
     setState(() => _older = true);
     try {
-      final page = await _chat.history(limit: 50, before: _messages.first.at);
+      final page = await _chat.history(limit: 50, before: confirmed.first.at);
       if (!mounted) return;
       setState(() {
-        final seen = {for (final m in _messages) m.id};
-        _messages.insertAll(0, [
-          for (final m in page.items.reversed)
-            if (!seen.contains(m.id)) m,
-        ]);
+        for (final m in page.items) {
+          _byId.putIfAbsent(m.id, () => m);
+        }
         _hasMore = page.nextBefore != null;
+        _olderLoaded = true;
       });
     } catch (e) {
       if (mounted) showSnack(context, errorText(context, e));
@@ -251,42 +266,39 @@ class _ChatViewState extends State<_ChatView> with WidgetsBindingObserver {
     }
   }
 
-  /// Adds messages not already shown; returns how many were new.
-  int _merge(List<ChatMessage> incoming) {
-    final seen = {for (final m in _messages) m.id};
-    final fresh = incoming.where((m) => !seen.contains(m.id)).toList();
-    if (fresh.isNotEmpty) {
-      setState(
-        () => _messages
-          ..addAll(fresh)
-          ..sort((a, b) => a.createdAt.compareTo(b.createdAt)),
-      );
-    }
-    return fresh.length;
-  }
-
   void _markRead() => _chat.markRead().catchError((_) {});
 
   void _send() {
     final text = _ctrl.text.trim();
     if (text.isEmpty) return;
     _ctrl.clear();
-    final p = _Pending(text);
-    setState(() => _pending.add(p));
+    final id = _chat.newMessageId(), now = DateTime.now();
+    setState(
+      () => _byId[id] = ChatMessage(
+        id: id,
+        senderRole: 'patient',
+        text: text,
+        at: now,
+        createdAt: utcIso(now),
+        pending: true,
+      ),
+    );
     _toEnd();
-    _deliver(p);
+    _deliver(id);
   }
 
-  Future<void> _deliver(_Pending p) async {
-    setState(() => p.failed = false);
+  Future<void> _deliver(String id) async {
+    final m = _byId[id];
+    if (m == null) return;
+    setState(() => _failed.remove(id));
     try {
-      final msg = await _chat.send(p.text);
-      if (!mounted) return;
-      setState(() => _pending.remove(p));
-      _merge([msg]);
-      _toEnd();
+      await _chat.send(id, m.text);
+    } on PaymentRequired {
+      if (mounted) widget.onLocked();
     } catch (_) {
-      if (mounted) setState(() => p.failed = true);
+      if (mounted && (_byId[id]?.pending ?? false)) {
+        setState(() => _failed.add(id));
+      }
     }
   }
 
@@ -357,14 +369,12 @@ class _ChatViewState extends State<_ChatView> with WidgetsBindingObserver {
     if (_error != null) {
       return ListView(
         children: [
-          ErrorState(
-            message: errorText(context, _error!),
-            onRetry: _loadLatest,
-          ),
+          ErrorState(message: errorText(context, _error!), onRetry: _listen),
         ],
       );
     }
-    if (_messages.isEmpty && _pending.isEmpty) {
+    final messages = _messages;
+    if (messages.isEmpty) {
       return ListView(
         children: [
           EmptyState(
@@ -394,19 +404,18 @@ class _ChatViewState extends State<_ChatView> with WidgetsBindingObserver {
               label: Text(context.tr(_older ? 'loading' : 'load_earlier')),
             ),
           ),
-        for (final m in _messages)
+        for (final m in messages)
           _MessageBubble(
+            key: ValueKey('msg-${m.id}'),
             text: m.text,
             mine: m.fromPatient,
-            time: dateTimeLabel(context, m.at),
-          ),
-        for (final m in _pending)
-          _MessageBubble(
-            text: m.text,
-            mine: true,
-            time: context.tr(m.failed ? 'not_sent' : 'sending'),
-            failed: m.failed,
-            onRetry: () => _deliver(m),
+            time: _failed.contains(m.id)
+                ? context.tr('not_sent')
+                : m.pending
+                ? context.tr('sending')
+                : dateTimeLabel(context, m.at),
+            failed: _failed.contains(m.id),
+            onRetry: () => _deliver(m.id),
           ),
       ],
     );
@@ -513,6 +522,7 @@ class _UrgentNote extends StatelessWidget {
 
 class _MessageBubble extends StatelessWidget {
   const _MessageBubble({
+    super.key,
     required this.text,
     required this.mine,
     required this.time,
@@ -588,11 +598,14 @@ class _MessageBubble extends StatelessWidget {
                   ),
                   const SizedBox(width: 4),
                 ],
-                Text(
-                  time,
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    color: failed ? p.critical : fg.withAlpha(190),
+                // can shrink (a short message with "Not sent" and Retry, large text)
+                Flexible(
+                  child: Text(
+                    time,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: failed ? p.critical : fg.withAlpha(190),
+                    ),
                   ),
                 ),
                 if (failed)

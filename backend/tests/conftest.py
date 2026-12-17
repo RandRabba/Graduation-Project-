@@ -8,7 +8,7 @@ from app.auth.tokens import InvalidTokenError
 from app.core.firebase import get_db
 from app.core.throttle import redeem_limiter
 from app.main import app
-from app.repositories import link_code_repository
+from app.repositories import link_code_repository, report_repository
 from tests.fake_firestore import FakeFirestore
 
 T0 = datetime(2026, 11, 27, 9, 0, tzinfo=timezone.utc)
@@ -50,8 +50,9 @@ def db():
 
 @pytest.fixture(autouse=True)
 def fake_transactions(monkeypatch):
-    """Link codes use Firestore transactions; the fake has no server, so just run the work."""
+    """Link codes and report retries use Firestore transactions; the fake has no server, so just run the work."""
     monkeypatch.setattr(link_code_repository, "run_transaction", lambda db, work: work(db.transaction()))
+    monkeypatch.setattr(report_repository, "run_transaction", lambda db, work: work(db.transaction()))
     redeem_limiter.clear_all()
 
 

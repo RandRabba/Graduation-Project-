@@ -263,6 +263,7 @@ class ChatMessage {
     required this.text,
     required this.at,
     required this.createdAt,
+    this.pending = false,
   });
 
   factory ChatMessage.fromJson(Map<String, dynamic> j) => ChatMessage(
@@ -276,8 +277,12 @@ class ChatMessage {
   final String id, senderRole, text;
   final DateTime at;
 
-  /// Raw server timestamp, used as the polling cursor.
+  /// The time as stored (UTC ISO text).
   final String createdAt;
+
+  /// Still being saved: shown at once (the phone's own copy) until the server has stored it. Its
+  /// [at] is the phone's time until then.
+  final bool pending;
 
   bool get fromPatient => senderRole == 'patient';
 }

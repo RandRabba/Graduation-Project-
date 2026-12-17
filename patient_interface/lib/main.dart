@@ -2,17 +2,19 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'ai_screen.dart';
 import 'app_state.dart';
 import 'auth.dart';
 import 'auth_screen.dart';
 import 'common.dart';
+import 'doctor_chat_screen.dart';
 import 'firebase_options.dart';
 import 'firestore_repositories.dart';
 import 'l10n.dart';
 import 'meals_screen.dart';
 import 'notifications.dart';
 import 'profile_screen.dart';
+import 'push.dart';
+import 'push_firebase.dart';
 import 'repositories.dart';
 import 'sensor_screen.dart';
 import 'summary_screen.dart';
@@ -25,15 +27,19 @@ Future<void> main() async {
 }
 
 class CgmApp extends StatefulWidget {
-  const CgmApp({super.key, this.auth, this.scheduler, this.repos});
+  const CgmApp({super.key, this.auth, this.scheduler, this.repos, this.push});
 
   /// Injected by tests. By default: Firebase sign in and device notifications.
   final AuthSession? auth;
   final ReminderScheduler? scheduler;
 
-  /// Reminders, glucose, alerts and doctor chat. By default: stored in Firestore
+  /// Reminders, glucose, weight, alerts and doctor chat. By default: stored in Firestore
   /// (firebaseRepositories); purchases are still the example records in demo_data.dart.
   final Repositories? repos;
+
+  /// Push notifications from the doctor. By default: Firebase Cloud Messaging on Android with the default
+  /// repositories, none otherwise (Chrome, tests).
+  final PushNotifications? push;
 
   @override
   State<CgmApp> createState() => _CgmAppState();
@@ -46,9 +52,11 @@ class _CgmAppState extends State<CgmApp> with WidgetsBindingObserver {
   final _settings = AppSettings();
   final _sensor = SensorSession();
   final _trend = GlucoseTrendData();
+  final _weights = WeightData();
   final _meals = MealLog();
   final _caregiver = CaregiverAssignment();
   final _nav = GlobalKey<NavigatorState>();
+  final _messenger = GlobalKey<ScaffoldMessengerState>();
   late final _auth = widget.auth ?? AuthSession();
   late final _repos = widget.repos ?? firebaseRepositories();
   late final _inbox = AlertInbox(_repos.alerts);
@@ -59,6 +67,9 @@ class _CgmAppState extends State<CgmApp> with WidgetsBindingObserver {
             ? LocalReminderScheduler()
             : NoopReminderScheduler()),
   );
+  late final _push =
+      widget.push ??
+      (pushSupported && widget.repos == null ? _firebasePush() : null);
   AuthStatus? _status;
 
   @override
@@ -66,16 +77,60 @@ class _CgmAppState extends State<CgmApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _auth.addListener(_onAuth);
+    // at sign-out, while the ID token is valid: this device stops getting the patient's notifications
+    _auth.beforeSignOut = () async {
+      await _push?.signingOut();
+    };
     _auth.restore();
   }
 
+  String _tr(String key, String fallback) {
+    final c = _nav.currentContext;
+    return c == null ? fallback : L10n.of(c, key);
+  }
+
+  PushNotifications _firebasePush() => PushNotifications(
+    messaging: FirebasePushMessaging(),
+    registry: DeviceRegistry(idToken: _auth.idToken),
+    lang: () => _settings.locale.languageCode,
+    chatOnScreen: () => doctorChatOnScreen.value,
+    openChat: _openDoctorChat,
+    showNotice: _showDoctorNotice,
+    createChannel: () => createDoctorChannel(
+      _tr('push_channel', 'Messages from your doctor'),
+      _tr('push_channel_desc', 'Tells you when your doctor writes to you.'),
+    ),
+  );
+
+  /// A tapped notification: the chat with the doctor, on top of the signed-in patient's home (after the first frame,
+  /// so it also works when the tap started the app).
+  void _openDoctorChat() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (_auth.status != AuthStatus.signedIn || doctorChatOnScreen.value) return;
+    _nav.currentState?.push(
+      MaterialPageRoute<void>(builder: (_) => const DoctorChatScreen()),
+    );
+  });
+
+  /// The doctor wrote while the app is open on another screen.
+  void _showDoctorNotice() => _messenger.currentState?.showSnackBar(
+    SnackBar(
+      content: Text(_tr('push_new_message', 'New message from your doctor')),
+      action: SnackBarAction(
+        label: _tr('push_open', 'Open'),
+        onPressed: _openDoctorChat,
+      ),
+    ),
+  );
+
   /// Back in the app: read the reminders again (another device, or a reminder that ended
-  /// while away) and make the device's schedule match them.
+  /// while away) and make the device's schedule match them, and update the notifications
+  /// badge (e.g. a health report made while the app was in the background).
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed &&
         _auth.status == AuthStatus.signedIn) {
       _reminders.load().catchError((_) {});
+      _inbox.refresh();
     }
   }
 
@@ -90,11 +145,14 @@ class _CgmAppState extends State<CgmApp> with WidgetsBindingObserver {
         _caregiver.bind(_auth.user!.id);
         _sensor.loadToday(_repos.glucose).catchError((_) {});
         _trend.load(_repos.glucose);
+        _weights.load(_repos.weights);
         _inbox.refresh();
         _reminders.load().catchError((_) {});
+        _push?.signedIn();
       case AuthStatus.signedOut:
         _sensor.remove();
         _trend.clear();
+        _weights.clear();
         _meals.clear();
         _caregiver.unbind();
         _inbox.unread = 0;
@@ -112,6 +170,7 @@ class _CgmAppState extends State<CgmApp> with WidgetsBindingObserver {
       _settings,
       _sensor,
       _trend,
+      _weights,
       _meals,
       _caregiver,
       _auth,
@@ -132,36 +191,40 @@ class _CgmAppState extends State<CgmApp> with WidgetsBindingObserver {
         notifier: _sensor,
         child: AppScope<GlucoseTrendData>(
           notifier: _trend,
-          child: AppScope<MealLog>(
-            notifier: _meals,
-            child: AppScope<AuthSession>(
-              notifier: _auth,
-              child: AppScope<AlertInbox>(
-                notifier: _inbox,
-                child: AppScope<ReminderList>(
-                  notifier: _reminders,
-                  child: AppScope<CaregiverAssignment>(
-                    notifier: _caregiver,
-                    child: ListenableBuilder(
-                      listenable: _settings,
-                      builder: (context, _) => MaterialApp(
-                        navigatorKey: _nav,
-                        debugShowCheckedModeBanner: false,
-                        title: kAppName,
-                        theme: _light,
-                        darkTheme: _dark,
-                        themeMode: _settings.themeMode,
-                        locale: _settings.locale,
-                        supportedLocales: L10n.supported,
-                        localizationsDelegates:
-                            GlobalMaterialLocalizations.delegates,
-                        home: ListenableBuilder(
-                          listenable: _auth,
-                          builder: (context, _) => switch (_auth.status) {
-                            AuthStatus.signedIn => const AppShell(),
-                            AuthStatus.signedOut => const LoginScreen(),
-                            AuthStatus.unknown => const _Splash(),
-                          },
+          child: AppScope<WeightData>(
+            notifier: _weights,
+            child: AppScope<MealLog>(
+              notifier: _meals,
+              child: AppScope<AuthSession>(
+                notifier: _auth,
+                child: AppScope<AlertInbox>(
+                  notifier: _inbox,
+                  child: AppScope<ReminderList>(
+                    notifier: _reminders,
+                    child: AppScope<CaregiverAssignment>(
+                      notifier: _caregiver,
+                      child: ListenableBuilder(
+                        listenable: _settings,
+                        builder: (context, _) => MaterialApp(
+                          navigatorKey: _nav,
+                          scaffoldMessengerKey: _messenger,
+                          debugShowCheckedModeBanner: false,
+                          title: kAppName,
+                          theme: _light,
+                          darkTheme: _dark,
+                          themeMode: _settings.themeMode,
+                          locale: _settings.locale,
+                          supportedLocales: L10n.supported,
+                          localizationsDelegates:
+                              GlobalMaterialLocalizations.delegates,
+                          home: ListenableBuilder(
+                            listenable: _auth,
+                            builder: (context, _) => switch (_auth.status) {
+                              AuthStatus.signedIn => const AppShell(),
+                              AuthStatus.signedOut => const LoginScreen(),
+                              AuthStatus.unknown => const _Splash(),
+                            },
+                          ),
                         ),
                       ),
                     ),
@@ -230,7 +293,6 @@ const _tabs = [
     'tab_meals',
     'tour_meals',
   ),
-  (Icons.smart_toy_outlined, Icons.smart_toy_rounded, 'tab_ai', 'tour_ai'),
   (
     Icons.person_outline_rounded,
     Icons.person_rounded,
@@ -279,7 +341,6 @@ class _AppShellState extends State<AppShell> {
       SensorScreen(onNavigate: _go),
       SummaryScreen(onNavigate: _go),
       const MealsScreen(),
-      AiScreen(onNavigate: _go),
       ProfileScreen(onNavigate: _go),
     ];
     return AnnotatedRegion<SystemUiOverlayStyle>(

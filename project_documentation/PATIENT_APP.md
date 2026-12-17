@@ -1,0 +1,211 @@
+# Patient App (`patient_interface/`)
+
+Flutter app for patients. Package name `com.example.patient_interface`. Languages: English and Arabic (RTL), in
+`lib/l10n.dart`. Light and dark theme in `lib/theme.dart`.
+
+Dependencies (`pubspec.yaml`): `firebase_core`, `firebase_auth`, `cloud_firestore`, `http`, `image_picker`,
+`flutter_local_notifications`, `timezone`, `flutter_timezone`, `flutter_blue_plus` (BLE scale), `printing`
+(PDF preview and share). There is **no** `firebase_messaging` (no push), **no** QR scanner and **no**
+`shared_preferences`.
+
+## 1. App structure and navigation
+
+* `main.dart`: `CgmApp` initialises Firebase and creates the shared state objects. It shows a splash screen
+  while the saved session is checked, then `LoginScreen` when signed out or `AppShell` when signed in.
+* State is shared with small `ChangeNotifier`s through `AppScope<T>` (`app_state.dart`): `AppSettings`,
+  `SensorSession`, `GlucoseTrendData`, `WeightData`, `MealLog`, `AuthSession`, `AlertInbox`, `ReminderList`
+  and `CaregiverAssignment`.
+* Data access goes through interfaces in `repositories.dart`. The real implementations are in
+  `firestore_*.dart` and `firebaseRepositories()`. Demo implementations in `demo_data.dart` are used by tests,
+  and for purchases in the real app (see Doctor chat below).
+
+### Bottom navigation (verified in `main.dart`, `_tabs`)
+
+| Index | Tab | Screen |
+|---|---|---|
+| 0 | Sensor | `SensorScreen` |
+| 1 | Summary | `SummaryScreen` |
+| 2 | Meals | `MealsScreen` |
+| 3 | Profile | `ProfileScreen` |
+
+The tab bar is a floating rounded bar (`_NavBar`). Each tab gets an equal width (`Expanded`). The tabs are kept
+alive in an `IndexedStack`. Screens switch tabs by index through an `onNavigate(int)` callback. A one-time guided
+tour walks through the four tabs right after sign-up.
+
+**Chatbot status: removed.** `lib/ai_screen.dart` is deleted in the working tree (Git shows ` D`, not staged).
+There is no reference to `AiScreen`, `ai_screen`, `tab_ai` or `ask_chatbot` left in `lib/` or `test/`. The
+chatbot-only strings were removed from `l10n.dart`; `ai_send` was kept because the doctor chat uses it. This
+change is **not committed**.
+
+Secondary screens are opened with `Navigator.push(MaterialPageRoute(...))`, mainly from Profile and Summary.
+
+## 2. Features
+
+### Authentication and account (`auth.dart`, `auth_screen.dart`, `email_change.dart`, `profile_screen.dart`)
+
+* Email and password with Firebase Authentication. Sign-up creates the Firebase user, then the profile
+  `users/{uid}` = `{role:'patient', email, fullName, phone, diabetesType, dateOfBirth ('YYYY-MM-DD' or ''),
+  createdAt}`. If the profile cannot be written, the new Auth user is deleted.
+* Sign-in loads the profile. A missing profile is created. An account whose role is not `patient` is signed out
+  with an error.
+* The profile (name, phone, date of birth, diabetes type) is edited in Profile › Personal information.
+  **Gender is not collected anywhere.**
+* Email change goes through the backend (`PUT /me/email`). The backend changes Auth and the profile together,
+  then answers with a custom token, and the app signs in again.
+* A password reset screen was **not found** in the code.
+
+### Sensor and glucose (`sensor_screen.dart`, `manual_reading.dart`, `app_state.dart`, `firestore_repositories.dart`)
+
+* The Sensor tab has two modes: "read from the sensor" and "type it in".
+* **Dexcom G7 pairing is simulated.** The pairing sheet asks for a 4-digit code, and `SensorSession.pair()`
+  stores the code and starts a 30-minute warm-up countdown. The code says
+  `// TODO: hand code to your real Dexcom pairing logic (BLE / API)`. No CGM data is received from any device.
+  The "live" view shows today's **stored** readings.
+* **Manual glucose entry is real.** It saves to `patients/{uid}/readings/{source}-{unixSeconds}` with
+  `{value, at, source:'manual', note?, timing?, createdAt}`. A reading that already exists counts as a duplicate.
+* **Alerts** (`alert_rules.dart`): below 54 → `critical_low`; below 70 → `low`; above 180 → `high`;
+  above 250 → `critical_high`. Each out-of-range reading writes `patients/{uid}/alerts/{readingId}`. A
+  critical reading taken within the last 3 hours also writes `caregiverNotifications/{uid}_{readingId}`, if an
+  active caregiver link exists. The glucose value is left out when the patient does not share glucose.
+* Glucose history screen: every stored reading, page by page (Profile › All readings).
+
+### Weight and the Xiaomi Mi Smart Scale 2 (`mi_scale.dart`, `scale_scanner.dart`, `scale_screen.dart`, `weight.dart`, `weight_history_screen.dart`, `firestore_weights.dart`)
+
+* Model XMTZC04HM. The app **never connects** to the scale: it scans BLE advertisements for service data
+  `0x181D` (10 bytes).
+  * Bytes 1–2 are the weight in 1/200 kg. This was verified against the scale's display.
+  * The flag byte and the scale's clock bytes are not trusted.
+  * "Steady" is decided by the app from repeated identical values.
+  * The patient must confirm before anything is saved.
+* `ScaleSession` restarts a scan that hears nothing (an Android 13 OPPO workaround), spaces scan starts (at most
+  4 per 30 s) and logs `[Scale] …` lines in debug builds.
+* Android permissions: `BLUETOOTH_SCAN` (neverForLocation), `BLUETOOTH_CONNECT`, plus legacy permissions for
+  Android 11 and older. BLE is not required to install the app. iOS has an `NSBluetoothAlwaysUsageDescription`.
+* **Manual weight entry:** a sheet from Weight history with weight, optional height (prefilled), BMI preview
+  and automatic time.
+* Storage: `patients/{uid}/weights/{source}-{unixSeconds}` with
+  `{kg, heightCm?, at, source:'mi_scale_2'|'manual', steady?, raw?, createdAt}`.
+  * Limits: kg 2–300, height 50–250 cm. The same limits are in the rules.
+  * Only the patient can read or write. Caregivers have no access.
+  * The doctor reads weights through the backend.
+* The Summary tab has a weight card (latest, change, BMI). Health trends can chart weight.
+
+### Summary (`summary_screen.dart`, `health_trends.dart`, `next_plan.dart`)
+
+* Date row with previous/next period, a hero card (latest reading), time in range with statistics (estimated
+  HbA1c needs readings on enough days), and the daily glucose curve.
+* Daily logs: carbs come from today's analysed meals (in memory). The insulin and medication rows have no data
+  source.
+* Weight card, a "Next plan" card and a Health trends card.
+  * The Next plan card is a **UI demo**: it shows a sample plan and calls no AI.
+  * Health trends charts glucose and weight from stored data. Other measurements show an empty state.
+* Quick access: Today's meals (switches to the Meals tab), Sensor (switches to tab 0), Notifications, and
+  **Emergency SOS**.
+
+### Meals (`meals_screen.dart`, `meal_analysis.dart`)
+
+* Pick a photo (`image_picker`), then "analyse". **Simulated:** `analyzeMeal()` returns a fixed sample marked
+  `isDemo`, and the UI labels it as a demo (`// TODO: send photo to your meal-analysis API`).
+* The meal history (`MealLog`) is **in memory only**. It is lost on restart and never stored in Firestore.
+  Health reports therefore say meals are "not recorded".
+
+### Medications and doses (`my_medications_screen.dart`, `doses.dart`, `firestore_prescriptions.dart`, `firestore_doses.dart`)
+
+* Prescriptions are read-only, from `conversations/{doctorUid}_{patientUid}/prescriptions`. The dashboard
+  derives them from consultations, and the backend copies them there.
+* Today's doses are computed locally. Ticking a dose writes `patients/{uid}/doses/{versionId}_{day}_{time}`
+  with `{versionId, day, time, taken, at}`; un-ticking sets `taken:false`. The doctor sees adherence through
+  the backend.
+
+### Reminders and local notifications (`reminders_screen.dart`, `firestore_reminders.dart`, `notifications.dart`)
+
+* Reminders are stored in `patients/{uid}/reminders`. The patient's own have `source:'patient'`. Reminders a
+  doctor created through the backend have `source:'doctor'`, `assignedBy` and `assignedByUid`, and show a
+  "Assigned by Doctor" badge. The patient can edit only their own.
+* Filters: all, assigned by doctor, personal. Reminders can be marked done.
+* `ReminderList` mirrors reminders onto the phone's schedule with `flutter_local_notifications`.
+  * Sync runs on sign-in and whenever the app returns to the foreground.
+  * Notification ids are a stable FNV-1a hash.
+  * Signing out clears everything.
+
+### In-app notifications (`notifications_screen.dart`)
+
+* Lists `patients/{uid}/alerts`, newest first. Known types: `critical_low`, `low`, `high`,
+  `critical_high`, `emergency` (SOS), `doctor_reminder` and `report_ready`.
+* Shows "Caregiver notified" or "Seen by your caregiver" by reading the matching `caregiverNotifications`
+  document.
+* A `report_ready` alert opens Health reports.
+  * The backend writes these only when `REPORTS_PATIENT_ALERTS=true`, which is off by default.
+  * No backend code writes `doctor_reminder` alerts; they appear only in demo data.
+
+### Caregiver management and SOS (`caregiver_screen.dart`, `CaregiverAssignment` in `app_state.dart`)
+
+* Add one caregiver by email. This writes `links/{email}` = `{patientUid, caregiverEmail, status:'pending',
+  shareGlucose:true, createdAt}` and replaces any previous caregiver.
+* The caregiver becomes `active` when they register or sign in with that email. Removing the caregiver deletes
+  the document, and access ends immediately.
+* There is no toggle for `shareGlucose` in the Patient App. It is always written as `true` when the caregiver is
+  added, and no code sets it to `false`, although the rules would allow the patient to change it.
+* **SOS** is in Summary › Quick access. It asks for an optional note, then in one batch writes:
+  * `patients/{uid}/alerts/sos-{ms}` (`type:'emergency'`);
+  * if a caregiver is linked, `caregiverNotifications/{uid}_sos-{ms}` (`kind:'sos'`).
+
+### Doctor linking (`doctor_link.dart`, `doctor_link_screen.dart`)
+
+* Profile › Link with your doctor. The patient types the code (format `DMS-XXXX-XXXX-XX`, checked locally
+  first) and the app calls `POST /link-codes/redeem` with the patient's token. QR scanning does not exist.
+* Before the button, a notice says that linking automatically shares health reports while the connection
+  stays active (English and Arabic).
+* The backend URL is the compile-time constant `BACKEND_URL`, default `http://127.0.0.1:8000/api/v1`.
+  On a real phone this needs `adb reverse tcp:8000 tcp:8000` and the backend running on the computer.
+
+### Doctor chat, instructions (`doctor_chat_screen.dart`, `firestore_chat.dart`, `doctor_instructions_screen.dart`)
+
+* The chat reads and writes `conversations/{doctorUid}_{patientUid}/messages`. It polls every 5 seconds.
+  Patient messages are at most 2000 characters (enforced by the rules).
+* **Paywall is simulated.** Chat is a "paid feature", but `DemoEntitlementRepository` unlocks it instantly on
+  "purchase" and forgets it on restart. There is no real payment.
+* Medical instructions: read-only from `conversations/.../instructions`, not behind the paywall.
+
+### Health reports (`health_reports.dart`, `health_reports_screen.dart`)
+
+* Profile › Health reports, or a `report_ready` notification.
+* The screen shows a title, one explanation ("Your health reports are automatically sent to your linked doctor"),
+  then a list. Each item shows the period, the creation date, a status ("Sent to your doctor" / "Available"), a
+  "TEST REPORT" badge for test reports, and an **Open PDF** button. It handles loading, empty and error/retry
+  states. There are no sharing switches or consent dialogs.
+* Data: `GET /me/reports`, and `GET /me/reports/{id}/pdf?lang=en|ar` in the app's language, with the
+  patient's ID token. The client checks that the response really is a PDF.
+* The viewer uses `printing`'s `PdfPreview`. Share/Save uses `Printing.sharePdf`. The PDF is kept in memory
+  only.
+
+### Profile and settings (`profile_screen.dart`)
+
+* **Health:** personal info, target range (display only: 70–180 mg/dL), all readings, weight history, health
+  reports, notifications, reminders.
+* **Care:** link with your doctor, chat with doctor, instructions, my medications, caregiver.
+* **Devices:** Dexcom G7 (opens the Sensor tab), Mi Smart Scale 2.
+* **Preferences:** language (EN/AR), appearance (light/dark/system). Both are **in memory only** and reset on
+  restart.
+* **About:** about the app. "Help & support" shows "not available yet".
+
+## 3. Local vs stored data
+
+| Data | Where |
+|---|---|
+| Profile, glucose readings, alerts, reminders, doses, weights | Firestore (`users/{uid}`, `patients/{uid}/…`) |
+| Caregiver link, caregiver notifications | Firestore (`links/{email}`, `caregiverNotifications/…`) |
+| Chat, instructions, prescriptions | Firestore (`conversations/{d}_{p}/…`) |
+| Health reports and PDFs | Backend only (`healthReports/…`, read through the API) |
+| Meals and meal analyses, sensor pairing state, language, theme, chat "purchase" | Memory only (lost on restart) |
+| Scheduled reminder notifications | The phone's notification scheduler |
+
+## 4. Tests and build
+
+* 18 test files, **279 tests, all passing** (re-run on 2026-12-16). `flutter analyze`: no issues (2026-12-15,
+  after the chatbot removal).
+* Debug APK built 2026-12-15 23:54 (`build/app/outputs/flutter-apk/app-debug.apk`).
+* On-device check of this exact build on the OPPO CPH2219 (`adb install -r` succeeded): **inconclusive.** After
+  launch, another app (`com.example.diabetes_app`) was in the foreground. When DMS was brought to the front the
+  first screenshot was black, and the log showed only Google Play services warnings. The four-tab bar was **not
+  visually confirmed on the device.**

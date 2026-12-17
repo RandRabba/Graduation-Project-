@@ -12,7 +12,7 @@ from app.access.doctor_access import get_repository, linked_patient_uid
 from app.auth.deps import require_doctor
 from app.auth.models import CurrentUser
 from app.repositories.doctor_repository import DoctorRepository
-from app.schemas.doctor import PatientOut, ReadingOut, SosOut
+from app.schemas.doctor import PatientOut, ReadingOut, SosOut, WeightOut
 from app.services import doctor_service
 
 router = APIRouter(tags=["doctor"])
@@ -43,6 +43,22 @@ def patient_readings(
     docs = repo.readings(patient_uid, limit=limit, since=since_time)
     readings = (doctor_service.reading_out(d) for d in docs)
     return [r for r in readings if r is not None]
+
+
+@router.get("/patients/{patient_id}/weights", response_model=list[WeightOut])
+def patient_weights(
+    patient_uid: str = Depends(linked_patient_uid),  # this doctor's linked patients only
+    repo: DoctorRepository = Depends(get_repository),
+    limit: int = Query(200, ge=1, le=1000, description="Newest weights to return"),
+    since: int | None = Query(None, ge=0, description="Only weights measured at or after this Unix time (seconds)"),
+):
+    """Body weights, newest first: ``[{id, kg, heightCm, bmi, at, src}, ...]``.
+
+    Written by the Patient App (``patients/{uid}/weights``); caregivers never see them.
+    """
+    since_time = datetime.fromtimestamp(since, tz=timezone.utc) if since is not None else None
+    weights = (doctor_service.weight_out(d) for d in repo.weights(patient_uid, limit=limit, since=since_time))
+    return [w for w in weights if w is not None]
 
 
 @router.get("/patients/{patient_id}/sos", response_model=list[SosOut])

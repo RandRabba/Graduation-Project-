@@ -168,6 +168,29 @@ service cloud.firestore {
         && id == request.resource.data.versionId + '_' + request.resource.data.day + '_' + request.resource.data.time;
     }
 
+    // Body weight (Mi Smart Scale 2 or entered by hand): one document per weigh-in, named
+    // {source}-{unix seconds}. Only the patient reads and creates them. Caregivers have NO
+    // access (unlike readings and reminders). The doctor reads them through the backend
+    // (Admin SDK, linked patients only: GET /patients/{id}/weights), never through these rules.
+    // A saved weigh-in is never changed or deleted from the app.
+    function validWeight(d, id) {
+      return d.keys().hasAll(['kg', 'at', 'source', 'createdAt'])
+        && d.keys().hasOnly(['kg', 'heightCm', 'at', 'source', 'steady', 'raw', 'createdAt'])
+        && d.kg is number && d.kg >= 2 && d.kg <= 300
+        && (!('heightCm' in d) || (d.heightCm is number && d.heightCm >= 50 && d.heightCm <= 250))
+        && d.at is timestamp && d.at <= request.time + duration.value(5, 'm')
+        && d.source in ['mi_scale_2', 'manual']
+        && (!('steady' in d) || d.steady is bool)
+        && (!('raw' in d) || (d.raw is string && d.raw.matches('[0-9a-f]{1,64}')))
+        && d.createdAt == request.time
+        && id.matches(d.source + '-[0-9]+');
+    }
+
+    match /patients/{pid}/weights/{id} {
+      allow read: if isOwner(pid);
+      allow create: if isOwner(pid) && validWeight(request.resource.data, id);
+    }
+
     // The patient's own notification history. Caregivers never read it:
     // they get their own copies in /caregiverNotifications.
     match /patients/{pid}/alerts/{id} {

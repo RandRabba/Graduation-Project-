@@ -7,7 +7,8 @@
 //      core/analytics episodes (the count the old "Low glucose episodes" tile showed under its number)
 //   4. Glucose trend – last 14 days: daily averages of the 14 calendar days (charts.js dailyTrendChart, compact, drawn
 //      1 unit = 1 px so it stays about 190 px tall) beside Treatment & follow-up (unchanged)
-//   5. Diabetes type, protocol and targets (unchanged)
+//   5. Diabetes type, protocol and targets (unchanged), beside Weight (ui/weight-card.js: latest weight, height and BMI
+//      of that reading, change, and the weight trend once there are 2 weigh-ins)
 // Every number comes from the same core functions as before; this module only arranges and draws them.
 import { t, tt, ldate, DF } from '../core/i18n.js';
 import { h, ic, url } from '../core/dom.js';
@@ -18,6 +19,8 @@ import { readingStats } from '../core/trends.js';
 import { readingLabel, card, notifText, notifLink, NICON, UNIT, auto } from './components.js';
 import { dailyTrendChart, dailyTrendLegend, wireTips } from './charts.js';
 import { treatmentSummary, protocolSummary, wireDisclosures } from './clinical-ui.js';
+import { weightSection } from './weight-card.js';
+import { listen } from './scope.js';
 
 export const OV_NOTIF_SHOWN = 3;
 // A section header's action: a small outline button, its label then an arrow (mirrored in Arabic by the CSS, .ovbtn).
@@ -86,6 +89,7 @@ export function overviewView(p, { id, notifs, t0 = nowTs(), width = 720 }) {
     ${noMeds ? txCard.replace('class="ovbox ovtx"', 'class="ovbox ovtx ovstrip"') : ''}
     <div class="ovgrid">
       <section class="ovbox"><h2 class="sub">${tt('pf.targets')}</h2>${protocolSummary(p, id)}</section>
+      ${weightSection(p.weights === undefined ? [] : p.weights)}
     </div>`;
 
   // The chart is drawn at the width it really has (1 unit = 1 px, so it keeps its height and text size), again when
@@ -101,7 +105,7 @@ export function overviewView(p, { id, notifs, t0 = nowTs(), width = 720 }) {
     };
     fit();
     let rt = null;
-    globalThis.addEventListener?.('resize', () => { clearTimeout(rt); rt = setTimeout(fit, 120); });
+    listen(globalThis, 'resize', () => { clearTimeout(rt); rt = setTimeout(fit, 120); });
     const tab = root.closest?.('.tab');
     if (tab && typeof MutationObserver !== 'undefined') new MutationObserver(() => { if (!tab.hidden) fit(); }).observe(tab, { attributes: true, attributeFilter: ['hidden'] });
   };

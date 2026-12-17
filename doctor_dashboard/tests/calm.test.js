@@ -83,12 +83,12 @@ test('patient cards and Home rows: hairline border, 4px status stripe, faint 5% 
   assert.equal(last('border-inline-start-width', [':is(.pr,.pcard)']), '4px');
 });
 
-test('the card and row markup keeps the stripe class and the status pill', async () => {
+test('the table and row markup keeps the stripe class and the status pill', async () => {
   const { getPatients } = await import('../js/data/api.js');
-  const { patientCard } = await import('../js/ui/patient-card.js');
+  const { patientTable } = await import('../js/ui/patient-table.js');
   for (const p of Object.values(await getPatients())) {
-    const html = patientCard(p);
-    assert.match(html, new RegExp(`<article class="pcard st-${p.status ?? 'none'}"`));
+    const html = patientTable([p]);
+    assert.match(html, new RegExp(`<tr class="st-${p.status ?? 'none'}"`));
     assert.match(html, /<span class="pill b-(ok|ctrl|crit|none)">/);
   }
   assert.match(homeJs, /class="pr st-\$\{p\.status \?\? 'none'\}"/);

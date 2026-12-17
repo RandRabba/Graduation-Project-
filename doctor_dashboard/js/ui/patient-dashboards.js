@@ -82,7 +82,7 @@ export function monitoringView(p, { q, link, extraCtl = '', alerts = null, prese
   return { html, wire, rg, period };
 }
 
-// Glucose alerts, compact: value, severity (hypoglycaemia is never shown as normal or controlled), time, episode
+// Glucose alerts, compact: value, severity (hypoglycaemia is never shown as normal or above target), time, episode
 // size, review. The first ALERTS_SHOWN rows are visible, the rest behind "Show all"
 const ALERTS_SHOWN = 5;
 const alertRow = (p, tg, alerts, file) => (a, i) => {

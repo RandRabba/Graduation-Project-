@@ -10,15 +10,26 @@ import { targets, glucoseStats, dailyAverages, cgmCoverage, periodStatus } from 
 import { matchedPairs } from '../core/analytics.js';
 import { adherence } from '../core/medications.js';
 import { getPatients, getDoctor, reportSeen, markReportSeen } from '../data/api.js';
-import { statusPill, statusSource, patientMeta, reportTitle, avatar, avgChart, medDose, lower, empty, UNIT, consKind } from '../ui/components.js';
+import { statusPill, statusSource, patientMeta, reportTitle, avatar, avgChart, medDose, lower, empty, UNIT, consKind, backLink, errorState, emptyState } from '../ui/components.js';
 
-const all = await getPatients(), pid = qint('p'), rid = params().get('r');
-const rp = pid && all[pid] ? all[pid].reports.find(r => r.id === rid) : null;
-// Opening a report means the doctor received it; recorded before drawing so the counter updates at once
-if (rp) await markReportSeen(pid, rp.id);
+// Opening a report (?p=&r=) goes straight to it. The reports are worked out in this browser from the patient's
+// readings (core/clinical.js autoReports), so opening one needs the same data as the list and nothing else.
+// If that data cannot be loaded, the content area says the REPORT could not be loaded and offers Retry (the sidebar
+// and top bar stay); an unknown or no longer available report says so, with Back to reports.
+const pid = qint('p'), rid = params().get('r');
 const head = { page: 'reports', title: t('nav.reports'), heading: t('nav.reports'), sub: '' };
+let all = null;
+try { all = await getPatients(); } catch (e) { all = null; }
+const rp = all && pid && all[pid] ? all[pid].reports.find(r => r.id === rid) : null;
+// Opening a report means the doctor received it; kept in this browser (data/api.js), it never fails the page
+if (rp) { try { await markReportSeen(pid, rp.id); } catch (e) { /* only the "New" badge is affected */ } }
 
-if (rp) {
+if (!all) {
+  await mount(head, `${rid ? `<div class="noprint bar hr-bar">${backLink('reports.html', 'hr.back')}</div>` : ''}${errorState(rid ? 'hr.load_fail' : 'hr.list_fail', 'rp-retry')}`);
+  $('#rp-retry').onclick = () => location.reload();
+} else if (rid && !rp) {
+  await mount(head, `<div class="noprint bar hr-bar">${backLink('reports.html', 'hr.back')}</div>${emptyState('report', 'hr.not_found', 'hr.not_found_sub')}`);
+} else if (rp) {
   const p = all[pid], doc = getDoctor();
   // The period is exactly 7 (weekly) or 14 (first report) × 24 hours from the time of day of the first reading
   // (autoReports), so it touches one calendar date more: days = calendar dates touched (date label, one chart point
@@ -57,7 +68,7 @@ if (rp) {
   const showNow = p.status !== pst;
 
   await mount(head, `
-  <div class="noprint bar hr-bar"><a class="lnk" href="reports.html">${chev(true)}${tt('hr.back')}</a>
+  <div class="noprint bar hr-bar">${backLink('reports.html', 'hr.back')}
     <button class="btn" id="print">${tt('hr.print')}</button></div>
 
   <article class="hrep">
@@ -98,7 +109,7 @@ if (rp) {
     .flatMap(p => p.reports.map(r => ({ pid: p.id, rid: r.id, t: reportTitle(r), kind: r.kind, pt: p.name, ts: r.at, isNew: !reportSeen(p.id, r) })))
     .sort((a, b) => b.ts - a.ts);
   await mount(head, `
-  <div class="bar"><h2>${tt('hr.count', { n: items.length })}</h2>
+  <div class="bar pagebar"><h2>${tt('hr.count', { n: items.length })}</h2>
     <select id="pick" aria-label="${tt('common.select_patient')}">
       <option value="0">${tt('common.all_patients')}</option>
       ${Object.values(all).map(x => `<option value="${x.id}"${pid === x.id ? ' selected' : ''}>${h(x.name)}</option>`).join('')}
@@ -107,7 +118,7 @@ if (rp) {
     ${items.map(it => `<a class="row pl ok" href="${h(url('reports.html', { p: it.pid, r: it.rid }))}" data-s="${h(lower(it.t + ' ' + it.pt))}">
         <div class="who"><div class="ico">${ic('report')}</div><div><b>${h(it.t)}</b><small>${h(it.pt)}</small></div></div>
         <div class="val"><span>${h(ldate(DF.DATE, it.ts))}</span></div>
-        <div class="stat"><span class="pill b-ok">${tt('rep.kind.' + it.kind)}</span>${it.isNew ? ` <span class="pill b-new">${tt('hr.new')}</span>` : ''}</div><span>${tt('common.chev')}</span></a>`).join('') || empty('hr.none')}
+        <div class="stat"><span class="pill b-ok">${tt('rep.kind.' + it.kind)}</span>${it.isNew ? ` <span class="pill b-new">${tt('hr.new')}</span>` : ''}</div><span>${tt('common.chev')}</span></a>`).join('') || emptyState('report', 'hr.none', 'hr.none_sub')}
   </div>`);
   $('#pick').onchange = e => { location.href = url('reports.html', { p: Number(e.target.value) }); };
 }

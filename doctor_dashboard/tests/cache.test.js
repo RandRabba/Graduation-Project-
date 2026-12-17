@@ -98,8 +98,9 @@ test('the next page within 30 seconds reuses the data without asking the backend
   const b = await page();
   assert.equal(Object.values(await b.getPatients())[0].name, 'Patient of doc1');
   assert.equal(b.getDoctor().name, 'Dr. One');
-  // only the SOS calls are asked again (never kept); everything else comes from the copy
-  assert.deepEqual(calls.map(c => c.path), ['/patients/1/sos']);
+  // only the SOS calls are asked again (never kept); everything else comes from the copy. GET /sos first (one request
+  // for every patient); this fake backend is an older one without it (404), so one request per patient follows
+  assert.deepEqual(calls.map(c => c.path), ['/sos', '/patients/1/sos']);
 });
 
 // ---- SOS, Notifications and the chat refresh are always fresh ------------------------------------------------------
@@ -124,7 +125,8 @@ test('a page that uses the copy shows a new SOS call at once, asked once per pag
   assert.ok(n.some(x => x.kind === 'sos' && x.id === 's-new' && x.sev === 'crit'));
   await b.openNotifications(); await b.getPatients();
   assert.equal(calls.filter(c => c.path === '/patients/1/sos').length, 1);
-  assert.equal(calls.length, 1);
+  assert.equal(calls.filter(c => c.path === '/sos').length, 1);
+  assert.equal(calls.length, 2);
 });
 
 test('an old copy that still holds SOS calls never shows them', async () => {
@@ -167,7 +169,12 @@ test('the Notifications page loads everything fresh (useFreshData), and refreshe
 
 test('the chat refresh drops the copy before reloading, and the reload reads the conversation fresh', async () => {
   const src = readFileSync(new URL('../js/pages/chat.js', import.meta.url), 'utf8');
-  assert.match(src, /setInterval\(\(\) => \{ if \(!document\.hidden && !ta\.value\.trim\(\)\) \{ clearCache\(\); location\.reload\(\); \} \}, 15000\)/);
+  // new messages (live stream, or the 15-second refresh when the stream is not connected: fetchChat) are added in place,
+  // without reloading the page; a new one drops the copy so the next page does not show the older conversation
+  assert.match(src, /async function fill\(\) \{ for \(const m of await fetchChat\(id\)\) receive\(m\[0\], m\[1\], m\[2\]\); \}/);
+  assert.match(src, /clearCache\(\);   \/\/ the tab's 30-second copy holds the conversation without this message/);
+  assert.match(src, /if \(document\.hidden \|\| inboxState\(\) === 'live'\) return;/);
+  assert.doesNotMatch(src, /location\.reload\(\)/);
   reset(); signInAs('doc1');
   await (await page()).getPatients();
   chatNow = [['patient', 'written 5 seconds ago', 1790000700]];
@@ -268,8 +275,9 @@ test('the dashboard\'s write actions all go through the backend client, so none 
   assert.doesNotMatch(api, /\bfetch\(/);
   // every backend write in api.js, by name: each uses http.post / http.put / http.del
   const writes = [...api.matchAll(/http\.(post|put|del)\(/g)].length;
-  assert.ok(writes >= 10, String(writes));
-  for (const fn of ['addConsultation', 'syncPrescriptions', 'ackNotification', 'markReportSeen', 'addInstruction', 'sendMessage',
+  assert.ok(writes >= 9, String(writes));   // 9 since opening an on-screen report stopped calling a route the backend never had
+  // (markReportSeen is not a backend write: the on-screen reports are worked out in the browser, see its own test)
+  for (const fn of ['addConsultation', 'syncPrescriptions', 'ackNotification', 'addInstruction', 'sendMessage',
     'addReminder', 'deleteReminder', 'createLinkCode', 'cancelLinkCode']) {
     const body = api.slice(api.indexOf(`export async function ${fn}(`)).split('\nexport ')[0];
     assert.match(body, /http\.(post|put|del)\(/, fn);
@@ -281,7 +289,7 @@ test('the dashboard\'s write actions all go through the backend client, so none 
 test('real write actions drop the copy: a message, an instruction, a reminder, a notification, a link code', async () => {
   for (const act of [a => a.sendMessage(1, 'hi'), a => a.addInstruction(1, 'drink water'), a => a.ackNotification(1, 'n1'),
     a => a.addReminder({ pid: 1, type: 'glu', title: 'Check', at: 1790000000, rep: 'none' }),
-    a => a.createLinkCode('for Sobhi'), a => a.markReportSeen(1, 'rp1')]) {
+    a => a.createLinkCode('for Sobhi')]) {
     reset(); signInAs('doc1');
     const a = await page(); await a.getPatients();
     assert.ok(mem.has(cache.CACHE_KEY));

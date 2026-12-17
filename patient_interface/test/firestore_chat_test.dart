@@ -87,4 +87,87 @@ void main() {
       expect(doctorFromConversation(const {}).id, '');
     });
   });
+  group('the live conversation (listener)', () {
+    final at2 = at.add(const Duration(minutes: 1));
+    Map<String, dynamic> data(String role, String text, Object? time) => {
+      'senderRole': role,
+      'senderUid': 'x',
+      'text': text,
+      'createdAt': time,
+    };
+
+    test(
+      'a message being saved has no server time yet: the phone\'s time, marked pending',
+      () {
+        final sentAt = DateTime(2026, 12, 1, 10);
+        final m = chatMessageFromData(
+          'p1',
+          data('patient', 'Hello', null),
+          pendingAt: sentAt,
+        )!;
+        expect(m.pending, isTrue);
+        expect(m.at, sentAt);
+        // once saved, the server's time
+        final saved = chatMessageFromData(
+          'p1',
+          data('patient', 'Hello', Timestamp.fromDate(at)),
+        )!;
+        expect(saved.pending, isFalse);
+        expect(saved.at.toUtc(), at);
+      },
+    );
+
+    test(
+      'newest first from Firestore, oldest first for the screen; incomplete ones skipped',
+      () {
+        final sentAt = DateTime.utc(2026, 12, 1, 12);
+        final list = chatMessagesFromDocs(
+          [
+            (
+              id: 'mine',
+              data: data('patient', 'Sending this', null),
+              pending: true,
+            ),
+            (
+              id: 'b',
+              data: data('doctor', 'Second', Timestamp.fromDate(at2)),
+              pending: false,
+            ),
+            (
+              id: 'broken',
+              data: data('doctor', '', Timestamp.fromDate(at2)),
+              pending: false,
+            ),
+            (
+              id: 'a',
+              data: data('patient', 'First', Timestamp.fromDate(at)),
+              pending: false,
+            ),
+          ],
+          {'mine': sentAt},
+        );
+        expect([for (final m in list) m.id], ['a', 'b', 'mine']);
+        expect(list.last.pending, isTrue);
+        expect(list.last.at, sentAt);
+      },
+    );
+
+    test(
+      'a stored message without a time is still skipped (only a pending one gets the phone\'s)',
+      () {
+        final list = chatMessagesFromDocs([
+          (id: 'x', data: data('doctor', 'No time', null), pending: false),
+        ], const {});
+        expect(list, isEmpty);
+      },
+    );
+
+    test('message ids are made on the phone, like Firestore\'s', () {
+      final ids = {for (var i = 0; i < 200; i++) newChatMessageId()};
+      expect(ids.length, 200);
+      for (final id in ids) {
+        expect(id, matches(RegExp(r'^[A-Za-z0-9]{20}$')));
+      }
+    });
+  });
 }

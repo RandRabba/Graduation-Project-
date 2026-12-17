@@ -2,6 +2,9 @@
 // (marked "Urgent"), then the newest. A reviewed notification leaves this list and moves to the Archive below it;
 // nothing is deleted (the review state is kept, data/api.js ackNotification).
 // Glucose alerts are reviewed in the patient file after looking at the data; others can be marked here.
+// Reviews are saved by the backend (POST .../notifications/{id}/ack) and read back on every visit
+// (GET /notifications/reviewed), so they stay reviewed after closing the browser; if a save fails, the row stays and
+// the page says so. One compact filter bar: "Show" (All, Critical only, or one type that is present) and the patient.
 import { mount } from '../ui/layout.js';
 import { t, tt, chev } from '../core/i18n.js';
 import { $, $$, h, qint, url } from '../core/dom.js';
@@ -23,14 +26,15 @@ const back = url('notifications.html', { p: sel });
 const row = n => notifRow(n, all[n.pid]?.name ?? '', sel);
 
 await mount({ page: 'notifications', title: t('nav.notifications'), heading: t('nav.notifications'), sub: '' }, `
-  <div class="bar"><h2>${t('n.active', { n: `<span id="cnt">${active.length}</span>` })}</h2>
-    <div class="ctl">
-      <div class="seg" role="group" aria-label="${tt('n.filter_kind')}">
-        <button data-f="all" class="on" aria-pressed="true">${tt('common.all')}</button>${NOTIF_KINDS.filter(k => items.some(n => n.kind === k)).map(k => `<button data-f="${k}" aria-pressed="false">${tt('nk.' + k)}</button>`).join('')}
-      </div>
-      ${Object.keys(all).length > 1 ? `<select id="pick" aria-label="${tt('common.select_patient')}"><option value="0">${tt('common.all_patients')}</option>
-        ${Object.values(all).map(x => `<option value="${x.id}"${sel === x.id ? ' selected' : ''}>${h(x.name)}</option>`).join('')}</select>` : ''}
+  <div class="bar nbar"><h2>${t('n.active', { n: `<span id="cnt">${active.length}</span>` })}</h2>
+    <div class="tctl nctl">
+      <label class="tsel"><span>${tt('n2.show')}</span><select id="kind" aria-label="${tt('n.filter_kind')}">
+        <option value="all">${tt('n2.all')}</option>${items.some(n => n.sev === 'crit') ? `<option value="crit">${tt('n2.crit')}</option>` : ''}
+        ${NOTIF_KINDS.filter(k => items.some(n => n.kind === k)).map(k => `<option value="${k}">${tt('nk.' + k)}</option>`).join('')}</select></label>
+      ${Object.keys(all).length > 1 ? `<label class="tsel"><span>${tt('n2.patient')}</span><select id="pick" aria-label="${tt('common.select_patient')}"><option value="0">${tt('common.all_patients')}</option>
+        ${Object.values(all).map(x => `<option value="${x.id}"${sel === x.id ? ' selected' : ''}>${h(x.name)}</option>`).join('')}</select></label>` : ''}
     </div></div>
+  <p class="warn" id="nerr" role="alert" hidden></p>
   <section class="list" id="nl">${active.map(row).join('') || `<p class="empty">${tt('n.none_open')}</p>`}
     ${active.length ? `<p class="empty" id="nofilt" hidden>${tt('n.none_filter')}</p>` : ''}</section>
 
@@ -44,14 +48,16 @@ let kind = 'all';
 const apply = () => {
   for (const [list, cnt, none] of [['#nl', '#cnt', '#nofilt'], ['#al', '#acnt', '#anofilt']]) {
     let c = 0;
-    $$(`${list} [data-t]`).forEach(r => { const ok = kind === 'all' || r.dataset.t === kind; r.style.display = ok ? '' : 'none'; if (ok) c++; });
+    $$(`${list} [data-t]`).forEach(r => { const ok = kind === 'all' || (kind === 'crit' ? r.classList.contains('crit') : r.dataset.t === kind); r.style.display = ok ? '' : 'none'; if (ok) c++; });
     $(cnt).textContent = c; const nf = $(none); if (nf) nf.hidden = c > 0 || !$$(`${list} [data-t]`).length;
   }
 };
-$$('.seg button[data-f]').forEach(b => b.onclick = () => {
-  kind = b.dataset.f;
-  $$('.seg button[data-f]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
-  apply();
+$('#kind').onchange = e => { kind = e.target.value; apply(); };
+// Mark reviewed: saved by the backend first; only then the page shows it as reviewed. A failure keeps the row and says so
+$$('[data-ack]').forEach(b => b.onclick = async () => {
+  b.disabled = true; $('#nerr').hidden = true;
+  try { await ackNotification(Number(b.dataset.pid), b.dataset.ack); }
+  catch (e) { b.disabled = false; $('#nerr').textContent = t('n2.ack_fail'); $('#nerr').hidden = false; return; }
+  go(back);
 });
-$$('[data-ack]').forEach(b => b.onclick = async () => { await ackNotification(Number(b.dataset.pid), b.dataset.ack); go(back); });
 const pick = $('#pick'); if (pick) pick.onchange = e => { location.href = url('notifications.html', { p: Number(e.target.value) }); };

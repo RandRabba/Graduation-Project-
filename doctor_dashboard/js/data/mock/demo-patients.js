@@ -8,7 +8,7 @@
 //                               3 weeks of readings, meals, 4 consultations, prescriptions, doses, instructions,
 //                               messages, requests, reminders, and the health reports generated from them
 //   2 Soso (سوسو)   Normal      registered 16 days ago, awaiting the initial consultation
-//   3 Fofo (فوفو)   Controlled  registered 16 days ago, awaiting the initial consultation
+//   3 Fofo (فوفو)   Abnormal    registered 16 days ago, awaiting the initial consultation
 //   4 Lulu (لولو)   NOT LINKED  registered in the Patient App but has not typed a link code yet (linkedAt null), so the
 //                               dashboard hides her. The demo button in "Link a patient" links her (sample-data "new")
 //

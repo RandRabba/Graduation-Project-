@@ -9,12 +9,16 @@ import 'doctor_instructions_screen.dart';
 import 'doctor_link_screen.dart';
 import 'email_change.dart' show kEmailPattern;
 import 'glucose_history_screen.dart';
+import 'health_reports_screen.dart';
 import 'l10n.dart';
 import 'models.dart';
 import 'my_medications_screen.dart';
 import 'reminders_screen.dart';
+import 'scale_screen.dart';
 import 'sensor_screen.dart' show sensorStatus;
 import 'theme.dart';
+import 'weight.dart' show kScaleName;
+import 'weight_history_screen.dart';
 
 const _languages = [(Locale('en'), 'English'), (Locale('ar'), 'العربية')];
 const _themes = [
@@ -65,6 +69,16 @@ class ProfileScreen extends StatelessWidget {
               onTap: () => _open(context, const GlucoseHistoryScreen()),
             ),
             SettingsTile(
+              Icons.monitor_weight_outlined,
+              context.tr('weight_history'),
+              onTap: () => _open(context, const WeightHistoryScreen()),
+            ),
+            SettingsTile(
+              Icons.description_outlined,
+              context.tr('reports_title'),
+              onTap: () => _open(context, const HealthReportsScreen()),
+            ),
+            SettingsTile(
               Icons.notifications_none_rounded,
               context.tr('alerts_title'),
               value: unread > 0 ? context.tr('n_new', {'n': unread}) : null,
@@ -111,6 +125,11 @@ class ProfileScreen extends StatelessWidget {
               kSensorName,
               value: context.tr(sensorStatus(sensor, context.palette).$1),
               onTap: () => onNavigate(0),
+            ),
+            SettingsTile(
+              Icons.monitor_weight_rounded,
+              kScaleName,
+              onTap: () => _open(context, const ScaleScreen()),
             ),
           ]),
           const SizedBox(height: Gap.sm),

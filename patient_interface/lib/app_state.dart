@@ -9,6 +9,7 @@ import 'meal_analysis.dart';
 import 'models.dart';
 import 'notifications.dart';
 import 'repositories.dart';
+import 'weight.dart';
 
 /// App-wide preferences. Kept in memory only — add shared_preferences to remember them between launches.
 class AppSettings extends ChangeNotifier {
@@ -269,6 +270,105 @@ class GlucoseTrendData extends ChangeNotifier {
     _error = null;
     _coveredFrom = null;
     _older = null;
+    notifyListeners();
+  }
+}
+
+/// The signed-in patient's weight records, newest first, for the Summary card and the
+/// weight trend: every reading of the last [days] days, and always the newest page
+/// (so the latest weight and the change are known even after a long pause).
+///
+/// Loaded once per sign-in and kept in step with [add] when the patient saves one.
+class WeightData extends ChangeNotifier {
+  static const days = 90;
+  static const _page = 100;
+
+  final Map<String, WeightReading> _byId = {};
+  WeightRepository? _repo;
+  bool _loading = false, _loaded = false;
+  Object? _error;
+  int _generation = 0;
+
+  /// Newest first.
+  List<WeightReading> get readings =>
+      _byId.values.toList()..sort((a, b) => b.at.compareTo(a.at));
+
+  WeightReading? get latest {
+    final r = readings;
+    return r.isEmpty ? null : r.first;
+  }
+
+  /// The reading before [latest], for the change.
+  WeightReading? get previous {
+    final r = readings;
+    return r.length < 2 ? null : r[1];
+  }
+
+  /// The height of the newest reading that has one: the default for the next reading.
+  double? get lastHeightCm {
+    for (final r in readings) {
+      if (r.heightCm != null) return r.heightCm;
+    }
+    return null;
+  }
+
+  bool get loading => _loading;
+  bool get loaded => _loaded;
+  Object? get error => _error;
+
+  Future<void> load(WeightRepository repo, {DateTime? now}) async {
+    final generation = ++_generation;
+    _repo = repo;
+    _byId.clear();
+    _loading = true;
+    _loaded = false;
+    _error = null;
+    notifyListeners();
+    try {
+      final n = now ?? DateTime.now();
+      final start = DateTime(n.year, n.month, n.day - (days - 1));
+      DateTime? before;
+      var first = true;
+      do {
+        final page = await repo.history(limit: _page, before: before);
+        if (generation != _generation) return;
+        for (final r in page.items) {
+          if (first || !r.at.isBefore(start)) _byId[r.id] = r;
+        }
+        first = false;
+        before = page.nextBefore;
+        if (page.items.isEmpty || page.items.last.at.isBefore(start)) break;
+      } while (before != null);
+      _loaded = true;
+    } catch (e) {
+      if (generation == _generation) _error = e;
+    } finally {
+      if (generation == _generation) {
+        _loading = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  Future<void> retry() async {
+    final repo = _repo;
+    if (repo != null) await load(repo);
+  }
+
+  /// A reading the patient just saved, without reloading.
+  void add(WeightReading r) {
+    _byId[r.id] = r;
+    notifyListeners();
+  }
+
+  /// Forgets everything (sign-out). A load still running is ignored when it ends.
+  void clear() {
+    _generation++;
+    _byId.clear();
+    _repo = null;
+    _loading = false;
+    _loaded = false;
+    _error = null;
     notifyListeners();
   }
 }
@@ -626,4 +726,5 @@ extension AppStateX on BuildContext {
   AlertInbox get inbox => AppScope.of<AlertInbox>(this);
   ReminderList get reminders => AppScope.of<ReminderList>(this);
   CaregiverAssignment get caregiver => AppScope.of<CaregiverAssignment>(this);
+  WeightData get weights => AppScope.of<WeightData>(this);
 }

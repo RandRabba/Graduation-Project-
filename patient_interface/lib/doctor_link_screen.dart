@@ -102,6 +102,29 @@ class _DoctorLinkScreenState extends State<DoctorLinkScreen> {
       ),
     ),
     const SizedBox(height: Gap.lg),
+    // shown before the patient links: linking is what shares their health reports
+    Container(
+      key: const ValueKey('link-reports-notice'),
+      padding: const EdgeInsets.all(Gap.md),
+      decoration: BoxDecoration(
+        color: context.palette.primarySoft,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.description_outlined, size: 20, color: context.palette.primary),
+          const SizedBox(width: Gap.sm),
+          Expanded(
+            child: Text(
+              context.tr('link_reports_notice'),
+              style: context.text.bodyMedium!.copyWith(color: context.palette.ink),
+            ),
+          ),
+        ],
+      ),
+    ),
+    const SizedBox(height: Gap.lg),
     PrimaryButton(
       context.tr(_busy ? 'link_checking' : 'link_doctor_button'),
       icon: Icons.link_rounded,

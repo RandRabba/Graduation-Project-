@@ -39,6 +39,23 @@ class Settings(BaseSettings):
     # It identifies the Firebase project and is not a secret, but keep it in .env.
     FIREBASE_WEB_API_KEY: str = ""
 
+    # ---- Automatic 14-day health reports (app/reports, scripts/run_reports.py)
+    # Shared secret for POST /api/v1/internal/reports/run (for a hosted scheduler such as Cloud Scheduler). Empty:
+    # the endpoint answers 404 and reports run only from scripts/run_reports.py (Windows Task Scheduler).
+    REPORTS_JOB_TOKEN: str = ""
+    # Also write a "report ready" alert into the patient's in-app notification list. Off until the Patient App
+    # knows the alert type (it has no text for it yet); the report itself is generated either way.
+    REPORTS_PATIENT_ALERTS: bool = False
+    # Attempts to generate one report before it is marked failed (with growing waits in between).
+    REPORTS_MAX_ATTEMPTS: int = 5
+    # The 30-minute TEST REPORT runner (scripts/run_test_reports.py) refuses to start unless this is true.
+    # Off by default; never needed by the real 14-day job.
+    REPORTS_TEST_MODE: bool = False
+
+    # ---- Android push notifications (Firebase Cloud Messaging, app/services/push.py)
+    # Notify the patient's phone when the doctor writes in the chat. Always off against the Firestore emulator.
+    PUSH_NOTIFICATIONS: bool = True
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

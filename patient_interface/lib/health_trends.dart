@@ -5,6 +5,7 @@ import 'common.dart';
 import 'l10n.dart';
 import 'models.dart';
 import 'theme.dart';
+import 'weight.dart';
 
 /// Bars for daily totals (food), a line for levels (glucose, weight, HbA1c).
 enum TrendStyle { line, bars }
@@ -26,6 +27,10 @@ enum HealthMetric {
   final int digits;
 
   String get labelKey => 'metric_$name';
+
+  /// Charted one point per measurement at its exact time (not a daily or weekly mean):
+  /// weigh-ins are few, and each one matters.
+  bool get perReading => this == weight;
 
   /// What one point means: a daily average, a daily total, or a single result.
   String get basisKey => switch (this) {
@@ -70,26 +75,25 @@ class TrendWindow {
   final double? average, lowest, highest;
 }
 
-/// The glucose trend of the [days] local calendar days up to and including [now]'s day.
-///
-/// Periods under 90 days get one point per day; 90 days get one point per block of 7
-/// days, counted from the first day of the period and placed on that first day. A point
-/// is the mean of the readings of its day or block. [readings] may come in any order.
-TrendWindow glucoseTrend(
-  Iterable<GlucoseReading> readings, {
+/// The trend of [values] over the [days] local calendar days up to and including
+/// [now]'s day: one point per [block] days (counted from the first day of the period and
+/// placed on that first day), the mean of the values of its day or block. [values] may
+/// come in any order.
+TrendWindow valueTrend(
+  Iterable<({DateTime at, double value})> values, {
   required DateTime now,
   required int days,
+  int block = 1,
 }) {
   final to = DateTime(now.year, now.month, now.day);
   final from = DateTime(to.year, to.month, to.day - (days - 1));
   final first = calendarDay(from), last = calendarDay(to);
-  final block = days >= 90 ? 7 : 1;
   final groups = <int, List<double>>{};
-  final values = <double>[];
-  for (final r in readings) {
+  final all = <double>[];
+  for (final r in values) {
     final d = calendarDay(r.at);
     if (d < first || d > last) continue;
-    values.add(r.value);
+    all.add(r.value);
     groups.putIfAbsent((d - first) ~/ block, () => []).add(r.value);
   }
   double mean(List<double> v) => v.reduce((a, b) => a + b) / v.length;
@@ -104,16 +108,60 @@ TrendWindow glucoseTrend(
           value: mean(groups[b]!),
         ),
     ],
-    average: values.isEmpty ? null : mean(values),
-    lowest: values.isEmpty ? null : values.reduce(math.min),
-    highest: values.isEmpty ? null : values.reduce(math.max),
+    average: all.isEmpty ? null : mean(all),
+    lowest: all.isEmpty ? null : all.reduce(math.min),
+    highest: all.isEmpty ? null : all.reduce(math.max),
+  );
+}
+
+/// The glucose trend of the [days] local calendar days up to and including [now]'s day.
+///
+/// Periods under 90 days get one point per day; 90 days get one point per block of 7
+/// days, counted from the first day of the period and placed on that first day. A point
+/// is the mean of the readings of its day or block. [readings] may come in any order.
+TrendWindow glucoseTrend(
+  Iterable<GlucoseReading> readings, {
+  required DateTime now,
+  required int days,
+}) => valueTrend(
+  [for (final r in readings) (at: r.at, value: r.value)],
+  now: now,
+  days: days,
+  block: days >= 90 ? 7 : 1,
+);
+
+/// The weight trend: one point per weigh-in, at its exact time, oldest first (two
+/// weigh-ins on one day are two points, never their mean). Average, lowest and highest
+/// are of the individual weigh-ins of the period. [readings] may come in any order.
+TrendWindow weightTrend(
+  Iterable<WeightReading> readings, {
+  required DateTime now,
+  required int days,
+}) {
+  final values = [for (final r in readings) (at: r.at, value: r.kg)];
+  // the period and its numbers, worked out as for every other metric
+  final w = valueTrend(values, now: now, days: days);
+  final first = calendarDay(w.from), last = calendarDay(w.to);
+  final points = <TrendPoint>[
+    for (final v in values)
+      if (calendarDay(v.at) >= first && calendarDay(v.at) <= last)
+        (day: v.at, value: v.value),
+  ]..sort((a, b) => a.day.compareTo(b.day));
+  return TrendWindow(
+    from: w.from,
+    to: w.to,
+    points: points,
+    average: w.average,
+    lowest: w.lowest,
+    highest: w.highest,
   );
 }
 
 /// Lets the patient pick a measurement and a period, and charts it.
 ///
-/// Glucose comes from the patient's stored readings ([GlucoseTrendData]). No other
-/// measurement is stored yet, so their charts show the empty state.
+/// Glucose comes from the patient's stored readings ([GlucoseTrendData]) and weight from
+/// their stored weigh-ins ([WeightData]). The other measurements are not stored yet, so
+/// their charts show the empty state.
 class HealthTrendsCard extends StatefulWidget {
   const HealthTrendsCard({super.key, this.now = DateTime.now});
 
@@ -140,14 +188,32 @@ class _HealthTrendsCardState extends State<HealthTrendsCard> {
   Widget build(BuildContext context) {
     final p = context.palette;
     final trend = AppScope.of<GlucoseTrendData>(context);
+    final weights = AppScope.of<WeightData>(context);
     final glucose = _metric == HealthMetric.glucose;
-    // Until the readings are loaded the numbers stay empty, even if a reading was added meanwhile.
-    final ready = !glucose || trend.loaded;
-    final window = glucoseTrend(
-      glucose && ready ? trend.readings : const <GlucoseReading>[],
-      now: widget.now(),
-      days: _periods[_period],
-    );
+    final weight = _metric == HealthMetric.weight;
+    // Until the records are loaded the numbers stay empty, even if one was added meanwhile.
+    final ready = glucose
+        ? trend.loaded
+        : weight
+        ? weights.loaded
+        : true;
+    final error = glucose
+        ? trend.error
+        : weight
+        ? weights.error
+        : null;
+    final days = _periods[_period];
+    final window = weight
+        ? weightTrend(
+            ready ? weights.readings : const <WeightReading>[],
+            now: widget.now(),
+            days: days,
+          )
+        : glucoseTrend(
+            glucose && ready ? trend.readings : const <GlucoseReading>[],
+            now: widget.now(),
+            days: days,
+          );
     final points = window.points;
     String fmt(double v) => v.toStringAsFixed(_metric.digits);
     final avg = window.average;
@@ -216,15 +282,21 @@ class _HealthTrendsCardState extends State<HealthTrendsCard> {
             Padding(
               padding: const EdgeInsets.only(top: Gap.xs),
               child: Text(
-                loc.formatMediumDate(selected.day),
+                _metric.perReading
+                    ? '${loc.formatMediumDate(selected.day)} · '
+                          '${loc.formatTimeOfDay(TimeOfDay.fromDateTime(selected.day))}'
+                    : loc.formatMediumDate(selected.day),
+                key: const ValueKey('trend-selected'),
                 style: context.text.labelSmall!.copyWith(color: p.primary),
               ),
             ),
           const SizedBox(height: Gap.lg),
           SizedBox(
             height: 220,
-            child: !ready && trend.error != null
-                ? _failed(trend)
+            child: !ready && error != null
+                ? (weight
+                      ? _failed('weight_error', weights.loading, weights.retry)
+                      : _failed('trend_error', trend.loading, trend.retry))
                 : !ready
                 ? _loading()
                 : points.isEmpty
@@ -305,21 +377,26 @@ class _HealthTrendsCardState extends State<HealthTrendsCard> {
     Text(context.tr('loading'), style: context.text.bodyMedium),
   ]);
 
-  Widget _failed(GlucoseTrendData trend) => _placeholder([
-    IconCircle(Icons.cloud_off_rounded, size: 44, color: context.palette.muted),
-    const SizedBox(height: Gap.md),
-    Text(
-      context.tr('trend_error'),
-      textAlign: TextAlign.center,
-      style: context.text.titleMedium,
-    ),
-    const SizedBox(height: Gap.sm),
-    TextButton.icon(
-      onPressed: trend.loading ? null : trend.retry,
-      icon: const Icon(Icons.refresh_rounded),
-      label: Text(context.tr('retry')),
-    ),
-  ]);
+  Widget _failed(String messageKey, bool loading, VoidCallback retry) =>
+      _placeholder([
+        IconCircle(
+          Icons.cloud_off_rounded,
+          size: 44,
+          color: context.palette.muted,
+        ),
+        const SizedBox(height: Gap.md),
+        Text(
+          context.tr(messageKey),
+          textAlign: TextAlign.center,
+          style: context.text.titleMedium,
+        ),
+        const SizedBox(height: Gap.sm),
+        TextButton.icon(
+          onPressed: loading ? null : retry,
+          icon: const Icon(Icons.refresh_rounded),
+          label: Text(context.tr('retry')),
+        ),
+      ]);
 }
 
 class _TrendChart extends StatelessWidget {
@@ -361,8 +438,9 @@ class _TrendChart extends StatelessWidget {
           }),
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTapDown: (d) =>
-                onSelect(painter.nearest(d.localPosition.dx, c.maxWidth)),
+            onTapDown: (d) => onSelect(
+              painter.nearest(d.localPosition, Size(c.maxWidth, c.maxHeight)),
+            ),
             child: CustomPaint(size: Size.infinite, painter: painter),
           ),
         );
@@ -418,8 +496,18 @@ class _TrendPainter extends CustomPainter {
   }
 
   /// Where [day] sits across the period, so days without records leave a visible gap.
-  /// Bars get one slot per day; a line runs from the first day to the last.
+  /// Bars get one slot per day; a line runs from the first day to the last. A
+  /// per-reading metric (weight) places each point at its exact time, from the first
+  /// day's midnight to the end of the last day.
   double _xDay(DateTime day, double w) {
+    if (metric.perReading) {
+      final start = DateTime(from.year, from.month, from.day);
+      final end = DateTime(to.year, to.month, to.day + 1);
+      final f =
+          day.difference(start).inMilliseconds /
+          end.difference(start).inMilliseconds;
+      return _left + w * f.clamp(0.0, 1.0);
+    }
     final i = calendarDay(day) - calendarDay(from);
     final span = calendarDay(to) - calendarDay(from);
     if (metric.style == TrendStyle.bars) {
@@ -430,13 +518,31 @@ class _TrendPainter extends CustomPainter {
 
   double _x(int i, double w) => _xDay(points[i].day, w);
 
-  int nearest(double dx, double width) {
-    final w = width - _left - _right;
+  /// The point nearest to a tap at [at] on a chart of [size]: by horizontal distance,
+  /// and for a per-reading metric by distance in both directions, so weigh-ins taken
+  /// close together (the same day) can each be picked.
+  int nearest(Offset at, Size size) {
+    final w = size.width - _left - _right;
     var best = 0;
+    if (metric.perReading) {
+      final y = _y(size);
+      double d(int i) => (Offset(_x(i, w), y(points[i].value)) - at).distance;
+      for (var i = 1; i < points.length; i++) {
+        if (d(i) < d(best)) best = i;
+      }
+      return best;
+    }
     for (var i = 1; i < points.length; i++) {
-      if ((_x(i, w) - dx).abs() < (_x(best, w) - dx).abs()) best = i;
+      if ((_x(i, w) - at.dx).abs() < (_x(best, w) - at.dx).abs()) best = i;
     }
     return best;
+  }
+
+  /// The vertical position of a value, as [paint] draws it.
+  double Function(double) _y(Size size) {
+    final h = size.height - _top - _bottom;
+    final (lo, hi) = _bounds;
+    return (v) => _top + h * (1 - (v - lo) / (hi - lo));
   }
 
   void _text(Canvas c, String s, Offset at, {bool centered = false}) {
@@ -455,7 +561,7 @@ class _TrendPainter extends CustomPainter {
     final w = size.width - _left - _right;
     final h = size.height - _top - _bottom;
     final (lo, hi) = _bounds;
-    double y(double v) => _top + h * (1 - (v - lo) / (hi - lo));
+    final y = _y(size);
 
     final band = metric.band;
     if (band != null) {

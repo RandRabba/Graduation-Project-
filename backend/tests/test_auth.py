@@ -33,7 +33,8 @@ def test_doctor_profile_only_for_doctors(client):
     assert client.get("/api/v1/doctor", headers=auth("caregiver-token")).status_code == 403
     r = client.get("/api/v1/doctor", headers=auth("doctor-token"))
     assert r.status_code == 200
-    assert r.json() == {"id": "doc1", "name": "Dr. Roa", "email": "roa@example.com"}
+    assert r.json() == {"id": "doc1", "name": "Dr. Roa", "email": "roa@example.com",
+                        "specialty": "", "hospital": "", "phone": "", "location": ""}
 
 
 def test_token_service_down_is_503(client, monkeypatch):

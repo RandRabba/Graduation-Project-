@@ -25,10 +25,18 @@ mem.set('dms-auth', JSON.stringify({ idToken: jwt('d1'), refreshToken: 'r-1', ex
 const json = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => body });
 const calls = [];
 const { CONFIG } = await import('../js/config.js');
-globalThis.fetch = async url => {
+let account = { id: 'd1', name: 'Dr. Account', email: 'account@example.com', specialty: '', hospital: '', phone: '', location: '' }, putFails = false;
+const puts = [];
+globalThis.fetch = async (url, init = {}) => {
   const path = String(url).replace(CONFIG.apiBaseUrl, '');
   calls.push(path);
-  if (path === '/doctor') return json(200, { id: 'd1', name: 'Dr. Account', email: 'account@example.com' });
+  if (path === '/doctor' && init.method === 'PUT') {
+    if (putFails) return json(503, { detail: 'down' });
+    const b = JSON.parse(init.body); puts.push(b);
+    account = { ...account, name: b.name, specialty: b.specialty, hospital: b.hospital, phone: b.phone, location: b.location };
+    return json(200, account);
+  }
+  if (path === '/doctor') return json(200, account);
   if (path === '/patients') return json(200, {});
   if (path === '/reminders') return json(200, []);
   return json(404, { detail: 'not found' });
@@ -50,27 +58,26 @@ test('an old name and email in this browser are dropped when the page loads; pre
   assert.deepEqual(stored(), { spec: 'Endocrinology', unit: 'mmol/L' });
 });
 
-test('with the backend the profile shows only what this account typed: no demo values, no defaults, never the role', async () => {
+test('with the backend the profile details are the backend\'s only: never this browser\'s copies, demo values or the role', async () => {
   const d = api.getDoctor();
   assert.equal(d.hosp, '');
   assert.equal(d.loc, '');
   assert.equal(d.phone, '');
-  assert.equal(d.spec, 'Endocrinology');
+  assert.equal(d.spec, '', 'an older copy kept in this browser (spec: Endocrinology) is not shown');
+  assert.equal(d.unit, 'mmol/L', 'display preferences stay in this browser');
   // another account on the same browser sees nothing of d1's
   const keep = mem.get('dms-auth');
   mem.set('dms-auth', JSON.stringify({ idToken: jwt('d2'), refreshToken: 'r-2', exp: Date.now() + 3600e3 }));
   try {
     const o = api.getDoctor();
     assert.deepEqual([o.spec, o.hosp, o.loc, o.phone, o.unit], ['', '', '', '', 'mg/dL']);
-    await api.saveDoctor({ spec: 'doctor' });   // the role typed as a specialization is not shown as one
-    assert.equal(api.getDoctor().spec, '');
     mem.delete('dms-doctor@d2');
   } finally { mem.set('dms-auth', keep); }
   // signed out: no local profile at all, and nothing is saved
   mem.delete('dms-auth');
   try {
     assert.equal(api.getDoctor().spec, '');
-    await api.saveDoctor({ hosp: 'X' });
+    await api.saveDoctor({ unit: 'mg/dL' });
     assert.equal([...mem.keys()].filter(k => k.startsWith('dms-doctor@')).join(), 'dms-doctor@d1');
   } finally { mem.set('dms-auth', keep); }
 });
@@ -80,7 +87,7 @@ test('before the data arrives there is no name at all, and the photo is initials
   assert.equal(d.name, '');
   assert.equal(d.email, '');
   assert.equal(api.docPhoto(d), '');
-  assert.equal(d.spec, 'Endocrinology');
+  assert.equal(d.spec, '');
 });
 
 test('name and email come from GET /doctor, fetched once with the first page data', async () => {
@@ -100,23 +107,36 @@ test('reading the doctor never writes to storage', () => {
   assert.equal(mem.get('dms-doctor@d1'), snapshot);
 });
 
-test('saving never stores a name or email, and they keep coming from the account', async () => {
-  await api.saveDoctor({ name: 'Typed Name', email: 'typed@example.com', hosp: 'City Hospital', notif: { crit: 0 } });
+test('saving sends the name and details to PUT /doctor (never the email), and keeps nothing of them in this browser', async () => {
+  await api.saveDoctor({ name: 'Dr. Typed Name', email: 'typed@example.com', hosp: 'City Hospital', notif: { crit: 0 } });
+  assert.deepEqual(puts.at(-1), { name: 'Dr. Typed Name', specialty: '', hospital: 'City Hospital', phone: '', location: '' });
+  assert.ok(!JSON.stringify(puts).includes('typed@example.com'), 'the email is never sent with the profile');
   const s = stored();
   assert.equal('name' in s, false);
   assert.equal('email' in s, false);
-  assert.equal(s.hosp, 'City Hospital');
-  assert.equal(s.spec, 'Endocrinology');
+  assert.equal('hosp' in s, false, 'the hospital is the backend\'s, not kept here');
+  assert.deepEqual(s.notif, { crit: 0 }, 'preferences stay in this browser');
   const d = api.getDoctor();
-  assert.equal(d.name, 'Dr. Account');
+  assert.equal(d.name, 'Dr. Typed Name');
   assert.equal(d.email, 'account@example.com');
   assert.equal(d.hosp, 'City Hospital');
 });
 
-test('a name or email put into storage by hand is ignored', () => {
-  mem.set('dms-doctor@d1', JSON.stringify({ ...stored(), name: 'Injected', email: 'x@y.z' }));
-  assert.equal(api.getDoctor().name, 'Dr. Account');
+test('a failed save rejects and changes nothing', async () => {
+  putFails = true;
+  try {
+    await assert.rejects(api.saveDoctor({ name: 'Dr. Never Saved', hosp: 'Nowhere' }));
+    assert.equal(api.getDoctor().name, 'Dr. Typed Name');
+    assert.equal(api.getDoctor().hosp, 'City Hospital');
+    assert.equal('hosp' in stored(), false);
+  } finally { putFails = false; }
+});
+
+test('a name, email or profile detail put into storage by hand is ignored', () => {
+  mem.set('dms-doctor@d1', JSON.stringify({ ...stored(), name: 'Injected', email: 'x@y.z', hosp: 'Injected Hospital' }));
+  assert.equal(api.getDoctor().name, 'Dr. Typed Name');
   assert.equal(api.getDoctor().email, 'account@example.com');
+  assert.equal(api.getDoctor().hosp, 'City Hospital');
 });
 
 test('with the backend the bundled picture is never used; an uploaded photo stays a local preference', async () => {
@@ -127,26 +147,21 @@ test('with the backend the bundled picture is never used; an uploaded photo stay
   assert.equal(api.docPhoto(), '');
 });
 
-test('Profile: name and email are read-only, Edit opens only the local fields and focuses the first one', () => {
+test('Profile: Edit unlocks the name and details (never the email); Save validates and saves; Cancel restores', () => {
   const p = src('../js/pages/profile.js');
-  assert.match(p, /const ACCOUNT = \[\['name', 'text'\], \['email', 'email'\]\];/);
-  assert.match(p, /const LOCAL = \[\['spec', 'text'\], \['hosp', 'text'\], \['phone', 'tel'\], \['loc', 'text'\]\];/);
-  // the account inputs: readonly, never required, never unlocked (only [data-local] inputs are)
-  const acct = p.match(/\$\{ACCOUNT\.map\([^\n]*/)[0];
-  assert.match(acct, /readonly aria-readonly="true"/);
-  assert.doesNotMatch(acct, /required|data-local/);
-  assert.match(p.match(/\$\{LOCAL\.map\([^\n]*/)[0], /required readonly data-local/);
-  assert.match(p, /querySelectorAll\('input\[data-local\]'\)/);
-  assert.match(p, /open\[0\]\.focus\(\)/);
-  assert.doesNotMatch(p, /input\[name=name\]/);
-  assert.doesNotMatch(p, /input\[readonly\]'\)\.forEach/);
-  // no pencil next to the name: it would suggest the name can be edited
-  assert.match(p, /<h2><span dir="auto">\$\{h\(d\.name\)\}<\/span><\/h2>/);
-  // the form saves only the local fields; no email check is left for a field nobody can type in
-  assert.match(p, /LOCAL\.map\(\(\[k\]\) => \[k, String\(new FormData\(pinfo\)/);
-  assert.doesNotMatch(p, /prof\.msg\.email/);
-  assert.match(p, /prof\.from_account/);
-  assert.match(p, /prof\.local_only/);
+  assert.match(p, /const EDITABLE = API_MODE \? \['name', 'spec', 'hosp', 'phone', 'loc'\] : \['spec', 'hosp', 'phone', 'loc'\];/);
+  assert.doesNotMatch(p.match(/const EDITABLE[^\n]*/)[0], /email/);
+  // every field starts read-only; typing saves nothing (only the submit handler calls saveDoctor for the profile)
+  assert.match(p, /placeholder="\$\{tt\('prof\.not_set'\)\}" readonly/);
+  assert.equal((p.match(/await saveDoctor\(v\)/g) ?? []).length, 1);
+  assert.doesNotMatch(p, /addEventListener\('input'[^\n]*saveDoctor/);
+  assert.match(p, /\$\('#cancel'\)\.onclick = \(\) => \{ restore\(\); msg\('#ierr'\); setEditing\(false\); \};/);
+  assert.match(p, /listen\(globalThis, 'beforeunload'/);
+  assert.match(p, /guardLeave\(\(\) => !dirty\(\) \|\| confirm\(t\('prof2\.leave_q'\)\)\);/);
+  assert.match(p, /if \(bad\) \{/);
+  // the summary cards and the sign-out card are gone; Log out stays in the sidebar
+  assert.doesNotMatch(p, /prof\.card\.|id="signout"|prof\.signout/);
+  assert.match(src('../js/ui/layout.js'), /id="logout"/);
 });
 
 test('the sign-in guard runs in the page shell only; the login page never loads it', () => {

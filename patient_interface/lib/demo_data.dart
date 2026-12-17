@@ -3,10 +3,14 @@
 /// resets when the app restarts.
 library;
 
+import 'dart:async';
+
+import 'app_error.dart';
 import 'common.dart';
 import 'doses.dart';
 import 'models.dart';
 import 'repositories.dart';
+import 'weight.dart';
 
 Repositories demoRepositories() {
   final glucose = DemoGlucoseRepository();
@@ -19,6 +23,7 @@ Repositories demoRepositories() {
     instructions: DemoDoctorInstructionRepository(),
     prescriptions: DemoPrescriptionRepository(),
     doses: DemoDoseRepository(),
+    weights: DemoWeightRepository(),
     entitlements: entitlements,
   );
 }
@@ -55,6 +60,34 @@ DateTime _ago({int days = 0, int hours = 0, int minutes = 0}) {
 DateTime _todayAt(int hour, [int minute = 0, int addDays = 0]) {
   final n = DateTime.now();
   return DateTime(n.year, n.month, n.day + addDays, hour, minute);
+}
+
+/// Weights kept in memory. Starts empty: no example weights are shown as if they
+/// were the patient's.
+class DemoWeightRepository implements WeightRepository {
+  final _all = <WeightReading>[];
+
+  List<WeightReading> get _newestFirst =>
+      [..._all]..sort((a, b) => b.at.compareTo(a.at));
+
+  @override
+  Future<Paged<WeightReading>> history({
+    int limit = 50,
+    DateTime? before,
+  }) async => _page(_newestFirst, (r) => r.at, limit, before);
+
+  @override
+  Future<WeightReading?> latest() async => _newestFirst.firstOrNull;
+
+  @override
+  Future<WeightReading?> add(WeightReading r) async {
+    if (!r.isValid) throw const AppException('v_weight');
+    final id = '${r.source}-${r.at.toUtc().millisecondsSinceEpoch ~/ 1000}';
+    if (_all.any((x) => x.id == id)) return null;
+    final saved = r.withId(id);
+    _all.add(saved);
+    return saved;
+  }
 }
 
 class DemoReminderRepository implements ReminderRepository {
@@ -386,13 +419,14 @@ class DemoDoctorChatRepository implements DoctorChatRepository {
     ),
   ];
 
-  ChatMessage _msg(String role, String text, DateTime at) => ChatMessage(
-    id: 'm${++_n}',
-    senderRole: role,
-    text: text,
-    at: at,
-    createdAt: utcIso(at),
-  );
+  ChatMessage _msg(String role, String text, DateTime at, {String? id}) =>
+      ChatMessage(
+        id: id ?? 'm${++_n}',
+        senderRole: role,
+        text: text,
+        at: at,
+        createdAt: utcIso(at),
+      );
 
   Future<void> _check() async {
     if (!await _entitlements.hasAccess(PaidFeature.doctorChat)) {
@@ -409,21 +443,36 @@ class DemoDoctorChatRepository implements DoctorChatRepository {
     return _page(_messages.reversed.toList(), (m) => m.at, limit, before);
   }
 
-  @override
-  Future<List<ChatMessage>> since(DateTime after) async {
-    await _check();
-    return [
-      for (final m in _messages)
-        if (m.at.isAfter(after)) m,
-    ];
+  // Every change of the conversation, for [watch].
+  final _changes = StreamController<void>.broadcast();
+
+  List<ChatMessage> _newest(int limit) {
+    final all = [..._messages]..sort((a, b) => a.at.compareTo(b.at));
+    return all.length <= limit ? all : all.sublist(all.length - limit);
   }
 
   @override
-  Future<ChatMessage> send(String text) async {
+  Stream<List<ChatMessage>> watch({int limit = 50}) async* {
     await _check();
-    final m = _msg('patient', text, DateTime.now());
-    _messages.add(m);
-    return m;
+    yield _newest(limit);
+    yield* _changes.stream.map((_) => _newest(limit));
+  }
+
+  @override
+  String newMessageId() => 'local${++_n}';
+
+  @override
+  Future<void> send(String id, String text) async {
+    await _check();
+    if (_messages.any((m) => m.id == id)) return;
+    _messages.add(_msg('patient', text.trim(), DateTime.now(), id: id));
+    _changes.add(null);
+  }
+
+  /// A message from the doctor, as the dashboard would write it (the demo has no doctor).
+  void receiveFromDoctor(String text) {
+    _messages.add(_msg('doctor', text, DateTime.now()));
+    _changes.add(null);
   }
 
   @override

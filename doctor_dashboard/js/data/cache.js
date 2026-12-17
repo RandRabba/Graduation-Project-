@@ -28,6 +28,11 @@ export function readCache(uid, nowMs = Date.now()) {
   if (!ok) { clearCache(); return null; }
   return c.data;
 }
+// The copy for this uid with the time it was saved ({ data, at }), or null; the same checks as readCache
+export function readCacheEntry(uid, nowMs = Date.now()) {
+  const data = readCache(uid, nowMs);
+  return data ? { data, at: session.get(CACHE_KEY, null)?.at ?? nowMs } : null;
+}
 // Kept only with a uid. A copy too big for the browser's storage is simply not kept.
 export function writeCache(uid, data, nowMs = Date.now()) {
   if (typeof uid !== 'string' || uid === '') return;

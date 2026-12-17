@@ -2,13 +2,15 @@ import logging
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
+from app.access.doctor_access import get_repository
 from app.auth.accounts import EmailTaken, FirebaseAccounts, get_accounts
 from app.auth.deps import get_current_user, require_doctor, require_patient
 from app.auth.models import CurrentUser
 from app.core.firebase import get_db
 from app.repositories.account_repository import AccountRepository
+from app.repositories.doctor_repository import DoctorRepository
 from app.schemas.account import EmailChangeIn, EmailChangeOut
-from app.schemas.doctor import DoctorOut, MeOut
+from app.schemas.doctor import DoctorOut, DoctorProfileIn, MeOut
 
 logger = logging.getLogger(__name__)
 
@@ -29,9 +31,50 @@ def me(user: CurrentUser = Depends(get_current_user)):
     return MeOut(uid=user.uid, email=user.email, role=user.role, name=user.name)
 
 
+PROFILE_FIELDS = ("specialty", "hospital", "phone", "location")
+
+
+def _doctor_out(doctor: CurrentUser, profile: dict | None, name: str | None = None) -> DoctorOut:
+    details = (profile or {}).get("doctorProfile") or {}
+    return DoctorOut(
+        id=doctor.uid,
+        name=name or doctor.name or doctor.email,
+        email=doctor.email,
+        **{k: str(details.get(k) or "") for k in PROFILE_FIELDS},
+    )
+
+
 @router.get("/doctor", response_model=DoctorOut)
-def doctor_profile(doctor: CurrentUser = Depends(require_doctor)):
-    return DoctorOut(id=doctor.uid, name=doctor.name or doctor.email, email=doctor.email)
+def doctor_profile(
+    doctor: CurrentUser = Depends(require_doctor),
+    repo: DoctorRepository = Depends(get_repository),
+):
+    """The signed-in doctor: name (``users/{uid}.fullName``), the sign-in email (from the
+    verified token) and the profile details. After a verified email change the profile copy
+    of the email (``users/{uid}.email``) is brought in line here."""
+    try:
+        repo.sync_profile_email(doctor.uid, doctor.email)
+    except Exception:  # only the copy; the sign-in email itself is already right
+        logger.exception("Could not update the doctor's profile email")
+    return _doctor_out(doctor, repo.user_profile(doctor.uid))
+
+
+@router.put("/doctor", response_model=DoctorOut)
+def update_doctor_profile(
+    body: DoctorProfileIn,
+    doctor: CurrentUser = Depends(require_doctor),
+    repo: DoctorRepository = Depends(get_repository),
+):
+    """Saves the doctor's own name and profile details (only this doctor's ``users`` document;
+    the email and role are never changed here). The name is also updated on the doctor's
+    existing conversations, where the Patient App reads it."""
+    details = {k: getattr(body, k) for k in PROFILE_FIELDS}
+    repo.save_doctor_profile(doctor.uid, body.name, details)
+    try:
+        repo.rename_in_conversations(doctor.uid, body.name)
+    except Exception:  # the saved profile stands; a conversation copy is refreshed when it is opened
+        logger.exception("Could not update the doctor's name on the conversations")
+    return _doctor_out(doctor, {"doctorProfile": details}, name=body.name)
 
 
 def _conflict(code: str) -> HTTPException:

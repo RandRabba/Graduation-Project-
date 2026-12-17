@@ -3,7 +3,7 @@ dashboard can use the answers without changes (camelCase where it uses it)."""
 
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class MeOut(BaseModel):
@@ -17,6 +17,43 @@ class DoctorOut(BaseModel):
     id: str
     name: str
     email: str
+    # The doctor's own profile details (``users/{uid}.doctorProfile``); empty when never set.
+    specialty: str = ""
+    hospital: str = ""
+    phone: str = ""
+    location: str = ""
+
+
+class DoctorProfileIn(BaseModel):
+    """What the doctor may change on their own profile. The email is not here: it is the
+    sign-in email and changes only through Firebase Authentication's verified email change."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(min_length=2, max_length=120)
+    specialty: str = Field(default="", max_length=120)
+    hospital: str = Field(default="", max_length=120)
+    phone: str = Field(default="", max_length=30, pattern=r"^[0-9+()\-\s]*$")
+    location: str = Field(default="", max_length=120)
+
+    @field_validator("name", "specialty", "hospital", "phone", "location", mode="before")
+    @classmethod
+    def _trim(cls, v):
+        return v.strip() if isinstance(v, str) else v
+
+    @field_validator("name")
+    @classmethod
+    def _name_not_blank(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("name is required")
+        return v
+
+
+class ReviewedOut(BaseModel):
+    """One notification the doctor reviewed: the dashboard's notification id and when."""
+
+    id: str
+    at: int | None = None
 
 
 class PatientOut(BaseModel):
@@ -33,6 +70,17 @@ class ReadingOut(BaseModel):
     at: int  # Unix seconds
     src: Literal["cgm", "manual"]
     type: Literal["FBS", "RBS", "PPBS"]
+
+
+class WeightOut(BaseModel):
+    """One body weight of the patient (Patient App: Mi Smart Scale 2 or typed in)."""
+
+    id: str
+    kg: float
+    heightCm: float | None  # the height the patient gave with this reading
+    bmi: float | None  # from kg and heightCm, one decimal; None without a valid height
+    at: int  # Unix seconds: when it was measured
+    src: Literal["mi_scale_2", "manual"]
 
 
 class SosOut(BaseModel):
@@ -73,6 +121,27 @@ class ChatIn(BaseModel):
         if not value:
             raise ValueError("The message is empty")
         return value
+
+
+class ChatMessageIn(ChatIn):
+    """A chat message from the dashboard. ``id``, when given, is the message's own id, made by the dashboard
+    before sending: sending it again (a retry after a lost answer) never stores the message twice, and the
+    live stream gives the same id back, so the dashboard swaps its "sending" bubble for the stored one."""
+
+    id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9]{16,40}$")
+
+
+class DeviceIn(BaseModel):
+    """A patient's Android device for push notifications (the Patient App sends it after sign-in and when Firebase
+    gives the device a new token)."""
+
+    token: str = Field(min_length=20, max_length=4096, pattern=r"^[A-Za-z0-9_:\-.]+$")
+    lang: Literal["en", "ar"] = "en"
+    platform: Literal["android"] = "android"
+
+
+class DeviceOut(BaseModel):
+    token: str = Field(min_length=20, max_length=4096)
 
 
 class InstructionIn(ChatIn):

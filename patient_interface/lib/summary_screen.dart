@@ -9,8 +9,11 @@ import 'health_trends.dart';
 import 'l10n.dart';
 import 'models.dart';
 import 'next_plan.dart';
+import 'scale_screen.dart';
 import 'sensor_screen.dart' show SensorStatusPill, mmss, sensorStatus;
 import 'theme.dart';
+import 'weight.dart';
+import 'weight_history_screen.dart';
 
 /// Summary numbers derived from the readings. Every field is null when there's no data.
 class GlucoseStats {
@@ -282,7 +285,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
     ),
   );
 
-  // ---------- quick access: meals, sensor, chatbot ----------
+  // ---------- quick access: meals, sensor, alerts ----------
   Widget _quickAccess(SensorSession s) => Padding(
     padding: const EdgeInsets.only(bottom: Gap.sm),
     child: SettingsGroup(context.tr('quick_access'), [
@@ -297,11 +300,6 @@ class _SummaryScreenState extends State<SummaryScreen> {
         kSensorName,
         value: context.tr(sensorStatus(s, context.palette).$1),
         onTap: () => widget.onNavigate(0),
-      ),
-      SettingsTile(
-        Icons.smart_toy_outlined,
-        context.tr('ask_chatbot'),
-        onTap: () => widget.onNavigate(3),
       ),
       SettingsTile(
         Icons.notifications_none_rounded,
@@ -613,31 +611,87 @@ class _SummaryScreenState extends State<SummaryScreen> {
     );
   }
 
-  // ---------- weight ----------
-  Widget _weight() => AppCard(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionTitle(context.tr('weight')),
-        const SizedBox(height: Gap.lg),
-        StatRow([
-          Stat(context.tr('current'), unit: 'kg'),
-          Stat(context.tr('change'), unit: 'kg'),
-        ]),
-        const SizedBox(height: Gap.lg),
-        StatRow([
-          Stat(context.tr('body_fat'), unit: '%'),
-          Stat(context.tr('bmi')),
-        ]),
-        const SizedBox(height: Gap.xl),
-        SoftButton(
-          context.tr('weight_plan'),
-          icon: Icons.flag_rounded,
-          onPressed: _soon,
-        ),
-      ],
-    ),
-  );
+  // ---------- weight: the latest weigh-in (scale or manual) ----------
+  void _open(Widget page) =>
+      Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
+
+  Widget _weight() {
+    final w = context.weights;
+    final latest = w.latest;
+    final change = changeText(weightChange(latest, w.previous));
+    final bmi = latest?.bmi;
+    final String caption;
+    if (latest != null) {
+      caption = context.tr('weight_measured', {
+        'time': dateTimeLabel(context, latest.at),
+        'source': context.tr('source_${latest.source}'),
+      });
+    } else if (w.error != null) {
+      caption = context.tr('weight_error');
+    } else {
+      caption = w.loaded
+          ? context.tr('weight_none_yet')
+          : context.tr('loading');
+    }
+    return AppCard(
+      key: const ValueKey('weight-card'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionTitle(
+            context.tr('weight'),
+            action: context.tr('weight_history'),
+            onAction: () => _open(const WeightHistoryScreen()),
+          ),
+          const SizedBox(height: Gap.lg),
+          StatRow([
+            Stat(
+              context.tr('current'),
+              value: latest == null ? '--' : kgText(latest.kg),
+              unit: 'kg',
+            ),
+            Stat(context.tr('change'), value: change ?? '--', unit: 'kg'),
+          ]),
+          const SizedBox(height: Gap.lg),
+          StatRow([
+            Stat(
+              context.tr('bmi'),
+              value: bmi == null ? '--' : bmi.toStringAsFixed(1),
+            ),
+            Stat(
+              context.tr('height'),
+              value: latest?.heightCm == null
+                  ? '--'
+                  : cmText(latest!.heightCm!),
+              unit: 'cm',
+            ),
+          ]),
+          const SizedBox(height: Gap.md),
+          Text(caption, style: context.text.bodyMedium),
+          if (w.error != null && latest == null)
+            TextButton.icon(
+              onPressed: w.loading ? null : w.retry,
+              icon: const Icon(Icons.refresh_rounded),
+              label: Text(context.tr('retry')),
+            ),
+          const SizedBox(height: Gap.lg),
+          SoftButton(
+            context.tr('weigh_in'),
+            icon: Icons.monitor_weight_rounded,
+            onPressed: () => _open(const ScaleScreen()),
+          ),
+          const SizedBox(height: Gap.sm),
+          Center(
+            child: TextButton.icon(
+              onPressed: () => showManualWeightSheet(context),
+              icon: const Icon(Icons.edit_outlined),
+              label: Text(context.tr('enter_weight')),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 // ---------- time-in-range bar ----------

@@ -171,3 +171,71 @@ def test_a_failing_conversation_does_not_undo_the_link(client, db, monkeypatch):
     assert ("doctors", "doc1", "patients", "p2") in db._store
     # the code stays used: the doctor's dashboard makes the conversation when it loads
     assert db._store[("linkCodes", c["code"])]["status"] == "used"
+
+
+# ---- Sending with the dashboard's own message id (optimistic bubble, safe retry) ----------------------------
+
+MID = "AbCdEfGhIjKlMnOpQrSt"
+
+
+def stored_messages(db):
+    return {p[-1]: d for p, d in db._store.items() if p[:3] == (*CONV, "messages")}
+
+
+def test_the_message_is_stored_under_the_dashboards_id(client, db):
+    r = client.post("/api/v1/patients/1/chat", json={"text": "Hello", "id": MID}, headers=DOC)
+    assert r.status_code == 201
+    assert list(stored_messages(db)) == [MID]
+    assert r.json()[:2] == ["doctor", "Hello"]
+
+
+def test_sending_the_same_message_again_stores_it_once(client, db):
+    first = client.post("/api/v1/patients/1/chat", json={"text": "Hello", "id": MID}, headers=DOC)
+    again = client.post("/api/v1/patients/1/chat", json={"text": "Hello", "id": MID}, headers=DOC)
+    assert again.status_code == 201
+    assert again.json() == first.json()
+    assert len(stored_messages(db)) == 1
+
+
+def test_an_id_of_another_message_is_refused_and_nothing_changes(client, db):
+    msg(db, MID, "patient", "Not yours", T0)
+    r = client.post("/api/v1/patients/1/chat", json={"text": "Hello", "id": MID}, headers=DOC)
+    assert r.status_code == 409
+    assert stored_messages(db)[MID]["text"] == "Not yours"
+    other = client.post("/api/v1/patients/1/chat", json={"text": "Other text", "id": "Z" * 20}, headers=DOC)
+    assert other.status_code == 201
+    assert client.post("/api/v1/patients/1/chat", json={"text": "Changed", "id": "Z" * 20}, headers=DOC).status_code == 409
+
+
+@pytest.mark.parametrize("bad", ["short", "has space in it 12345", "a/b" * 8, "x" * 41, 5])
+def test_a_bad_message_id_is_refused(client, db, bad):
+    assert client.post("/api/v1/patients/1/chat", json={"text": "Hello", "id": bad}, headers=DOC).status_code == 422
+    assert not stored_messages(db)
+
+
+def test_the_time_comes_from_the_write_without_reading_the_message_back(client, db, monkeypatch):
+    """Firestore answers a write with its commit time, which is the value SERVER_TIMESTAMP stores: the
+    message is not read again (one round trip less before the dashboard gets the answer)."""
+    from tests import fake_firestore
+
+    commit = datetime(2026, 12, 1, 9, 30, 15, 250000, tzinfo=timezone.utc)
+    real_create, reads = fake_firestore.FakeDocument.create, []
+
+    def create(self, data):
+        real_create(self, data)
+        self._store[self._path]["createdAt"] = commit
+        return type("WriteResult", (), {"update_time": commit})()
+
+    real_get = fake_firestore.FakeDocument.get
+
+    def get(self, transaction=None):
+        if self._path[:3] == (*CONV, "messages"):
+            reads.append(self._path)
+        return real_get(self, transaction)
+
+    monkeypatch.setattr(fake_firestore.FakeDocument, "create", create)
+    monkeypatch.setattr(fake_firestore.FakeDocument, "get", get)
+    r = client.post("/api/v1/patients/1/chat", json={"text": "Hello", "id": MID}, headers=DOC)
+    assert r.status_code == 201
+    assert r.json() == ["doctor", "Hello", int(commit.timestamp())]
+    assert reads == []

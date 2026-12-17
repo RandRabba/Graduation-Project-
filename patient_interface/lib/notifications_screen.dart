@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'app_state.dart';
 import 'common.dart';
+import 'health_reports_screen.dart';
 import 'l10n.dart';
 import 'models.dart';
 import 'repositories.dart';
@@ -14,6 +15,7 @@ import 'theme.dart';
   'critical_high' => (GlucoseLevel.veryHigh.icon, p.critical),
   'emergency' => (Icons.sos_rounded, p.critical),
   'doctor_reminder' => (Icons.medical_services_rounded, p.primary),
+  'report_ready' => (Icons.description_rounded, p.primary),
   _ => (Icons.notifications_rounded, p.primary),
 };
 
@@ -24,6 +26,7 @@ const _knownTypes = {
   'critical_high',
   'emergency',
   'doctor_reminder',
+  'report_ready',
 };
 
 /// The patient's notifications (glucose warnings, doctor updates, SOS), newest first.
@@ -85,6 +88,16 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       if (mounted) showSnack(context, errorText(context, e));
     } finally {
       if (mounted) setState(() => _more = false);
+    }
+  }
+
+  /// Marks the alert read; a "report ready" alert then opens the health reports.
+  Future<void> _openAlert(AlertItem a) async {
+    _markRead(a);
+    if (a.type == 'report_ready' && mounted) {
+      await Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (_) => const HealthReportsScreen()));
     }
   }
 
@@ -154,7 +167,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             message: context.tr('no_alerts_body'),
           )
         else ...[
-          for (final a in _items) _AlertCard(a, onTap: () => _markRead(a)),
+          for (final a in _items) _AlertCard(a, onTap: () => _openAlert(a)),
           if (_next != null)
             Padding(
               padding: const EdgeInsets.only(top: Gap.sm),
@@ -185,13 +198,15 @@ class _AlertCard extends StatelessWidget {
     // glucose alerts are worded in the app's language; SOS keeps the patient's own message
     final body = a.type == 'emergency'
         ? (a.message.isEmpty ? context.tr('alert_body_emergency') : a.message)
+        : a.type == 'report_ready'
+        ? context.tr('alert_body_report_ready')
         : !known || glucose == null
         ? a.message
         : context.tr('alert_body_${a.type}', {'v': glucose});
     return AppCard(
       margin: const EdgeInsets.only(bottom: Gap.md),
       padding: const EdgeInsets.all(Gap.lg),
-      onTap: a.read ? null : onTap,
+      onTap: a.read && a.type != 'report_ready' ? null : onTap,
       child: Semantics(
         label: a.read ? null : context.tr('unread'),
         child: Row(

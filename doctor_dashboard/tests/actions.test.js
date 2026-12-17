@@ -76,7 +76,8 @@ test('an unhandled failure after the page is drawn shows the banner, without any
   assert.equal(d.inserted.length, 1);
   assert.doesNotMatch(d.inserted[0][1], /405|http|Bearer|reminders/);
   assert.ok(d.clicks.some(([type]) => type === 'click'), 'the banner can be dismissed');
-  assert.match(src('../js/ui/layout.js'), /wireCommon\(\);\r?\n\s*\/\/[^\n]*\r?\n\s*installErrorBanner\(\);/);
+  // installed once the page's content is drawn (mount), so a failure before that shows the content-area error instead
+  assert.match(src('../js/ui/layout.js'), /\$\('#page'\)\.innerHTML = body;\r?\n[^\n]*scrollTop[^\n]*\r?\n\s*wireTabs\(\);\r?\n\s*\/\/[^\n]*\r?\n\s*installErrorBanner\(\);/);
   assert.equal(errorBannerHtml(), errorBannerHtml());
 });
 

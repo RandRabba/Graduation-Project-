@@ -55,6 +55,16 @@ test('sendMessage posts the text to the backend and keeps no copy in the browser
   assert.deepEqual(stateChat(), [['doctor', 'written on test data', 1]], 'the page reloads and reads the stored message');
 });
 
+test('sendMessage sends the message id made in the browser, for a safe retry and the live stream', async () => {
+  const { newMessageId } = await import('../js/data/api.js');
+  const a = newMessageId(), b = newMessageId();
+  assert.match(a, /^[A-Za-z0-9]{20}$/);
+  assert.notEqual(a, b);
+  calls = [];
+  await sendMessage(1, 'Hello', a);
+  assert.deepEqual(JSON.parse(calls[0].init.body), { text: 'Hello', id: a });
+});
+
 test('a message the backend refuses is an error and is not kept', async () => {
   sendStatus = 422;
   await assert.rejects(sendMessage(1, 'x'), /422/);

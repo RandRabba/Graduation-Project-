@@ -48,7 +48,9 @@ test('each notification row has exactly one link to the notification, and the bu
 test('the row link only navigates: opening never marks anything reviewed', () => {
   const page = readFileSync(new URL('../js/pages/notifications.js', import.meta.url), 'utf8');
   // the only state change on the page is the explicit "Mark reviewed" button
-  assert.match(page, /\$\$\('\[data-ack\]'\)\.forEach\(b => b\.onclick = async \(\) => \{ await ackNotification/);
+  assert.match(page, /\$\$\('\[data-ack\]'\)\.forEach\(b => b\.onclick = async \(\) => \{/);
+  assert.match(page, /try \{ await ackNotification\(Number\(b\.dataset\.pid\), b\.dataset\.ack\); \}/);
+  assert.equal((page.match(/ackNotification\(/g) ?? []).length, 1);
   assert.doesNotMatch(page, /\.nopen|\.nrow/);   // no script on the row or its link
 });
 

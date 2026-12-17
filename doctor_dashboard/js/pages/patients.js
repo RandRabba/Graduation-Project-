@@ -1,9 +1,9 @@
-// My Patients: a searchable directory of the patients assigned to the doctor. One card per patient, tinted by the
-// calculated clinical status (Normal / Controlled / Critical — never set here), with the latest glucose reading,
-// the last consultation and the next follow-up. The whole card opens the patient's file (ui/patient-card.js); its one
-// button starts a new consultation.
-// Search by name or patient ID and the status filter work together; rendering is one pass over the list, so it
-// stays fast with hundreds of patients.
+// My Patients: a searchable, sortable directory of the patients assigned to the doctor, as one structured table
+// (ui/patient-table.js): Patient · Age · Diabetes type · Status · Latest glucose · Last updated · View patient. Status
+// badges are the calculated clinical status (Normal / Abnormal / Critical, never set here). A click anywhere on a row
+// opens the patient's file (no separate button; the name is the row's link for the keyboard). On small screens the table becomes a compact labelled list.
+// Search by name or patient ID, the status filter and the sort (clinical priority or last updated) work together;
+// rendering is one pass over the list, so it stays fast with hundreds of patients.
 // "Link a patient" (header button): a dialog where the doctor creates a single-use code for one patient and gives it
 // to them; the patient types it in the Patient App. The dialog also lists the pending / used codes (data/api.js
 // createLinkCode / listLinkCodes / cancelLinkCode). Only linked patients are listed on this page (getPatients).
@@ -12,56 +12,53 @@ import { mount } from '../ui/layout.js';
 import { t, tt, ldate, DF } from '../core/i18n.js';
 import { $, h, ic } from '../core/dom.js';
 import { getPatients, createLinkCode, listLinkCodes, cancelLinkCode } from '../data/api.js';
-import { PST, matchesPatient } from '../ui/components.js';
-import { patientCard } from '../ui/patient-card.js';
+import { emptyState } from '../ui/components.js';
+import { patientTable, tableControls, filterPatients, wirePatientTable } from '../ui/patient-table.js';
+import { listen } from '../ui/scope.js';
 
-const sorted = all => Object.values(all).sort((a, b) => a.name.localeCompare(b.name) || a.id - b.id);
-let ps = sorted(await getPatients());
+let ps = Object.values(await getPatients());
 const count = n => tt(n === 1 ? 'pats.count_one' : 'pats.count', { n });
 
-const card = patientCard;   // ui/patient-card.js: the whole card opens the file
-
 await mount({ page: 'patients', title: t('nav.patients'), heading: t('pats.heading'), sub: '' }, `
-  <div class="pats-bar">
+  <div class="pagebar">
     <h2 id="pats-n">${count(ps.length)}</h2>
-    <div class="ctl">
-      <label class="psearch"><span class="sr">${tt('pats.search')}</span><input type="search" id="pq" placeholder="${tt('pats.search')}" autocomplete="off" dir="auto"></label>
-      <select id="filter" aria-label="${tt('pats.filter')}"><option value="">${tt('pats.all_status')}</option>
-        ${['crit', 'ctrl', 'ok'].map(k => `<option value="${k}">${h(PST[k])}</option>`).join('')}</select>
-      <button type="button" class="btn" id="link-btn" aria-haspopup="dialog" aria-controls="linkdlg">${ic('users')} ${tt('pats.link_btn')}</button>
-    </div></div>
-  <div class="pcards" id="pcards" aria-live="polite"></div>
+    <button type="button" class="btn" id="link-btn" aria-haspopup="dialog" aria-controls="linkdlg">${ic('users')}<span>${tt('pats.link_btn')}</span></button>
+  </div>
+  <section class="panel">
+    ${tableControls('p')}
+    <div id="ptable" aria-live="polite"></div>
+  </section>
   <dialog class="linkdlg" id="linkdlg" aria-labelledby="link-h"><div class="lc-in">
     <h2 id="link-h">${tt('link.title')}</h2>
-    <p class="hint">${tt('link.help')} ${tt('link.single')}</p>
+    <p class="hint">${tt('link.help2')}</p>
     <form class="lc-form" id="lc-form" novalidate>
-      <label class="lc-fl"><span>${tt('link.name')}</span><input id="lc-name" maxlength="60" autocomplete="off" dir="auto" aria-describedby="lc-hint lc-err">
-        <small class="hint" id="lc-hint">${tt('link.name_hint')}</small></label>
+      <label class="lc-fl"><span>${tt('link.name')}</span><input id="lc-name" maxlength="60" autocomplete="off" dir="auto" aria-describedby="lc-err"></label>
       <button type="submit" class="btn">${tt('link.generate')}</button>
       <small class="lc-err" id="lc-err" role="alert" hidden></small>
     </form>
     <section class="lc-new" id="lc-new" aria-labelledby="lc-for" hidden>
       <p class="lc-l" id="lc-for"></p>
       <div class="lc-row"><span class="lc-code" id="lc-code" dir="ltr" aria-labelledby="lc-for"></span>
-        <button type="button" class="btn ghost sm" id="lc-copy">${tt('link.copy')}</button></div>
+        <button type="button" class="btn outline sm" id="lc-copy">${tt('link.copy')}</button></div>
       <small class="lc-st" id="lc-st" role="status" aria-live="polite"></small>
     </section>
     <h3 class="lc-h">${tt('link.pending_h')}</h3>
     <div class="lc-list" id="lc-list"></div>
   </div>
-  <div class="lc-act"><button type="button" class="btn ghost" id="lc-close">${tt('link.close')}</button></div></dialog>`);
+  <div class="lc-act"><button type="button" class="btn outline" id="lc-close">${tt('link.close')}</button></div></dialog>`);
 
-// Name contains the text, or the patient ID equals / starts with it ("#12" works too). Status filter on top
+// Search (components.js matchesPatient: any stored name in either language, or the patient ID), status filter, sort
 function render() {
-  // Search: components.js matchesPatient (any stored name in either language, or the patient ID); status filter on top
-  const q = $('#pq').value.trim(), st = $('#filter').value;
-  const rows = ps.filter(p => (!st || p.status === st) && matchesPatient(p, q));
-  $('#pcards').innerHTML = rows.map(card).join('')
-    || `<p class="empty" role="status">${tt(ps.length ? 'pats.none_match' : 'empty.patients')}${ps.length ? ` <button type="button" class="lnk" id="clr">${tt('pats.clear')}</button>` : ''}</p>`;
-  const clr = $('#clr'); if (clr) clr.onclick = () => { $('#pq').value = ''; $('#filter').value = ''; render(); $('#pq').focus(); };
+  const rows = filterPatients(ps, { q: $('#pq').value.trim(), st: $('#pst').value, sort: $('#psort').value });
+  $('#ptable').innerHTML = rows.length ? patientTable(rows, { caption: t('pats.heading'), action: null })
+    : ps.length ? emptyState('search', 'pats.none_match', '', `<button type="button" class="btn text" id="clr">${tt('pats.clear')}</button>`)
+    : emptyState('users', 'empty.patients', 'pats.link_note');
+  const clr = $('#clr'); if (clr) clr.onclick = () => { $('#pq').value = ''; $('#pst').value = ''; render(); $('#pq').focus(); };
 }
 $('#pq').oninput = render;
-$('#filter').onchange = render;
+$('#pst').onchange = render;
+$('#psort').onchange = render;
+wirePatientTable($('#ptable'));
 render();
 
 // ===== Link a patient =====
@@ -84,7 +81,7 @@ async function renderCodes() {
   lcList.innerHTML = codes.length ? codes.map(c => { const p = c.st === 'pending';
     return `<div class="lc-item"><div class="lc-who"><b><bdi>${h(nameOf(c))}</bdi></b><small><bdi class="lc-mono" dir="ltr">${h(c.code)}</bdi> · <span class="lc-date">${h(ldate(DF.DATE, c.at))}</span></small></div>
       <span class="pill ${p ? 'b-new' : 'b-none'}">${tt('link.st.' + c.st)}</span>
-      ${p ? `<span class="lc-btns"><button type="button" class="btn ghost sm" data-show="${h(c.id)}" aria-label="${tt('link.show_a', { name: nameOf(c) })}">${tt('link.show')}</button><button type="button" class="btn ghost sm" data-cancel="${h(c.id)}" aria-label="${tt('link.cancel_a', { name: nameOf(c) })}">${tt('link.cancel')}</button></span>` : ''}</div>`; }).join('')
+      ${p ? `<span class="lc-btns"><button type="button" class="btn outline sm" data-show="${h(c.id)}" aria-label="${tt('link.show_a', { name: nameOf(c) })}">${tt('link.show')}</button><button type="button" class="btn outline sm" data-cancel="${h(c.id)}" aria-label="${tt('link.cancel_a', { name: nameOf(c) })}">${tt('link.cancel')}</button></span>` : ''}</div>`; }).join('')
     : `<p class="lc-none">${tt('link.none')}</p>`;
 }
 lcList.addEventListener('click', async e => {
@@ -97,9 +94,9 @@ lcList.addEventListener('click', async e => {
 });
 // A code redeemed while this page is open (mock mode: the console helper window.dmsLinkNext in data/api.js fires
 // 'dms-linked'): refresh the patients list and the codes, and hide the code panel if it showed that code
-addEventListener('dms-linked', async e => {
+listen(globalThis, 'dms-linked', async e => {
   if (shown && shown === e.detail?.codeId) { lcNew.hidden = true; shown = null; }
-  ps = sorted(await getPatients()); $('#pats-n').innerHTML = count(ps.length); render();
+  ps = Object.values(await getPatients()); $('#pats-n').innerHTML = count(ps.length); render();
   if (dlg.open) renderCodes();
 });
 $('#lc-form').onsubmit = async e => {

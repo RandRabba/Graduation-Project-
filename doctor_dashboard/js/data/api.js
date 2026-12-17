@@ -4,8 +4,8 @@
 // Either way the raw data goes through the same enrichment (classification, status, treatment, flags,
 // notifications), so every page shows the same numbers.
 //
-// NOT FUNCTIONAL YET (needs the backend): secure sign-in, synchronization with the Patient App
-// (prescriptions, reminders, messages), and storing the doctor's actions anywhere but this browser tab.
+// With the backend: sign-in (data/auth.js), and the prescriptions, reminders, messages, instructions, consultations and
+// reviews are stored by the backend. What stays in this browser tab: the "seen" state of the on-screen reports.
 import { CONFIG } from '../config.js';
 import { LANG, t, iso } from '../core/i18n.js';
 import { local, getScenario, setScenario, state, updateState } from '../core/storage.js';
@@ -14,12 +14,13 @@ import { targets, cleanReadings, overallStatus, autoReports, reminderStatus, der
 import { deriveRegimen, syncPayload, treatmentKind, TIMING } from '../core/medications.js';
 import { PROTOCOLS, protocolOf, effectiveTargets, defaultProtocolId } from '../core/protocols.js';
 import { interventionFlags } from '../core/analytics.js';
+import { cleanWeights } from '../core/weights.js';
 import { buildNotifications } from '../core/notify.js';
 import { buildSampleData } from './mock/sample-data.js';
 import { buildDemoData, demoReviewed } from './mock/demo-patients.js';
-import { http, loadFromApi, loadSos } from './http.js';
+import { http, loadFromApi, loadSos, onWrite } from './http.js';
 import { getIdToken, tokenUid, currentUid, redirectToLogin } from './auth.js';
-import { readCache, writeCache } from './cache.js';
+import { readCacheEntry, writeCache, CACHE_TTL } from './cache.js';
 import { makeLinkCode, LINK_CODE_RE } from '../core/linkcode.js';
 import { visiblePatients, redeemCode } from '../core/linking.js';
 
@@ -36,13 +37,41 @@ export const SYNC_READY = !MOCK;
 // There is no visible selector; the interface shows only a small "Demo" indicator while sample data is loaded.
 if (TEST_ON) { const d = new URLSearchParams(location.search).get('demo'); if (d) setScenario(d); }
 
-let raw = null;
+// The page data in memory. The dashboard keeps it while the doctor moves between pages (ui/layout.js navigate), with
+// the SAME rules as the 30-second copy of this tab (data/cache.js): at most CACHE_TTL old, the SOS calls asked again on
+// every page, and dropped after any change sent to the backend (beginPage). One load at a time: pages and counters
+// that ask together share it (rawLoading).
+let raw = null, rawAt = 0, rawLoading = null, sosStale = false, sosLoading = null, changed = false;
 async function dataset() {
-  if (raw) return raw;
+  if (raw && sosStale && !MOCK && !sosLoading) {
+    // a kept copy, on a new page: the SOS calls are never kept, they are asked again (as with the tab's copy). Every
+    // caller waits for that same request: nobody gets the page data before its SOS calls are current
+    const base = raw;
+    sosLoading = loadSos(Object.keys(base.patients ?? {}))
+      .then(sos => { if (raw === base) { raw = { ...base, sos }; sosStale = false; } })
+      .finally(() => { sosLoading = null; });
+  }
+  if (sosLoading) await sosLoading;
+  if (raw && !sosStale) return raw;
+  if (raw && sosStale) return dataset();   // the SOS request failed: try again (a failure rejects, as a fresh load would)
+  if (rawLoading) return rawLoading;
   const scn = getScenario();
-  if (MOCK) raw = !TEST_ON ? { patients: {} } : scn === 'demo' ? buildDemoData({ lang: LANG }) : buildSampleData({ lang: LANG, scenario: scn });
-  else raw = await apiDataset();
-  return raw;
+  if (MOCK) { raw = !TEST_ON ? { patients: {} } : scn === 'demo' ? buildDemoData({ lang: LANG }) : buildSampleData({ lang: LANG, scenario: scn }); rawAt = Date.now(); return raw; }
+  rawLoading = apiDataset().then(d => { raw = d; return d; }).finally(() => { rawLoading = null; });
+  return rawLoading;
+}
+// Any change sent to the backend (a POST, PUT or DELETE, data/http.js) makes the data in memory out of date for the
+// next page (this page keeps what it shows; it already updates itself after its own change). Marking a notification
+// reviewed is the exception: the review is also kept in this tab (state().ack), so the kept data stays correct
+onWrite((method, path) => { if (!/\/notifications\/[^/]+\/ack$/.test(String(path))) changed = true; });
+// A new page is opened inside the dashboard (ui/layout.js navigate): what may be reused, and what must be asked again.
+// Demo data: the doctor's actions are in this tab's storage, so the patients are worked out again from it
+export function beginPage() {
+  freshOnly = false; patientsCache = null; periodMemo = new Map();
+  if (MOCK) return;
+  const uid = currentUid();
+  if (!raw || changed || !uid || rawUid !== uid || Date.now() - rawAt >= CACHE_TTL) { raw = null; doctorOnly = null; changed = false; sosStale = false; sosLoading = null; return; }
+  sosStale = true;
 }
 // Backend data for this page: the copy another page of this tab loaded less than 30 seconds ago (data/cache.js), or a
 // fresh load. The copy is used only after this tab's Firebase session gives a valid ID token (refreshed with Firebase
@@ -51,29 +80,33 @@ async function dataset() {
 // that uses the copy asks the backend for every patient's SOS calls (once per page load: the result is kept in `raw`).
 // If that fails the page fails to load, as a fresh load would; it never shows older SOS data instead.
 // useFreshData(): the page ignores the copy and loads everything fresh (Notifications page).
-let freshOnly = false;
-export function useFreshData() { freshOnly = true; }
+let freshOnly = false, rawUid = null;
+export function useFreshData() { freshOnly = true; raw = null; patientsCache = null; sosStale = false; sosLoading = null; }
 const withoutSos = ({ sos, ...rest }) => rest;
 async function apiDataset() {
   const token = await getIdToken();
   if (!token) return redirectToLogin();
   const uid = tokenUid(token);
-  const kept = uid && !freshOnly ? readCache(uid) : null;
-  if (kept) return { ...kept, sos: await loadSos(Object.keys(kept.patients ?? {})) };
+  const kept = uid && !freshOnly ? readCacheEntry(uid) : null;
+  rawUid = uid;
+  if (kept) { rawAt = kept.at; return { ...kept.data, sos: await loadSos(Object.keys(kept.data.patients ?? {})) }; }
   const fresh = await loadFromApi();
+  rawAt = Date.now();
   // Kept only if the same account is still signed in now that the data has arrived
   const after = await getIdToken();
-  if (uid && after && tokenUid(after) === uid) writeCache(uid, withoutSos(fresh));
+  if (uid && after && tokenUid(after) === uid) writeCache(uid, withoutSos(fresh), rawAt);
   return fresh;
 }
 
 // ===== Patients =====
 // Enriched patient: registration data + consultations, regimen (prescriptions), protocol and targets,
-// readings (classified, newest first), meals, doses, alerts, requests, reports, status, follow-up and flags
+// readings (classified, newest first), weights, meals, doses, alerts, requests, reports, status, follow-up and flags
 let patientsCache = null;
 // Review state that comes with the data (test data: demoReviewed in data/mock/demo-patients.js; the backend will
 // send its own). It covers only notifications generated from the source data, never ones the doctor's actions create.
 let sourceReviewed = {};
+// The doctor's reviews kept by the backend: { pid: { notificationId: reviewedAt } } (API mode)
+let apiReviewed = {};
 // Only patients linked to this doctor through a code are visible (core/linking.js visiblePatients). Mock mode keeps
 // the full test pool and reads the linked state from each record's linkedAt plus this browser's 'dms-linked'
 // record { id: linkedAt } (written by the demo redeem below). API mode: unchanged, the backend returns only the
@@ -83,6 +116,8 @@ const linkedStore = () => { const v = local.get(LINKED_KEY, {}); return v && typ
 export async function getPatients() {
   if (patientsCache) return patientsCache;
   const d0 = await dataset(), d = { ...d0, patients: visiblePatients(d0.patients, linkedStore(), { api: !MOCK }) };
+  if (!MOCK) apiReviewed = Object.fromEntries(Object.entries(d.reviewed ?? {}).map(([pid, list]) =>
+    [Number(pid), Object.fromEntries((Array.isArray(list) ? list : []).filter(x => x && typeof x.id === 'string').map(x => [x.id, Number.isFinite(x.at) ? x.at : now()]))]));
   patientsCache = enrich(d, state());
   if (TEST_ON && getScenario() === 'demo') {
     const src = enrich(d, EMPTY_STATE);
@@ -123,11 +158,13 @@ function enrich(d, s) {
     x.requests = d.requests?.[id] ?? [];
     // SOS calls the patient sent: [{ id, at, note, notified, seen }] (API mode; test data has none)
     x.sos = d.sos?.[id] ?? [];
+    // Body weights from the Patient App, newest first (API mode; test data has none). null: they could not be loaded
+    x.weights = cleanWeights(d.weights?.[id] === null ? null : (d.weights?.[id] ?? []));
     // Alerts from the backend, otherwise derived from the readings with the same rule
     x.alerts = d.alerts?.[id] ?? deriveAlerts(x.readings, x, t0 - ALERT_DAYS * DAY);
     // API mode: the backend's instructions only (the Patient App shows the same ones); test data also keeps this tab's
     x.ins = MOCK ? [...(s.ins[id] ?? []), ...(d.ins?.[id] ?? [])] : (d.ins?.[id] ?? []);
-    // Overall status: normal / controlled / critical only. From the backend when it sends one; otherwise
+    // Overall status: normal / abnormal ('ctrl') / critical only. From the backend when it sends one; otherwise
     // calculated from the readings. Test data never sends a status, so it is always calculated
     const st = ['high', 'low'].includes(x.status) ? 'ctrl' : x.status;
     x.statusSrc = STATUSES.includes(st) ? 'backend' : 'calc';
@@ -140,6 +177,16 @@ function enrich(d, s) {
   return out;
 }
 export const firstPatientId = ps => Number(Object.keys(ps)[0] ?? 0) || null;
+
+// ===== Body weights of one patient, always fresh (patient file: Weight section) =====
+// GET /patients/{id}/weights straight from the backend, never from the page-data copy (data/cache.js), so a weigh-in
+// stored in the Patient App appears as soon as the doctor opens or returns to the file. The backend answers only for
+// a patient linked to this doctor (404 otherwise: the error has status 404). Demo data: the weights it already has.
+export async function getWeights(pid) {
+  if (MOCK) return (await getPatients())[pid]?.weights ?? [];
+  const list = await http.get(`/patients/${pid}/weights`);
+  return cleanWeights(Array.isArray(list) ? list : []);
+}
 
 // ===== Glucose readings of one patient over a longer period (patient file: Health trends, Glucose curve) =====
 // getPatients() keeps the newest 500 readings of each patient (the backend's default), enough for the 14-day pages;
@@ -174,6 +221,26 @@ export async function getReadings(pid, since, pre = null) {
   return { readings: cleanReadings(list, targets(p)), partial, oldest: partial ? oldest : null };
 }
 
+// ===== Readings of a period (Statistics) =====
+// The page data holds each patient's newest PAGE_READINGS readings (the backend's default). Those are complete for a
+// period when the patient has fewer than that in total, or when the oldest one kept is already at or before the start
+// of the period; then no request is made. Otherwise the period is asked for (getReadings: same route, same checks, at
+// most READINGS_MAX readings). Answers { readings (newest first), complete, from }: complete is false when even that
+// could not reach the start of the period; `from` is then the time from which the readings are complete. One request
+// per patient and period per page (kept in periodMemo, emptied when another page opens: beginPage)
+export const PAGE_READINGS = 500;
+let periodMemo = new Map();
+export async function periodReadings(pid, since) {
+  const p = (await getPatients())[pid];
+  if (!p) return { readings: [], complete: true, from: since };
+  const rs = p.readings, oldest = rs.length ? rs[rs.length - 1].at : null;
+  if (MOCK || rs.length < PAGE_READINGS || (oldest !== null && oldest <= since)) return { readings: rs.filter(r => r.at >= since), complete: true, from: since };
+  const key = `${pid}:${since}`;
+  if (!periodMemo.has(key)) periodMemo.set(key, getReadings(pid, since).then(r => ({ readings: r.readings, complete: !r.partial, from: r.partial ? r.oldest : since }))
+    .catch(e => { periodMemo.delete(key); throw e; }));
+  return periodMemo.get(key);
+}
+
 // ===== Consultations (the only way to change treatment) =====
 // Test data: kept in this browser. API mode: the backend stores it (and gives it its id), then the treatment is sent
 // to the Patient App. A failed send does not undo the save: the answer says `synced: false`, and the Medications tab
@@ -203,7 +270,9 @@ export async function syncPrescriptions(pid) {
 }
 
 // ===== Notifications (glucose alerts, requests, messages, treatment updates, follow-ups, adherence) =====
-export const isAcked = (pid, nid) => state().ack[pid]?.[nid] ?? sourceReviewed[pid]?.[nid] ?? null;
+// Reviewed: this tab's own reviews first (they are also sent to the backend), then the reviews the backend has kept
+// (GET /notifications/reviewed: they survive closing the browser and are the same on every computer), then the demo's
+export const isAcked = (pid, nid) => state().ack[pid]?.[nid] ?? apiReviewed[pid]?.[nid] ?? sourceReviewed[pid]?.[nid] ?? null;
 export async function ackNotification(pid, nid) {
   if (!MOCK) await http.post(`/patients/${pid}/notifications/${encodeURIComponent(nid)}/ack`);
   updateState(s => { (s.ack[pid] ??= {})[nid] = now(); });
@@ -218,18 +287,54 @@ export async function getNotifications() {
   return out.sort((a, b) => b.at - a.at);
 }
 export async function openNotifications() { return (await getNotifications()).filter(n => !n.ack).length; }
+// Patient messages the doctor has not answered or reviewed yet (the 'message' notifications; replying or opening the
+// conversation on the Chat page reviews them). Real data only: 0 when there are none
+export async function unreadMessages() { return (await getNotifications()).filter(n => n.kind === 'message' && !n.ack).length; }
+// Per patient: { pid: n } of those messages (the Chat page's conversation list)
+export async function unreadByPatient() {
+  const out = {};
+  for (const n of await getNotifications()) if (n.kind === 'message' && !n.ack) out[n.pid] = (out[n.pid] ?? 0) + 1;
+  return out;
+}
 
 // ===== Reports =====
-export const reportSeen = (pid, r) => !!state().repSeen[pid]?.[r.id];
+// The on-screen reports of reports.html (autoReports: the first 14-day report and the weekly ones) are worked out in
+// this browser from the patient's readings; the backend does not store them, so it has no route for them. "Seen" is
+// kept in this browser tab only (both modes), per signed-in account with the backend. Opening a report never sends
+// anything, so it can never fail because of it. (Before: API mode posted to /patients/{id}/reports/{rid}/seen, a route
+// the backend never had; the 404 stopped the report page with "Could not load the dashboard".)
+// The automatic 14-day PDF health reports are different: they come from the backend (below) and are reviewed there.
+const seenOwner = () => (MOCK ? 'demo' : currentUid() ?? '');
+export const reportSeen = (pid, r) => { const s = state().repSeen; return (s.owner ?? null) === seenOwner() && !!s[pid]?.[r.id]; };
 export async function markReportSeen(pid, rid) {
-  if (!MOCK) await http.post(`/patients/${pid}/reports/${rid}/seen`);
-  updateState(s => { (s.repSeen[pid] ??= {})[rid] = now(); });
+  updateState(s => {
+    if ((s.repSeen.owner ?? null) !== seenOwner()) s.repSeen = { owner: seenOwner() };
+    (s.repSeen[pid] ??= {})[rid] = now();
+  });
 }
 export async function newReports() {
   let n = 0;
   for (const p of Object.values(await getPatients())) for (const r of p.reports) if (!reportSeen(p.id, r)) n++;
   return n;
 }
+
+// ===== Automatic 14-day health reports (PDF files made by the backend) =====
+// The backend sends every report automatically to the doctors linked to the patient when it is made; an unlinked
+// doctor loses them at once (404). Always read fresh (never from the page-data cache), never kept in the browser.
+// Demo data has none: the section says the backend is needed.
+export const healthReportNid = rid => `report-${rid}`;
+export async function getHealthReports(pid) {
+  if (MOCK) return [];
+  const list = await http.get(`/patients/${pid}/reports`);
+  return Array.isArray(list) ? list : [];
+}
+// The PDF as a Blob, in the dashboard's language unless another is asked for
+export async function healthReportPdf(pid, rid, lang = LANG) {
+  if (MOCK) throw new Error('health reports need the backend');
+  return http.pdf(`/patients/${pid}/reports/${encodeURIComponent(rid)}/pdf?lang=${lang === 'ar' ? 'ar' : 'en'}`);
+}
+// Opening a report marks it reviewed (it stops being "new"), like other notifications
+export async function markHealthReportReviewed(pid, rid) { return ackNotification(pid, healthReportNid(rid)); }
 
 // ===== Instructions and chat =====
 export async function addInstruction(pid, text) {
@@ -242,9 +347,45 @@ export async function getChat(pid) {
   const d = await dataset();
   return MOCK ? [...(d.chat?.[pid] ?? []), ...(state().chat[pid] ?? [])] : (d.chat?.[pid] ?? []);
 }
-export async function sendMessage(pid, text) {
-  if (!MOCK) { await http.post(`/patients/${pid}/chat`, { text }); return; }
-  updateState(s => { (s.chat[pid] ??= []).push(['doctor', text, now()]); });
+// The conversation read fresh from the backend (Chat page refresh), also kept as this page's current copy, so the
+// notifications and counts follow it. Demo data: the same as getChat
+export async function fetchChat(pid) {
+  if (MOCK) return getChat(pid);
+  const fresh = await http.get(`/patients/${pid}/chat`), d = raw ?? await dataset();
+  d.chat = { ...(d.chat ?? {}), [pid]: Array.isArray(fresh) ? fresh : [] };
+  return d.chat[pid];
+}
+// Answers the stored message [who, text, at] (API: as the backend stored it, with the server's time). [id]: the message's
+// own id, made before sending (newMessageId): sending again with the same id never stores it twice, and the live stream
+// answers with that id
+export async function sendMessage(pid, text, id) {
+  if (!MOCK) return http.post(`/patients/${pid}/chat`, id ? { text, id } : { text });
+  const e = ['doctor', text, now()];
+  updateState(s => { (s.chat[pid] ??= []).push(e); });
+  return e;
+}
+// A new message id, made in the browser (20 letters and digits, like Firestore's own ids)
+export function newMessageId() {
+  const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789', b = new Uint8Array(20);
+  crypto.getRandomValues(b);
+  return Array.from(b, x => abc[x % abc.length]).join('');
+}
+// A message that arrived live (Chat page, the inbox on every page): added to this page's copy of the conversation, so
+// the notifications and counters follow it. Never twice. Answers true when it was added, false when this copy already
+// had it, null when there is no copy now (between two pages, or test data)
+export function addToChat(pid, e) {
+  if (MOCK || !raw) return null;
+  const list = raw.chat?.[pid] ?? [];
+  if (list.some(m => m[0] === e[0] && m[1] === e[1] && m[2] === e[2])) return false;
+  raw.chat = { ...(raw.chat ?? {}), [pid]: [...list, e].sort((x, y) => x[2] - y[2]) };
+  return true;
+}
+// The time of the newest message in this page's copy of the conversations (0: none, or no copy): where the inbox
+// stream starts from
+export function latestChatAt() {
+  let at = 0;
+  for (const list of Object.values(raw?.chat ?? {})) for (const m of list) if (m[2] > at) at = m[2];
+  return at;
 }
 
 // ===== Reminders =====
@@ -327,18 +468,42 @@ const DOC_DEFAULT = { spec: '', hosp: '', phone: '', loc: '', joined: null, stat
 export const DEFAULT_PHOTO = 'assets/img/doctor.png';
 const withoutIdentity = o => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([k]) => !IDENTITY.includes(k)));
 const docKey = () => { if (MOCK) return DOC_KEY; const uid = currentUid(); return uid ? `${DOC_KEY}@${uid}` : null; };
-const storedDoctor = () => { const k = docKey(); return k ? withoutIdentity(local.get(k, {})) : {}; };
+// With the backend, the profile details (PROFILE) are the backend's (GET / PUT /doctor, stored in the doctor's own
+// users document); copies an older version kept in this browser are ignored, so there is one source of truth.
+// What stays in this browser: the photo and the display preferences (glucose unit, notification switches).
+export const PROFILE = ['spec', 'hosp', 'phone', 'loc'];
+const storedDoctor = () => { const k = docKey(); if (!k) return {}; const v = withoutIdentity(local.get(k, {}));
+  return MOCK ? v : Object.fromEntries(Object.entries(v).filter(([f]) => !PROFILE.includes(f))); };
 // The specialization is only what the doctor typed: the account role ("doctor") is never shown as one
 const noRoleAsSpec = d => (/^\s*doctor\s*$/i.test(String(d.spec ?? '')) ? { ...d, spec: '' } : d);
 // Once per page load: an older version kept an edited name and email in 'dms-doctor'; drop them (never used)
 { const s = local.get(DOC_KEY, null); if (s && typeof s === 'object' && IDENTITY.some(k => k in s)) local.set(DOC_KEY, withoutIdentity(s)); }
-const identity = () => (MOCK ? { name: t('demo.doctor'), email: '' } : { name: raw?.doctor?.name ?? '', email: raw?.doctor?.email ?? '' });
+// The doctor as the backend answers it (with the page data, or alone for the Profile page: loadDoctor)
+let doctorOnly = null;
+const apiDoctor = () => raw?.doctor ?? doctorOnly ?? null;
+const identity = () => { if (MOCK) return { name: t('demo.doctor'), email: '' };
+  const d = apiDoctor() ?? {};
+  return { name: d.name ?? '', email: d.email ?? '', spec: d.specialty ?? '', hosp: d.hospital ?? '', phone: d.phone ?? '', loc: d.location ?? '' }; };
+// Only the doctor (GET /doctor), for a page that needs nothing else (Profile); the page data is not waited for
+export async function loadDoctor() {
+  if (MOCK || raw?.doctor) return getDoctor();
+  doctorOnly = await http.get('/doctor');
+  return getDoctor();
+}
 // Reading has no side effect: nothing is written here
 export function getDoctor() { return noRoleAsSpec({ ...DOC_DEFAULT, ...storedDoctor(), ...identity(), lang: LANG }); }
+// Saves profile changes. With the backend the name and the profile details are sent to PUT /doctor (the doctor's own
+// users document); a failure rejects and NOTHING is changed here. The email is never saved here (it changes only through
+// the verified email change, data/auth.js requestEmailChange). Photo and preferences stay in this browser.
 export async function saveDoctor(fields) {
-  // TODO(backend): store the profile with PUT /doctor (not implemented yet); until then it stays in this browser
   const k = docKey();
-  if (k) local.set(k, { ...storedDoctor(), ...withoutIdentity(fields) });
+  if (!MOCK && ['name', ...PROFILE].some(f => f in fields)) {
+    const cur = getDoctor(), v = f => String(f in fields ? fields[f] : cur[f] ?? '').trim();
+    const saved = await http.put('/doctor', { name: v('name'), specialty: v('spec'), hospital: v('hosp'), phone: v('phone'), location: v('loc') });
+    if (raw) raw.doctor = { ...raw.doctor, ...saved }; else doctorOnly = { ...(doctorOnly ?? {}), ...saved };
+    fields = Object.fromEntries(Object.entries(fields).filter(([f]) => f !== 'name' && !PROFILE.includes(f)));
+  }
+  if (k && Object.keys(withoutIdentity(fields)).length) local.set(k, { ...storedDoctor(), ...withoutIdentity(fields) });
 }
 export function docPhoto(d = getDoctor()) { return d.photo === 'default' ? (MOCK ? DEFAULT_PHOTO : '') : (d.photo || ''); }
 

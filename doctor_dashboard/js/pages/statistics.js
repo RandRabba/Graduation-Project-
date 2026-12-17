@@ -1,21 +1,22 @@
-// Statistics over ONE fixed period: the last STATS_DAYS days (below). There is no date-range control on this page;
-// older links with ?r= or &from=&to= still open and simply use the fixed period.
-//  - Opens on the All Patients overview: the four status cards (current population, not date-dependent), the mean
-//    Time in Range by status group, and short population warnings that link to the patients concerned.
-//  - A patient search at the top (name or patient ID) opens one patient's statistics (?p=<id>): overview, glucose
-//    trend (events on demand), meals and glucose change, medication adherence, and glucose around consultations.
-// All values are calculated from the recorded data (core/analytics.js); nothing is filled in or invented.
+// Statistics.
+//  - All patients (default): js/ui/stats-overview.js (period and patient filter, patient overview, patients requiring
+//    attention, glucose analytics of the period, glucose trend, patients table).
+//  - One patient (?p=<id>): overview, glucose trend (events on demand), meals and glucose change, medication
+//    adherence, and glucose around consultations, over the last STATS_DAYS days (below).
+// All values are calculated from the recorded data (core/analytics.js, core/population.js); nothing is invented.
 import { mount } from '../ui/layout.js';
-import { t, tt, ldate, DF, ltr, chev } from '../core/i18n.js';
+import { t, tt, ldate, DF, ltr } from '../core/i18n.js';
 import { $, $$, h, ic, qint, url } from '../core/dom.js';
 import { DAY, now } from '../core/time.js';
 import { targets } from '../core/clinical.js';
 import { adherence } from '../core/medications.js';
-import { mealImpact, findings, mean, reliableTir, episodes, aroundConsultation } from '../core/analytics.js';
+import { mealImpact, findings, mean, episodes, aroundConsultation } from '../core/analytics.js';
 import { getPatients } from '../data/api.js';
 import { LABS } from '../core/record.js';
-import { card, statusPill, awaitingPill, patientMeta, avatar, empty, consKind, normSearch, matchesPatient } from '../ui/components.js';
+import { statusPill, awaitingPill, patientMeta, avatar, consKind, backLink, emptyState } from '../ui/components.js';
+import { mountStatsOverview } from '../ui/stats-overview.js';
 import { glucoseTimeChart, glucoseLegend, hbars, carbBandChart, consultChart, consultLegend, wireTips } from '../ui/charts.js';
+import { listen } from '../ui/scope.js';
 
 const all = await getPatients(), list = Object.values(all);
 let sel = qint('p', 0); if (sel && !all[sel]) sel = 0;
@@ -27,25 +28,13 @@ const link = o => url('statistics.html', { p: sel, ...o });
 // The period shown once as plain text under the page title (not a control): "Last 14 days · Nov 14 – Nov 27, 2026"
 const periodText = `${t(`st2.r.${STATS_DAYS}d`)} · ${ldate(DF.DATE, from)} – ${ldate(DF.DATE, to - 1)}`;
 const head = { page: 'stats', title: t('nav.stats'), heading: t('nav.stats'), sub: periodText };
-const pct = (n, of) => (of ? Math.round(n / of * 100) : 0);
 
-// ===== Top: patient search, then one date range for the whole page =====
-// Searchable selector: filters in memory by name or patient ID and lists at most 8 matches, so it stays usable with
-// hundreds of patients (the full list is never rendered)
-const searchBar = p => `<div class="psel">
-  <label for="pq">${tt('st3.search')}</label>
-  <div class="combo"><input id="pq" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="pql" autocomplete="off" dir="auto" placeholder="${tt('st2.pick_ph')}">
-    <ul id="pql" role="listbox" aria-label="${tt('st2.pick')}" hidden></ul></div>
-  ${p ? `<div class="pchosen">${avatar(p.name)}<div><b><bdi>${h(p.name)}</bdi></b><small>${tt('st2.pid', { id: p.id })} · ${h(patientMeta(p))}</small></div>
-    <span class="stblock">${statusPill(p.status)}${p.awaiting ? awaitingPill() : ''}</span><a class="lnk" href="patient.html?id=${p.id}">${tt('st2.open_file')}${chev()}</a></div>
-    <a class="btn ghost sm back" href="${h(link({ p: null }))}">${tt('st3.back')}</a>` : ''}
-</div>`;
-// One-patient view (no patient search): one box with the patient chip, status, "Open patient file" and Back at the
-// far end. The period is the fixed one shown under the page title (no range controls)
-const patientHead = p => `<div class="psel phead">
+// One-patient view: one box with the patient chip, status, "Open patient file", and Back to all patients at the start.
+// The period is the fixed one shown under the page title (no range controls)
+const patientHead = p => `<div class="pagebar">${backLink(link({ p: null }), 'st3.back')}</div><div class="psel phead">
   <div class="phrow"><div class="pchosen">${avatar(p.name)}<div><b><bdi>${h(p.name)}</bdi></b><small>${tt('st2.pid', { id: p.id })} · ${h(patientMeta(p))}</small></div>
-    <span class="stblock">${statusPill(p.status)}${p.awaiting ? awaitingPill() : ''}</span><a class="lnk" href="patient.html?id=${p.id}">${tt('st2.open_file')}${chev()}</a></div>
-    <a class="btn ghost sm back" href="${h(link({ p: null }))}">${tt('st3.back')}</a></div>
+    <span class="stblock">${statusPill(p.status)}${p.awaiting ? awaitingPill() : ''}</span></div>
+    <a class="btn outline sm" href="patient.html?id=${p.id}">${ic('user')}<span>${tt('st2.open_file')}</span></a></div>
 </div>`;
 
 // A key measure with its change against the previous period of the same length, in neutral grey: arrow + amount
@@ -57,25 +46,6 @@ const tile = (label, v, pv, unit, { digits = 0, note = '', na = '' } = {}) => {
     ${v === null ? '' : `<span class="delta">${chg}</span>`}
     ${note ? `<small class="tnote">${note}</small>` : ''}</div>`;
 };
-
-// ===== All patients =====
-function allPatients() {
-  const n = list.length, cnt = st => list.filter(p => p.status === st).length, unc = list.filter(p => !p.status).length;
-  const statusCard = (cls, icon, st) => card(cls, icon, t('st2.card.' + st), cnt(st), tt('st2.of_total', { v: pct(cnt(st), n) }));
-  // Population warnings: who, not how many (the cards already give the counts). Shown only when someone matches
-  const rep = list.filter(p => { const e = episodes(p, from, to); return [...e.high, ...e.low].filter(x => x.l2).length >= 2; });
-  const tbr = list.filter(p => { const r = reliableTir(p, from, to); return r && r.tbr >= r.tbrGoal; });
-  const chips = ps => ps.slice(0, 12).map(p => `<a class="pchip" href="${h(link({ p: p.id }))}"><bdi>${h(p.name)}</bdi></a>`).join('') + (ps.length > 12 ? `<span class="pchip more">+${ps.length - 12}</span>` : '');
-  const warn = [['st3.w.rep', rep, 'crit'], ['st3.w.tbr', tbr, 'warn']].filter(([, ps]) => ps.length);
-  return `
-  <section class="stats four" aria-label="${tt('st2.cards')}">
-    ${card('c-info', 'users', t('st2.card.total'), n, tt('st2.current'))}
-    ${statusCard('c-ok', 'check', 'ok')}${statusCard('c-ctrl', 'activity', 'ctrl')}${statusCard('c-high', 'alert', 'crit')}
-  </section>
-  ${unc ? `<p class="hint snote">${tt('st2.unclassified', { n: unc })}</p>` : ''}
-  ${warn.length ? `<section class="pwarn" aria-label="${tt('st3.w.title')}">${warn.map(([k, ps, sev]) => `<div class="pw pw-${sev}">${ic('alert')}<b>${tt(k)}</b><span class="pchips">${chips(ps)}</span></div>`).join('')}</section>` : ''}
-`;
-}
 
 // Latest HbA1c from the recorded labs (any date, not only the selected period), with the previous value if any.
 // A lab recorded without its own date uses the date of its consultation
@@ -155,11 +125,12 @@ function onePatient(p) {
 }
 
 if (!list.length) {
-  await mount(head, empty('empty.patients'));
+  await mount(head, emptyState('users', 'empty.patients', 'pats.link_note'));
 } else {
   const p = sel ? all[sel] : null;
-  await mount(head, p ? `${patientHead(p)}${onePatient(p)}` : `${searchBar(null)}${allPatients()}`);
-
+  // All patients: the head has no fixed period (the view shows the one chosen); one patient: the last STATS_DAYS days
+  await mount(p ? head : { ...head, sub: '' }, p ? `${patientHead(p)}${onePatient(p)}` : '<div id="sall"></div>');
+  if (!p) await mountStatsOverview($('#sall'), { list });
   wireTips();
   // Tab block: wireTabs (layout.js) already switches the panels and the hash; here the ARIA state, the roving
   // tabindex, and Arrow keys / Home / End over the enabled tabs (mirrored in Arabic)
@@ -177,35 +148,8 @@ if (!list.length) {
       if (to === null || !en.length) return;
       e.preventDefault(); en[to].click(); en[to].focus();
     });
-    addEventListener('hashchange', sync);
+    listen(globalThis, 'hashchange', sync);
     sync();
   }
 
-  // Patient search (combobox): arrow keys move, Enter opens, Escape closes
-  // Matching: components.js matchesPatient (any stored name in either language, or the patient ID)
-  const inp = $('#pq'), box = $('#pql'), MAX = 8;
-  let hits = [], cur = -1;
-  const close = () => { box.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); cur = -1; };
-  const choose = x => { location.href = link({ p: x.id }); };
-  const mark = () => { $$('#pql [role=option]').forEach((o, i) => o.setAttribute('aria-selected', i === cur)); if (cur >= 0) inp.setAttribute('aria-activedescendant', 'po-' + cur); };
-  const render = () => {
-    const v = inp.value;
-    if (!normSearch(v).replace(/^#/, '')) { close(); return; }
-    const m = list.filter(x => matchesPatient(x, v));
-    hits = m.slice(0, MAX); cur = hits.length ? 0 : -1;
-    box.innerHTML = hits.map((x, i) => `<li role="option" id="po-${i}" data-id="${x.id}"><b><bdi>${h(x.name)}</bdi></b><small>${tt('st2.pid', { id: x.id })}</small>${statusPill(x.status)}</li>`).join('')
-      + (!m.length ? `<li class="none">${tt('st2.pick_none')}</li>` : m.length > MAX ? `<li class="none">${tt('st2.pick_more', { n: m.length - MAX })}</li>` : '');
-    box.hidden = false; inp.setAttribute('aria-expanded', 'true'); mark();
-  };
-  // The search box is only on the All Patients view (the one-patient header has no search)
-  if (inp) {
-  inp.addEventListener('input', render);
-  inp.addEventListener('keydown', e => {
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (hits.length) { cur = (cur + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % hits.length; mark(); } }
-    else if (e.key === 'Enter') { e.preventDefault(); if (hits[cur]) choose(hits[cur]); }
-    else if (e.key === 'Escape') close();
-  });
-  box.addEventListener('mousedown', e => { const o = e.target.closest('[data-id]'); if (o) { e.preventDefault(); choose(all[o.dataset.id]); } });
-  inp.addEventListener('blur', () => setTimeout(close, 120));
-  }
 }

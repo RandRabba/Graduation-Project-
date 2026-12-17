@@ -1,5 +1,6 @@
-// My Patients cards (js/ui/patient-card.js) and the protocol actions under the Overview's "Diabetes type, protocol and
-// targets" card (js/ui/clinical-ui.js protocolSummary), with the test patients. Run: npm test
+// The protocol actions under the Overview's "Diabetes type, protocol and targets" card (js/ui/clinical-ui.js
+// protocolSummary), with the test patients. (The My Patients cards this file also tested were replaced by the
+// structured table: tests/patient-table.test.js.) Run: npm test
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -11,42 +12,10 @@ globalThis.location = { pathname: '/doctor_dashboard/patients.html', search: '?d
 globalThis.document = globalThis.document ?? { documentElement: {}, cookie: '' };
 
 const { getPatients } = await import('../js/data/api.js');
-const { patientCard } = await import('../js/ui/patient-card.js');
 const { protocolSummary } = await import('../js/ui/clinical-ui.js');
 const en = (await import('../js/i18n/en.js')).default, ar = (await import('../js/i18n/ar.js')).default;
 
 const ps = Object.values(await getPatients());
-const anchors = html => [...html.matchAll(/<a\b[^>]*>/g)].map(m => m[0]);
-
-test('each card has exactly one link to the patient file: the name, which covers the card', () => {
-  assert.ok(ps.length >= 3);
-  for (const p of ps) {
-    const html = patientCard(p);
-    const toFile = anchors(html).filter(a => a.includes('href="patient.html?'));
-    assert.equal(toFile.length, 1, p.name);
-    assert.match(toFile[0], new RegExp(`class="pc-name" href="patient\\.html\\?id=${p.id}"`));
-    assert.match(html, new RegExp(`^<article class="pcard st-[a-z]+" aria-label="${p.name}">`));
-  }
-});
-
-test('no View button; the New consultation button stays; the chevron is decorative', () => {
-  for (const p of ps) {
-    const html = patientCard(p);
-    assert.ok(!html.includes('View Profile') && !html.includes('class="btn sm" href="patient'), p.name);
-    const cons = anchors(html).filter(a => a.includes('consultation.html'));
-    assert.deepEqual(cons, [`<a class="btn ghost sm" href="consultation.html?id=${p.id}">`]);
-    assert.match(html, new RegExp(p.awaiting ? en['cons.new_initial'] : en['cons.new']));
-    assert.match(html, /<span class="pc-go" aria-hidden="true">›<\/span>/);
-  }
-});
-
-test('no link inside another link', () => {
-  for (const p of ps) {
-    let depth = 0;
-    for (const m of patientCard(p).matchAll(/<(\/?)a\b/g)) { depth += m[1] ? -1 : 1; assert.ok(depth <= 1 && depth >= 0, p.name); }
-    assert.equal(depth, 0);
-  }
-});
 
 test('protocol actions: two small outline buttons; the details button discloses a hidden panel', () => {
   const p = ps[0], html = protocolSummary(p, p.id);

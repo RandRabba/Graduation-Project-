@@ -7,8 +7,9 @@ import { docPhoto, SYNC_READY } from '../data/api.js';
 import { targetLines } from './charts.js';
 
 export const PST = { ok: t('st.ok'), ctrl: t('st.ctrl'), high: t('st.high'), crit: t('st.crit'), low: t('st.low') };
-// Label of a single READING. Same as PST except 'ctrl': a reading of 181–250 is "Above target"; "Controlled" is
-// only the patient's overall status (badge, status history, statistics)
+// Label of a single READING. Same as PST except 'ctrl': a reading of 181–250 is "Above target"; "Abnormal" is only
+// the patient's overall status (badge, status history, statistics), which can also come from a low reading (54–69)
+// when there is no sensor data, so it is not called "Above target"
 export const readingLabel = st => (st === 'ctrl' ? t('st.reading.ctrl') : PST[st]);
 export const GSRC = { manual: [ic('drop'), t('src.manual')], cgm: [ic('activity'), t('src.cgm')] };
 export const RTYPE = { med: [ic('pill'), t('rtype.med')], glu: [ic('drop'), t('rtype.glu')], meal: [ic('meal'), t('rtype.meal')], visit: [ic('calendar'), t('rtype.visit')], appt: [ic('calendar'), t('rtype.appt')], custom: [ic('note'), t('rtype.custom')] };
@@ -46,7 +47,9 @@ export const auto = s => (/[\u2066-\u2069]/.test(String(s ?? '')) ? `<span>${h(s
 export function patientMeta(p) {
   const a = [];
   if (p.age !== null && p.age !== undefined) a.push(t('pat.years', { n: p.age }));
-  if (p.sex) a.push(t('sex.' + p.sex));
+  // 'M' / 'F' (also 'male' / 'female'); anything else is left out rather than shown as an untranslated key
+  const sx = { m: 'M', male: 'M', f: 'F', female: 'F' }[String(p.sex ?? '').toLowerCase()];
+  if (sx) a.push(t('sex.' + sx));
   if (p.type) a.push(tv('ptype.', p.type));
   else if (p.reportedType) a.push(t('pat.reported_type', { v: tv('ptype.', p.reportedType) }));
   if (p.treat) a.push(tv('treat.', p.treat));
@@ -74,6 +77,14 @@ export const alertTitle = a => t('al.title.' + a.st, { v: a.v ?? '—' }) + (a.n
 // the record itself (kind, date, notes, treatment changes) is unchanged. Urgency is a separate flag (c.urgent)
 export const consKind = k => t(k === 'initial' ? 'cons.kind.initial' : 'cons.kind.follow_up');
 export const reportTitle = r => t('rep.title.' + r.kind);
+
+// ===== One design system for navigation and page states (every page) =====
+// Back: a quiet text button, arrow then label (the arrow points back in the reading direction, mirrored in Arabic)
+export const backLink = (href, key, vars) => `<a class="btn-back" href="${h(href)}">${ic('arrowleft')}<span>${tt(key, vars)}</span></a>`;
+// Empty state of one section (never the whole page): icon, title, optional line, optional action
+export const emptyState = (icon, titleKey, subKey = '', action = '', vars = {}) => `<div class="state state-empty" role="status">${ic(icon)}<div><b>${tt(titleKey, vars)}</b>${subKey ? `<p>${tt(subKey, vars)}</p>` : ''}</div>${action}</div>`;
+// Error state of one section: what failed, and a Retry button (id given by the caller)
+export const errorState = (titleKey, retryId, subKey = 'ui.try_again') => `<div class="state state-err" role="alert">${ic('alert')}<div><b>${tt(titleKey)}</b><p>${tt(subKey)}</p></div>${retryId ? `<button type="button" class="btn secondary sm" id="${retryId}">${ic('refresh')}<span>${tt('ui.retry')}</span></button>` : ''}</div>`;
 export const avatar = (name, cls = 'avatar', tag = 'div') => `<${tag} class="${cls}">${h(initials(name))}</${tag}>`;
 export const card = (cls, icon, label, value, sub = '') =>
   `<div class="card ${cls}"><div class="ico">${ic(icon)}</div><div><small>${h(label)}</small><b>${value}</b>${sub ? `<small class="csub">${sub}</small>` : ''}</div></div>`;

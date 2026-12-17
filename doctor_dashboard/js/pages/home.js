@@ -1,9 +1,9 @@
 // Home: four counts and one patient list with status tabs, sorting and a name search. Analytics are on Statistics.
 //
 // Every number comes from the enriched patients (data/api.js). The tabs filter by the calculated clinical status
-// only (Normal / Controlled / Critical); the status rules themselves are not changed here.
+// only (Normal / Abnormal / Critical); the status rules themselves are not changed here.
 // Each row shows the patient's latest reading (all time, there is no date range on Home).
-// Default sort: clinical priority (Critical → Controlled → Normal → not assessed, then the most urgent flags).
+// Default sort: clinical priority (Critical → Abnormal → Normal → not assessed, then the most urgent flags).
 // URL: ?sort=…&q=…  The tab is not kept in the URL: Home always opens on All Patients.
 import { mount } from '../ui/layout.js';
 import { t, tt, ldate, DF, chev } from '../core/i18n.js';
@@ -15,7 +15,7 @@ import { readingLabel, statusPill, awaitingPill, patientMeta, avatar, UNIT, matc
 const list = Object.values(await getPatients()), q0 = params();
 // Tabs: one test per tab, used for both its count and its rows. All Patients first and selected on every visit
 const TABS = { all: () => true, crit: p => p.status === 'crit', ctrl: p => p.status === 'ctrl', ok: p => p.status === 'ok' };
-// Default: clinical priority (core/analytics.js priorityCompare: Critical → Controlled → Normal, then the most
+// Default: clinical priority (core/analytics.js priorityCompare: Critical → Abnormal → Normal, then the most
 // urgent flags), ties by name. Then the sorts by the latest reading (HOME_SORTS, unchanged)
 const SORTS = { priority: (a, b) => priorityCompare(a, b) || HOME_SORTS.name(a, b), ...HOME_SORTS };
 const count = k => list.filter(TABS[k]).length;
@@ -73,7 +73,7 @@ function render() {
   $$('.ftabs [data-f]').forEach(b => { const on = b.dataset.f === tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
   history.replaceState(null, '', link());
   const none = !list.length ? tt('empty.patients') : q ? tt('home.none_filter') : tt('home3.empty.' + tab);
-  $('#rows').innerHTML = rows.map(row).join('') || `<p class="empty" role="status">${none}${tab !== 'all' && list.length ? ` <button type="button" class="lnk" data-show-all>${tt('home2.show_all')}${chev()}</button>` : ''}</p>`;
+  $('#rows').innerHTML = rows.map(row).join('') || `<p class="empty" role="status">${none}${tab !== 'all' && list.length ? ` <button type="button" class="btn text sm" data-show-all>${tt('home2.show_all')}${chev()}</button>` : ''}</p>`;
   const sa = $('#rows [data-show-all]'); if (sa) sa.onclick = () => { tab = 'all'; $('#fq').value = ''; render(); };
 }
 const choose = (k, scroll) => { tab = k; render(); if (scroll) $('#att').scrollIntoView({ behavior: 'smooth', block: 'start' }); };

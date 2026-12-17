@@ -20,6 +20,7 @@ import { TREND_PERIODS, TREND_DAYS_MAX, glucoseTrend, trendRange, periodReadings
   calendarDay, dayReadings, hourOfDay, latestDay, CURVE_MAX, missedDoses, consultationMarks, groupByBlock } from '../core/trends.js';
 import { card, UNIT, medDose } from './components.js';
 import { wireTips } from './charts.js';
+import { listen } from './scope.js';
 
 const r1 = v => Math.round(v * 10) / 10;
 const fmt = (v, digits = 0) => (v === null || v === undefined || !Number.isFinite(v) ? '—' : v.toFixed(digits));
@@ -286,7 +287,7 @@ export function mountHealthTrends(el, { p, q, link, load, onPeriod = null, now =
     if (want > vb.height + 2) { s.chartH = want; render({ keep: true }); }
   };
   let resizeT = null;
-  globalThis.addEventListener?.('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (el.isConnected) render(); }, 150); });
+  listen(globalThis, 'resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (el.isConnected) render(); }, 150); });
   let started = false;
   const fetchReadings = async () => {
     started = true; s.data = { status: 'loading' }; render();

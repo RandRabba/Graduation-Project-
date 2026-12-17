@@ -215,7 +215,17 @@ class AuthSession extends ChangeNotifier {
     );
   }
 
+  /// Runs at sign-out while the ID token is still valid (main.dart: this device stops getting the patient's push
+  /// notifications). Kept short: it only starts the work, it does not wait for the network.
+  Future<void> Function()? beforeSignOut;
+
   Future<void> signOut({bool expired = false}) async {
+    final hook = beforeSignOut;
+    if (hook != null && status == AuthStatus.signedIn) {
+      try {
+        await hook().timeout(const Duration(seconds: 3));
+      } catch (_) {}
+    }
     this.expired = expired;
     user = null;
     showTour = false;

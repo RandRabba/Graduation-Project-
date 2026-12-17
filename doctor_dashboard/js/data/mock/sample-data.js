@@ -4,7 +4,7 @@
 //
 // Detailed single-patient scenarios (Sobhi only) for development and the unit tests, chosen with ?demo=<scenario>.
 // The default demo (three patients) is js/data/mock/demo-patients.js. Scenarios:
-//   all: Sobhi's complete history: Normal (days −21…−14) → Controlled (−13…−7) → Critical (−6…today)
+//   all: Sobhi's complete history: Normal (days −21…−14) → Abnormal (−13…−7) → Critical (−6…today)
 //   ok / ctrl / crit: one phase for the whole 21 days
 //   new: just registered and linked to the doctor, awaiting the initial face-to-face consultation
 //
@@ -21,7 +21,7 @@
 // - Treatment comes only from documented consultations (initial visit 22 days ago, then follow-ups);
 //   doses are scheduled from the prescriptions and logged as taken/missed by phase adherence
 // - Example day (yesterday) in every scenario except "new": 9:00 AM 110 normal → 1:00 PM 280 critical
-//   (2 hours after a high-carb mansaf lunch) → 5:00 PM 195 controlled → 9:00 PM 120 normal
+//   (2 hours after a high-carb mansaf lunch) → 5:00 PM 195 above target → 9:00 PM 120 normal
 // - Times are relative to today and the latest reading is 50 minutes ago, so the data stays fresh
 import { DAY, now as nowTs, today } from '../../core/time.js';
 import { deriveRegimen, scheduledDoses, isInsulin } from '../../core/medications.js';

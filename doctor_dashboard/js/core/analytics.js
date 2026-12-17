@@ -200,16 +200,16 @@ export function interventionFlags(p, t = now()) {
   return out.sort((a, b) => rank[a.sev] - rank[b.sev]);
 }
 
-// One definition used by every count and list on Home. Clinical STATUS (normal / controlled / critical) and
+// One definition used by every count and list on Home. Clinical STATUS (normal / abnormal / critical) and
 // clinical ATTENTION are separate questions; a patient can match several filters (e.g. Critical and Needs Attention).
 // - needs clinical review: at least one critical or warning flag (awaiting the initial consultation is info, not a warning)
-// - requires attention: critical or controlled status, or a clinical warning flag
+// - requires attention: critical or abnormal status, or a clinical warning flag
 // - awaiting the initial consultation is its own category (p.awaiting), not part of attention
 export const reviewFlags = p => p.flags.filter(f => f.sev !== 'info');
 export const needsReview = p => reviewFlags(p).length > 0;
 export const requiresAttention = p => p.status === 'crit' || p.status === 'ctrl' || needsReview(p);
 
-// Clinical priority: Critical → Controlled → Normal → not assessed; then more urgent flags, then lower TIR
+// Clinical priority: Critical → Abnormal → Normal → not assessed; then more urgent flags, then lower TIR
 export const STATUS_RANK = { crit: 0, ctrl: 1, ok: 2 };
 export function priorityCompare(a, b) {
   const s = (STATUS_RANK[a.status] ?? 3) - (STATUS_RANK[b.status] ?? 3);

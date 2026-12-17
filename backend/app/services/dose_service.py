@@ -159,3 +159,22 @@ def build_doses(
                     )
             day += timedelta(days=1)
     return sorted(doses, key=lambda d: (d["at"], d["ver"]))
+
+
+def versions_in(
+    prescriptions: list[dict[str, Any]],
+    consultation_at: dict[str, Any],
+    zone: tzinfo,
+    *,
+    start: datetime,
+    end: datetime,
+) -> list[str]:
+    """The ids of the prescription versions that were in effect at some moment in ``[start, end)``.
+
+    The same start and end as the dose schedule above (``_versions``), so a report and the adherence agree.
+    """
+    return [
+        v.version
+        for v in _versions(prescriptions, consultation_at, zone)
+        if v.start_at < end and (v.end_at is None or v.end_at > start) and (v.end_at is None or v.end_at > v.start_at)
+    ]

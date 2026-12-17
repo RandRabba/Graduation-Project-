@@ -116,7 +116,8 @@ export function dailyTrendChart(days, tg, label, width = 720, { compact = false 
   o += `<text x="${L - 6}" y="10" text-anchor="end" class="ax">mg/dL</text>`;
   // date labels: every other day (compact: as many as fit, about 48 units each), always the last day
   const every = compact ? Math.max(2, Math.ceil(48 / cw)) : 2;
-  days.forEach((d, i) => { if (n <= 8 || (n - 1 - i) % every === 0) o += `<text x="${X(i)}" y="${H - 4}" text-anchor="middle" class="ax">${h(ldate(DF.SHORT, d.day))}</text>`; });
+  // (all labels for a short series, except in the compact form, which shows only as many as fit)
+  days.forEach((d, i) => { if ((!compact && n <= 8) || (n - 1 - i) % every === 0) o += `<text x="${X(i)}" y="${H - 4}" text-anchor="middle" class="ax">${h(ldate(DF.SHORT, d.day))}</text>`; });
   if (!vs.length) return o + `<text x="${(L + R) / 2}" y="${(T + B) / 2}" text-anchor="middle" class="ax">${tt('glu.none_period')}</text></svg>`;
   // line segments only between consecutive days that have readings
   const segs = []; let cur = [];

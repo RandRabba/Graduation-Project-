@@ -6,24 +6,37 @@ import { mount } from '../ui/layout.js';
 import { t, tt, ldate, DF, chev } from '../core/i18n.js';
 import { $, h, ic, params, qint, url } from '../core/dom.js';
 import { now } from '../core/time.js';
-import { getPatients, getNotifications, isAcked, ackNotification, syncPrescriptions, getReadings, prefetchReadings } from '../data/api.js';
+import { getPatients, getNotifications, isAcked, ackNotification, syncPrescriptions, getReadings, prefetchReadings, getWeights } from '../data/api.js';
+import { liveWeights } from '../ui/weight-card.js';
 import { go } from '../ui/nav.js';
 import { takeFlash, local } from '../core/storage.js';
-import { statusPill, patientMeta, alertTitle, reportTitle, avatar, lower, empty, auto } from '../ui/components.js';
+import { statusPill, patientMeta, alertTitle, reportTitle, avatar, lower, empty, auto, backLink, emptyState, errorState } from '../ui/components.js';
 import { wireTips } from '../ui/charts.js';
 import { monitoringView, nutritionView } from '../ui/patient-dashboards.js';
 import { mountHealthTrends } from '../ui/health-trends.js';
 import { overviewView } from '../ui/overview.js';
 import { TREND_DAYS_MAX, trendRange } from '../core/trends.js';
 import { activeMedsTable, consultationCard, wireTabLinks, alertBasis, statusWhy } from '../ui/clinical-ui.js';
+import { healthReportsFrame, mountHealthReports } from '../ui/health-reports.js';
+import { onLeave } from '../ui/scope.js';
 
 // Opened on Glucose Monitoring (#t-glu, or its old names): its readings are requested now, in parallel with the page data,
 // instead of after it. Same request and checks as later; on another tab they still load when that tab is first shown
 const id = qint('id'), gluFrom = trendRange(now(), TREND_DAYS_MAX).from;
 const readingsEarly = ['#t-glu', '#t-rd', '#t-al'].includes(location.hash) ? prefetchReadings(id, gluFrom) : null;
-const all = await getPatients(), p = all[id];
-if (!p) {
-  await mount({ page: 'patients', title: t('common.not_found'), heading: t('common.not_found'), sub: '' }, empty('common.not_found'));
+// The patient data (the backend, with this tab's Firebase sign-in). If it cannot be loaded (server or sign-in service
+// unreachable), the patient file says so with Retry, instead of failing the whole page; the sign-in and the doctor-patient
+// checks are unchanged (not signed in still goes to the login page)
+let all = null;
+try { all = await getPatients(); } catch (e) { all = null; }
+const p = all?.[id];
+if (!all) {
+  await mount({ page: 'patients', title: t('file.sub'), heading: t('file.sub'), sub: '' },
+    `<div class="pagebar">${backLink('patients.html', 'pats.back')}</div>${errorState('file.load_fail', 'pf-retry')}`);
+  $('#pf-retry').onclick = () => location.reload();
+} else if (!p) {
+  await mount({ page: 'patients', title: t('common.not_found'), heading: t('file.sub'), sub: '' },
+    `<div class="pagebar">${backLink('patients.html', 'pats.back')}</div>${emptyState('users', 'file.not_found', 'file.not_found_sub')}`);
 } else {
   const t0 = now(), q = params();
   const aid = q.get('alert'), alert = aid ? p.alerts.find(a => a.id === aid) : null;
@@ -65,20 +78,21 @@ if (!p) {
   // Topbar heading: "Patient file" (like "Statistics", "My Patients"), no subtitle; the name, age, sex and type are
   // only in the header card below. The browser tab title stays the patient's name
   await mount({ page: 'patients', title: p.name, heading: t('file.sub'), sub: '' }, `
+  <div class="pagebar">${backLink('patients.html', 'pats.back')}</div>
   <div class="card c-info head">
     ${avatar(p.name, 'avatar big')}
     <div class="hmain"><b class="nm" dir="auto">${h(p.name)}</b><small>${h(patientMeta(p))}</small>
       ${p.cg || p.linkedAt ? `<small>${[p.cg ? tt('file.caregiver', { v: p.cg }) : '', p.linkedAt ? tt('file.linked', { d: ldate(DF.DATE, p.linkedAt) }) : ''].filter(Boolean).join(' · ')}</small>` : ''}
       <div class="hstat">${statusPill(p.status)}${statusWhy(p)}</div></div>
-    <div class="hact"><a class="btn ghost" href="chat.html?p=${id}">${ic('chat')} ${tt('pf.message')}</a>
-      <a class="btn ghost" href="statistics.html?p=${id}">${ic('trend')} ${tt('pf.view_stats')}</a></div>
+    <div class="hact"><a class="btn outline" href="chat.html?p=${id}">${ic('chat')}<span>${tt('pf.message')}</span></a>
+      <a class="btn outline" href="statistics.html?p=${id}">${ic('trend')}<span>${tt('pf.view_stats')}</span></a></div>
   </div>
   ${flash ? `<p class="okmsg">${tt(flash)}</p>` : ''}
   ${p.awaiting ? `<div class="await-banner">${ic('calendar')}<div><b>${tt('home2.await_sub')}</b><p>${tt('cons.awaiting_short')}</p></div>
     <a class="btn sm" href="consultation.html?id=${id}">${ic('steth')} ${tt('cons.new_initial')}</a></div>` : ''}
   ${alert ? `<div class="row review ${alert.st}">
     <div class="who"><div class="ico">${ic('alert')}</div><div><b>${tt('file.reviewing', { t: alertTitle(alert) })}</b><small>${h(ldate(DF.DATE_TIME, alert.at))}</small></div></div>
-    <div class="act"><a class="lnk" href="${h(back)}">${chev(true)}${tt('file.back_alerts')}</a>
+    <div class="act">${backLink(back, 'file.back_alerts')}
       ${done ? `<small>${tt('file.reviewed', { d: ldate(DF.DATE_TIME, done) })}</small>` : `<button class="btn sm" id="ack">${tt('file.mark')}</button>`}</div>
     ${alertBasis(p, alert, true)}
   </div>` : ''}
@@ -115,6 +129,7 @@ if (!p) {
   </section>
 
   <section class="tab list" id="t-rp" hidden>
+    ${healthReportsFrame()}
     ${p.reports.map(r => `<a class="row pl ok" href="reports.html?p=${id}&amp;r=${r.id}" data-s="${h(lower(reportTitle(r)))}"><div class="who"><div class="ico">${ic('report')}</div><div><b>${h(reportTitle(r))}</b><small>${h(ldate(DF.DATE, r.at))}</small></div></div><span></span><span></span><span>${tt('common.chev')}</span></a>`).join('') || empty('file.no_reports')}
   </section>`);
 
@@ -129,6 +144,12 @@ if (!p) {
   };
   // each dashboard wires only its own controls (date form, meal log), once at load; switching tabs only shows / hides
   ov.wire($('#t-ov')); glu.wire($('#t-glu')); nut.wire($('#t-nut'));
+  // Weight: refreshed from the backend while the file is open (new weigh-ins from the Patient App appear by themselves)
+  onLeave(liveWeights($('#t-ov'), { load: () => getWeights(id), onWeights: () => wireTips($('#t-ov')) }));
+  // Health reports (PDF) from the backend; the Reports tab shows how many are new
+  const rpTab = $('.tabs [data-tab="t-rp"]');
+  mountHealthReports($('#t-rp'), { pid: id,
+    onChange: n => { rpTab.innerHTML = tt('tab.rp') + (n ? ` <span class="pill b-new">${tt('hrp.new_n', { n })}</span>` : ''); } });
   wireTabLinks(); wireTips();
   // Awaiting banner: full text on Overview, a slim one-line strip (title + button) on the other tabs. Every tab
   // switch (click, hash, "go to" links) goes through a tab button click, so one listener keeps it in sync

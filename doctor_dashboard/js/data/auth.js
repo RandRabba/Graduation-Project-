@@ -87,6 +87,59 @@ export async function getIdToken() {
   return refreshing;
 }
 
+// ===== Account security (Profile > Security): password and sign-in email, with Firebase Authentication =====
+// Both first confirm the CURRENT password (a fresh sign-in of the same account: Firebase asks for a recent sign-in
+// before such changes), so a tab left open is not enough to take over the account. Passwords are only sent to
+// Firebase Authentication; they are never stored anywhere (not in this browser, not in the backend or Firestore).
+const UPDATE_URL = 'https://identitytoolkit.googleapis.com/v1/accounts:update';
+const OOB_URL = 'https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode';
+const tokenClaim = (token, k) => { try { return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(String(token).split('.')[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))))[k] ?? null; } catch (e) { return null; } };
+export const currentEmail = () => tokenClaim(saved()?.idToken, 'email');
+const codeOf = r => String(r.body?.error?.message ?? '').split(' ')[0].split(':')[0];
+// Signs in again with the current password; answers a fresh ID token of the SAME account, or throws AuthError
+// (INVALID_LOGIN_CREDENTIALS: wrong password; SESSION: not signed in / another account; NETWORK; OTHER)
+async function reauthenticate(password) {
+  const email = currentEmail(), uid = currentUid();
+  if (!email || !uid) throw new AuthError('SESSION');
+  const r = await post(SIGN_IN_URL, { headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password, returnSecureToken: true }) });
+  if (!r.ok) {
+    const c = codeOf(r);
+    throw new AuthError(['INVALID_LOGIN_CREDENTIALS', 'INVALID_PASSWORD', 'TOO_MANY_ATTEMPTS_TRY_LATER', 'USER_DISABLED'].includes(c) ? (c === 'INVALID_PASSWORD' ? 'INVALID_LOGIN_CREDENTIALS' : c) : 'OTHER');
+  }
+  if (r.body.localId !== uid) throw new AuthError('SESSION');
+  save(r.body.idToken, r.body.refreshToken, r.body.expiresIn);
+  return r.body.idToken;
+}
+// Changes the password of the signed-in account. Firebase answers new tokens, kept so the doctor stays signed in.
+// Errors (AuthError code): INVALID_LOGIN_CREDENTIALS (current password wrong), WEAK_PASSWORD, TOO_MANY_ATTEMPTS_TRY_LATER,
+// SESSION (sign in again), NETWORK, OTHER
+export async function changePassword(current, next) {
+  const idToken = await reauthenticate(current);
+  const r = await post(UPDATE_URL, { headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ idToken, password: next, returnSecureToken: true }) });
+  if (!r.ok) {
+    const c = codeOf(r);
+    throw new AuthError(c === 'WEAK_PASSWORD' ? 'WEAK_PASSWORD' : ['CREDENTIAL_TOO_OLD_LOGIN_AGAIN', 'TOKEN_EXPIRED', 'INVALID_ID_TOKEN', 'USER_NOT_FOUND'].includes(c) ? 'SESSION' : c === 'TOO_MANY_ATTEMPTS_TRY_LATER' ? c : 'OTHER');
+  }
+  if (r.body.idToken && r.body.refreshToken) save(r.body.idToken, r.body.refreshToken, r.body.expiresIn ?? 3600);
+}
+// Asks Firebase to change the sign-in email: it sends a confirmation link to the NEW address, and the email changes
+// only when that link is opened (so a typo or someone else's address can never take over the sign-in). Until then
+// the doctor keeps signing in with the current email. Errors: INVALID_LOGIN_CREDENTIALS, EMAIL_EXISTS, INVALID_EMAIL,
+// SAME_EMAIL, TOO_MANY_ATTEMPTS_TRY_LATER, SESSION, NETWORK, OTHER
+export async function requestEmailChange(current, newEmail) {
+  const email = String(newEmail ?? '').trim().toLowerCase();
+  if (email === String(currentEmail() ?? '').toLowerCase()) throw new AuthError('SAME_EMAIL');
+  const idToken = await reauthenticate(current);
+  const r = await post(OOB_URL, { headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ requestType: 'VERIFY_AND_CHANGE_EMAIL', idToken, newEmail: email }) });
+  if (!r.ok) {
+    const c = codeOf(r);
+    throw new AuthError(['EMAIL_EXISTS', 'INVALID_EMAIL', 'TOO_MANY_ATTEMPTS_TRY_LATER'].includes(c) ? c : ['CREDENTIAL_TOO_OLD_LOGIN_AGAIN', 'TOKEN_EXPIRED', 'INVALID_ID_TOKEN'].includes(c) ? 'SESSION' : 'OTHER');
+  }
+}
+
 // Where to go back to after signing in: a page of this folder only (never another site)
 const NEXT_RE = /^[A-Za-z0-9_-]+\.html(\?[^#]*)?(#.*)?$/;
 export const safeNext = next => (typeof next === 'string' && NEXT_RE.test(next) ? next : 'index.html');

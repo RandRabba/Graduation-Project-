@@ -1,8 +1,8 @@
 """A tiny in-memory stand-in for the Firestore client.
 
 It supports only what the backend uses: collection/document paths, get, set,
-create, update, delete, stream, ``where(filter=FieldFilter(...))`` (``>=`` and
-``==``), ``order_by``, ``limit``, ``document()`` with no id (a new random id), a
+create, update, delete, stream, ``where(filter=FieldFilter(...))`` (``>=``, ``<``
+and ``==``), ``order_by``, ``limit``, ``document()`` with no id (a new random id), a
 transaction with get/update/delete, and a batch of sets.
 Everything runs in one thread, so a "transaction" is just the calls in order.
 """
@@ -95,9 +95,11 @@ class FakeQuery:
             if len(path) == n + 1 and path[:n] == self._path
         ]
         for f in self._filters:
-            assert f.op_string in (">=", "=="), "the fake only knows >= and =="
+            assert f.op_string in (">=", "==", "<"), "the fake only knows >=, < and =="
             if f.op_string == "==":
                 rows = [r for r in rows if r[1].get(f.field_path) == f.value]
+            elif f.op_string == "<":
+                rows = [r for r in rows if r[1].get(f.field_path) is not None and r[1][f.field_path] < f.value]
             else:
                 rows = [r for r in rows if r[1].get(f.field_path) is not None and r[1][f.field_path] >= f.value]
         if self._order:

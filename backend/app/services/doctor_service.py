@@ -3,11 +3,12 @@
 Kept free of FastAPI and Firestore so it can be tested on plain dictionaries.
 """
 
+import math
 from datetime import date, datetime
 from typing import Any
 
 from app.schemas.clinical import PrescriptionIn
-from app.schemas.doctor import ChatEntry, InstructionEntry, PatientOut, ReadingOut, SosOut
+from app.schemas.doctor import ChatEntry, InstructionEntry, PatientOut, ReadingOut, SosOut, WeightOut
 
 
 def unix_seconds(value: Any) -> int | None:
@@ -89,6 +90,41 @@ def reading_out(doc: dict[str, Any]) -> ReadingOut | None:
         at=at,
         src=reading_source(doc.get("source")),
         type=reading_type(doc.get("timing")),
+    )
+
+
+# The limits the Patient App and firestore.rules apply to a weight
+WEIGHT_KG = (2.0, 300.0)
+HEIGHT_CM = (50.0, 250.0)
+
+
+def _number_in(value: Any, low: float, high: float) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return float(value) if low <= value <= high else None
+
+
+def bmi(kg: float | None, height_cm: float | None) -> float | None:
+    """kg/m², one decimal (as the Patient App and the dashboard's record.js); None without both values."""
+    if kg is None or height_cm is None:
+        return None
+    return math.floor(kg / (height_cm / 100) ** 2 * 10 + 0.5) / 10  # half up, like Math.round
+
+
+def weight_out(doc: dict[str, Any]) -> WeightOut | None:
+    """One stored weight, or None when its weight or time is missing or out of range. A bad height is left out."""
+    kg = _number_in(doc.get("kg"), *WEIGHT_KG)
+    at = unix_seconds(doc.get("at"))
+    if kg is None or at is None:
+        return None
+    height = _number_in(doc.get("heightCm"), *HEIGHT_CM)
+    return WeightOut(
+        id=str(doc["id"]),
+        kg=kg,
+        heightCm=height,
+        bmi=bmi(kg, height),
+        at=at,
+        src="mi_scale_2" if doc.get("source") == "mi_scale_2" else "manual",
     )
 
 

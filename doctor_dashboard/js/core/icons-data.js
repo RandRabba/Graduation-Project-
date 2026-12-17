@@ -1,5 +1,9 @@
 // Simple line icons (SVG). They take the color of the surrounding text.
 export const ICONS = {
+    "arrowleft": "<path d=\"M19 12H5\"/><path d=\"m12 19-7-7 7-7\"/>",
+    "search": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/>",
+    "refresh": "<path d=\"M20 11a8 8 0 0 0-14.6-4.5L4 8\"/><path d=\"M4 3v5h5\"/><path d=\"M4 13a8 8 0 0 0 14.6 4.5L20 16\"/><path d=\"M20 21v-5h-5\"/>",
+    "scale": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M8.5 10a4.5 4.5 0 0 1 7 0\"/><path d=\"m12 10 1.2-1.6\"/>",
     "logout": "<path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/><path d=\"m16 17 5-5-5-5\"/><path d=\"M21 12H9\"/>",
     "info": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v5\"/><path d=\"M12 7.5v.01\"/>",
     "panel": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M9 4v16\"/><path d=\"m15.5 10-2 2 2 2\"/>",
