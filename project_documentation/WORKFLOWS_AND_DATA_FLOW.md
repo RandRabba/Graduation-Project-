@@ -13,7 +13,7 @@ flowchart TB
     SC[[Mi Smart Scale 2]]
   end
   subgraph CG[Caregiver's phone]
-    CA[Caregiver App<br/>mock by default,<br/>Firebase with BACKEND=firebase]
+    CA[Caregiver App<br/>Firebase by default,<br/>demo data with BACKEND=mock]
   end
   subgraph Browser
     DD[Doctor Dashboard]
@@ -149,7 +149,7 @@ sequenceDiagram
   counter is in memory, per server process).
 * The Patient App shows, before linking, that linking automatically shares health reports while linked.
 
-## 5. Patient–caregiver linking — **Working (Firebase mode); the default caregiver build is mock**
+## 5. Patient–caregiver linking — **Working (Firebase mode, the default caregiver build)**
 
 1. Patient App › Caregiver › add an email. This writes `links/{email}` with `status: pending` and
    `shareGlucose: true`.

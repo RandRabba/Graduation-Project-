@@ -41,7 +41,7 @@ class ReportsScreen extends StatelessWidget {
             child: EmptyState(
               icon: AppIcons.file,
               title: s.t('reportsL'),
-              message: s.t('roReport'),
+              message: s.t('repEmpty'),
             ),
           )
         else

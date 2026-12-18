@@ -40,7 +40,8 @@ Status labels:
 | Language / theme persistence | Patient App | Not implemented | `AppSettings` "in memory only" | — |
 | Caregiver register/login (Firebase) | Caregiver App | Implemented and tested (unit) | `test/auth_test.dart` | Real-Firebase manual test |
 | Caregiver readings, chart, alerts, read state | Caregiver App | Implemented but not fully tested | `firebase_caregiver_session.dart`, `alerts_read_test.dart` | Real-Firebase manual test |
-| Caregiver reminders, reports, HbA1c, instructions | Caregiver App | Simulated/demo (mock only; empty in Firebase mode) | `firebase_caregiver_repository.dart` returns empty | Connect them |
+| Caregiver reminders (read-only) and health reports | Caregiver App | Implemented and tested (unit, fake Firestore) | `reminder_math.dart`, `glucose_math.dart`, `reminders_test.dart`, `reports_test.dart`, `firebase_data_test.dart` | Real-Firebase manual test |
+| Caregiver HbA1c, doctor instructions | Caregiver App | Simulated/demo (mock only; empty in Firebase mode) | `firebase_caregiver_repository.dart` returns empty | HbA1c has no data source; instructions need a Firestore rules change and patient consent |
 | Caregiver notification preferences | Caregiver App | Partially implemented (stored, unused) | `notification_prefs_test.dart` | Use them |
 | Push notifications (any app) | All | Not implemented | no `firebase_messaging` | — |
 | Doctor sign-in | Dashboard + Backend | Implemented and tested | `auth.test.js`, `tests/test_auth.py` | — |
@@ -72,6 +73,9 @@ Status labels:
 | Caregiver App | `caregiver_app: flutter test` | **50 passed** (7 files) |
 | Doctor Dashboard | `doctor_dashboard: npm test` | **307 passed** (23 `node:test` files) |
 | Static analysis | `flutter analyze` | Patient: no issues (2026-12-15); Caregiver: no issues (2026-12-16) |
+
+Since this run the Caregiver App has 3 more test files (reminders, reports, Firebase data). Re-run
+`flutter test` there for the new total.
 | Firestore rules | emulator tests (58 checks) | Passed during development, but **kept outside the repo** (temporary folder) |
 | Report delivery end-to-end | Firebase emulators + real backend over HTTP | 22/22 passed (2026-12-15), **emulator only** |
 
@@ -108,7 +112,8 @@ Status labels:
 6. Link-code failure throttling is in memory, per process (it resets on restart).
 7. `PatientOut.sex` is always null and gender is never collected. The PDF therefore never shows gender.
 8. `doctor_reminder` and (by default) `report_ready` patient alerts are never written by the backend.
-9. Caregiver App defaults to **mock data**. A build without `--dart-define=BACKEND=firebase` shows invented data.
+9. Caregiver App used to default to **mock data**. The default is now Firebase; invented data needs
+   `--dart-define=BACKEND=mock`. An APK built before this change may still be in mock mode: rebuild it.
 10. No push notifications. Caregiver alerts arrive only while the app is open.
 11. Meals, insulin logs, symptoms and HbA1c records are not stored anywhere.
 12. **Stale comments and documentation** (code is correct; text is out of date):

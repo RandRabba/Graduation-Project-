@@ -31,6 +31,21 @@ String monthDay(DateTime d, AppStrings s) => s.arabic
     ? '${d.day} ${_monthsAr[d.month - 1]}'
     : '${_monthsEn[d.month - 1]} ${d.day}';
 
+/// How often a reminder rings: the day for a one-time reminder ("Dec 21"),
+/// "Every day", or "Every Tuesday" for a weekly one. The demo's weekly reminder
+/// has no day and reads "Every Sunday".
+String reminderRepeatText(Reminder reminder, AppStrings s) {
+  final DateTime? day = reminder.dueOn;
+  switch (reminder.repeat) {
+    case ReminderRepeat.once:
+      return day == null ? s.t('rpt_once') : monthDay(day, s);
+    case ReminderRepeat.daily:
+      return s.t('rpt_daily');
+    case ReminderRepeat.weekly:
+      return day == null ? s.t('rpt_weekly') : s.t('rpt_w${day.weekday}');
+  }
+}
+
 /// "Today, 08:12", "Yesterday, 21:40" or "Oct 28, 22:00".
 String whenLabel(DateTime t, AppStrings s) {
   final now = MockClock.now;

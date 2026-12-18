@@ -233,6 +233,8 @@ class HealthReport {
     required this.abnormal,
     required this.criticalAlerts,
     required this.trend,
+    this.start,
+    this.end,
   });
 
   final ReportPeriod period;
@@ -249,13 +251,21 @@ class HealthReport {
   final int abnormal;
   final int criticalAlerts;
   final LocalizedText trend;
+
+  /// The time span the report covers: [start] is included, [end] is not.
+  /// Null for the demo reports, which are written by hand.
+  final DateTime? start;
+  final DateTime? end;
 }
 
-enum ReminderType { medication, glucose, insulin }
+/// What a reminder is for. The first three are the demo's; the patient app
+/// has glucose, meal, appointment and general care.
+enum ReminderType { medication, glucose, insulin, meal, appointment, general }
 
-enum ReminderRepeat { daily, weekly }
+enum ReminderRepeat { once, daily, weekly }
 
-enum ReminderStatus { done, upcoming, missed }
+/// [off] is a reminder the patient switched off.
+enum ReminderStatus { done, upcoming, missed, off }
 
 class Reminder {
   const Reminder({
@@ -264,6 +274,7 @@ class Reminder {
     required this.time,
     required this.repeat,
     required this.status,
+    this.dueOn,
   });
 
   final LocalizedText name;
@@ -273,6 +284,10 @@ class Reminder {
   final String time;
   final ReminderRepeat repeat;
   final ReminderStatus status;
+
+  /// The day of a one-time reminder, or a day of the right weekday for a weekly
+  /// one. Null for the demo's reminders and for daily ones.
+  final DateTime? dueOn;
 }
 
 class DoctorInstruction {

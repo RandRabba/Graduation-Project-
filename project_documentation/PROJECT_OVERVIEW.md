@@ -5,7 +5,7 @@
 | Part | Folder | Technology | Who uses it |
 |---|---|---|---|
 | Patient App | `patient_interface/` | Flutter (Dart), Firebase Auth + Firestore, HTTP to the backend | Patients (Android phone; also runs on Chrome) |
-| Caregiver App | `caregiver_app/` | Flutter (Dart), Firebase Auth + Firestore (optional; mock data by default) | A family member / caregiver the patient invited |
+| Caregiver App | `caregiver_app/` | Flutter (Dart), Firebase Auth + Firestore (invented demo data only with `BACKEND=mock`) | A family member / caregiver the patient invited |
 | Doctor Dashboard | `doctor_dashboard/` | Static HTML/CSS/JavaScript (ES modules, no framework, no build step) | Doctors (web browser) |
 | Backend | `backend/` | Python FastAPI + Firebase Admin SDK, reportlab for PDFs | Called by the Doctor Dashboard and, for a few features, by the Patient App |
 | Firebase config | `firebase/` | Firestore security rules, indexes, `firebase.json` | Shared by all parts |

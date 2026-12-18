@@ -5,6 +5,7 @@ import '../utils/formatters.dart' show MockClock;
 import 'caregiver_repository.dart';
 import 'firebase_caregiver_session.dart';
 import 'glucose_math.dart';
+import 'reminder_math.dart';
 
 /// Real data for the Caregiver module, read through [FirebaseCaregiverSession].
 ///
@@ -16,9 +17,14 @@ import 'glucose_math.dart';
 /// The alerts are the critical notifications (critical glucose and SOS) the
 /// patient app writes for this caregiver.
 ///
-/// Not connected yet: reminders, reports, HbA1c and doctor instructions. They
-/// stay empty here, so the screens show their empty states instead of invented
-/// numbers (see `firebase/README.md` for the planned collections).
+/// The patient's reminders are read from `patients/{uid}/reminders`, and the
+/// health reports (daily, weekly, monthly) are worked out from the same
+/// readings as the chart, so both appear only while the patient shares glucose.
+///
+/// Not connected: HbA1c (no lab result is stored anywhere) and doctor
+/// instructions (the Firestore rules let only the patient read them). They stay
+/// empty here, so the screens show their empty states instead of invented
+/// numbers.
 class FirebaseCaregiverRepository implements CaregiverRepository {
   FirebaseCaregiverRepository(this._session) {
     // Real readings carry real dates: "today", "5 min ago" and month names must
@@ -148,20 +154,39 @@ class FirebaseCaregiverRepository implements CaregiverRepository {
   @override
   Future<void> markAlertsRead(List<String> ids) => _session.markAlertsRead(ids);
 
-  // ---- Not connected yet -----------------------------------------------------
+  // ---- Reports -----------------------------------------------------------------
 
+  /// Built from the readings the caregiver already holds. When the list was
+  /// cut at its limit, the days older than the oldest reading are left out.
+  @override
+  List<HealthReport> reports(AccessLevel level, ReportPeriod period) => buildReports(
+        _session.readings,
+        _session.alerts,
+        period,
+        DateTime.now(),
+        loadedFrom: _session.readingsCapped && _session.readings.isNotEmpty
+            ? _session.readings.last.time
+            : null,
+      );
+
+  @override
+  ChartSeries? reportChart(AccessLevel level, HealthReport report) =>
+      buildReportChart(_session.readings, report);
+
+  // ---- Reminders ---------------------------------------------------------------
+
+  @override
+  List<Reminder> reminders(AccessLevel level) =>
+      buildReminders(_session.reminderInputs, DateTime.now());
+
+  // ---- Not connected ---------------------------------------------------------
+
+  /// No lab result is stored anywhere, so there is nothing to show (an
+  /// estimate from a few finger-prick readings would mislead).
   @override
   HbA1cRecord? hba1c(AccessLevel level) => null;
 
-  @override
-  List<HealthReport> reports(AccessLevel level, ReportPeriod period) => const <HealthReport>[];
-
-  @override
-  ChartSeries? reportChart(AccessLevel level, HealthReport report) => null;
-
-  @override
-  List<Reminder> reminders(AccessLevel level) => const <Reminder>[];
-
+  /// The Firestore rules let only the patient read the doctor's instructions.
   @override
   List<DoctorInstruction> instructions(AccessLevel level) => const <DoctorInstruction>[];
 }

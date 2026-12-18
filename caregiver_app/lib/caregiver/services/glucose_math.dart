@@ -302,3 +302,221 @@ RangeStats? buildStats(List<GlucoseReading> readings, ChartRange range, DateTime
     trend: trend,
   );
 }
+
+// ---- Health reports ----------------------------------------------------------------
+
+const List<String> _monthShortEn = <String>[
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+];
+
+const List<String> _monthFullEn = <String>[
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+const List<String> _monthAr = <String>[
+  'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+  'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+];
+
+/// How many reports each period lists at most, newest first. A day, week or
+/// month without a single reading has no report and is left out.
+const Map<ReportPeriod, int> kReportCounts = <ReportPeriod, int>{
+  ReportPeriod.daily: 7,
+  ReportPeriod.weekly: 4,
+  ReportPeriod.monthly: 3,
+};
+
+/// The time span of report number [index] of [period] (0 is the newest):
+/// [start] is included, [end] is not.
+/// - daily: one calendar day, 0 is today;
+/// - weekly: seven days in a row, 0 ends today (the same week as the chart);
+/// - monthly: one calendar month, 0 is this month so far.
+({DateTime start, DateTime end}) reportWindow(ReportPeriod period, int index, DateTime now) {
+  final DateTime today = _startOfDay(now);
+  switch (period) {
+    case ReportPeriod.daily:
+      {
+        final DateTime day = _addDays(today, -index);
+        return (start: day, end: _addDays(day, 1));
+      }
+    case ReportPeriod.weekly:
+      {
+        final DateTime end = _addDays(today, 1 - index * 7);
+        return (start: _addDays(end, -7), end: end);
+      }
+    case ReportPeriod.monthly:
+      {
+        final DateTime start = DateTime(now.year, now.month - index);
+        return (start: start, end: DateTime(start.year, start.month + 1));
+      }
+  }
+}
+
+LocalizedText _dayText(DateTime d) =>
+    LocalizedText('${_monthShortEn[d.month - 1]} ${d.day}', '${d.day} ${_monthAr[d.month - 1]}');
+
+LocalizedText _reportLabel(ReportPeriod period, int index, DateTime start, DateTime end) {
+  switch (period) {
+    case ReportPeriod.daily:
+      {
+        final LocalizedText day = _dayText(start);
+        if (index == 0) return LocalizedText('Today so far, ${day.en}', 'اليوم حتى الآن، ${day.ar}');
+        if (index == 1) return LocalizedText('Yesterday, ${day.en}', 'أمس، ${day.ar}');
+        return day;
+      }
+    case ReportPeriod.weekly:
+      {
+        final DateTime last = _addDays(end, -1);
+        final String en = '${_dayText(start).en} – ${_dayText(last).en}';
+        final String ar = start.month == last.month
+            ? '${start.day} – ${last.day} ${_monthAr[last.month - 1]}'
+            : '${_dayText(start).ar} – ${_dayText(last).ar}';
+        return LocalizedText(en, ar);
+      }
+    case ReportPeriod.monthly:
+      {
+        final String en = '${_monthFullEn[start.month - 1]} ${start.year}';
+        final String ar = '${_monthAr[start.month - 1]} ${start.year}';
+        return index == 0
+            ? LocalizedText('$en (so far)', '$ar (حتى الآن)')
+            : LocalizedText(en, ar);
+      }
+  }
+}
+
+const LocalizedText _noEarlier = LocalizedText(
+  'No earlier data to compare',
+  'لا توجد بيانات سابقة للمقارنة',
+);
+
+/// The average against the report before it ("+8% vs yesterday").
+LocalizedText _reportTrend(
+  ReportPeriod period,
+  int index,
+  DateTime now,
+  int average,
+  List<GlucoseReading> readings,
+  DateTime? loadedFrom,
+) {
+  final ({DateTime start, DateTime end}) prev = reportWindow(period, index + 1, now);
+  // a window that starts before the oldest reading we hold may be incomplete
+  if (loadedFrom != null && prev.start.isBefore(loadedFrom)) return _noEarlier;
+  final List<GlucoseReading> before = _within(readings, prev.start, prev.end);
+  if (before.isEmpty) return _noEarlier;
+  final int prevAverage = _mean(before);
+  if (prevAverage <= 0) return _noEarlier;
+  final String change = _signed(((average - prevAverage) * 100 / prevAverage).round());
+  switch (period) {
+    case ReportPeriod.daily:
+      return index == 0
+          ? LocalizedText('$change% vs yesterday', '$change% عن أمس')
+          : LocalizedText('$change% vs previous day', '$change% عن اليوم السابق');
+    case ReportPeriod.weekly:
+      return LocalizedText('$change% vs previous week', '$change% عن الأسبوع السابق');
+    case ReportPeriod.monthly:
+      return LocalizedText(
+        '$change% vs ${_monthFullEn[prev.start.month - 1]}',
+        '$change% عن ${_monthAr[prev.start.month - 1]}',
+      );
+  }
+}
+
+/// The health reports of [period] built from the patient's readings, newest
+/// first: how many readings were in range, high, low or critical, the average
+/// and the change against the report before. [alerts] give the critical alerts
+/// the caregiver received in the same span.
+///
+/// [loadedFrom] is the time of the oldest reading we hold when the list was
+/// cut at its limit (null when we hold everything). A report that starts before
+/// it could miss readings, so it is not built.
+List<HealthReport> buildReports(
+  List<GlucoseReading> readings,
+  List<CaregiverAlert> alerts,
+  ReportPeriod period,
+  DateTime now, {
+  DateTime? loadedFrom,
+}) {
+  final List<HealthReport> reports = <HealthReport>[];
+  for (int i = 0; i < kReportCounts[period]!; i++) {
+    final ({DateTime start, DateTime end}) w = reportWindow(period, i, now);
+    if (loadedFrom != null && w.start.isBefore(loadedFrom)) break;
+    final List<GlucoseReading> list = _within(readings, w.start, w.end);
+    if (list.isEmpty) continue;
+
+    int lowest = list.first.value;
+    int highest = list.first.value;
+    int inRange = 0;
+    int high = 0;
+    int low = 0;
+    int critical = 0;
+    for (final GlucoseReading r in list) {
+      if (r.value < lowest) lowest = r.value;
+      if (r.value > highest) highest = r.value;
+      switch (r.cls) {
+        case GlucoseClass.ok:
+          inRange++;
+        case GlucoseClass.high:
+          high++;
+        case GlucoseClass.low:
+          low++;
+        case GlucoseClass.critHigh:
+        case GlucoseClass.critLow:
+          critical++;
+      }
+    }
+    final int average = _mean(list);
+    reports.add(
+      HealthReport(
+        period: period,
+        index: i,
+        label: _reportLabel(period, i, w.start, w.end),
+        average: average,
+        lowest: lowest,
+        highest: highest,
+        count: list.length,
+        inRange: inRange,
+        high: high,
+        low: low,
+        critical: critical,
+        abnormal: high + low + critical,
+        criticalAlerts: alerts
+            .where((CaregiverAlert a) =>
+                a.isCritical && !a.time.isBefore(w.start) && a.time.isBefore(w.end))
+            .length,
+        trend: _reportTrend(period, i, now, average, readings, loadedFrom),
+        start: w.start,
+        end: w.end,
+      ),
+    );
+  }
+  return reports;
+}
+
+/// The chart of one report: every 3 hours for a day, one point per day for a
+/// week, one per 3 days for a month. Null when [report] has no span (a demo
+/// report) or the span has no readings.
+ChartSeries? buildReportChart(List<GlucoseReading> readings, HealthReport report) {
+  final DateTime? start = report.start;
+  final DateTime? end = report.end;
+  if (start == null || end == null) return null;
+  switch (report.period) {
+    case ReportPeriod.daily:
+      return buildChart(readings, ChartRange.day, start);
+    case ReportPeriod.weekly:
+      return buildChart(readings, ChartRange.week, _addDays(end, -1));
+    case ReportPeriod.monthly:
+      {
+        final List<int> values = <int>[];
+        final List<LocalizedText> labels = <LocalizedText>[];
+        for (DateTime b = start; b.isBefore(end); b = _addDays(b, 3)) {
+          final DateTime next = _addDays(b, 3);
+          final List<GlucoseReading> group = _within(readings, b, next.isAfter(end) ? end : next);
+          if (group.isEmpty) continue;
+          values.add(_mean(group));
+          labels.add(LocalizedText('${b.day}', '${b.day}'));
+        }
+        return values.isEmpty ? null : ChartSeries(values, labels);
+      }
+  }
+}

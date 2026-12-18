@@ -13,13 +13,15 @@ There is **no** `http` (the app never calls the backend) and **no** push notific
 
 | Run with | Data | Sign-in |
 |---|---|---|
-| default (`BACKEND` not set → `mock`) | `MockCaregiverRepository`: built-in demo data, nothing leaves the app | `MockCaregiverAuth` (nothing is checked against a server) |
-| `--dart-define=BACKEND=firebase` | `FirebaseCaregiverRepository` + `FirebaseCaregiverSession`: the real Firebase project | Firebase Authentication |
+| default (`BACKEND` not set → `firebase`) | `FirebaseCaregiverRepository` + `FirebaseCaregiverSession`: the real Firebase project | Firebase Authentication |
+| `--dart-define=BACKEND=mock` | `MockCaregiverRepository`: built-in demo data, nothing leaves the app | `MockCaregiverAuth` (nothing is checked against a server) |
 
 `--dart-define=DEMO=true` also shows prototype controls (theme, language, data states).
 
-**A build made without `BACKEND=firebase` shows only demo data.** Which mode the existing APK
-(`build/app/outputs/flutter-apk/app-debug.apk`, built 2026-12-09) was built with is **Unknown**.
+**Only `BACKEND=mock` shows demo data.** Any other value counts as Firebase, so a typo cannot show invented
+data by accident. The existing debug APK (`build/app/outputs/flutter-apk/app-debug.apk`, built 2026-12-09)
+was made before Firebase became the default; which mode it was built with is **Unknown**, so rebuild it before
+showing it.
 
 The module (`CaregiverModule`) is self-contained and could be pushed from another app. A doc comment mentions an
 `ApiCaregiverRepository`, but **no such class exists**.
@@ -74,10 +76,10 @@ Other screens:
 | Alerts | Yes: critical glucose + SOS only | live listener on `caregiverNotifications where caregiverEmail == me` (newest 100) |
 | Mark alerts read | Yes (`read:true`, the only field the rules let a caregiver change) | `caregiverNotifications/{id}` |
 | Notification preferences (high, low, repeated, reminder updates) | Stored only (`users/{uid}.notificationPrefs`); **nothing reads them** | own profile |
-| HbA1c | **Not connected** (always null) | — |
-| Reminders | **Not connected** (always empty), although the rules would allow reading `patients/{pid}/reminders` | — |
-| Health reports | **Not connected** (always empty). Not linked to the backend's PDF reports | — |
-| Doctor instructions | **Not connected** (always empty) | — |
+| Reminders (read-only) | Yes, only while `shareGlucose` is true (the app shows them only then, although the rules would let any linked caregiver read them) | live listener on `patients/{pid}/reminders` (up to 200); mapped in `services/reminder_math.dart`. Status: done / off come from the patient's own flags, missed is a one-time reminder whose time passed, and a daily or weekly one always shows as upcoming at its next time (the patient app stores no "done today") |
+| Health reports (daily 7, weekly 4, monthly 3) | Yes, only while `shareGlucose` is true | worked out in the app from the same readings as the chart (`buildReports` in `services/glucose_math.dart`), not read from anywhere. A day, week or month without readings has no report. Simulator readings count, like they do in the chart. When the patient has more than 500 readings, a report that would start before the oldest loaded reading is left out. Not linked to the backend's PDF reports |
+| HbA1c | **Not connected** (always null): no lab value is stored anywhere, and an estimate from a few finger-prick readings would mislead | — |
+| Doctor instructions | **Not connected** (always empty): the rules let only the patient read `conversations/*/instructions`. Showing them needs a rules change (deployed by hand to the live project) and a patient consent choice | — |
 | Weights | No access (the rules deny it) | — |
 
 ### Emergency / SOS
@@ -103,6 +105,9 @@ instructions and "repeated abnormal" alerts. **Those features exist only as demo
 
 * 7 test files, **50 tests, all passing** (re-run 2026-12-16): alerts read, strings, auth, formatters, glucose
   maths, notification preferences, and a widget test that the app opens on sign-in.
+* 3 test files were added with the reminders and reports: `reminders_test.dart` (status, order, texts),
+  `reports_test.dart` (windows, counts, trends, charts) and `firebase_data_test.dart` (the session and repository
+  against a fake Firestore). Re-run `flutter test` for the new total.
 * `flutter analyze`: no issues (2026-12-16).
 * A debug APK dated 2026-12-09 exists. No new caregiver build was made in the latest work.
 * Real-device and real-Firebase testing of the Caregiver App during this audit: **not done. Needs manual
@@ -116,11 +121,11 @@ instructions and "repeated abnormal" alerts. **Those features exist only as demo
   * live link state, disconnect;
   * readings, chart and statistics (when shared);
   * critical glucose and SOS alerts with read state;
+  * the patient's reminders (read-only) and the daily, weekly and monthly health reports (when shared);
   * call the patient;
   * own profile, notification preferences (stored only).
 * **Partially implemented:** notification preferences (stored, not used); emergency contact (patient's own phone
   only).
-* **Simulated / demo only:** reports, reminders, HbA1c, instructions, repeated-abnormal alerts, everything in the
-  default mock mode.
+* **Simulated / demo only:** HbA1c, instructions, repeated-abnormal alerts, everything in the mock mode.
 * **Not implemented:** push notifications; access to the backend's health-report PDFs; choosing between
   several patients.
