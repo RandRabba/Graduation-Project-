@@ -41,8 +41,9 @@ The folder already has its platform folders (`web/`, `android/`, ...), so from i
 ```bash
 flutter pub get
 flutter analyze
-flutter run -d chrome                           # the app as a user sees it
-flutter run -d chrome --dart-define=DEMO=true   # with the prototype controls and demo sign-in
+flutter run -d chrome                           # the real app: Firebase sign in and data
+flutter run -d chrome --dart-define=BACKEND=mock                             # invented demo data
+flutter run -d chrome --dart-define=BACKEND=mock --dart-define=DEMO=true     # demo data + prototype controls
 ```
 
 On a wide window (Chrome on a laptop) the app is drawn as a centred phone-sized column, at most
@@ -53,7 +54,8 @@ dialer), so run `flutter pub get` once after copying this folder.
 
 ### With Firebase (real sign in)
 
-The demo above is the default and needs nothing. To use the real backend instead:
+This is the default: a plain `flutter run` uses the real Firebase project. (The demo data above needs
+`--dart-define=BACKEND=mock`.) One-time setup:
 
 ```bash
 # once: Firebase project setup, rules and the data model are in ../firebase/README.md
@@ -70,7 +72,11 @@ name and diabetes type, "Disconnect", and the loading / error / "no linked patie
 The patient's readings (when they share glucose), the critical notifications (critical glucose
 and SOS, live) and the patient's phone for "Emergency contact" are connected too. Opening an alert, or
 "Mark all as read" on the Alerts tab, sets `read: true` on the notification, so it stays read
-after a restart (read never means resolved). Reminders and reports are **not connected yet**: they show their empty states, not invented numbers. To try it before the patient app writes links, see "Try the
+after a restart (read never means resolved). The patient's reminders (read-only) and the daily, weekly and
+monthly health reports (worked out from the shared readings) are connected too, and both appear only while
+the patient shares glucose. HbA1c and the doctor's instructions are **not connected**: no lab value is stored
+anywhere, and the rules let only the patient read the instructions. They show their empty states, not
+invented numbers. To try it before the patient app writes links, see "Try the
 caregiver app before the patient app is connected" in `../firebase/README.md`.
 
 ## Theme
@@ -284,10 +290,11 @@ Navigator.of(context).push(MaterialPageRoute<void>(
 
 ## Known limitations
 
-- Call, PDF download and support contact are placeholders (a message is shown).
-- In the default demo mode authentication is a mock: any non-empty email/password signs in; no
-  tokens or persistence. The registration email check is against a single mock invited address.
-  Real sign in is `--dart-define=BACKEND=firebase` (see "With Firebase").
+- Call and support contact are placeholders (a message is shown). There is no PDF download in the
+  Caregiver app: the PDF health reports are the doctor's document, and the reports here are read on screen.
+- In demo mode (`--dart-define=BACKEND=mock`) authentication is a mock: any non-empty email/password
+  signs in; no tokens or persistence. The registration email check is against a single mock invited
+  address. Real sign in is the default (see "With Firebase").
 - In Firebase mode the emergency contact is the patient's own phone number (Profile in the
   Patient app). The Patient app has no separate emergency contact yet. Without a number the
   screens say so instead of showing a call button. The number is read when the caregiver signs

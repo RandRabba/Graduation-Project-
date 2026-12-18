@@ -8,6 +8,7 @@ import '../models/models.dart';
 import 'caregiver_auth.dart';
 import 'caregiver_repository.dart' show defaultNotificationPrefs, kNotificationPrefKeys, notificationPrefsFrom;
 import 'glucose_math.dart';
+import 'reminder_math.dart';
 
 /// Where the signed-in caregiver stands with a patient.
 enum LinkPhase { signedOut, loading, linked, noPatient, error }
@@ -43,9 +44,23 @@ class FirebaseCaregiverSession extends ChangeNotifier implements CaregiverAuth {
   /// share glucose (the Firestore rules refuse the read in that case).
   List<GlucoseReading> readings = const <GlucoseReading>[];
 
+  /// How many readings are loaded at most (the newest ones).
+  static const int readingLimit = 500;
+
+  /// True when the patient has more readings than [readingLimit], so [readings]
+  /// stops at some day in the past. Anything built from older days (a report)
+  /// would be incomplete.
+  bool readingsCapped = false;
+
   /// The critical notifications the patient app sent to this caregiver, newest
   /// first (critical glucose readings and SOS).
   List<CaregiverAlert> alerts = const <CaregiverAlert>[];
+
+  /// The patient's reminders as the patient app stores them. Empty while the
+  /// patient does not share glucose. The status of each one depends on the
+  /// time, so the screens build it from these when they are drawn
+  /// ([buildReminders]).
+  List<ReminderInput> reminderInputs = const <ReminderInput>[];
 
   /// The caregiver's notification choices, from their own `users/{uid}`
   /// document (`notificationPrefs`). Every choice is on until loaded, and
@@ -55,7 +70,9 @@ class FirebaseCaregiverSession extends ChangeNotifier implements CaregiverAuth {
   StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _linkSub;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _readingsSub;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _alertsSub;
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _remindersSub;
   String? _watchedReadingsPid;
+  String? _watchedRemindersPid;
   String? _watchedAlertsEmail;
   String? _loadedPatientUid;
   bool _disposed = false;
@@ -328,6 +345,7 @@ class FirebaseCaregiverSession extends ChangeNotifier implements CaregiverAuth {
         shareGlucose = false;
         _loadedPatientUid = null;
         _watchReadings();
+        _watchReminders();
         _watchAlerts(linked: false);
         _setPhase(LinkPhase.noPatient);
         return;
@@ -356,6 +374,7 @@ class FirebaseCaregiverSession extends ChangeNotifier implements CaregiverAuth {
       patientUid = pid;
       shareGlucose = link['shareGlucose'] == true;
       _watchReadings();
+      _watchReminders();
       _watchAlerts(linked: true);
       _setPhase(LinkPhase.linked);
     } on FirebaseException {
@@ -372,17 +391,19 @@ class FirebaseCaregiverSession extends ChangeNotifier implements CaregiverAuth {
     _readingsSub = null;
     _watchedReadingsPid = pid;
     readings = const <GlucoseReading>[];
+    readingsCapped = false;
     if (pid == null) return;
     _readingsSub = _db
         .collection('patients')
         .doc(pid)
         .collection('readings')
         .orderBy('at', descending: true)
-        .limit(500)
+        .limit(readingLimit)
         .snapshots()
         .listen(
       (QuerySnapshot<Map<String, dynamic>> snap) {
         final List<GlucoseReading> list = <GlucoseReading>[];
+        readingsCapped = snap.docs.length >= readingLimit;
         for (final QueryDocumentSnapshot<Map<String, dynamic>> d in snap.docs) {
           final GlucoseReading? r = _readingFrom(d.id, d.data());
           if (r != null) list.add(r);
@@ -393,8 +414,61 @@ class FirebaseCaregiverSession extends ChangeNotifier implements CaregiverAuth {
       onError: (Object e) {
         debugPrint('Readings listener: $e');
         readings = const <GlucoseReading>[];
+        readingsCapped = false;
         _notify();
       },
+    );
+  }
+
+  /// Listens to the patient's reminders while the patient shares glucose, and
+  /// stops when the link ends or sharing is switched off. The Firestore rules
+  /// let a linked caregiver read them (never write); the app shows them only
+  /// while the patient shares, like the readings.
+  void _watchReminders() {
+    final String? pid = shareGlucose ? patientUid : null;
+    if (pid == _watchedRemindersPid) return;
+    _remindersSub?.cancel();
+    _remindersSub = null;
+    _watchedRemindersPid = pid;
+    reminderInputs = const <ReminderInput>[];
+    if (pid == null) return;
+    _remindersSub = _db
+        .collection('patients')
+        .doc(pid)
+        .collection('reminders')
+        .limit(200)
+        .snapshots()
+        .listen(
+      (QuerySnapshot<Map<String, dynamic>> snap) {
+        final List<ReminderInput> list = <ReminderInput>[];
+        for (final QueryDocumentSnapshot<Map<String, dynamic>> d in snap.docs) {
+          final ReminderInput? r = _reminderFrom(d.data());
+          if (r != null) list.add(r);
+        }
+        reminderInputs = list;
+        _notify();
+      },
+      onError: (Object e) {
+        debugPrint('Reminders listener: $e');
+        reminderInputs = const <ReminderInput>[];
+        _notify();
+      },
+    );
+  }
+
+  /// A reminder document written by the patient app; null when it has no title
+  /// or no time (a document written by hand).
+  static ReminderInput? _reminderFrom(Map<String, dynamic> d) {
+    final String title = _str(d['title']);
+    final Object? due = d['dueAt'];
+    if (title.isEmpty || due is! Timestamp) return null;
+    return ReminderInput(
+      title: title,
+      category: _str(d['category']),
+      dueAt: due.toDate(),
+      repeat: _str(d['repeat']),
+      enabled: d['enabled'] != false,
+      completed: d['completed'] == true,
     );
   }
 
@@ -478,6 +552,7 @@ class FirebaseCaregiverSession extends ChangeNotifier implements CaregiverAuth {
     notificationPrefs = defaultNotificationPrefs();
     _loadedPatientUid = null;
     _watchReadings();
+    _watchReminders();
     _watchAlerts(linked: false);
     await _auth.signOut();
     _setPhase(LinkPhase.signedOut);
@@ -497,6 +572,7 @@ class FirebaseCaregiverSession extends ChangeNotifier implements CaregiverAuth {
     _disposed = true;
     _linkSub?.cancel();
     _readingsSub?.cancel();
+    _remindersSub?.cancel();
     _alertsSub?.cancel();
     super.dispose();
   }

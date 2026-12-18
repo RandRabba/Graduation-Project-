@@ -33,7 +33,7 @@ class InstructionsScreen extends StatelessWidget {
             child: EmptyState(
               icon: AppIcons.syringe,
               title: s.t('insT'),
-              message: s.t('insNote'),
+              message: s.t('insEmpty'),
             ),
           ),
         for (final DoctorInstruction d in items)

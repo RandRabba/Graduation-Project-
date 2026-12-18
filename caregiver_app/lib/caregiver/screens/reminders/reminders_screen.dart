@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/models.dart';
 import '../../state/caregiver_scope.dart';
 import '../../theme/app_palette.dart';
+import '../../utils/formatters.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/app_icon.dart';
 import '../../widgets/lock_note.dart';
@@ -14,12 +15,9 @@ String reminderIcon(ReminderType type) => switch (type) {
       ReminderType.medication => AppIcons.pill,
       ReminderType.glucose => AppIcons.drop,
       ReminderType.insulin => AppIcons.syringe,
-    };
-
-/// String-table key for "Every day" / "Every Sunday".
-String reminderRepeatKey(ReminderRepeat repeat) => switch (repeat) {
-      ReminderRepeat.daily => 'rpt_daily',
-      ReminderRepeat.weekly => 'rpt_weekly',
+      ReminderType.meal => AppIcons.clock,
+      ReminderType.appointment => AppIcons.cal,
+      ReminderType.general => AppIcons.bell,
     };
 
 /// Status pill with an icon, so the status never depends on colour alone.
@@ -30,11 +28,13 @@ Widget reminderStatusPill(BuildContext context, ReminderStatus status) {
     ReminderStatus.done => pal.ok,
     ReminderStatus.upcoming => pal.pri,
     ReminderStatus.missed => pal.high,
+    ReminderStatus.off => pal.hint,
   };
   final String icon = switch (status) {
     ReminderStatus.done => AppIcons.check,
     ReminderStatus.upcoming => AppIcons.clock,
     ReminderStatus.missed => AppIcons.alert,
+    ReminderStatus.off => AppIcons.x,
   };
   return StatusPill(s.t('rs_${status.name}'), color, icon: icon);
 }
@@ -65,7 +65,7 @@ class RemindersScreen extends StatelessWidget {
             child: EmptyState(
               icon: AppIcons.clock,
               title: s.t('remT'),
-              message: s.t('remNote'),
+              message: s.t('remEmpty'),
             ),
           )
         else
@@ -91,8 +91,7 @@ class RemindersScreen extends StatelessWidget {
                                 style: t.bodyLarge!.copyWith(fontWeight: FontWeight.w500),
                               ),
                               Text(
-                                '${s.t('rt_${reminders[i].type.name}')} · '
-                                '${s.t(reminderRepeatKey(reminders[i].repeat))}',
+                                '${s.t('rt_${reminders[i].type.name}')} · ${reminderRepeatText(reminders[i], s)}',
                                 style: t.labelSmall,
                               ),
                             ],

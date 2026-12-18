@@ -8,11 +8,14 @@ import 'firebase_options.dart';
 /// `flutter run -d chrome --dart-define=DEMO=true`
 const bool _demo = bool.fromEnvironment('DEMO');
 
-/// `mock` (default): demo data, nothing leaves the app.
-/// `firebase`: real sign in and the real link to the patient. Needs
+/// `firebase` (default): real sign in and the real link to the patient. Needs
 /// `flutterfire configure` first (see firebase/README.md):
-/// `flutter run -d chrome --dart-define=BACKEND=firebase`
-const String _backend = String.fromEnvironment('BACKEND', defaultValue: 'mock');
+/// `flutter run -d chrome`
+/// `mock`: invented demo data, nothing leaves the app, any email signs in. Only
+/// for trying the screens, and only when asked for explicitly:
+/// `flutter run -d chrome --dart-define=BACKEND=mock`
+/// Any other value counts as `firebase`, so a typo can never show invented data.
+const String _backend = String.fromEnvironment('BACKEND', defaultValue: 'firebase');
 
 /// Standalone entry point used to run the Caregiver module on its own.
 ///
@@ -21,7 +24,7 @@ const String _backend = String.fromEnvironment('BACKEND', defaultValue: 'mock');
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  if (_backend == 'firebase') {
+  if (_backend != 'mock') {
     await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
     final FirebaseCaregiverSession session = FirebaseCaregiverSession();
     // Firebase keeps the last session: open the dashboard directly if a

@@ -5,14 +5,11 @@ import '../../state/caregiver_scope.dart';
 import '../../theme/app_palette.dart';
 import '../../theme/text_styles.dart';
 import '../../widgets/app_card.dart';
-import '../../widgets/app_icon.dart';
-import '../../widgets/buttons.dart';
 import '../../widgets/glucose_chart.dart';
 import '../../widgets/lock_note.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/patient_style.dart';
 import '../../widgets/state_view.dart';
-import '../../widgets/toast.dart';
 
 /// One health report: statistics, chart, reading summary and alert summary.
 class ReportDetailScreen extends StatelessWidget {
@@ -170,12 +167,6 @@ class ReportDetailScreen extends StatelessWidget {
               ),
             ],
           ),
-        ),
-        const SizedBox(height: 14),
-        PrimaryButton(
-          label: s.t('pdf'),
-          icon: AppIcons.file,
-          onPressed: () => showToast(context, s.t('pdfStarted'), aboveNav: true),
         ),
         const SizedBox(height: 12),
         LockNote(s.t('roReport')),
