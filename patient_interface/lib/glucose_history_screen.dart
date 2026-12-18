@@ -199,7 +199,7 @@ class _ReadingRow extends StatelessWidget {
     final p = context.palette;
     final level = GlucoseLevel.of(r.value);
     final source = context.tr(
-      'source_${['manual', 'dexcom', 'meter'].contains(r.source) ? r.source : 'other'}',
+      'source_${['manual', 'dexcom', 'meter', 'simulator'].contains(r.source) ? r.source : 'other'}',
     );
     final detail = [
       source,

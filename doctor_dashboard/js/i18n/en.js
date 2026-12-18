@@ -139,6 +139,8 @@ export default {
     "glu.filter": "Filter by source",
     "glu.sensor": "Sensor",
     "glu.manual": "Manual",
+    "glu.simulator": "Simulator",
+    "glu.sim_note": "Simulator readings are test data. They are not counted in the statistics, status or alerts.",
     "glu.card.total": "Total readings",
     "glu.card.avg": "Average glucose",
     "glu.card.sm": "Sensor / Manual",

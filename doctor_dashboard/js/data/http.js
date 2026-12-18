@@ -24,7 +24,8 @@
 //          (may also include names: { en, ar }, both versions of the name, so patient search works in either language)
 //          (only patients securely linked to this doctor after registration; status is optional and,
 //           when sent, must be calculated by the backend's clinical rules)
-//   GET    /patients/{id}/readings                  [{id, v, at, src: 'cgm'|'manual', type: 'FBS'|'RBS'|'PPBS', st?}]
+//   GET    /patients/{id}/readings                  [{id, v, at, src: 'cgm'|'manual'|'simulator', type: 'FBS'|'RBS'|'PPBS', st?}]
+//          ('simulator' = a reading of the sensor simulator, test data: shown labelled Simulator, never counted)
 //   GET    /patients/{id}/weights                   [{id, kg, heightCm, bmi, at, src: 'mi_scale_2'|'manual'}] newest first
 //          (body weights from the Patient App; heightCm and bmi are null without a height. Never shown to caregivers)
 //   GET    /patients/{id}/meals                     [{id, name, type, carbs, kcal, protein, fat, items, at, before, after, imp?}]

@@ -40,8 +40,10 @@ def test_reading_type_and_source():
     assert s.reading_type(None) == "RBS"
     assert s.reading_source("manual") == "manual"
     assert s.reading_source(None) == "manual"
-    for sensor in ("dexcom", "sensor", "simulator"):
+    for sensor in ("dexcom", "sensor"):
         assert s.reading_source(sensor) == "cgm"
+    # the sensor simulator is test data: it keeps its own source and is never counted as CGM
+    assert s.reading_source("simulator") == "simulator"
 
 
 def test_reading_out_skips_incomplete_documents():

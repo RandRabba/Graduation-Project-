@@ -64,12 +64,17 @@ export function deriveAlerts(rs, p, since) {
 }
 
 // Valid readings only, classified with the patient's targets (unless the source sent `st`), newest first
-export function cleanReadings(raw, tg) {
-  return raw.filter(x => SOURCES.includes(x.src))
-    .map(x => ({ ...x, st: x.st ?? classify(x.v, tg) }))
-    .filter(x => READING_ST.includes(x.st))
-    .sort((a, b) => b.at - a.at);
-}
+const classified = (raw, tg, sources) => raw.filter(x => sources.includes(x.src))
+  .map(x => ({ ...x, st: x.st ?? classify(x.v, tg) }))
+  .filter(x => READING_ST.includes(x.st))
+  .sort((a, b) => b.at - a.at);
+export const cleanReadings = (raw, tg) => classified(raw, tg, SOURCES);
+
+// The sensor simulator's readings (src 'simulator') are test data. They are NOT in SOURCES, so cleanReadings drops
+// them and no statistic, status, alert, trend or report can count them; this list is only for showing them, labelled
+// Simulator (Recent readings in the patient file). Classified like any reading, newest first
+export const SIMULATOR_SRC = 'simulator';
+export const simulatedReadings = (raw, tg) => classified(raw, tg, [SIMULATOR_SRC]);
 
 // Average from all readings. Time in / above / below range from sensor (CGM) readings only:
 // manual readings are sparse and don't represent time

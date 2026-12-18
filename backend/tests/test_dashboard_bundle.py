@@ -30,6 +30,14 @@ def test_the_bundle_equals_the_separate_routes(client, db):
     assert len(data["readings"]["1"]) == 2 and len(data["chat"]["1"]) == 2 and len(data["weights"]["1"]) == 1
 
 
+def test_the_bundle_carries_the_simulator_source_too(client, db):
+    db.put("patients", "p1", "readings", "simulator-1", {"value": 47, "at": T2.replace(minute=40), "source": "simulator"})
+    h = auth("doctor-token")
+    data = client.get("/api/v1/dashboard", headers=h).json()
+    assert data["readings"]["1"][0]["src"] == "simulator"
+    assert data["readings"] == {"1": client.get("/api/v1/patients/1/readings", headers=h).json()}
+
+
 def test_the_bundle_holds_only_this_doctors_patients(client, db):
     seed(db)
     data = client.get("/api/v1/dashboard", headers=auth("doctor2-token")).json()

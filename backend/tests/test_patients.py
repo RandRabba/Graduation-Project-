@@ -45,6 +45,16 @@ def test_readings_newest_first_and_mapped(client):
     ]  # the document without a value is skipped
 
 
+def test_simulator_readings_keep_their_own_source(client, db):
+    t3 = T2.replace(minute=40)
+    db.put("patients", "p1", "readings", "simulator-1", {"value": 47, "at": t3, "source": "simulator"})
+    r = client.get("/api/v1/patients/1/readings", headers=DOC)
+    assert r.status_code == 200
+    assert r.json()[0] == {"id": "simulator-1", "v": 47.0, "at": int(t3.timestamp()), "src": "simulator", "type": "RBS"}
+    # the other sources are mapped as before: a simulator reading never turns another one into "simulator"
+    assert {x["id"]: x["src"] for x in r.json()} == {"simulator-1": "simulator", "dexcom-2": "cgm", "manual-1": "manual"}
+
+
 def test_readings_limit_and_since(client):
     r = client.get("/api/v1/patients/1/readings?limit=1", headers=DOC)
     assert [x["id"] for x in r.json()] == ["dexcom-2"]

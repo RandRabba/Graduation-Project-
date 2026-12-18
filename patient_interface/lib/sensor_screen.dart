@@ -346,6 +346,15 @@ class _SensorScreenState extends State<SensorScreen>
               onDark: true,
             ),
           ],
+          if (latest != null && s.latestSimulated) ...[
+            const SizedBox(height: Gap.sm),
+            StatusPill(
+              context.tr('source_simulator'),
+              Colors.white,
+              icon: Icons.science_outlined,
+              onDark: true,
+            ),
+          ],
           const SizedBox(height: Gap.lg),
           Row(
             children: [

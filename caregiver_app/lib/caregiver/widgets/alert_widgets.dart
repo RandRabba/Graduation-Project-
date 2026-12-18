@@ -54,6 +54,18 @@ class SeverityChip extends StatelessWidget {
   }
 }
 
+/// Marks an alert raised by the sensor simulator, so it is not taken for a real
+/// one.
+class SimulatedChip extends StatelessWidget {
+  const SimulatedChip({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final pal = context.pal;
+    return AppChip(context.s.t('src_simulator'), fg: pal.pri, bg: pal.pri.withAlpha(30));
+  }
+}
+
 /// Compact alert row used in "Latest alerts" on the home screen.
 class AlertSummaryRow extends StatelessWidget {
   const AlertSummaryRow({super.key, required this.alert, required this.onTap});
@@ -85,6 +97,10 @@ class AlertSummaryRow extends StatelessWidget {
                     '${alertValueText(alert, s)} · ${whenLabel(alert.time, s)}',
                     style: context.subStyle(),
                   ),
+                  if (alert.simulated) ...<Widget>[
+                    const SizedBox(height: 4),
+                    const SimulatedChip(),
+                  ],
                 ],
               ),
             ),
@@ -154,6 +170,10 @@ class AlertCard extends StatelessWidget {
                           ],
                         ],
                       ),
+                      if (alert.simulated) ...<Widget>[
+                        const SizedBox(height: 8),
+                        const SimulatedChip(),
+                      ],
                       const SizedBox(height: 10),
                       Text(s.t(alert.titleKey), style: context.hStyle(15)),
                       const SizedBox(height: 2),

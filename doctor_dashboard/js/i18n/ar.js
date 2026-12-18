@@ -139,6 +139,8 @@ export default {
     "glu.filter": "تصفية حسب المصدر",
     "glu.sensor": "حساس",
     "glu.manual": "يدوي",
+    "glu.simulator": "محاكي",
+    "glu.sim_note": "قراءات المحاكي بيانات تجريبية، ولا تُحتسب في الإحصائيات أو الحالة أو التنبيهات.",
     "glu.card.total": "إجمالي القراءات",
     "glu.card.avg": "متوسط مستوى السكر",
     "glu.card.sm": "حساس / يدوي",

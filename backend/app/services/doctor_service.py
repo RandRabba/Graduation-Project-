@@ -74,8 +74,11 @@ def reading_type(timing: Any) -> str:
 
 
 def reading_source(source: Any) -> str:
-    """Manual entries stay manual; every sensor source counts as CGM."""
-    return "manual" if source in (None, "", "manual") else "cgm"
+    """Manual entries stay manual and the sensor simulator keeps its own source (it is test data: it is never
+    counted as CGM); every other sensor source counts as CGM."""
+    if source in (None, "", "manual"):
+        return "manual"
+    return "simulator" if source == "simulator" else "cgm"
 
 
 def reading_out(doc: dict[str, Any]) -> ReadingOut | None:

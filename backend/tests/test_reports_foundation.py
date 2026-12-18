@@ -158,6 +158,30 @@ def test_collect_keeps_only_the_period_and_valid_records(db):
     assert [(w.kg, w.height_cm, w.source) for w in data.weights] == [(70.5, 172, "mi_scale_2"), (70, None, "manual")]
 
 
+def test_collect_leaves_out_sensor_simulator_readings(db):
+    """Simulator readings are test data: they are not in a report's readings, so they cannot change its statistics.
+    Every other source (manual, sensors, a missing or unknown source) is kept as before."""
+    p = periods.period(date(2026, 11, 3), 0, ZONE)
+    db.put("patients", "p1", "readings", "m", {"value": 110, "at": local(2026, 11, 5, 8), "source": "manual"})
+    db.put("patients", "p1", "readings", "s1", {"value": 47, "at": local(2026, 11, 5, 9), "source": "simulator"})
+    db.put("patients", "p1", "readings", "s2", {"value": 300, "at": local(2026, 11, 5, 10), "source": "Simulator"})
+    db.put("patients", "p1", "readings", "c", {"value": 150, "at": local(2026, 11, 5, 11), "source": "dexcom"})
+    db.put("patients", "p1", "readings", "n", {"value": 120, "at": local(2026, 11, 5, 12)})
+    data = collect.collect(db, "p1", p, ZONE, now=collect.settled_at(p))
+    assert [r.value for r in data.readings] == [110, 150, 120]
+    assert [r.cgm for r in data.readings] == [False, True, False]
+    assert all(r.source != "simulator" for r in data.readings)
+    s = summary.summarize(data)
+    assert s["glucose"]["count"] == 3 and (s["glucose"]["lowest"], s["glucose"]["highest"]) == (110, 150)
+
+
+def test_a_period_with_only_simulator_readings_has_no_readings(db):
+    p = periods.period(date(2026, 11, 3), 0, ZONE)
+    db.put("patients", "p1", "readings", "s1", {"value": 47, "at": local(2026, 11, 5, 9), "source": "simulator"})
+    data = collect.collect(db, "p1", p, ZONE, now=collect.settled_at(p))
+    assert data.readings == []
+
+
 def test_collect_medications_and_doses_from_the_backend_schedule(db):
     p = periods.period(date(2026, 11, 3), 0, ZONE)
     db.put("conversations", "doc1_p1", {"doctorUid": "doc1", "patientUid": "p1"})

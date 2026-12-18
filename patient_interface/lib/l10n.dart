@@ -418,6 +418,8 @@ abstract final class L10n {
     'source_manual': 'Manual',
     'source_dexcom': kSensorName,
     'source_meter': 'Meter',
+    'source_simulator': 'Simulator',
+    'simulator_new_reading': 'Simulator reading',
     'source_other': 'Other',
 
     // reminders
@@ -1090,6 +1092,8 @@ abstract final class L10n {
     'source_manual': 'يدوي',
     'source_dexcom': kSensorName,
     'source_meter': 'جهاز قياس',
+    'source_simulator': 'محاكي',
+    'simulator_new_reading': 'قراءة من المحاكي',
     'source_other': 'آخر',
 
     'reminders_title': 'التذكيرات',

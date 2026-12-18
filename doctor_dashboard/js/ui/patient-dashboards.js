@@ -128,16 +128,21 @@ function monitoringFile(p, { q, alerts, trends = null }) {
   // E. Recent readings, now − 24 hours → now, newest first. Today / Yesterday / short date + time; the type
   // (FBS / PPBS) only on manual readings (sensor readings always carry the default "RBS"), its column only while a
   // shown row has one. Chips (only for a source that has readings) filter this table only
-  const since = to - DAY, recent = p.readings.filter(r => r.at >= since && r.at <= to).sort((a, b) => b.at - a.at);
-  const n24 = { all: recent.length, cgm: recent.filter(r => r.src === 'cgm').length, manual: recent.filter(r => r.src === 'manual').length };
+  // Sensor simulator readings (p.simulated, test data) are listed here with their own Simulator label and chip; they
+  // are in no count, statistic, status or alert (they are not in p.readings)
+  const since = to - DAY, inDay = r => r.at >= since && r.at <= to;
+  const recent = [...p.readings.filter(inDay), ...(p.simulated ?? []).filter(inDay)].sort((a, b) => b.at - a.at);
+  const n24 = { all: recent.length, cgm: recent.filter(r => r.src === 'cgm').length, manual: recent.filter(r => r.src === 'manual').length,
+    simulator: recent.filter(r => r.src === 'simulator').length };
+  const SRC = { cgm: ['sensor', 'glu.sensor'], manual: ['manual', 'glu.manual'], simulator: ['simulator', 'glu.simulator'] };
   const d0 = today(), when = ts => `${ts >= d0 ? t('day.today') : ts >= addDays(d0, -1) ? t('day.yesterday') : ldate(DF.SHORT, ts)} · ${ldate(DF.TIME, ts)}`;
-  const chips = `<div class="seg gchips" role="group" aria-label="${tt('glu.filter')}">${[['all', 'common.all'], ['cgm', 'glu.sensor'], ['manual', 'glu.manual']].filter(([k]) => k === 'all' || n24[k])
+  const chips = `<div class="seg gchips" role="group" aria-label="${tt('glu.filter')}">${[['all', 'common.all'], ['cgm', 'glu.sensor'], ['manual', 'glu.manual'], ['simulator', 'glu.simulator']].filter(([k]) => k === 'all' || n24[k])
     .map(([k, lb]) => `<button type="button" data-src="${k}" class="${k === 'all' ? 'on' : ''}" aria-pressed="${k === 'all'}">${tt(lb)} <em>${n24[k]}</em></button>`).join('')}</div>`;
   const last = p.readings.reduce((m, r) => (r.at <= to && (!m || r.at > m.at) ? r : m), null);
   const recentBody = recent.length ? `<div class="rwrap"><table class="tbl grecent"><thead><tr><th>${tt('gm.c.when')}</th><th>${tt('gm.c.glucose')}</th><th>${tt('gm.c.status')}</th><th>${tt('ab.c.src')}</th><th class="ty">${tt('mon.col.type')}</th></tr></thead><tbody>
       ${recent.map(r => { const ty = r.src === 'manual' ? (r.type ?? '') : '';
-        return `<tr data-src="${r.src}"${ty ? ' data-ty' : ''}><td class="dt">${h(when(r.at))}</td><td class="gv"><b>${h(r.v)}</b></td><td><span class="pill b-${r.st}" title="${h(stRange(r.st, tg, r.v) + ' mg/dL')}">${h(readingLabel(r.st))}</span></td><td><span class="src s-${r.src === 'cgm' ? 'sensor' : 'manual'}">${tt(r.src === 'cgm' ? 'glu.sensor' : 'glu.manual')}</span></td><td class="ty">${h(ty)}</td></tr>`; }).join('')}
-    </tbody></table></div>`
+        return `<tr data-src="${r.src}"${ty ? ' data-ty' : ''}><td class="dt">${h(when(r.at))}</td><td class="gv"><b>${h(r.v)}</b></td><td><span class="pill b-${r.st}" title="${h(stRange(r.st, tg, r.v) + ' mg/dL')}">${h(readingLabel(r.st))}</span></td><td><span class="src s-${SRC[r.src][0]}">${tt(SRC[r.src][1])}</span></td><td class="ty">${h(ty)}</td></tr>`; }).join('')}
+    </tbody></table></div>${n24.simulator ? `<p class="hint gsimnote">${tt('glu.sim_note')}</p>` : ''}`
     : `<p class="empty">${tt('gm.none_24h')}</p>${last ? `<p class="txt glast">${t('gm.last_reading', { v: ltr(last.v + ' mg/dL'), d: h(ldate(DF.DATE_TIME, last.at)) })}</p>` : ''}`;
   const recentSec = `<section class="gcard grec"><div class="gc-h"><h2>${tt('gm.recent')} <small class="hint">${tt('gm.last24')}</small></h2>
       ${recent.length ? `${chips}<button type="button" class="lnk gmore" aria-expanded="false" hidden></button>` : ''}</div>${recentBody}</section>`;

@@ -145,6 +145,10 @@ class CaregiverAlert {
 
   bool get hasNote => note.isNotEmpty;
 
+  /// Raised by a reading of the sensor simulator: the patient app stores a
+  /// reading, and so its alert, under an id that starts with the source.
+  bool get simulated => relatedReadingId.startsWith('simulator-');
+
   /// The caregiver already opened it (or marked it as read), kept on the
   /// notification itself so it survives a restart. Read is not resolved.
   final bool read;

@@ -9,6 +9,7 @@ import 'meal_analysis.dart';
 import 'models.dart';
 import 'notifications.dart';
 import 'repositories.dart';
+import 'simulator_inbox.dart' show kSimulatorSource;
 import 'weight.dart';
 
 /// App-wide preferences. Kept in memory only — add shared_preferences to remember them between launches.
@@ -42,6 +43,10 @@ class SensorSession extends ChangeNotifier {
   /// Today's readings from the backend (see [loadToday]). Offset(hourOfDay 0-24, glucose in mg/dL).
   final List<Offset> _readings = [];
 
+  /// Whether the newest of today's readings came from the sensor simulator.
+  bool get latestSimulated => _latestSimulated;
+  bool _latestSimulated = false;
+
   /// Replaces [readings] with today's readings stored for the signed-in patient.
   Future<void> loadToday(GlucoseRepository repo) async {
     final n = DateTime.now();
@@ -55,6 +60,9 @@ class SensorSession extends ChangeNotifier {
       before = page.nextBefore;
       if (items.isEmpty || items.last.at.isBefore(start)) break;
     } while (before != null);
+    // [today] is newest first
+    _latestSimulated =
+        today.isNotEmpty && today.first.source == kSimulatorSource;
     _readings
       ..clear()
       ..addAll([
@@ -68,6 +76,7 @@ class SensorSession extends ChangeNotifier {
   void addLocal(DateTime at, double mgdl) {
     final n = DateTime.now();
     if (at.year != n.year || at.month != n.month || at.day != n.day) return;
+    _latestSimulated = false; // the patient has just entered one
     _readings
       ..add(Offset(at.hour + at.minute / 60, mgdl))
       ..sort((a, b) => a.dx.compareTo(b.dx));
@@ -108,6 +117,7 @@ class SensorSession extends ChangeNotifier {
     _startedAt = null;
     _code = null;
     _readings.clear();
+    _latestSimulated = false;
     notifyListeners();
   }
 

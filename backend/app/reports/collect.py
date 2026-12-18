@@ -24,6 +24,7 @@ from app.services import dose_service
 
 # Sources that are a continuous glucose monitor (the Patient App stores "manual" for typed-in readings)
 CGM_SOURCES = ("dexcom", "cgm", "libre")
+SIMULATOR_SOURCE = "simulator"
 # The reading timings the Patient App stores (manual_reading.dart kReadingTypes)
 TIMINGS = ("fasting", "before_meal", "after_meal", "random")
 
@@ -125,6 +126,8 @@ def readings(db, uid: str, p: Period) -> list[Reading]:
         if at is None or value is None:
             continue
         source = d.get("source") if isinstance(d.get("source"), str) else "manual"
+        if source.lower() == SIMULATOR_SOURCE:
+            continue  # sensor simulator readings are test data: they are never part of a patient's report
         timing = d.get("timing") if d.get("timing") in TIMINGS else None
         out.append(Reading(at, value, source.lower() in CGM_SOURCES, timing, _text(d.get("note")), source.lower()))
     return out
