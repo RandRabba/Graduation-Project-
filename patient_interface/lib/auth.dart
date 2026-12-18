@@ -192,6 +192,46 @@ class AuthSession extends ChangeNotifier {
     }
   }
 
+  /// Emails the patient a link to choose a new password (Firebase Authentication sends it).
+  /// An address with no account answers the same as one with an account, so the form cannot be
+  /// used to find out who has an account.
+  Future<void> sendPasswordReset(String email) async {
+    try {
+      await _auth.sendPasswordResetEmail(email: email.trim());
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'user-not-found') return;
+      if (e.code == 'invalid-email') throw const AppException('v_email');
+      throw AppException.of(e);
+    } catch (e) {
+      throw AppException.of(e);
+    }
+  }
+
+  /// Changes the password of the signed-in patient. Firebase asks for a recent sign-in first,
+  /// so the current password is checked, and only then is the new one set: a wrong current
+  /// password changes nothing. Throws an [AppException].
+  Future<void> changePassword({
+    required String current,
+    required String next,
+  }) async {
+    final u = _auth.currentUser;
+    final mail = u?.email;
+    if (u == null || mail == null) throw const AppException('error_generic');
+    try {
+      await u.reauthenticateWithCredential(
+        EmailAuthProvider.credential(email: mail, password: current),
+      );
+      await u.updatePassword(next);
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'wrong-password' || e.code == 'invalid-credential') {
+        throw const AppException('err_cur_pw');
+      }
+      throw AppException.of(e);
+    } catch (e) {
+      throw AppException.of(e);
+    }
+  }
+
   /// Replace the cached profile and save it. The role and the email are not
   /// written here: the email changes only through [changeEmail].
   void updateUser(AppUser u) {

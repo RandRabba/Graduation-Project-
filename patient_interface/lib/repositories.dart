@@ -43,6 +43,10 @@ abstract class GlucoseRepository {
   Future<Paged<GlucoseReading>> history({int limit = 50, DateTime? before});
 
   Future<GlucoseAddResult> add(List<GlucoseReading> readings);
+
+  /// Removes one stored reading (an entry made by mistake). The alerts and notifications it
+  /// already raised stay in the history; deleting never raises or clears an alert.
+  Future<void> delete(String id);
 }
 
 /// The signed-in user's alert history.

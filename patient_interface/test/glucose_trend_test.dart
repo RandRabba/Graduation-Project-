@@ -57,6 +57,16 @@ class FakeGlucoseRepository implements GlucoseRepository {
   @override
   Future<GlucoseAddResult> add(List<GlucoseReading> readings) =>
       throw UnimplementedError();
+
+  /// The ids [delete] removed, in order.
+  final deleted = <String>[];
+
+  @override
+  Future<void> delete(String id) async {
+    if (fail != null) throw fail!;
+    deleted.add(id);
+    stored.removeWhere((r) => r.id == id);
+  }
 }
 
 /// The first local day of 2026 that is 23 hours long (clocks go forward), or null

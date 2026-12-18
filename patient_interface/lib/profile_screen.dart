@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'notifications_screen.dart';
 import 'app_state.dart';
 import 'auth.dart';
+import 'auth_screen.dart' show ChangePasswordScreen;
 import 'caregiver_screen.dart';
 import 'common.dart';
 import 'doctor_chat_screen.dart';
@@ -88,6 +89,14 @@ class ProfileScreen extends StatelessWidget {
               Icons.alarm_rounded,
               context.tr('reminders_title'),
               onTap: () => _open(context, const RemindersScreen()),
+            ),
+          ]),
+          const SizedBox(height: Gap.sm),
+          SettingsGroup(context.tr('group_account'), [
+            SettingsTile(
+              Icons.lock_outline_rounded,
+              context.tr('change_password'),
+              onTap: () => _open(context, const ChangePasswordScreen()),
             ),
           ]),
           const SizedBox(height: Gap.sm),

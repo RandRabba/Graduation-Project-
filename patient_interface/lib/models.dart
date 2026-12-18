@@ -104,6 +104,11 @@ class GlucoseReading {
   /// When a manual reading was taken: one of `kReadingTypes` in manual_reading.dart
   /// (`fasting`, `before_meal`, `after_meal`, `random`). Null when not chosen.
   final String? timing;
+
+  /// Whether the patient may delete this reading in the app: one they typed in themselves
+  /// (`manual`) or a test reading of the sensor simulator (`simulator`, see `kSimulatorSource`
+  /// in simulator_inbox.dart). Readings that came from a real sensor or meter stay.
+  bool get canDelete => source == 'manual' || source == 'simulator';
 }
 
 class AlertItem {
