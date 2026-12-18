@@ -68,7 +68,7 @@ class ReadingOut(BaseModel):
     id: str
     v: float  # mg/dL
     at: int  # Unix seconds
-    src: Literal["cgm", "manual"]
+    src: Literal["cgm", "manual", "simulator"]
     type: Literal["FBS", "RBS", "PPBS"]
 
 

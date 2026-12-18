@@ -24,7 +24,11 @@ and `createdAt`. These are real documents in the project's Firestore, under the 
   in as the same test patient. It applies its usual rules and marks the reading "Simulator".
 - Alerts and notifications from these readings are labelled "Simulator" in the Patient and
   Caregiver apps.
-- The doctor dashboard shows them as sensor (CGM) readings until the backend is updated.
+- The backend sends them to the doctor dashboard with `src: "simulator"` (never as CGM). The
+  dashboard lists them in the patient file's *Recent readings*, labelled "Simulator" with its
+  own filter chip. They are not counted in the averages, time in range, status, alerts, trends
+  or the 14-day health reports, and the dashboard's other pages (Overview, Statistics,
+  glucose.html) do not list them.
 - The `testAccount` check prevents mistakes; it is not a security boundary.
 
 ## Tests

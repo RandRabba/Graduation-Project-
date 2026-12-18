@@ -10,7 +10,7 @@ import { CONFIG } from '../config.js';
 import { LANG, t, iso } from '../core/i18n.js';
 import { local, getScenario, setScenario, state, updateState } from '../core/storage.js';
 import { DAY, now } from '../core/time.js';
-import { targets, cleanReadings, overallStatus, autoReports, reminderStatus, deriveAlerts, overviewStats, impactOf, STATUSES, ALERT_DAYS } from '../core/clinical.js';
+import { targets, cleanReadings, simulatedReadings, overallStatus, autoReports, reminderStatus, deriveAlerts, overviewStats, impactOf, STATUSES, ALERT_DAYS } from '../core/clinical.js';
 import { deriveRegimen, syncPayload, treatmentKind, TIMING } from '../core/medications.js';
 import { PROTOCOLS, protocolOf, effectiveTargets, defaultProtocolId } from '../core/protocols.js';
 import { interventionFlags } from '../core/analytics.js';
@@ -152,6 +152,8 @@ function enrich(d, s) {
     x.labs = x.consultations.flatMap(c => (c.labs ?? []).map(l => ({ ...l, cid: c.id }))).sort((a, b) => a.at - b.at);
 
     x.readings = cleanReadings(d.readings?.[id] ?? [], targets(x));
+    // Sensor simulator readings (test data), kept apart: x.readings, the status, the alerts and every statistic never see them
+    x.simulated = simulatedReadings(d.readings?.[id] ?? [], targets(x));
     x.meals = (d.meals?.[id] ?? []).map(m => ({ ...m, imp: m.imp ?? (Number.isFinite(m.after) && Number.isFinite(m.before) ? impactOf(m.after - m.before) : null) }))
       .sort((a, b) => b.at - a.at);
     x.doses = (d.doses?.[id] ?? []).slice().sort((a, b) => a.at - b.at);
@@ -234,7 +236,8 @@ export async function periodReadings(pid, since) {
   const p = (await getPatients())[pid];
   if (!p) return { readings: [], complete: true, from: since };
   const rs = p.readings, oldest = rs.length ? rs[rs.length - 1].at : null;
-  if (MOCK || rs.length < PAGE_READINGS || (oldest !== null && oldest <= since)) return { readings: rs.filter(r => r.at >= since), complete: true, from: since };
+  // simulator readings were in the same 500 the backend sent (x.simulated), so they count towards "a full page"
+  if (MOCK || rs.length + (p.simulated?.length ?? 0) < PAGE_READINGS || (oldest !== null && oldest <= since)) return { readings: rs.filter(r => r.at >= since), complete: true, from: since };
   const key = `${pid}:${since}`;
   if (!periodMemo.has(key)) periodMemo.set(key, getReadings(pid, since).then(r => ({ readings: r.readings, complete: !r.partial, from: r.partial ? r.oldest : since }))
     .catch(e => { periodMemo.delete(key); throw e; }));

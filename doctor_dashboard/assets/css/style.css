@@ -218,6 +218,8 @@ textarea{padding:10px 12px;border-radius:10px;border:1px solid var(--line);backg
 .src{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 8px;margin-inline-end:4px}
 .s-sensor{background:var(--sensor-bg);color:var(--accent)}
 .s-manual{background:var(--manual-bg);color:var(--man)}
+.s-simulator{background:var(--field);color:var(--text);border:1px dashed var(--mute)}
+.pdash .gcard p.gsimnote{margin:10px 2px 0;font-size:12px}
 .mdot{fill:var(--man)}
 .lg{display:inline-block;width:10px;height:10px;vertical-align:middle}.dotk{background:var(--accent);border-radius:50%}.sqk{background:var(--man)}
 /* مراقبة السكر: سطر الأهداف، الرسم بمحاور، وتوزيع الوقت على النطاقات */
@@ -1269,7 +1271,7 @@ body.auth{display:grid;grid-template-columns:1fr;place-items:center;min-height:1
 .pdash.file .gchips em{opacity:1}
 :root:not([data-theme=dark]) .pdash.file .gchips button.on{background:var(--accent);color:var(--on-accent)}
 :root:not([data-theme=dark]) .pdash.file .lnk{color:var(--accent)}
-:root:not([data-theme=dark]) .pdash.file .grecent .src:is(.s-sensor,.s-manual){color:var(--text)}
+:root:not([data-theme=dark]) .pdash.file .grecent .src:is(.s-sensor,.s-manual,.s-simulator){color:var(--text)}
 :root:not([data-theme=dark]) .pdash.file .grecent .pill.b-ok{color:var(--ok-t)}
 :root:not([data-theme=dark]) .pdash.file .arow .btn{background:var(--accent);color:var(--on-accent)}
 
@@ -1665,7 +1667,7 @@ html[data-side=mini] .side .bhome .bt{display:none}
 .findings li{border-inline-start-color:var(--line)}.findings li.fi-ok{border-inline-start-color:var(--ok-t)}
 .findings li.fi-warn{border-inline-start-color:var(--ctrl-t)}.findings li.fi-crit{border-inline-start-color:var(--high-t)}
 /* The reading source (Sensor / Manual) is information, not a status: a neutral badge; its label tells them apart */
-.src:is(.s-sensor,.s-manual){background:var(--field);color:var(--text)}
+.src:is(.s-sensor,.s-manual,.s-simulator){background:var(--field);color:var(--text)}
 /* Avatars: a soft accent circle with the accent initial */
 .avatar:not(.pic){background:var(--accent-soft);color:var(--accent)}
 /* ===== Notifications: each row is one card (stretched link, like .pcard) ===== */
