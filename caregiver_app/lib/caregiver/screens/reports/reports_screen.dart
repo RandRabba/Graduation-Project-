@@ -86,9 +86,11 @@ class ReportsScreen extends StatelessWidget {
                                         '${reports[i].abnormal} ${s.t('abnShort')}',
                                         pal.high,
                                       ),
+                                      // readings, like "abnormal", so it is never more than it;
+                                      // the notifications are counted in the report's details
                                       StatusPill(
-                                        '${reports[i].criticalAlerts} ${s.t('critShort')}',
-                                        reports[i].criticalAlerts > 0 ? pal.crit : pal.ok,
+                                        '${reports[i].critical} ${s.t('critShort')}',
+                                        reports[i].critical > 0 ? pal.crit : pal.ok,
                                       ),
                                     ],
                                   ),

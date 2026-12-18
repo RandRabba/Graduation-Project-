@@ -290,7 +290,8 @@ Navigator.of(context).push(MaterialPageRoute<void>(
 
 ## Known limitations
 
-- Call, PDF download and support contact are placeholders (a message is shown).
+- Call and support contact are placeholders (a message is shown). There is no PDF download in the
+  Caregiver app: the PDF health reports are the doctor's document, and the reports here are read on screen.
 - In demo mode (`--dart-define=BACKEND=mock`) authentication is a mock: any non-empty email/password
   signs in; no tokens or persistence. The registration email check is against a single mock invited
   address. Real sign in is the default (see "With Firebase").
