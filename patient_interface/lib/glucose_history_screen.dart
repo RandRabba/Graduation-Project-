@@ -111,6 +111,48 @@ class _GlucoseHistoryScreenState extends State<GlucoseHistoryScreen> {
     AppScope.read<AlertInbox>(context).refresh();
   }
 
+  /// Asks first, then removes a reading the patient entered by mistake. The alerts it raised
+  /// stay in the history; the Summary and the dashboard chart are updated in step.
+  Future<void> _delete(GlucoseReading r) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(ctx.tr('delete_reading_title')),
+        content: Text(
+          ctx.tr('delete_reading_body', {
+            'v': r.value.round(),
+            'time': dateTimeLabel(ctx, r.at),
+          }),
+          style: ctx.text.bodyLarge,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(ctx.tr('cancel')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: TextButton.styleFrom(foregroundColor: ctx.palette.critical),
+            child: Text(ctx.tr('delete')),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final glucose = context.repos.glucose;
+    try {
+      await glucose.delete(r.id);
+    } catch (e) {
+      if (mounted) showSnack(context, errorText(context, e));
+      return;
+    }
+    if (!mounted) return;
+    AppScope.read<GlucoseTrendData>(context).remove(r.id);
+    setState(() => _byId.remove(r.id));
+    showSnack(context, context.tr('reading_deleted'));
+    AppScope.read<SensorSession>(context).loadToday(glucose).catchError((_) {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final readings = _sorted;
@@ -184,15 +226,21 @@ class _GlucoseHistoryScreenState extends State<GlucoseHistoryScreen> {
       for (final MapEntry(key: day, value: list) in days.entries)
         SettingsGroup(
           day == today ? context.tr('today') : loc.formatFullDate(day),
-          [for (final r in list) _ReadingRow(r)],
+          [
+            for (final r in list)
+              _ReadingRow(r, onDelete: r.canDelete ? () => _delete(r) : null),
+          ],
         ),
     ];
   }
 }
 
 class _ReadingRow extends StatelessWidget {
-  const _ReadingRow(this.r);
+  const _ReadingRow(this.r, {this.onDelete});
   final GlucoseReading r;
+
+  /// Null for a reading the patient may not delete (it came from a sensor or a meter).
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -248,6 +296,15 @@ class _ReadingRow extends StatelessWidget {
               ),
             ],
           ),
+          if (onDelete != null) ...[
+            const SizedBox(width: Gap.xs),
+            IconButton(
+              tooltip: context.tr('delete_reading'),
+              onPressed: onDelete,
+              visualDensity: VisualDensity.compact,
+              icon: const Icon(Icons.delete_outline_rounded, size: 22),
+            ),
+          ],
         ],
       ),
     );

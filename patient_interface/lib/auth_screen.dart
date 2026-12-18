@@ -161,6 +161,12 @@ class _LoginScreenState extends State<LoginScreen> {
     if (mounted) setState(() => _busy = false);
   }
 
+  void _forgotPassword() => Navigator.of(context).push(
+    MaterialPageRoute(
+      builder: (_) => ForgotPasswordScreen(initialEmail: _email.text.trim()),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final expired = context.auth.expired;
@@ -201,7 +207,14 @@ class _LoginScreenState extends State<LoginScreen> {
                         (v ?? '').isEmpty ? context.tr('v_required') : null,
                     onSubmitted: _submit,
                   ),
-                  const SizedBox(height: Gap.xl),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: TextButton(
+                      onPressed: _busy ? null : _forgotPassword,
+                      child: Text(context.tr('forgot_password')),
+                    ),
+                  ),
+                  const SizedBox(height: Gap.lg),
                   PrimaryButton(
                     context.tr('sign_in'),
                     icon: Icons.login_rounded,
@@ -228,6 +241,233 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Text(context.tr('create_account')),
             ),
           ],
+        ),
+      ],
+    );
+  }
+}
+
+/// "Forgot password?": emails the patient a link to choose a new one. The answer is the same
+/// for every address, so this form says nothing about who has an account.
+class ForgotPasswordScreen extends StatefulWidget {
+  const ForgotPasswordScreen({super.key, this.initialEmail = ''});
+
+  /// What the patient had already typed on the sign-in screen.
+  final String initialEmail;
+
+  @override
+  State<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
+}
+
+class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
+  final _form = GlobalKey<FormState>();
+  late final TextEditingController _email = TextEditingController(
+    text: widget.initialEmail,
+  );
+  bool _busy = false, _sent = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_busy || !_form.currentState!.validate()) return;
+    final auth = AppScope.read<AuthSession>(context);
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await auth.sendPasswordReset(_email.text);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = errorText(context, e);
+        _busy = false;
+      });
+      return;
+    }
+    if (mounted) {
+      setState(() {
+        _busy = false;
+        _sent = true;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _AuthFrame(
+      back: true,
+      title: context.tr('forgot_title'),
+      subtitle: context.tr('forgot_subtitle'),
+      children: [
+        if (_error != null) ...[
+          ErrorBanner(_error!),
+          const SizedBox(height: Gap.lg),
+        ],
+        if (_sent) ...[
+          AppCard(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const IconCircle(Icons.mark_email_read_outlined, size: 40),
+                const SizedBox(width: Gap.md),
+                Expanded(
+                  child: Text(
+                    context.tr('forgot_sent', {'email': _email.text.trim()}),
+                    style: context.text.bodyLarge,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: Gap.lg),
+          PrimaryButton(
+            context.tr('back_to_sign_in'),
+            icon: Icons.login_rounded,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ] else
+          AppCard(
+            child: Form(
+              key: _form,
+              child: Column(
+                children: [
+                  TextFormField(
+                    controller: _email,
+                    keyboardType: TextInputType.emailAddress,
+                    autofillHints: const [AutofillHints.email],
+                    textInputAction: TextInputAction.done,
+                    onFieldSubmitted: (_) => _submit(),
+                    validator: (v) => _validateEmail(context, v),
+                    decoration: InputDecoration(
+                      labelText: context.tr('email'),
+                      prefixIcon: const Icon(Icons.alternate_email_rounded),
+                    ),
+                  ),
+                  const SizedBox(height: Gap.xl),
+                  PrimaryButton(
+                    context.tr('send_reset_link'),
+                    icon: Icons.mail_outline_rounded,
+                    onPressed: _busy ? null : _submit,
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Profile › Change password: the current password, then the new one twice. The current one is
+/// checked first (Firebase wants a recent sign-in), so a wrong one changes nothing.
+class ChangePasswordScreen extends StatefulWidget {
+  const ChangePasswordScreen({super.key});
+
+  @override
+  State<ChangePasswordScreen> createState() => _ChangePasswordScreenState();
+}
+
+class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
+  final _form = GlobalKey<FormState>();
+  final _current = TextEditingController();
+  final _next = TextEditingController();
+  final _confirm = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    for (final c in [_current, _next, _confirm]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_busy || !_form.currentState!.validate()) return;
+    final auth = AppScope.read<AuthSession>(context);
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await auth.changePassword(current: _current.text, next: _next.text);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = errorText(context, e);
+        _busy = false;
+      });
+      return;
+    }
+    if (!mounted) return;
+    showSnack(context, context.tr('password_changed'));
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SubPage(
+      title: context.tr('change_password'),
+      children: [
+        if (_error != null) ...[
+          ErrorBanner(_error!),
+          const SizedBox(height: Gap.lg),
+        ],
+        AppCard(
+          child: Form(
+            key: _form,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _PasswordField(
+                  controller: _current,
+                  label: context.tr('current_password'),
+                  validator: (v) =>
+                      (v ?? '').isEmpty ? context.tr('v_required') : null,
+                ),
+                const SizedBox(height: Gap.md),
+                _PasswordField(
+                  controller: _next,
+                  label: context.tr('new_password'),
+                  newPassword: true,
+                  validator: (v) =>
+                      _validatePassword(context, v) ??
+                      (v == _current.text
+                          ? context.tr('v_password_same')
+                          : null),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: Gap.xs),
+                  child: Text(
+                    context.tr('password_rule'),
+                    style: context.text.labelSmall,
+                  ),
+                ),
+                const SizedBox(height: Gap.md),
+                _PasswordField(
+                  controller: _confirm,
+                  label: context.tr('confirm_new_password'),
+                  newPassword: true,
+                  onSubmitted: _submit,
+                  validator: (v) =>
+                      v != _next.text ? context.tr('v_password_match') : null,
+                ),
+                const SizedBox(height: Gap.xl),
+                PrimaryButton(
+                  context.tr('update_password'),
+                  icon: Icons.lock_reset_rounded,
+                  onPressed: _busy ? null : _submit,
+                ),
+              ],
+            ),
+          ),
         ),
       ],
     );

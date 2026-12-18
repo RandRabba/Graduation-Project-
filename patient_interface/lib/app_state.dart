@@ -270,6 +270,11 @@ class GlucoseTrendData extends ChangeNotifier {
     if (changed) notifyListeners();
   }
 
+  /// Forgets a reading the patient deleted, without reloading.
+  void remove(String id) {
+    if (_byId.remove(id) != null) notifyListeners();
+  }
+
   /// Forgets everything (sign-out). A load still running is ignored when it ends.
   void clear() {
     _generation++;

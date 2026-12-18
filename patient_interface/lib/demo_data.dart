@@ -278,6 +278,11 @@ class DemoGlucoseRepository implements GlucoseRepository {
     }
     return _AddResult(created, duplicates, raised);
   }
+
+  @override
+  Future<void> delete(String id) async {
+    _readings.removeWhere((r) => r.id == id);
+  }
 }
 
 class DemoAlertRepository implements AlertRepository {

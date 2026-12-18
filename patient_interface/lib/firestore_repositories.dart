@@ -311,6 +311,15 @@ class FirestoreGlucoseRepository implements GlucoseRepository {
     return _AddResult(created, duplicates, raised);
   }
 
+  @override
+  Future<void> delete(String id) async {
+    try {
+      await _docs.readings.doc(id).delete();
+    } on FirebaseException catch (e) {
+      throw AppException.of(e);
+    }
+  }
+
   /// The newest readings, sent again after every change. The app uses it to
   /// notice what the sensor simulator stores.
   Stream<List<GlucoseReading>> watchNewest({int limit = 20}) => _docs.readings
