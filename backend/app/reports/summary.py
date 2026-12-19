@@ -53,6 +53,12 @@ def _r1(v: float) -> float:
     return round(v + 1e-9, 1)
 
 
+def _r0(v: float) -> int:
+    """A whole number, half up, like the dashboard's Math.round and ``bmi`` below. Python's round() goes to the
+    even number (182.5 -> 182), which made a mean differ by 1 from the dashboard. Glucose is never negative."""
+    return int(v + 0.5 + 1e-9)
+
+
 def _pct(n: int, of: int) -> float:
     return _r1(100 * n / of)
 
@@ -90,7 +96,7 @@ def glucose(readings: list[Reading], days: int) -> dict[str, Any]:
         key: {"n": counts[key], "pct": _pct(counts[key], n) if n >= MIN_READINGS else None} for key in BANDS
     }
     if n >= MIN_READINGS:
-        out["mean"] = round(sum(values) / n)
+        out["mean"] = _r0(sum(values) / n)
     expected = days * 24 * 60 // CGM_INTERVAL_MIN
     if cgm:
         coverage = min(1.0, len(cgm) / expected)
@@ -115,7 +121,7 @@ def daily_means(readings: list[Reading], zone, first_day: date, days: int) -> li
         d = first_day + timedelta(days=i)
         if d in by_day:
             vs = by_day[d]
-            out.append({"day": d.isoformat(), "mean": round(sum(vs) / len(vs)), "n": len(vs)})
+            out.append({"day": d.isoformat(), "mean": _r0(sum(vs) / len(vs)), "n": len(vs)})
     return out
 
 
@@ -183,7 +189,7 @@ def by_timing(readings: list[Reading]) -> dict[str, Any]:
             "n": len(vs),
             "lowest": min(vs),
             "highest": max(vs),
-            "mean": round(sum(vs) / len(vs)) if len(vs) >= MIN_GROUP_READINGS else None,
+            "mean": _r0(sum(vs) / len(vs)) if len(vs) >= MIN_GROUP_READINGS else None,
         }
     return out
 
@@ -207,7 +213,7 @@ def readings_table(readings: list[Reading], zone) -> dict[str, Any]:
         if r.cgm:
             by_day.setdefault(r.at.astimezone(zone).date().isoformat(), []).append(r.value)
     sensor = [
-        {"day": d, "n": len(vs), "mean": round(sum(vs) / len(vs)), "lowest": min(vs), "highest": max(vs)}
+        {"day": d, "n": len(vs), "mean": _r0(sum(vs) / len(vs)), "lowest": min(vs), "highest": max(vs)}
         for d, vs in sorted(by_day.items())
     ]
     return {"manual": rows, "manualOmitted": max(0, len(manual) - MAX_TABLE_ROWS), "sensorDaily": sensor}
