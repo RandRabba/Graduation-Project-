@@ -29,3 +29,7 @@ class RedeemIn(BaseModel):
 class RedeemOut(BaseModel):
     alreadyLinked: bool  # the patient was already this doctor's patient
     doctorName: str
+
+
+class UnlinkOut(BaseModel):
+    unlinked: int  # doctor links removed by this call (0 when there was none, or on a repeated call)

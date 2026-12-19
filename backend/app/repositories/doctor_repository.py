@@ -159,6 +159,17 @@ class DoctorRepository:
     def unlink(self, doctor_uid: str, patient_uid: str) -> None:
         self._links(doctor_uid).document(patient_uid).delete()
 
+    def doctors_of(self, patient_uid: str) -> list[str]:
+        """The uids of every doctor linked to the patient now (normally none or one), sorted.
+
+        Looks the doctors up in ``users`` (role ``doctor``) and checks each one's link document, like
+        ``AccountRepository.set_doctor_link_emails``: no collection-group query, so no new index.
+        """
+        doctors = self._db.collection("users").where(filter=FieldFilter("role", "==", "doctor"))
+        return sorted(
+            doctor.id for doctor in doctors.stream() if self._links(doctor.id).document(patient_uid).get().exists
+        )
+
     def acknowledge(self, doctor_uid: str, patient_uid: str, notification_id: str) -> None:
         """Record that the doctor reviewed a notification of this patient (idempotent)."""
         key = hashlib.sha256(notification_id.encode("utf-8")).hexdigest()[:32]

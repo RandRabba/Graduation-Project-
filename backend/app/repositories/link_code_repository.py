@@ -86,6 +86,12 @@ class LinkCodeRepository:
 
         return run_transaction(self._db, work)
 
+    def peek(self, code: str) -> dict[str, Any] | None:
+        """The code's document if it is pending (it can still be redeemed), without using it; None otherwise."""
+        snapshot = self._ref(code).get()
+        data = snapshot.to_dict() if snapshot.exists else None
+        return data if data and data.get("status") == PENDING else None
+
     def claim(self, code: str, patient_uid: str) -> dict[str, Any] | None:
         """Marks a pending code as used by this patient.
 
