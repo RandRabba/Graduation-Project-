@@ -12,6 +12,11 @@ Collections used (see firebase/README.md):
 * ``conversations/{id}/instructions/{instructionId}``      the doctor's medical instructions to the patient:
   ``doctorUid``, ``text``, ``createdAt``. Written here only; the patient can read them.
 
+``unlinkedAt`` on a conversation: when the patient unlinked from that doctor (``POST /me/doctor/unlink`` or
+``scripts/link_patient.py --remove``). Only a real timestamp means "unlinked"; a missing field and ``None`` both
+mean "linked". Linking again sets it back to ``None`` and reuses the same conversation. The conversation, its
+messages, instructions and prescriptions are never deleted on unlink: they stay readable as history.
+
 The doctor's messages are written by this server only. The patient's are written by the Patient App
 straight into Firestore, under the rules in ``firebase/firestore.rules``.
 """
@@ -35,6 +40,11 @@ def conversation_id(doctor_uid: str, patient_uid: str) -> str:
     return f"{doctor_uid}_{patient_uid}"
 
 
+def is_unlinked(conversation: dict[str, Any] | None) -> bool:
+    """Whether the patient unlinked from this conversation's doctor: only a real timestamp counts."""
+    return isinstance((conversation or {}).get("unlinkedAt"), datetime)
+
+
 class ChatRepository:
     def __init__(self, db) -> None:
         self._db = db
@@ -43,7 +53,11 @@ class ChatRepository:
         return self._db.collection("conversations").document(conversation_id(doctor_uid, patient_uid))
 
     def ensure_conversation(self, doctor_uid: str, patient_uid: str, doctor_name: str) -> None:
-        """Make the conversation if it does not exist; keep the doctor's name up to date."""
+        """Make the conversation if it does not exist; keep the doctor's name up to date.
+
+        Called only while the patient is linked to this doctor (a link or relink, or a doctor route that already
+        checked the link), so an existing conversation is marked linked again (``unlinkedAt`` back to ``None``).
+        """
         ref = self._conversation(doctor_uid, patient_uid)
         snapshot = ref.get()
         data = snapshot.to_dict() if snapshot.exists else None
@@ -56,8 +70,29 @@ class ChatRepository:
                     "createdAt": firestore.SERVER_TIMESTAMP,
                 }
             )
-        elif data.get("doctorName") != doctor_name:
-            ref.update({"doctorName": doctor_name})
+            return
+        changes: dict[str, Any] = {}
+        if data.get("doctorName") != doctor_name:
+            changes["doctorName"] = doctor_name
+        if data.get("unlinkedAt") is not None:
+            changes["unlinkedAt"] = None
+        if changes:
+            ref.update(changes)
+
+    def conversations_of(self, patient_uid: str) -> list[dict[str, Any]]:
+        """Every conversation of the patient (linked or not); ``id`` is the document id."""
+        query = self._db.collection("conversations").where(filter=FieldFilter("patientUid", "==", patient_uid))
+        return [{"id": s.id, **(s.to_dict() or {})} for s in query.stream()]
+
+    def mark_unlinked(self, doctor_uid: str, patient_uid: str) -> bool:
+        """Records that the patient unlinked from this doctor (``unlinkedAt``, server time), only when the
+        conversation exists and its ``unlinkedAt`` is missing or ``None``. Returns whether it changed anything."""
+        ref = self._conversation(doctor_uid, patient_uid)
+        snapshot = ref.get()
+        if not snapshot.exists or (snapshot.to_dict() or {}).get("unlinkedAt") is not None:
+            return False
+        ref.update({"unlinkedAt": firestore.SERVER_TIMESTAMP})
+        return True
 
     def messages(self, doctor_uid: str, patient_uid: str, *, limit: int) -> list[dict[str, Any]]:
         """The newest ``limit`` messages, oldest first; ``id`` is the document id."""

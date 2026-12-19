@@ -4,12 +4,18 @@ import 'package:flutter/services.dart';
 import 'app_state.dart';
 import 'auth.dart';
 import 'common.dart';
+import 'doctor_connection.dart';
 import 'doctor_link.dart';
 import 'l10n.dart';
+import 'repositories.dart';
 import 'theme.dart';
 
 /// Profile > Link with your doctor. The patient types the code the doctor made in the dashboard;
 /// the backend then links the patient to that doctor.
+///
+/// A patient who is connected (their conversation has no `unlinkedAt`) sees that instead, with
+/// "Unlink Doctor": after a confirmation the backend ends the link, and the code form is shown
+/// again. When the connection cannot be read, the code form is shown (as before this check).
 class DoctorLinkScreen extends StatefulWidget {
   const DoctorLinkScreen({super.key, this.service});
 
@@ -27,15 +33,80 @@ class _DoctorLinkScreenState extends State<DoctorLinkScreen> {
   bool _busy = false;
   LinkResult? _done;
 
+  /// Null while it is being read.
+  DoctorConnection? _connection;
+  bool _unlinking = false;
+
   DoctorLinkService get _svc =>
       _service ??= widget.service ??
           DoctorLinkService(idToken: AppScope.read<AuthSession>(context).idToken);
+
+  DoctorConnectionApi get _connectionApi =>
+      context
+          .getInheritedWidgetOfExactType<RepositoryScope>()
+          ?.repos
+          .doctorConnection ??
+      FirestoreDoctorConnection();
+
+  @override
+  void initState() {
+    super.initState();
+    _readConnection();
+  }
 
   @override
   void dispose() {
     _code.dispose();
     _service?.close();
     super.dispose();
+  }
+
+  Future<void> _readConnection() async {
+    final api = _connectionApi;
+    if (_connection != null) setState(() => _connection = null);
+    DoctorConnection connection;
+    try {
+      connection = await api.current();
+    } catch (_) {
+      connection = DoctorConnection.none; // cannot tell: the code form, as before
+    }
+    if (mounted) setState(() => _connection = connection);
+  }
+
+  Future<void> _confirmUnlink() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        icon: Icon(Icons.link_off_rounded, color: ctx.palette.critical),
+        title: Text(ctx.tr('unlink_title')),
+        content: Text(ctx.tr('unlink_body'), style: ctx.text.bodyLarge),
+        actions: [
+          TextButton(
+            key: const ValueKey('unlink-cancel'),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(ctx.tr('cancel')),
+          ),
+          TextButton(
+            key: const ValueKey('unlink-confirm'),
+            onPressed: () => Navigator.pop(ctx, true),
+            style: TextButton.styleFrom(foregroundColor: ctx.palette.critical),
+            child: Text(ctx.tr('unlink_confirm')),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => _unlinking = true);
+    try {
+      await _svc.unlink();
+      if (!mounted) return;
+      showSnack(context, context.tr('unlink_done'));
+      await _readConnection();
+    } catch (e) {
+      if (mounted) showSnack(context, errorText(context, e));
+    } finally {
+      if (mounted) setState(() => _unlinking = false);
+    }
   }
 
   Future<void> _submit() async {
@@ -58,10 +129,61 @@ class _DoctorLinkScreenState extends State<DoctorLinkScreen> {
   @override
   Widget build(BuildContext context) {
     final done = _done;
+    final connection = _connection;
     return SubPage(
       title: context.tr('link_doctor_title'),
-      children: [if (done == null) ..._entry(context) else ..._success(context, done)],
+      children: [
+        if (done != null)
+          ..._success(context, done)
+        else if (connection == null)
+          const LoadingState()
+        else if (connection == DoctorConnection.linked)
+          ..._connected(context)
+        else
+          ..._entry(context),
+      ],
     );
+  }
+
+  List<Widget> _connected(BuildContext context) {
+    final p = context.palette;
+    return [
+      AppCard(
+        key: const ValueKey('doctor-connected'),
+        child: Column(
+          children: [
+            IconCircle(Icons.verified_rounded, color: p.normal, size: 64),
+            const SizedBox(height: Gap.lg),
+            Text(
+              context.tr('link_connected_title'),
+              style: context.text.titleLarge,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: Gap.sm),
+            Text(
+              context.tr('link_connected_body'),
+              style: context.text.bodyMedium,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: Gap.md),
+            StatusPill(
+              context.tr('link_connected_badge'),
+              p.normal,
+              icon: Icons.check_circle_rounded,
+            ),
+          ],
+        ),
+      ),
+      Center(
+        child: TextButton.icon(
+          key: const ValueKey('unlink-doctor'),
+          onPressed: _unlinking ? null : _confirmUnlink,
+          style: TextButton.styleFrom(foregroundColor: p.critical),
+          icon: const Icon(Icons.link_off_rounded),
+          label: Text(context.tr(_unlinking ? 'unlinking' : 'unlink_button')),
+        ),
+      ),
+    ];
   }
 
   List<Widget> _entry(BuildContext context) => [

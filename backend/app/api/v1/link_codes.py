@@ -9,6 +9,11 @@
 
 A code works once, for one patient account, and has no expiry; the doctor can
 cancel it until it is used.
+
+One doctor per patient: a valid code of a doctor other than the patient's current one
+is refused with 409 ``already_linked_to_another_doctor`` (the code stays pending and the
+refusal is not counted as a wrong code). The patient ends the link with
+``POST /me/doctor/unlink`` (see app/services/patient_links.py).
 """
 
 import logging
@@ -24,8 +29,9 @@ from app.api.v1.chat import get_chat_repository
 from app.repositories.chat_repository import ChatRepository
 from app.repositories.doctor_repository import DoctorRepository
 from app.repositories.link_code_repository import LinkCodeRepository
-from app.schemas.link_codes import LinkCodeCreate, LinkCodeOut, RedeemIn, RedeemOut
+from app.schemas.link_codes import LinkCodeCreate, LinkCodeOut, RedeemIn, RedeemOut, UnlinkOut
 from app.services import link_codes as codes_service
+from app.services import patient_links
 
 logger = logging.getLogger(__name__)
 
@@ -115,6 +121,13 @@ def redeem_link_code(
         )
 
     code = codes_service.normalize_code(body.code)
+    pending = codes.peek(code) if code else None
+    if pending is not None and patient_links.other_doctor(repo, patient.uid, pending.get("doctorUid")) is not None:
+        # A valid code, but the patient already has another doctor: the code stays pending and this is not a
+        # wrong guess, so the limiter is not charged. A wrong code still gets the 404 below.
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail=patient_links.ALREADY_LINKED_TO_ANOTHER_DOCTOR
+        )
     claimed = codes.claim(code, patient.uid) if code else None
     if claimed is None:
         limiter.record_failure(patient.uid)
@@ -135,3 +148,21 @@ def redeem_link_code(
         # The link is made and the code is used; the doctor's dashboard makes the conversation when it loads
         logger.exception("Could not create the conversation of a new link")
     return RedeemOut(alreadyLinked=not created, doctorName=str(doctor.get("fullName") or ""))
+
+
+@router.post("/me/doctor/unlink", response_model=UnlinkOut)
+def unlink_my_doctor(
+    patient: CurrentUser = Depends(require_patient),
+    repo: DoctorRepository = Depends(get_repository),
+    chat: ChatRepository = Depends(get_chat_repository),
+):
+    """The signed-in patient ends the link with their doctor.
+
+    Deletes the link (the doctor gets 404 for this patient from now on) and marks the conversation ``unlinkedAt``.
+    The conversation, messages, instructions and prescriptions stay as the patient's history; the Firestore rules
+    already stop new patient messages without a link. Idempotent: a repeated call, or a call without a link,
+    answers 200 and finishes whatever an earlier call left undone. A new link code links again, to the same
+    conversation.
+    """
+    result = patient_links.unlink_patient(repo, chat, patient.uid)
+    return UnlinkOut(unlinked=result.links_removed)

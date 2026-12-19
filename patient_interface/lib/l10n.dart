@@ -610,6 +610,21 @@ abstract final class L10n {
         'This code isn’t valid or was already used. Ask your doctor for a new one.',
     'err_code_many':
         'Too many wrong codes. Please wait a few minutes and try again.',
+    'err_link_other_doctor':
+        'Your account is already linked to another doctor. Unlink that doctor first, then enter the new code.',
+    // connected to the doctor, and unlinking
+    'link_connected_title': 'Connected to Doctor',
+    'link_connected_body': 'Your account is linked to your doctor',
+    'link_connected_badge': 'Connected',
+    'unlink_button': 'Unlink Doctor',
+    'unlinking': 'Unlinking…',
+    'unlink_title': 'Are you sure you want to unlink from your doctor?',
+    'unlink_body':
+        'You will no longer be able to exchange messages or receive new prescriptions from this doctor. Your previous conversations and prescriptions will remain available as history.',
+    'unlink_confirm': 'Confirm Unlink',
+    'unlink_done': 'You are no longer linked to your doctor.',
+    'chat_unlinked_note':
+        'You are no longer linked to your doctor. You can read your previous messages.',
 
     // sensor modes, doctor reminders, trends, next plan
     'record_how': 'How do you want to record your glucose?',
@@ -1294,6 +1309,21 @@ abstract final class L10n {
     'err_code_invalid':
         'هذا الرمز غير صالح أو سبق استخدامه. اطلب من طبيبك رمزًا جديدًا.',
     'err_code_many': 'محاولات خاطئة كثيرة. انتظر بضع دقائق ثم حاول مجددًا.',
+    'err_link_other_doctor':
+        'حسابك مرتبط بطبيب آخر بالفعل. ألغِ الربط مع ذلك الطبيب أولًا، ثم أدخل الرمز الجديد.',
+    // الاتصال بالطبيب وإلغاء الربط
+    'link_connected_title': 'متصل بالطبيب',
+    'link_connected_body': 'حسابك مرتبط بطبيبك',
+    'link_connected_badge': 'متصل',
+    'unlink_button': 'إلغاء الربط مع الطبيب',
+    'unlinking': 'جارٍ إلغاء الربط…',
+    'unlink_title': 'هل أنت متأكد أنك تريد إلغاء الربط مع طبيبك؟',
+    'unlink_body':
+        'لن تتمكن بعد الآن من تبادل الرسائل أو استلام وصفات جديدة من هذا الطبيب. ستبقى محادثاتك ووصفاتك السابقة متاحة كسجل.',
+    'unlink_confirm': 'تأكيد إلغاء الربط',
+    'unlink_done': 'لم تعد مرتبطًا بطبيبك.',
+    'chat_unlinked_note':
+        'لم تعد مرتبطًا بطبيبك. يمكنك قراءة رسائلك السابقة.',
 
     // sensor modes, doctor reminders, trends, next plan
     'record_how': 'كيف تريد تسجيل السكر؟',

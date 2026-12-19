@@ -12,6 +12,10 @@ const kBackendUrl = String.fromEnvironment(
   defaultValue: 'http://127.0.0.1:8000/api/v1',
 );
 
+/// The backend's 409 `detail` when a valid code belongs to another doctor than the patient's
+/// (`ALREADY_LINKED_TO_ANOTHER_DOCTOR` in backend/app/services/patient_links.py).
+const kAlreadyLinkedToAnotherDoctor = 'already_linked_to_another_doctor';
+
 /// The characters of a link code (no 0, O, 1, I or L: they look alike).
 const _codeChars = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 
@@ -103,11 +107,69 @@ class DoctorLinkService {
         throw const AppException('err_code_invalid');
       case 429:
         throw const AppException('err_code_many');
+      case 409 when _detail(res) == kAlreadyLinkedToAnotherDoctor:
+        // a valid code, but the patient has another doctor: one doctor per patient
+        throw const AppException('err_link_other_doctor');
       default:
         throw AppException(
           res.statusCode >= 500 ? 'error_server' : 'error_generic',
         );
     }
+  }
+
+  /// Ends the link with the doctor: `POST {baseUrl}/me/doctor/unlink` with the patient's Firebase ID token.
+  ///
+  /// The backend deletes the link and marks the conversation `unlinkedAt`; the conversation, its messages and its
+  /// prescriptions stay readable as history. Calling it again, or without a doctor, also succeeds. Returns how many
+  /// links were removed. Failures are thrown as [AppException]s, mapped like [redeem].
+  Future<int> unlink() async {
+    final String? token;
+    try {
+      token = await idToken();
+    } catch (e) {
+      throw AppException.of(e);
+    }
+    if (token == null) throw const AppException('session_expired');
+
+    final http.Response res;
+    try {
+      res = await _client
+          .post(
+            Uri.parse('$baseUrl/me/doctor/unlink'),
+            headers: {'Authorization': 'Bearer $token'},
+          )
+          .timeout(timeout);
+    } catch (_) {
+      throw const AppException('error_network');
+    }
+
+    switch (res.statusCode) {
+      case 200:
+        final data = _json(res);
+        final n = data is Map ? data['unlinked'] : null;
+        return n is int ? n : 0;
+      case 401:
+        throw const AppException('session_expired');
+      default:
+        throw AppException(
+          res.statusCode >= 500 ? 'error_server' : 'error_generic',
+        );
+    }
+  }
+
+  static Object? _json(http.Response res) {
+    try {
+      return jsonDecode(utf8.decode(res.bodyBytes));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// The `detail` code of an error answer, or null.
+  static String? _detail(http.Response res) {
+    final data = _json(res);
+    final detail = data is Map ? data['detail'] : null;
+    return detail is String ? detail : null;
   }
 
   static LinkResult _parse(http.Response res) {

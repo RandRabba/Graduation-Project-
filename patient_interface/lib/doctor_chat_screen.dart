@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'common.dart';
+import 'doctor_connection.dart';
 import 'l10n.dart';
 import 'models.dart';
 import 'repositories.dart';
@@ -152,6 +153,10 @@ class _ChatViewState extends State<_ChatView> with WidgetsBindingObserver {
   bool _foreground = true, _unreadWhileAway = false;
   Object? _error;
 
+  /// The patient unlinked from this doctor: the old messages stay readable, nothing can be sent
+  /// (the Firestore rules refuse a message without the link).
+  bool _unlinked = false;
+
   DoctorChatRepository get _chat => context.repos.doctorChat;
 
   /// Oldest first by the server's time; messages still being saved last, in the order sent.
@@ -171,6 +176,21 @@ class _ChatViewState extends State<_ChatView> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     doctorChatOnScreen.value = true;
     _listen();
+    _readConnection();
+  }
+
+  /// Whether the patient unlinked from this doctor (the conversation's `unlinkedAt`). When it
+  /// cannot be read the input stays as it was; the rules still refuse a message without a link.
+  Future<void> _readConnection() async {
+    final api = context.repos.doctorConnection ?? FirestoreDoctorConnection();
+    try {
+      final connection = await api.current();
+      if (mounted) {
+        setState(() => _unlinked = connection == DoctorConnection.unlinked);
+      }
+    } catch (_) {
+      // keep the input as it is
+    }
   }
 
   @override
@@ -422,6 +442,33 @@ class _ChatViewState extends State<_ChatView> with WidgetsBindingObserver {
   }
 
   Widget _composer() {
+    if (!_unlinked) return _inputBar();
+    final p = context.palette;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          key: const ValueKey('chat-unlinked-note'),
+          padding: const EdgeInsets.fromLTRB(Gap.lg, Gap.sm, Gap.lg, 0),
+          child: Row(
+            children: [
+              Icon(Icons.link_off_rounded, size: 20, color: p.muted),
+              const SizedBox(width: Gap.sm),
+              Expanded(
+                child: Text(
+                  context.tr('chat_unlinked_note'),
+                  style: context.text.bodyMedium,
+                ),
+              ),
+            ],
+          ),
+        ),
+        _inputBar(),
+      ],
+    );
+  }
+
+  Widget _inputBar() {
     final p = context.palette;
     return Padding(
       padding: const EdgeInsets.fromLTRB(Gap.lg, Gap.sm, Gap.lg, Gap.md),
@@ -453,7 +500,7 @@ class _ChatViewState extends State<_ChatView> with WidgetsBindingObserver {
                 minLines: 1,
                 maxLines: 4,
                 maxLength: 2000,
-                enabled: !_loading && _error == null,
+                enabled: !_loading && _error == null && !_unlinked,
                 textCapitalization: TextCapitalization.sentences,
                 style: context.text.bodyLarge,
                 decoration: InputDecoration(
@@ -471,7 +518,7 @@ class _ChatViewState extends State<_ChatView> with WidgetsBindingObserver {
               valueListenable: _ctrl,
               builder: (context, v, _) => IconButton.filled(
                 tooltip: context.tr('ai_send'),
-                onPressed: v.text.trim().isEmpty ? null : _send,
+                onPressed: _unlinked || v.text.trim().isEmpty ? null : _send,
                 style: IconButton.styleFrom(
                   backgroundColor: p.primary,
                   foregroundColor: p.onPrimary,

@@ -8,6 +8,10 @@ Run from the backend folder, with the virtual environment active:
 
     python -m scripts.link_patient roa@example.com patient1@example.com
     python -m scripts.link_patient roa@example.com patient1@example.com --remove
+
+One doctor per patient: linking a patient who is linked to another doctor is refused (remove that link first).
+``--remove`` leaves the same state as the Patient App's "Unlink Doctor" (app/services/patient_links.py): the link is
+deleted and the conversation is marked ``unlinkedAt``, never deleted.
 """
 
 import argparse
@@ -19,6 +23,7 @@ from app.auth.models import ROLE_DOCTOR, ROLE_PATIENT
 from app.core.firebase import get_firestore_client
 from app.repositories.chat_repository import ChatRepository
 from app.repositories.doctor_repository import DoctorRepository
+from app.services import patient_links
 
 
 def _account(db, email: str, role: str):
@@ -53,13 +58,22 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     repo = DoctorRepository(db)
+    chat = ChatRepository(db)
     if args.remove:
-        repo.unlink(doctor_uid, patient_uid)
+        patient_links.unlink_patient(repo, chat, patient_uid, doctor_uid)
         print(f"{patient_email} is no longer linked to {doctor_email}.")
     else:
+        other = patient_links.other_doctor(repo, patient_uid, doctor_uid)
+        if other is not None:
+            other_email = (repo.user_profile(other) or {}).get("email") or other
+            print(
+                f"{patient_email} is already linked to another doctor ({other_email}). "
+                f"A patient has one doctor: remove that link first with --remove."
+            )
+            return 1
         seq, created = repo.link(doctor_uid, patient_uid, patient_email)
         doctor = repo.user_profile(doctor_uid) or {}
-        ChatRepository(db).ensure_conversation(
+        chat.ensure_conversation(
             doctor_uid, patient_uid, str(doctor.get("fullName") or doctor.get("email") or "")
         )
         what = "is now linked to" if created else "was already linked to"
