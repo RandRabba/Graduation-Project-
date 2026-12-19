@@ -3,6 +3,7 @@
 library;
 
 import 'package:flutter/widgets.dart';
+import 'doctor_connection.dart' show DoctorConnectionApi;
 import 'health_reports.dart' show HealthReportsApi;
 import 'models.dart';
 import 'weight.dart';
@@ -158,6 +159,7 @@ class Repositories {
     required this.weights,
     required this.entitlements,
     this.healthReports,
+    this.doctorConnection,
   });
 
   final ReminderRepository reminders;
@@ -173,6 +175,10 @@ class Repositories {
   /// The automatic health reports (backend API). Null: the screens use the real backend
   /// client with the signed-in patient's token; tests put a fake here.
   final HealthReportsApi? healthReports;
+
+  /// Whether the patient is connected to their doctor (the conversation's `unlinkedAt`). Null: the screens read it
+  /// from Firestore (`FirestoreDoctorConnection`); tests put a fake here.
+  final DoctorConnectionApi? doctorConnection;
 }
 
 class RepositoryScope extends InheritedWidget {
