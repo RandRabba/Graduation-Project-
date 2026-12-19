@@ -98,19 +98,25 @@ Key points:
 * **The Doctor Dashboard never touches Firestore directly.** In its default "api" mode every read and write goes
   through the backend with the doctor's Firebase ID token. The backend uses the Admin SDK, which bypasses the rules,
   so the backend itself enforces "doctor only sees linked patients".
-* **The Patient App uses the backend for four things only:** redeeming a doctor's link code, changing the
-  sign-in email, listing health reports and downloading their PDFs.
+* **The Patient App uses the backend for a few things only:** redeeming a doctor's link code, unlinking from the
+  doctor, changing the sign-in email, listing health reports and downloading their PDFs, and registering the phone
+  for push notifications.
 * **The Caregiver App never calls the backend.**
-* There are **no push notifications** (no Firebase Cloud Messaging in any app). Patient reminders are local
-  phone notifications; caregiver alerts arrive through a live Firestore listener while the app is open.
+* **Push notifications exist in one place only:** when the doctor writes in the chat, the backend sends the
+  patient's Android phone a private notification through Firebase Cloud Messaging. Nothing else is pushed: patient
+  reminders are local phone notifications, and caregiver alerts (critical glucose, SOS) arrive through a live
+  Firestore listener while the Caregiver App is open.
 
 ## 3. Roles and relationships
 
 Every account has `users/{uid}.role`: `patient`, `caregiver` or `doctor`.
 
-* **Patient ↔ Doctor:** many-to-many. A link is `doctors/{doctorUid}/patients/{patientUid}`, written only by
-  the backend when a patient redeems the doctor's link code (or by the admin script `scripts/link_patient.py`).
-  Each link has a per-doctor patient number `seq` used in dashboard URLs.
+* **Patient ↔ Doctor:** the DMS serves one doctor. Many patients may be linked to that doctor, but each patient
+  has at most one doctor (a second is refused). A link is `doctors/{doctorUid}/patients/{patientUid}`, written
+  only by the backend when a patient redeems the doctor's link code (or by the admin script
+  `scripts/link_patient.py`). The patient can end it from the app (**Unlink Doctor**); the conversation stays and
+  is reused if they link again. Each link has a per-doctor patient number `seq` used in dashboard URLs; a relink
+  gets a new number.
 * **Patient ↔ Caregiver:** one caregiver email per patient, and one patient per caregiver email (v1).
   The link is `links/{caregiverEmail}`, written by the Patient App.
 * Doctor accounts can only be created with `backend/scripts/make_doctor.py`. The rules refuse doctor

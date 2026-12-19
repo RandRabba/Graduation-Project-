@@ -69,7 +69,9 @@ It needs the service-account key at `backend/secrets/firebase-service-account.js
 | `POST /doctor/link-codes` body `{label}` | `201 {id, label, code, at, st: "pending", usedAt: null}`: a new single-use code for one patient (at most 50 unused: more is 409) |
 | `GET /doctor/link-codes` | this doctor's codes, pending and used, newest first |
 | `DELETE /doctor/link-codes/{id}` | `204`; cancels an unused code (404 unknown or not yours, 409 already used) |
-| `POST /link-codes/redeem` body `{code}` (**patient** token) | `{alreadyLinked, doctorName}`: uses the code up and links this patient to the doctor |
+| `POST /link-codes/redeem` body `{code}` (**patient** token) | `{alreadyLinked, doctorName}`: uses the code up and links this patient to the doctor; `409` `already_linked_to_another_doctor` when the patient already has a different doctor (the code stays pending) |
+| `POST /me/doctor/unlink` (**patient** token) | `{unlinked: n}`; always `200`, repeating it is safe: deletes the patient's link (the doctor then gets `404` for this patient) and marks the conversation `unlinkedAt`; nothing else is deleted |
+| `PUT /me/devices` body `{token, lang, platform}`, `POST /me/devices/remove` body `{token}` (**patient** token) | `204`; this phone starts / stops getting the patient's push notifications |
 
 **Patient numbers.** `{id}` is a small whole number (1, 2, 3...) that belongs to
 the calling doctor, not the patient's Firebase uid: the dashboard uses whole
@@ -97,6 +99,12 @@ never match, so apps cannot read them; only this server can.
   deployment should also limit requests per IP address).
 - Only a **patient** token may redeem (doctor and caregiver tokens: 403). Typing is forgiving: `dms 2345 6789 ab` works.
 - If the link cannot be stored, the code is given back so the patient can try again.
+- **One doctor per patient.** A valid code of a different doctor, for a patient who already has one, answers `409`
+  `already_linked_to_another_doctor` (the code stays pending and the attempt is not counted as a wrong code).
+  `scripts/link_patient` refuses it too. The patient ends a link from the app (**Unlink Doctor**, which calls
+  `POST /me/doctor/unlink`) or the admin runs `scripts/link_patient --remove`; both leave the same state (see
+  `app/services/patient_links.py`). The conversation is kept and marked `unlinkedAt`; linking the same doctor
+  again reuses it.
 
 The Patient App has the screen for it (**Profile > Link with your doctor**). To try the endpoint without the app, use
 Swagger: make a code in the dashboard, run `python -m scripts.get_token patient@example.com`, **Authorize** with that
@@ -177,10 +185,10 @@ the doctor's notes. A test report says TEST REPORT on every page.
 
 **Delivery: the link is the authorization.** Redeeming the doctor's link code (`POST /link-codes/redeem`, the
 Patient App says at that step that reports will be shared) is the only authorization: there is no other consent
-step. A report goes automatically to every doctor linked to the patient when it is made; each delivery keeps the
+step. A report goes automatically to the doctor linked to the patient when it is made (a patient has at most one); each delivery keeps the
 link's number (`linkSeq`; a new link always gets a new number). A doctor can open a report only while **still
-linked under that same link** (checked on each request): unlinking (`python -m scripts.link_patient <doctor>
-<patient> --remove`) hides every report from that doctor at once, other linked doctors keep theirs, and linking
+linked under that same link** (checked on each request): unlinking (the patient's **Unlink Doctor** button, or `python -m scripts.link_patient <doctor>
+<patient> --remove`) hides every report from that doctor at once, and linking
 again later does not bring back earlier reports. A doctor linked after a report was made never receives it. The
 patient always keeps their reports, with or without a linked doctor. Nothing is deleted. (The `reportSharing`
 documents of the earlier consent design, if any exist, are no longer read.)
@@ -196,9 +204,9 @@ its next load and delivery starts from the next run.
 **Notifications.** In-app only. The patient's "report ready" alert (`patients/{uid}/alerts/report-{id}`) is written
 when `REPORTS_PATIENT_ALERTS=true`: keep it `false` until the Patient App version that knows this alert type is
 installed (the current app has no text for it). The dashboard lists received reports with `GET /reports`
-(`reviewed` follows the existing `POST /patients/{n}/notifications/report-{id}/ack`). Push notifications while an
-app is closed are not part of this (they need Firebase Cloud Messaging in the apps; no billing change is needed to
-send them from this backend, but each app needs FCM set up).
+(`reviewed` follows the existing `POST /patients/{n}/notifications/report-{id}/ack`). Push notifications are not
+part of the reports. The only push this backend sends is the patient's "new message from your doctor" one, when the
+doctor writes in the chat (`app/services/push.py`; switch it off with `PUSH_NOTIFICATIONS=false`).
 
 **Endpoints** (`/api/v1`): patient: `GET /me/reports`, `GET /me/reports/{id}/pdf?lang=en|ar`; doctor:
 `GET /reports`, `GET /patients/{n}/reports`, `GET /patients/{n}/reports/{id}/pdf?lang=en|ar`. Lists include test
@@ -241,6 +249,8 @@ next run makes every period that became due meanwhile. For production use a mana
    ```
    schtasks /Create /TN "DMS Health Reports" /SC HOURLY /MO 1 /TR "\"%CD%\scripts\run_reports.cmd\"" /RL LIMITED /F
    ```
+   `%CD%` is replaced only by Command Prompt (`cmd`). In PowerShell it stays as the literal text and the task points
+   at a wrong path: run the line in `cmd`, or write the full path of the `backend` folder instead of `%CD%`.
    In Task Scheduler (taskschd.msc), task properties: **Conditions**: untick "Start the task only if the computer is
    on AC power" for a laptop, and tick "Wake the computer to run this task" if wanted; **Settings**: tick "Run task as
    soon as possible after a scheduled start is missed" and "If the task is already running: Do not start a new

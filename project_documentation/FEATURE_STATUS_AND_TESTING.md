@@ -14,7 +14,7 @@ Status labels:
 
 | Feature | Application | Status | Evidence | Remaining work |
 |---|---|---|---|---|
-| Email/password sign-up, login, profile | Patient App | Implemented and tested | `auth.dart`, `test/auth_test.dart` | Password reset screen not found |
+| Email/password sign-up, login, profile, forgot / change password | Patient App | Implemented and tested | `auth.dart`, `auth_screen.dart` (`ForgotPasswordScreen`, `ChangePasswordScreen`), `test/auth_test.dart`, `test/account_and_readings_test.dart` | Try forgot and change password against the real Firebase |
 | Email change through the backend | Patient App + Backend | Implemented and tested | `email_change.dart`, `PUT /me/email`, `tests/test_email_change.py`, `auth_email_change_test.dart` | — |
 | Manual glucose entry, history, alerts | Patient App | Implemented and tested | `manual_reading.dart`, `firestore_glucose_test.dart` | — |
 | Dexcom G7 pairing / live CGM data | Patient App | Simulated/demo | `SensorSession.pair()` has a `TODO` | Real sensor integration |
@@ -31,7 +31,7 @@ Status labels:
 | Doctor reminders reaching the patient | Dashboard + Backend + Patient App | Implemented and tested | `tests/test_reminders.py`, `reminders-api.test.js` | No in-app "new doctor reminder" alert |
 | In-app notifications list | Patient App | Implemented but not fully tested | `notifications_screen.dart`, part of `health_reports_test.dart` | — |
 | Caregiver invitation, SOS | Patient App | Implemented but not fully tested | `app_state.dart`; no dedicated SOS unit test found | `shareGlucose` toggle missing |
-| Doctor link (redeem code) | Patient App + Backend | Implemented and tested | `doctor_link_test.dart`, `tests/test_link_codes.py`, emulator end-to-end | QR scanning not implemented |
+| Doctor link (redeem code; one doctor per patient) | Patient App + Backend | Implemented and tested | `doctor_link_test.dart`, `tests/test_link_codes.py`, `tests/test_patient_unlink.py` (409 for a second doctor), emulator end-to-end | QR scanning not implemented |
 | Doctor chat | Patient App + Backend + Dashboard | Implemented and tested | `firestore_chat_test.dart`, `tests/test_chat.py`, `chat-api.test.js` | — |
 | Chat paywall / purchase | Patient App | Simulated/demo | `DemoEntitlementRepository` | Real billing |
 | Doctor instructions | Patient App + Backend + Dashboard | Implemented and tested | `firestore_instructions_test.dart`, `tests/test_instructions.py` | — |
@@ -43,10 +43,11 @@ Status labels:
 | Caregiver reminders (read-only) and health reports | Caregiver App | Implemented and tested (unit, fake Firestore) | `reminder_math.dart`, `glucose_math.dart`, `reminders_test.dart`, `reports_test.dart`, `firebase_data_test.dart` | Real-Firebase manual test |
 | Caregiver HbA1c, doctor instructions | Caregiver App | Simulated/demo (mock only; empty in Firebase mode) | `firebase_caregiver_repository.dart` returns empty | HbA1c has no data source; instructions need a Firestore rules change and patient consent |
 | Caregiver notification preferences | Caregiver App | Partially implemented (stored, unused) | `notification_prefs_test.dart` | Use them |
-| Push notifications (any app) | All | Not implemented | no `firebase_messaging` | — |
+| Push notification of a new doctor message | Patient App + Backend | Implemented and tested (unit); delivery to a real phone: Unknown / needs verification | `backend/app/services/push.py`, `tests/test_inbox_and_push.py`, `patient_interface/lib/push.dart`, `test/push_test.dart` | Check it on a phone; Android only |
+| Push notifications for caregivers (critical glucose, SOS) | Caregiver App | Not implemented | no `firebase_messaging` in `caregiver_app`; alerts arrive through the live listener while the app is open | Needs a sender and the project owner's decision |
 | Doctor sign-in | Dashboard + Backend | Implemented and tested | `auth.test.js`, `tests/test_auth.py` | — |
 | Link-code create/list/cancel | Dashboard + Backend | Implemented and tested | `linkcodes-api.test.js`, `tests/test_link_codes.py` | — |
-| Unlink doctor–patient | Backend script only | Partially implemented | `scripts/link_patient.py --remove`, `tests/test_scripts.py` | No UI anywhere |
+| Unlink doctor–patient | Patient App + Backend (+ admin script) | Implemented and tested | `POST /me/doctor/unlink`, `doctor_link_screen.dart`, `doctor_connection.dart`, `tests/test_patient_unlink.py` (20 tests), `test/doctor_unlink_test.dart` (23 tests); tried by hand on a phone with the real Firebase on 2026-12-19 | Wrong-code message, Arabic look and the 409 with a second doctor were not tried by hand; the dashboard has no unlink |
 | Patient list, file, monitoring, statistics | Dashboard | Implemented and tested | `overview.test.js`, `glucose-tab.test.js`, `health-trends.test.js`… | — |
 | Weight card | Dashboard + Backend | Implemented and tested | `weights.test.js`, `weights-api.test.js`, `tests/test_weights.py` | — |
 | SOS shown to the doctor | Dashboard + Backend | Implemented and tested | `sos-api.test.js` | — |
@@ -59,23 +60,24 @@ Status labels:
 | Report generation, EN/AR PDF | Backend | Implemented and tested | `tests/test_reports_foundation.py`, rendered PDFs inspected visually | — |
 | Automatic delivery by link, unlink, relink, multi-doctor | Backend | Implemented and tested (unit + emulator) | `tests/test_reports_job.py`, `test_reports_api.py`, emulator end-to-end (22/22) | Production verification |
 | 30-minute test mode | Backend | Implemented and tested | `tests/test_reports_test_runner.py`, emulator run | — |
-| Scheduled production report job | Backend | Not implemented (no task, no hosted scheduler) | `schtasks` query found nothing | Create the task or a hosted scheduler |
+| Scheduled production report job | Backend | Partially implemented: an hourly Windows Task Scheduler task on the project owner's laptop (her report, not checked from the repo); no hosted scheduler | `backend/README.md` (Task Scheduler), `scripts/run_reports.cmd` | A hosted scheduler, so it runs without that laptop |
 | Patient "report ready" alert | Backend + Patient App | Implemented, disabled | `REPORTS_PATIENT_ALERTS=false` | Decide whether to enable |
 | Hosted backend / production deployment | Backend | Not implemented | no deployment config | Hosting, public URL, HTTPS |
 | Firestore rules for weights in the live project | Firebase | Unknown / needs verification | rules not deployed by this work | Check the console / deploy |
 
-## 2. Automated tests (re-run 2026-12-16)
+## 2. Automated tests (re-run 2026-12-19)
 
 | Suite | Command | Result |
 |---|---|---|
-| Backend | `backend: .venv\Scripts\python -m pytest -q` | **383 passed** (18 files, fake in-memory Firestore) |
-| Patient App | `patient_interface: flutter test` | **279 passed** (18 files) |
-| Caregiver App | `caregiver_app: flutter test` | **50 passed** (7 files) |
-| Doctor Dashboard | `doctor_dashboard: npm test` | **307 passed** (23 `node:test` files) |
-| Static analysis | `flutter analyze` | Patient: no issues (2026-12-15); Caregiver: no issues (2026-12-16) |
+| Backend | `backend: .venv\Scripts\python -m pytest -q` | **462 passed** (fake in-memory Firestore; on two computers, 2026-12-19) |
+| Patient App | `patient_interface: flutter test` | **352 passed** (2026-12-19) |
+| Caregiver App | `caregiver_app: flutter test` | **115 passed** (last reported 2026-12-19) |
+| Doctor Dashboard | `doctor_dashboard: npm test` | **373 passed** (last reported 2026-12-19) |
+| Sensor simulator | `sensor_simulator: npm test` | **10 passed** (last reported 2026-12-19) |
+| Static analysis | `flutter analyze` | Patient: no issues (2026-12-19); Caregiver: no issues (2026-12-16) |
 
-Since this run the Caregiver App has 3 more test files (reminders, reports, Firebase data). Re-run
-`flutter test` there for the new total.
+The Caregiver App, the dashboard and the simulator were not touched by the unlink and rounding changes, so their
+numbers are the last reported ones.
 | Firestore rules | emulator tests (58 checks) | Passed during development, but **kept outside the repo** (temporary folder) |
 | Report delivery end-to-end | Firebase emulators + real backend over HTTP | 22/22 passed (2026-12-15), **emulator only** |
 
@@ -98,10 +100,12 @@ Since this run the Caregiver App has 3 more test files (reminders, reports, Fire
    * Consultations and review "acks" live under `doctors/{d}/patients/{p}/…`. Unlinking deletes only the link
      document, so they reappear when the same doctor links again.
    * The conversation (`conversations/{d}_{p}`) is reused, so the chat history and prescriptions return too.
-   * After an unlink the patient can still read the old conversation.
+   * After an unlink the patient can still read the old conversation. The app reads the medicines, today's doses
+     and the instructions through that conversation, so they stay visible too. Whether they should stop after an
+     unlink is **not decided** (project owner).
 
    Health reports are correctly **not** restored.
-3. **No unlink UI** in the dashboard or the Patient App; only the admin script.
+3. **Unlink exists in the Patient App** (and in the admin script), not in the dashboard.
 4. **Backend only on localhost.**
    * The Patient App's `BACKEND_URL` defaults to `http://127.0.0.1:8000/api/v1`.
    * On a phone, link codes, health reports and email change need `adb reverse tcp:8000 tcp:8000` and the
@@ -114,7 +118,8 @@ Since this run the Caregiver App has 3 more test files (reminders, reports, Fire
 8. `doctor_reminder` and (by default) `report_ready` patient alerts are never written by the backend.
 9. Caregiver App used to default to **mock data**. The default is now Firebase; invented data needs
    `--dart-define=BACKEND=mock`. An APK built before this change may still be in mock mode: rebuild it.
-10. No push notifications. Caregiver alerts arrive only while the app is open.
+10. The caregiver gets no push notification: caregiver alerts arrive only while the Caregiver App is open. (The
+    patient does get a push when the doctor writes in the chat.)
 11. Meals, insulin logs, symptoms and HbA1c records are not stored anywhere.
 12. **Stale comments and documentation** (code is correct; text is out of date):
     * `firebase/firestore.rules` header and `firebase/README.md` say there is no server.
@@ -125,6 +130,11 @@ Since this run the Caregiver App has 3 more test files (reminders, reports, Fire
     * `caregiver_app/lib/caregiver/caregiver_module.dart` mentions a non-existent `ApiCaregiverRepository`.
     * `patient_interface/lib/repositories.dart` header says the app uses example instances "until real ones
       exist".
+13. **A deleted reading keeps its alerts.** The patient can delete a reading they typed (Profile › All readings).
+    Only the reading document is removed (`GlucoseHistoryScreen._delete`, `FirestoreGlucoseRepository.delete`).
+    The alert it raised in `patients/{uid}/alerts` and a critical caregiver notification stay, so a caregiver may
+    still see an alert whose reading is gone from the list. This is kept on purpose (decided with the project
+    owner). No automatic test: the project has no Firestore fake that could prove it, so it is read from the code.
 
 ## 5. Manual tests still required
 
@@ -132,7 +142,9 @@ Since this run the Caregiver App has 3 more test files (reminders, reports, Fire
   * the four-tab layout after the chatbot removal;
   * Health reports list and PDF (EN and AR);
   * the link-code notice;
-  * redeeming a real code.
+  * redeeming a real code;
+  * unlinking and linking again (done by hand on 2026-12-19: unlink, relink with a new code, same chat). Still to
+    try: a wrong code, the Arabic (right-to-left) look of the link screen, and the refusal with a second doctor.
 * Mi Smart Scale 2: several weigh-ins in a row on the OPPO; a saved weight appears in the dashboard.
 * Live Firebase rules: confirm the deployed rules match `firebase/firestore.rules`, or deploy deliberately.
 * Dashboard in a real browser (API mode):

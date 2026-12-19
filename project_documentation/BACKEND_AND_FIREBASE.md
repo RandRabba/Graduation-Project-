@@ -27,6 +27,7 @@
 | `REPORTS_PATIENT_ALERTS` | Write a `report_ready` alert into the patient's notifications | `false` |
 | `REPORTS_MAX_ATTEMPTS` | Attempts per report before `failed` | `5` |
 | `REPORTS_TEST_MODE` | Must be `true` for the 30-minute test runner to start | `false` |
+| `PUSH_NOTIFICATIONS` | Send the patient's Android phone a private push notification when the doctor writes in the chat (always off against the Firestore emulator) | `true` |
 
 `backend/.env` **does not exist** on this computer, so all defaults apply.
 
@@ -57,7 +58,7 @@ otherwise 404.
 | GET | `/patients/{n}/weights` | D | Body weights | `limit` (≤1000), `since` | `[{id, kg, heightCm, bmi, at, src}]` | Dashboard |
 | GET | `/patients/{n}/sos` | D | SOS calls | `limit` (≤200) | `[{id, at, note, notified, seen}]` | Dashboard |
 | GET | `/patients/{n}/meals`, `/requests` | D | **Placeholders: always `[]`** | — | `[]` | Dashboard |
-| GET / POST | `/patients/{n}/chat` | D | Read / send chat | POST `{text}` | `[[who, text, at]]` / one message | Dashboard |
+| GET / POST | `/patients/{n}/chat` | D | Read / send chat (a new doctor message also sends a private push notification to the patient's phone) | POST `{text}` | `[[who, text, at]]` / one message | Dashboard |
 | GET / POST | `/patients/{n}/instructions` | D | Read / add medical instructions | POST `{text}` | `[[text, at]]` | Dashboard |
 | POST | `/patients/{n}/notifications/{nid}/ack` | D | Mark a notification reviewed (also `report-{id}`) | — | 204 | Dashboard |
 | GET / POST | `/patients/{n}/consultations` | D | Read / save consultations | `ConsultationIn` | consultation with `id` | Dashboard |
@@ -69,7 +70,10 @@ otherwise 404.
 | POST | `/doctor/link-codes` | D | New single-use code (max 50 pending) | `{label}` | `{id, label, code, at, st, usedAt}` (201) | Dashboard |
 | GET | `/doctor/link-codes` | D | This doctor's codes | — | list | Dashboard |
 | DELETE | `/doctor/link-codes/{code}` | D | Cancel a pending code | — | 204 / 404 / 409 | Dashboard |
-| POST | `/link-codes/redeem` | P | Link the patient to the code's doctor | `{code}` | `{alreadyLinked, doctorName}`; 404 for an invalid/used code; 429 after 5 failures in 15 min | Patient App |
+| POST | `/link-codes/redeem` | P | Link the patient to the code's doctor | `{code}` | `{alreadyLinked, doctorName}`; 404 for an invalid/used code; 429 after 5 failures in 15 min; **409 `already_linked_to_another_doctor`** when the patient already has a different doctor (the code stays pending and the failure counter is not charged) | Patient App |
+| POST | `/me/doctor/unlink` | P | The patient ends the link with their doctor (the doctor then gets 404 for this patient; the conversation is kept) | — | `{unlinked: n}`; always 200, repeating it is safe | Patient App |
+| PUT | `/me/devices` | P | Register this phone for push notifications (for the caller's own uid only) | `{token, lang: en\|ar, platform: android}` | 204 | Patient App |
+| POST | `/me/devices/remove` | P | Sign-out: this phone stops getting the patient's notifications | `{token}` | 204 | Patient App |
 | GET | `/me/reports` | P | The patient's reports (real + test) | — | `[{id, firstDay, lastDay, generatedAt, sentToDoctor, test}]` | Patient App |
 | GET | `/me/reports/{id}/pdf` | P | PDF | `lang=en\|ar` | `application/pdf`, `Cache-Control: no-store` | Patient App |
 | GET | `/reports` | D | Every report this doctor may open now | — | `[{id, patientId, firstDay, lastDay, generatedAt, deliveredAt, reviewed, test}]` | Dashboard (API exists; not used by the current UI) |
@@ -85,7 +89,7 @@ otherwise 404.
 | Script | Purpose |
 |---|---|
 | `make_doctor.py email "Name"` | Create a doctor account or make an account a doctor (the only way) |
-| `link_patient.py doctor patient [--remove]` | Link or **unlink** a patient by hand. `--remove` is the **only unlink mechanism** in the project |
+| `link_patient.py doctor patient [--remove]` | Link or unlink a patient by hand. It refuses to link a patient who already has another doctor, and `--remove` leaves the same state as the patient's own unlink (`POST /me/doctor/unlink`) |
 | `get_token.py` | Get an ID token for testing in Swagger (needs `FIREBASE_WEB_API_KEY`) |
 | `run_reports.py [--dry-run]` / `run_reports.cmd` | The production report job (one run; intended for Windows Task Scheduler) |
 | `run_test_reports.py --patient-email … [--once] [--test-accounts]` | The 30-minute TEST REPORT runner |
@@ -99,7 +103,8 @@ otherwise 404.
 | Firestore security rules | Yes (`firebase/firestore.rules`) | Protect app access; the backend bypasses them |
 | Firestore indexes | One composite index: `caregiverNotifications` (`caregiverEmail` asc, `createdAt` desc) | |
 | Firebase Storage | **No** | Report PDFs are stored as Firestore chunks |
-| Cloud Messaging (push), Cloud Functions, Hosting | **No** | |
+| Cloud Messaging (push) | Yes, sent by the backend (Admin SDK) | Android only, and for one thing: the patient's phone gets a private "new message from your doctor" notification when the doctor writes (`app/services/push.py`). No push for caregivers, SOS or reports |
+| Cloud Functions, Hosting | **No** | |
 
 ## 4. Firestore collections
 
@@ -117,8 +122,9 @@ otherwise 404.
 | `doctors/{d}/patients/{p}` | **The doctor–patient link**: `patientUid`, `patientEmail`, `linkedAt`, `seq` | Backend only | Backend; rules (`exists` check for chat) |
 | `doctors/{d}/patients/{p}/consultations/{id}` | consultation records | Backend | Backend |
 | `doctors/{d}/patients/{p}/acks/{key}` | reviewed notifications | Backend | Backend |
+| `fcmDevices/{sha256(token)[:40]}` | `uid`, `token`, `lang`, `platform`, `updatedAt` (at most 10 devices per patient; a phone belongs to one patient at a time) | Backend only | Backend only (no rule) |
 | `linkCodes/{code}` | `doctorUid`, `label`, `status`, `createdAt`, `usedAt`, `usedBy` | Backend only (transactions) | Backend only (no rule) |
-| `conversations/{d}_{p}` | `doctorUid`, `patientUid`, `doctorName`, `createdAt`, `patientReadAt` | Backend (create), patient (`patientReadAt` only) | Patient; backend |
+| `conversations/{d}_{p}` | `doctorUid`, `patientUid`, `doctorName`, `createdAt`, `patientReadAt`, `unlinkedAt?` (a timestamp means the patient unlinked; missing or null means linked) | Backend (create, `unlinkedAt`), patient (`patientReadAt` only) | Patient; backend |
 | `…/messages/{id}` | `senderRole`, `senderUid`, `text` (≤2000), `createdAt` | Patient (own, only while linked), backend (doctor's) | Patient; backend |
 | `…/instructions/{id}`, `…/prescriptions/{versionId}` | doctor's instructions / prescriptions | Backend only | Patient; backend |
 | `reportEnrollment/{patientUid}` | `anchorDay` (written once) | Backend | Backend only |
@@ -143,10 +149,11 @@ otherwise 404.
   * Reminders can be read by any linked caregiver.
   * Doses, weights and alerts are owner-only. Weights have strict field validation and are create-only.
 * Conversations: the patient reads their own and may write their own messages, **only while
-  `doctors/{d}/patients/{me}` exists**. Instructions and prescriptions are read-only for the patient.
+  `doctors/{d}/patients/{me}` exists**. Instructions and prescriptions are read-only for the patient. After an
+  unlink the patient can still read everything in the conversation but cannot send.
 * `caregiverNotifications`: the patient can create one only for their own linked caregiver email. The caregiver
   can read their own and change only `read`.
-* `linkCodes`, `doctors`, `reportEnrollment`, `healthReports` and `testHealthReports` have **no rules**, so
+* `linkCodes`, `doctors`, `fcmDevices`, `reportEnrollment`, `healthReports` and `testHealthReports` have **no rules**, so
   apps cannot read or write them. Only the backend can.
 * The rules header says "There is no server in between". **This is out of date**: the backend now exists and
   bypasses the rules.
@@ -176,7 +183,7 @@ otherwise 404.
   daily means, the detailed readings table (up to 400 manual rows plus daily sensor summaries), and time in range
   only with enough sensor data.
 * **Weight:** first, latest, change, BMI (calculated, marked as such).
-* **Medications:** from every doctor's prescriptions, per medicine: dose, frequency, times, scheduled, taken,
+* **Medications:** from the prescriptions in the patient's conversation with the doctor, per medicine: dose, frequency, times, scheduled, taken,
   missed, adherence %. This uses the same dose schedule as the dashboard.
 * **Patient notes:** reading notes.
 * **Comparison** with the previous period.
@@ -217,17 +224,20 @@ otherwise 404.
 
 ### 6.6 Delivery and authorization (`access.py`)
 
-* **Delivery:** when a report is generated, it is delivered to every doctor **currently linked** to the patient
+* **Delivery:** when a report is generated, it is delivered to the doctor **currently linked** to the patient
   whose link existed at generation time (`linkedAt <= generatedAt`). Doctors are found through
-  `conversations where patientUid ==`, then checked against `doctors/{d}/patients/{p}`.
+  `conversations where patientUid ==`, then checked against `doctors/{d}/patients/{p}`. A patient has at most
+  one doctor (a second is refused when linking), so in practice this is one doctor; the report code itself
+  still handles a list.
   * Each delivery `deliveries/{doctorUid}` stores the link's number `linkSeq`.
   * Each delivery is create-if-absent, so nothing is delivered twice.
 * **Doctor access**, checked on **every request** against current data. All three must hold:
   1. the doctor is linked now;
   2. a delivery exists;
   3. `delivery.linkSeq == link.seq` (the same link it was delivered under).
-* **Unlink:** the link document is deleted, so the doctor immediately loses every report of that patient
-  (404). Other linked doctors are unaffected. Nothing is deleted.
+* **Unlink** (the patient's **Unlink Doctor** button, or `link_patient.py --remove`): the link document is
+  deleted, so the doctor immediately loses every report of that patient (404). The conversation is marked
+  `unlinkedAt`. Nothing is deleted.
 * **Relink:** the doctor gets a new `seq`, so old deliveries never match again. The doctor receives only reports
   generated after the new link.
 * **Patient access:** always to their own `ready` reports, with or without a doctor.
@@ -251,10 +261,13 @@ otherwise 404.
 
 ### 6.8 What is actually running
 
-* **No scheduled job exists.** The Windows Task Scheduler query on 2026-12-16 found no "DMS Health Reports"
-  task. `REPORTS_JOB_TOKEN` is empty, so the HTTP trigger is disabled.
-* **No real report has been generated in the live Firebase project by this work.** Whether any exist there is
-  **Unknown** (not inspected, to avoid touching production data).
+* **The job is scheduled on one computer only.** The Windows Task Scheduler query on 2026-12-16 found no
+  "DMS Health Reports" task; the project owner reports that she has since created it on her laptop (hourly, see
+  `backend/README.md`; not checked from this repository). It runs only while that laptop is on, there is no hosted
+  scheduler, and `REPORTS_JOB_TOKEN` is empty, so the HTTP trigger is disabled.
+* **Reports exist in the live Firebase project.** While removing a stray doctor account on 2026-12-19, a report
+  delivery for the period starting 2026-11-27 was found there. How many reports exist, and whether all belong to
+  test accounts, is **Unknown** (not inspected, to avoid touching production data).
 * Delivery, access, unlink, relink and the newly-linked-doctor rule were verified:
   * by unit tests (fake Firestore);
   * by an **end-to-end run on the Firebase emulators**: link code created and redeemed through the real
@@ -262,3 +275,7 @@ otherwise 404.
     unlink was checked. All 22 checks passed on 2026-12-15.
 
   This is **emulator evidence, not production evidence.**
+* The patient's own unlink (`POST /me/doctor/unlink`) is covered by unit tests (`tests/test_patient_unlink.py`)
+  and was tried by hand on a phone against the real Firebase project on 2026-12-19: unlink, the patient
+  disappears from the doctor's dashboard, relink with a new code, the same conversation comes back. The 409
+  refusal for a second doctor was **not** tried by hand (it needs a second doctor account).

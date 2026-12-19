@@ -20,23 +20,26 @@ flowchart TB
   end
   subgraph Computer[Developer computer - local only]
     BE[FastAPI backend :8000]
-    JOB[run_reports.py / run_test_reports.py<br/>manual, not scheduled]
+    JOB[run_reports.py / run_test_reports.py<br/>by hand, or an hourly task on the owner's laptop]
   end
   subgraph FB[Firebase project]
     AUTH[Auth]
     FS[(Firestore)]
+    FCM[Cloud Messaging]
   end
   SC -. BLE adverts .-> PA
   PA --> LN
   PA <-->|SDK, rules| FS
   PA -->|SDK| AUTH
-  PA -->|HTTP: redeem code, email,<br/>reports + PDFs| BE
+  PA -->|HTTP: redeem code, unlink, email,<br/>reports + PDFs, push device| BE
   CA <-->|SDK, rules| FS
   CA -->|SDK| AUTH
   DD -->|REST sign-in| AUTH
   DD -->|HTTP + ID token| BE
   BE -->|Admin SDK, no rules| FS
   JOB -->|Admin SDK| FS
+  BE -.->|push: the doctor wrote| FCM
+  FCM -.-> PA
 ```
 
 **Who is responsible for what:**
@@ -57,18 +60,17 @@ flowchart TB
 ```mermaid
 flowchart LR
   P((Patient))
-  D1((Doctor A))
-  D2((Doctor B))
+  D((Doctor))
   C((Caregiver))
   P -- "links/{caregiverEmail}<br/>pending → active<br/>(0 or 1 caregiver)" --> C
-  D1 -- "linkCodes/{code}" --> P
-  P -- "redeem → doctors/A/patients/P {seq, linkedAt}" --> D1
-  P -- "redeem → doctors/B/patients/P {seq, linkedAt}" --> D2
-  D1 --- CONV1["conversations/A_P<br/>messages, instructions, prescriptions"]
-  D2 --- CONV2["conversations/B_P"]
+  D -- "linkCodes/{code}" --> P
+  P -- "redeem → doctors/D/patients/P {seq, linkedAt}<br/>unlink → link deleted" --> D
+  D --- CONV["conversations/D_P<br/>messages, instructions, prescriptions"]
 ```
 
-A patient can have several doctors and at most one caregiver. A caregiver follows exactly one patient (v1).
+The DMS serves one doctor: many patients may be linked to that doctor, but each patient has **at most one doctor**
+(a link code of a different doctor is refused with 409) and at most one caregiver. A caregiver follows exactly one
+patient (v1).
 
 ---
 
@@ -141,13 +143,18 @@ sequenceDiagram
   PA->>BE: POST /link-codes/redeem {code} (patient token)
   BE->>FS: transaction: code pending → used (usedBy)
   BE->>FS: doctors/{d}/patients/{p} {seq: lastSeq+1, linkedAt}
-  BE->>FS: conversations/{d}_{p} (create if missing)
+  BE->>FS: conversations/{d}_{p} (create if missing; a relink clears unlinkedAt)
   BE-->>PA: {alreadyLinked, doctorName}
 ```
 
 * A wrong, used or cancelled code gets the same 404. After 5 failures in 15 minutes the answer is 429 (the
   counter is in memory, per server process).
 * The Patient App shows, before linking, that linking automatically shares health reports while linked.
+* A valid code of a *different* doctor, when the patient already has one, is refused with 409
+  `already_linked_to_another_doctor` (the Patient App shows `err_link_other_doctor`). The code stays pending and
+  the attempt does not count as a failure. Redeeming the same doctor's code again changes nothing
+  (`alreadyLinked: true`).
+* Once linked, the same screen shows "Connected to Doctor" and an **Unlink Doctor** button (see §8).
 
 ## 5. Patient–caregiver linking — **Working (Firebase mode, the default caregiver build)**
 
@@ -189,8 +196,9 @@ sequenceDiagram
   PA->>BE: GET /me/reports, /me/reports/{id}/pdf
 ```
 
-How the job is started: `python -m scripts.run_reports` by hand, or a Windows scheduled task that **has not been
-created**. The HTTP trigger is disabled.
+How the job is started: `python -m scripts.run_reports` by hand, or the hourly Windows scheduled task that the
+project owner created on her laptop (see `backend/README.md`; there is no hosted scheduler). The HTTP trigger is
+disabled.
 
 ## 7. Doctor access to patient reports — **Working (tests + emulator)**
 
@@ -207,10 +215,14 @@ link number. A failure answers 404.
 | Patient's own reports | Always available | Always available |
 | Other doctors' access | Unchanged | Unchanged |
 | Dashboard patient file, readings, weights, doses, SOS | 404, the patient disappears | Visible again, under a **new patient number** |
-| Chat / instructions / prescriptions (`conversations/{d}_{p}`) | Not deleted. The patient can still **read** them (rule needs only `patientUid`) but cannot send messages (rule needs the link) | The same conversation is reused, so the **old history comes back** |
+| Chat / instructions / prescriptions (`conversations/{d}_{p}`) | Not deleted. The conversation is marked `unlinkedAt`. The patient can still **read** them (rule needs only `patientUid`) but cannot send messages (rule needs the link); the app shows the chat read-only with a note | The same conversation is reused (`unlinkedAt` is cleared), so the **old history comes back** |
+| Medicines, today's doses and instructions in the Patient App | Still shown: the app reads them through the old conversation (whether they should stop is **not decided**) | Shown, from the same conversation |
 | Consultations and acks (`doctors/{d}/patients/{p}/consultations`, `/acks`) | Not deleted. Firestore does not cascade-delete subcollections | The link document is re-created at the **same path**, so **old consultations and review states reappear** (by Firestore semantics; **not tested**) |
 
-Unlinking is possible **only** with `backend/scripts/link_patient.py --remove`. There is no UI for it.
+The patient unlinks with **Unlink Doctor** (Profile › Link with your doctor, on the screen that shows the connection;
+it asks first and calls `POST /me/doctor/unlink`). The admin script `backend/scripts/link_patient.py --remove`
+leaves the same state. A new link code links again; with the same doctor the same conversation is reused. The
+dashboard has no unlink.
 
 ## 9. Medication and reminder workflows
 
@@ -244,5 +256,6 @@ Unlinking is possible **only** with `backend/scripts/link_patient.py --remove`. 
 | Reminder notifications | Working | Local phone notifications |
 | Doctor notifications | Working (computed) | Built in the browser from data; review stored through `…/ack` |
 | "Report ready" for the patient | Implemented, **disabled** | `REPORTS_PATIENT_ALERTS=false` |
-| Push notifications (FCM) to any app when closed | **Not implemented** | — |
+| New doctor message, to the patient's phone (push, Android) | Implemented (unit-tested; delivery to a real phone is not documented here) | The backend sends it with FCM after the doctor's message is stored. Private: "New message from your doctor", never the text |
+| Push to the caregiver (critical glucose, SOS) when the app is closed | **Not implemented** | The Caregiver App has no FCM; alerts arrive through the live listener while it is open |
 | Caregiver notification preferences | Partial | Stored, not used by anything |

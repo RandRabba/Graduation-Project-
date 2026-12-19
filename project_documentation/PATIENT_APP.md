@@ -3,9 +3,9 @@
 Flutter app for patients. Package name `com.example.patient_interface`. Languages: English and Arabic (RTL), in
 `lib/l10n.dart`. Light and dark theme in `lib/theme.dart`.
 
-Dependencies (`pubspec.yaml`): `firebase_core`, `firebase_auth`, `cloud_firestore`, `http`, `image_picker`,
+Dependencies (`pubspec.yaml`): `firebase_core`, `firebase_auth`, `cloud_firestore`, `firebase_messaging` (Android push when the doctor writes), `http`, `image_picker`,
 `flutter_local_notifications`, `timezone`, `flutter_timezone`, `flutter_blue_plus` (BLE scale), `printing`
-(PDF preview and share). There is **no** `firebase_messaging` (no push), **no** QR scanner and **no**
+(PDF preview and share). There is **no** QR scanner and **no**
 `shared_preferences`.
 
 ## 1. App structure and navigation
@@ -52,7 +52,9 @@ Secondary screens are opened with `Navigator.push(MaterialPageRoute(...))`, main
   **Gender is not collected anywhere.**
 * Email change goes through the backend (`PUT /me/email`). The backend changes Auth and the profile together,
   then answers with a custom token, and the app signs in again.
-* A password reset screen was **not found** in the code.
+* Password reset and change (`auth_screen.dart`): `ForgotPasswordScreen` (from the sign-in screen) sends Firebase's
+  reset email, and `ChangePasswordScreen` changes the password after asking for the current one. Tests:
+  `test/account_and_readings_test.dart`.
 
 ### Sensor and glucose (`sensor_screen.dart`, `manual_reading.dart`, `app_state.dart`, `firestore_repositories.dart`)
 
@@ -68,6 +70,10 @@ Secondary screens are opened with `Navigator.push(MaterialPageRoute(...))`, main
   critical reading taken within the last 3 hours also writes `caregiverNotifications/{uid}_{readingId}`, if an
   active caregiver link exists. The glucose value is left out when the patient does not share glucose.
 * Glucose history screen: every stored reading, page by page (Profile › All readings).
+* A reading the patient typed (or the simulator made) can be deleted there, after a question. Only the reading
+  document is removed (`GlucoseHistoryScreen._delete`, `FirestoreGlucoseRepository.delete`): the alert it raised
+  and a critical caregiver notification stay, so a caregiver may still see an alert whose reading is gone from
+  the list. This is deliberate.
 
 ### Weight and the Xiaomi Mi Smart Scale 2 (`mi_scale.dart`, `scale_scanner.dart`, `scale_screen.dart`, `weight.dart`, `weight_history_screen.dart`, `firestore_weights.dart`)
 
@@ -150,12 +156,22 @@ Secondary screens are opened with `Navigator.push(MaterialPageRoute(...))`, main
   * `patients/{uid}/alerts/sos-{ms}` (`type:'emergency'`);
   * if a caregiver is linked, `caregiverNotifications/{uid}_sos-{ms}` (`kind:'sos'`).
 
-### Doctor linking (`doctor_link.dart`, `doctor_link_screen.dart`)
+### Doctor linking and unlinking (`doctor_link.dart`, `doctor_link_screen.dart`, `doctor_connection.dart`)
 
 * Profile › Link with your doctor. The patient types the code (format `DMS-XXXX-XXXX-XX`, checked locally
   first) and the app calls `POST /link-codes/redeem` with the patient's token. QR scanning does not exist.
 * Before the button, a notice says that linking automatically shares health reports while the connection
   stays active (English and Arabic).
+* A patient has one doctor at a time. Redeeming the code of a different doctor shows `err_link_other_doctor` (the
+  backend answers 409).
+* Once connected, the screen shows "Connected to Doctor" ("Your account is linked to your doctor") and an
+  **Unlink Doctor** button with a confirmation question ("Are you sure you want to unlink from your doctor?");
+  it calls `POST /me/doctor/unlink`. The connection is read from the conversation's `unlinkedAt`
+  (`DoctorConnection`: none, linked, unlinked). If it cannot be read, the screen shows the code form and the chat
+  leaves its input as it is.
+* After an unlink the code form comes back, the chat input is disabled with a note ("You are no longer linked to
+  your doctor. You can read your previous messages."), and the old messages, instructions and prescriptions stay
+  readable, medicines and today's doses included. A new code links again, to the same conversation.
 * The backend URL is the compile-time constant `BACKEND_URL`, default `http://127.0.0.1:8000/api/v1`.
   On a real phone this needs `adb reverse tcp:8000 tcp:8000` and the backend running on the computer.
 
@@ -166,6 +182,10 @@ Secondary screens are opened with `Navigator.push(MaterialPageRoute(...))`, main
 * **Paywall is simulated.** Chat is a "paid feature", but `DemoEntitlementRepository` unlocks it instantly on
   "purchase" and forgets it on restart. There is no real payment.
 * Medical instructions: read-only from `conversations/.../instructions`, not behind the paywall.
+* **Push notification** (`push.dart`, `push_firebase.dart`; Android only): when the doctor writes, the phone gets a
+  private notification ("New message from your doctor", never the text); tapping it opens the chat. After
+  sign-in the app registers its FCM token with the backend (`PUT /me/devices`, again when Firebase renews it)
+  and removes it at sign-out (`POST /me/devices/remove`). The app sends no push itself.
 
 ### Health reports (`health_reports.dart`, `health_reports_screen.dart`)
 
