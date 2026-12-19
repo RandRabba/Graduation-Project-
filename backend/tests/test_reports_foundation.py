@@ -238,6 +238,41 @@ def test_ten_manual_readings_give_mean_and_percentages_but_no_time_in_range():
     assert "glucose_insufficient" not in s["missing"]
 
 
+# A mean that ends in .5 rounds UP, as the dashboard does (Python's own round() would go to the even number: 182.5 -> 182,
+# which made the PDF and the dashboard show different means for the same readings).
+
+
+@pytest.mark.parametrize(
+    "value, expected",
+    [(0.5, 1), (1.5, 2), (2.5, 3), (180.4, 180), (180.5, 181), (182.5, 183), (182.6, 183), (182.4999999999999, 183)],
+)
+def test_means_round_half_up(value, expected):
+    assert summary._r0(value) == expected
+
+
+def test_the_overall_mean_rounds_half_up():
+    for values, mean in (([180, 185] * 5, 183), ([180, 181] * 5, 181), ([100, 101] * 5, 101)):  # 182.5, 180.5, 100.5
+        s = summary.summarize(PeriodData(_period(), readings=_readings(values)))
+        assert s["glucose"]["mean"] == mean, values
+
+
+def test_the_daily_mean_rounds_half_up():
+    out = summary.daily_means(_readings([180, 181]), ZONE, date(2026, 11, 3), 14)  # both on 3 Nov: 180.5
+    assert out == [{"day": "2026-11-03", "mean": 181, "n": 2}]
+
+
+def test_the_timing_group_mean_rounds_half_up():
+    t = local(2026, 11, 3, 8)
+    fasting = [Reading(t + timedelta(hours=i), float(v), False, "fasting") for i, v in enumerate([180, 181] * 3)]
+    assert summary.by_timing(fasting)["fasting"]["mean"] == 181  # 180.5
+
+
+def test_the_sensor_daily_mean_in_the_readings_table_rounds_half_up():
+    t = local(2026, 11, 3, 8)
+    sensor = [Reading(t + timedelta(minutes=5 * i), float(v), True) for i, v in enumerate([180, 181])]
+    assert summary.readings_table(sensor, ZONE)["sensorDaily"][0]["mean"] == 181  # 180.5
+
+
 def test_time_in_range_needs_70_percent_sensor_coverage():
     per_day = 288
     low = _readings([150] * (per_day * 9), cgm=True, step=timedelta(minutes=5))  # 9 of 14 days = 64%
