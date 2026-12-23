@@ -16,8 +16,7 @@ Dependencies (`pubspec.yaml`): `firebase_core`, `firebase_auth`, `cloud_firestor
   `SensorSession`, `GlucoseTrendData`, `WeightData`, `MealLog`, `AuthSession`, `AlertInbox`, `ReminderList`
   and `CaregiverAssignment`.
 * Data access goes through interfaces in `repositories.dart`. The real implementations are in
-  `firestore_*.dart` and `firebaseRepositories()`. Demo implementations in `demo_data.dart` are used by tests,
-  and for purchases in the real app (see Doctor chat below).
+  `firestore_*.dart` and `firebaseRepositories()`. Demo implementations in `demo_data.dart` are used by tests.
 
 ### Bottom navigation (verified in `main.dart`, `_tabs`)
 
@@ -179,9 +178,8 @@ Secondary screens are opened with `Navigator.push(MaterialPageRoute(...))`, main
 
 * The chat reads and writes `conversations/{doctorUid}_{patientUid}/messages`. It polls every 5 seconds.
   Patient messages are at most 2000 characters (enforced by the rules).
-* **Paywall is simulated.** Chat is a "paid feature", but `DemoEntitlementRepository` unlocks it instantly on
-  "purchase" and forgets it on restart. There is no real payment.
-* Medical instructions: read-only from `conversations/.../instructions`, not behind the paywall.
+* The conversation opens directly: there is no paywall. Without a linked doctor the screen says to link first.
+* Medical instructions: read-only from `conversations/.../instructions`.
 * **Push notification** (`push.dart`, `push_firebase.dart`; Android only): when the doctor writes, the phone gets a
   private notification ("New message from your doctor", never the text); tapping it opens the chat. After
   sign-in the app registers its FCM token with the backend (`PUT /me/devices`, again when Firebase renews it)
@@ -217,7 +215,7 @@ Secondary screens are opened with `Navigator.push(MaterialPageRoute(...))`, main
 | Caregiver link, caregiver notifications | Firestore (`links/{email}`, `caregiverNotifications/…`) |
 | Chat, instructions, prescriptions | Firestore (`conversations/{d}_{p}/…`) |
 | Health reports and PDFs | Backend only (`healthReports/…`, read through the API) |
-| Meals and meal analyses, sensor pairing state, language, theme, chat "purchase" | Memory only (lost on restart) |
+| Meals and meal analyses, sensor pairing state, language, theme | Memory only (lost on restart) |
 | Scheduled reminder notifications | The phone's notification scheduler |
 
 ## 4. Tests and build

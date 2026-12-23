@@ -36,7 +36,7 @@ class CgmApp extends StatefulWidget {
   final ReminderScheduler? scheduler;
 
   /// Reminders, glucose, weight, alerts and doctor chat. By default: stored in Firestore
-  /// (firebaseRepositories); purchases are still the example records in demo_data.dart.
+  /// (firebaseRepositories).
   final Repositories? repos;
 
   /// Push notifications from the doctor. By default: Firebase Cloud Messaging on Android with the default

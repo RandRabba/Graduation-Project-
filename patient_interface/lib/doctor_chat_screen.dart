@@ -11,7 +11,7 @@ import 'theme.dart';
 /// notification about a new message then shows nothing, the conversation updates by itself (push.dart).
 final doctorChatOnScreen = ValueNotifier<bool>(false);
 
-/// Messages with the clinic's doctor. A paid feature: shows the offer until it's unlocked.
+/// Messages with the clinic's doctor. Needs a linked doctor; without one it says to link first.
 class DoctorChatScreen extends StatefulWidget {
   const DoctorChatScreen({super.key});
 
@@ -21,7 +21,7 @@ class DoctorChatScreen extends StatefulWidget {
 
 class _DoctorChatScreenState extends State<DoctorChatScreen> {
   Person? _doctor;
-  bool _access = false, _loading = true, _buying = false;
+  bool _loading = true;
   Object? _error;
 
   @override
@@ -38,13 +38,7 @@ class _DoctorChatScreenState extends State<DoctorChatScreen> {
     });
     try {
       final doctor = await repos.doctorChat.doctor();
-      final access = await repos.entitlements.hasAccess(PaidFeature.doctorChat);
-      if (mounted) {
-        setState(() {
-          _doctor = doctor;
-          _access = access;
-        });
-      }
+      if (mounted) setState(() => _doctor = doctor);
     } catch (e) {
       if (mounted) setState(() => _error = e);
     } finally {
@@ -52,79 +46,25 @@ class _DoctorChatScreenState extends State<DoctorChatScreen> {
     }
   }
 
-  Future<void> _buy({bool restore = false}) async {
-    final entitlements = context.repos.entitlements;
-    setState(() => _buying = true);
-    try {
-      final bool access;
-      if (restore) {
-        await entitlements.restore();
-        access = await entitlements.hasAccess(PaidFeature.doctorChat);
-      } else {
-        access = await entitlements.purchase(PaidFeature.doctorChat);
-      }
-      if (!mounted) return;
-      setState(() => _access = access);
-      if (!access && restore) {
-        showSnack(context, context.tr('nothing_to_restore'));
-      }
-    } catch (e) {
-      if (mounted) showSnack(context, errorText(context, e));
-    } finally {
-      if (mounted) setState(() => _buying = false);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final doctor = _doctor;
-    if (doctor != null && _access) {
-      return _ChatView(
-        doctor: doctor,
-        onLocked: () => setState(() => _access = false),
-      );
-    }
+    if (doctor != null) return _ChatView(doctor: doctor);
     return SubPage(
       title: context.tr('chat_doctor'),
       children: [
         if (_loading)
           const LoadingState()
-        else if (doctor == null)
-          ErrorState(message: errorText(context, _error!), onRetry: _open)
-        else ...[
-          EmptyState(
-            icon: Icons.workspace_premium_rounded,
-            title: context.tr('chat_paid_title'),
-            message: context.tr('chat_paid_body', {'name': doctor.fullName}),
-          ),
-          SettingsGroup(context.tr('your_doctor'), [
-            SettingsTile(
-              Icons.medical_services_rounded,
-              doctor.fullName,
-              value: doctor.specialty,
-            ),
-          ]),
-          PrimaryButton(
-            context.tr(_buying ? 'loading' : 'unlock_chat'),
-            icon: Icons.lock_open_rounded,
-            onPressed: _buying ? null : _buy,
-          ),
-          TextButton(
-            onPressed: _buying ? null : () => _buy(restore: true),
-            child: Text(context.tr('restore_purchase')),
-          ),
-        ],
+        else
+          ErrorState(message: errorText(context, _error!), onRetry: _open),
       ],
     );
   }
 }
 
 class _ChatView extends StatefulWidget {
-  const _ChatView({required this.doctor, required this.onLocked});
+  const _ChatView({required this.doctor});
   final Person doctor;
-
-  /// Called when access to the paid chat is gone (e.g. the subscription ended).
-  final VoidCallback onLocked;
 
   @override
   State<_ChatView> createState() => _ChatViewState();
@@ -253,10 +193,6 @@ class _ChatViewState extends State<_ChatView> with WidgetsBindingObserver {
           },
           onError: (Object e) {
             if (!mounted) return;
-            if (e is PaymentRequired) {
-              widget.onLocked();
-              return;
-            }
             setState(() {
               _error = e;
               _loading = false;
@@ -313,8 +249,6 @@ class _ChatViewState extends State<_ChatView> with WidgetsBindingObserver {
     setState(() => _failed.remove(id));
     try {
       await _chat.send(id, m.text);
-    } on PaymentRequired {
-      if (mounted) widget.onLocked();
     } catch (_) {
       if (mounted && (_byId[id]?.pending ?? false)) {
         setState(() => _failed.add(id));
