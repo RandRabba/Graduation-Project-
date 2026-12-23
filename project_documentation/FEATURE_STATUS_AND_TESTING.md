@@ -33,7 +33,7 @@ Status labels:
 | Caregiver invitation, SOS | Patient App | Implemented but not fully tested | `app_state.dart`; no dedicated SOS unit test found | `shareGlucose` toggle missing |
 | Doctor link (redeem code; one doctor per patient) | Patient App + Backend | Implemented and tested | `doctor_link_test.dart`, `tests/test_link_codes.py`, `tests/test_patient_unlink.py` (409 for a second doctor), emulator end-to-end | QR scanning not implemented |
 | Doctor chat | Patient App + Backend + Dashboard | Implemented and tested | `firestore_chat_test.dart`, `tests/test_chat.py`, `chat-api.test.js` | — |
-| Chat paywall / purchase | Patient App | Simulated/demo | `DemoEntitlementRepository` | Real billing |
+| Chat paywall / purchase | Patient App | Removed (the chat opens directly) | `doctor_chat_screen.dart`, `doctor_chat_live_test.dart` | — |
 | Doctor instructions | Patient App + Backend + Dashboard | Implemented and tested | `firestore_instructions_test.dart`, `tests/test_instructions.py` | — |
 | Health reports screen + PDF viewer | Patient App | Implemented and tested (widget tests with fakes) | `health_reports_test.dart` (17 tests) | Device check with the real backend |
 | Chatbot | Patient App | Removed (not implemented) | `ai_screen.dart` deleted, no references | Commit the removal |
@@ -70,7 +70,7 @@ Status labels:
 | Suite | Command | Result |
 |---|---|---|
 | Backend | `backend: .venv\Scripts\python -m pytest -q` | **462 passed** (fake in-memory Firestore; on two computers, 2026-12-19) |
-| Patient App | `patient_interface: flutter test` | **352 passed** (2026-12-19) |
+| Patient App | `patient_interface: flutter test` | **354 passed** (2026-12-24) |
 | Caregiver App | `caregiver_app: flutter test` | **115 passed** (last reported 2026-12-19) |
 | Doctor Dashboard | `doctor_dashboard: npm test` | **373 passed** (last reported 2026-12-19) |
 | Sensor simulator | `sensor_simulator: npm test` | **10 passed** (last reported 2026-12-19) |

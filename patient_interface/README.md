@@ -29,8 +29,7 @@ Scanning the QR code from the dashboard is not built yet: the code is typed.
 **Profile > Care team > Chat with your doctor** is a conversation with the doctor you linked with, stored in Firestore
 (`conversations/...`, see `firebase/README.md`) and shared with the doctor dashboard. The app reads and writes it
 directly, under the Firestore rules, and polls every 5 seconds while the chat is open (`lib/firestore_chat.dart`).
-Without a linked doctor the chat says to link first. The chat is still behind the demo "Unlock chat" button
-(`DemoEntitlementRepository`: nothing is really paid; it asks again each time the app starts).
+Without a linked doctor the chat says to link first. With one, it opens the conversation directly.
 
 **Profile > Care team > My medications** starts with **Today's doses**: every dose of today's medications with a tick
 to mark it as taken (saved in `patients/{uid}/doses`, `lib/firestore_doses.dart`; the doctor's dashboard counts them
@@ -38,12 +37,10 @@ for the adherence). It then lists the medications the doctor prescribed: the one
 what times, since when), then the earlier ones (stopped, replaced or finished). The medications themselves are read
 only; they come from the prescriptions the dashboard sends when the doctor saves a consultation
 (`lib/firestore_prescriptions.dart`, `conversations/{id}/prescriptions`). If the doses taken cannot be loaded (for
-example the rules are not deployed yet) the medications still show and the ticks are off. Pull down to refresh. It is
-not behind the demo "Unlock chat" button.
+example the rules are not deployed yet) the medications still show and the ticks are off. Pull down to refresh.
 
 **Profile > Care team > Doctor's instructions** lists the medical instructions the doctor wrote on the dashboard,
-newest first (`lib/firestore_instructions.dart`). The app only reads them; pull down to refresh. It is not behind
-the demo "Unlock chat" button.
+newest first (`lib/firestore_instructions.dart`). The app only reads them; pull down to refresh.
 
 After updating, **deploy the new rules**: `firebase deploy --only firestore` in the `firebase` folder.
 

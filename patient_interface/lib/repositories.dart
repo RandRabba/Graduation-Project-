@@ -62,28 +62,7 @@ abstract class AlertRepository {
   Future<void> markAllRead();
 }
 
-/// Paid features the patient can unlock.
-enum PaidFeature { doctorChat }
-
-/// Whether the patient has paid for a feature.
-abstract class EntitlementRepository {
-  Future<bool> hasAccess(PaidFeature feature);
-
-  /// Starts the purchase flow. Returns true once access is granted.
-  Future<bool> purchase(PaidFeature feature);
-
-  /// Re-applies purchases made on another device or before a reinstall.
-  Future<void> restore();
-}
-
-/// Thrown when a paid feature is used without access.
-abstract class PaymentRequired implements Exception {
-  PaidFeature get feature;
-}
-
-/// Chat with the clinic's single doctor. A paid feature: every call throws
-/// [PaymentRequired] unless [EntitlementRepository.hasAccess] is true for
-/// [PaidFeature.doctorChat].
+/// Chat with the clinic's single doctor.
 abstract class DoctorChatRepository {
   /// The one doctor every patient talks to.
   Future<Person> doctor();
@@ -94,7 +73,7 @@ abstract class DoctorChatRepository {
   /// The newest [limit] messages, oldest first: first as they are, then again every time a
   /// message is added or saved (the conversation's real-time listener, no polling). A message
   /// the patient is sending is in it at once, with [ChatMessage.pending], under the id given to
-  /// [send]. Errors: [PaymentRequired], AppException.
+  /// [send]. Errors: AppException.
   Stream<List<ChatMessage>> watch({int limit = 50});
 
   /// A new message id, made on the phone, so the message can be shown before it is saved.
@@ -109,8 +88,7 @@ abstract class DoctorChatRepository {
   Future<void> markRead();
 }
 
-/// The medical instructions the patient's doctor wrote, newest first. Not
-/// behind the paid chat: they are part of the care.
+/// The medical instructions the patient's doctor wrote, newest first.
 abstract class DoctorInstructionRepository {
   /// Throws `AppException('chat_no_doctor')` when the patient is not linked to a doctor yet.
   Future<List<DoctorInstruction>> list();
@@ -157,7 +135,6 @@ class Repositories {
     required this.prescriptions,
     required this.doses,
     required this.weights,
-    required this.entitlements,
     this.healthReports,
     this.doctorConnection,
   });
@@ -170,7 +147,6 @@ class Repositories {
   final PrescriptionRepository prescriptions;
   final DoseRepository doses;
   final WeightRepository weights;
-  final EntitlementRepository entitlements;
 
   /// The automatic health reports (backend API). Null: the screens use the real backend
   /// client with the signed-in patient's token; tests put a fake here.

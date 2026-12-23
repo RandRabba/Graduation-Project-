@@ -8,7 +8,6 @@
 /// Stored so far: glucose readings, and the alerts they raise. A critical
 /// reading also writes a notification for the caregiver. The doctor chat is in
 /// firestore_chat.dart, the patient's reminders in firestore_reminders.dart.
-/// Purchases are still the example records from demo_data.dart.
 library;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -16,7 +15,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import 'alert_rules.dart';
 import 'app_error.dart';
-import 'demo_data.dart';
 import 'firestore_chat.dart';
 import 'firestore_doses.dart';
 import 'firestore_instructions.dart';
@@ -28,17 +26,15 @@ import 'repositories.dart';
 
 /// The repositories the app uses by default.
 Repositories firebaseRepositories() {
-  final entitlements = DemoEntitlementRepository();
   return Repositories(
     reminders: FirestoreReminderRepository(),
     glucose: FirestoreGlucoseRepository(),
     alerts: FirestoreAlertRepository(),
-    doctorChat: FirestoreDoctorChatRepository(entitlements),
+    doctorChat: FirestoreDoctorChatRepository(),
     instructions: FirestoreDoctorInstructionRepository(),
     prescriptions: FirestorePrescriptionRepository(),
     doses: FirestoreDoseRepository(),
     weights: FirestoreWeightRepository(),
-    entitlements: entitlements,
   );
 }
 

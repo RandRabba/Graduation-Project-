@@ -14,17 +14,15 @@ import 'weight.dart';
 
 Repositories demoRepositories() {
   final glucose = DemoGlucoseRepository();
-  final entitlements = DemoEntitlementRepository();
   return Repositories(
     reminders: DemoReminderRepository(),
     glucose: glucose,
     alerts: glucose.alerts,
-    doctorChat: DemoDoctorChatRepository(entitlements),
+    doctorChat: DemoDoctorChatRepository(),
     instructions: DemoDoctorInstructionRepository(),
     prescriptions: DemoPrescriptionRepository(),
     doses: DemoDoseRepository(),
     weights: DemoWeightRepository(),
-    entitlements: entitlements,
   );
 }
 
@@ -361,33 +359,7 @@ class DemoAlertRepository implements AlertRepository {
   }
 }
 
-class _PaymentRequired implements PaymentRequired {
-  const _PaymentRequired(this.feature);
-  @override
-  final PaidFeature feature;
-}
-
-/// Starts without doctor chat; "buying" it unlocks it at once.
-class DemoEntitlementRepository implements EntitlementRepository {
-  final _owned = <PaidFeature>{};
-
-  @override
-  Future<bool> hasAccess(PaidFeature feature) async => _owned.contains(feature);
-
-  @override
-  Future<bool> purchase(PaidFeature feature) async {
-    _owned.add(feature);
-    return true;
-  }
-
-  @override
-  Future<void> restore() async {}
-}
-
 class DemoDoctorChatRepository implements DoctorChatRepository {
-  DemoDoctorChatRepository(this._entitlements);
-  final EntitlementRepository _entitlements;
-
   static const _doctor = Person(
     id: 'd1',
     fullName: 'Dr. Sara Ali',
@@ -433,18 +405,11 @@ class DemoDoctorChatRepository implements DoctorChatRepository {
         createdAt: utcIso(at),
       );
 
-  Future<void> _check() async {
-    if (!await _entitlements.hasAccess(PaidFeature.doctorChat)) {
-      throw const _PaymentRequired(PaidFeature.doctorChat);
-    }
-  }
-
   @override
   Future<Person> doctor() async => _doctor;
 
   @override
   Future<Paged<ChatMessage>> history({int limit = 50, DateTime? before}) async {
-    await _check();
     return _page(_messages.reversed.toList(), (m) => m.at, limit, before);
   }
 
@@ -458,7 +423,6 @@ class DemoDoctorChatRepository implements DoctorChatRepository {
 
   @override
   Stream<List<ChatMessage>> watch({int limit = 50}) async* {
-    await _check();
     yield _newest(limit);
     yield* _changes.stream.map((_) => _newest(limit));
   }
@@ -468,7 +432,6 @@ class DemoDoctorChatRepository implements DoctorChatRepository {
 
   @override
   Future<void> send(String id, String text) async {
-    await _check();
     if (_messages.any((m) => m.id == id)) return;
     _messages.add(_msg('patient', text.trim(), DateTime.now(), id: id));
     _changes.add(null);

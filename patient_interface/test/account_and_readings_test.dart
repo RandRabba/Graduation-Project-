@@ -457,7 +457,6 @@ void main() {
             prescriptions: d.prescriptions,
             doses: d.doses,
             weights: d.weights,
-            entitlements: d.entitlements,
           ),
           child: AppScope<SensorSession>(
             notifier: SensorSession(),

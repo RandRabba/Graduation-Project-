@@ -105,12 +105,6 @@ Person doctorFromConversation(Map<String, dynamic> d) {
   );
 }
 
-class _ChatPaymentRequired implements PaymentRequired {
-  const _ChatPaymentRequired();
-  @override
-  PaidFeature get feature => PaidFeature.doctorChat;
-}
-
 class _Page<T> implements Paged<T> {
   _Page(this.items, this.nextBefore);
 
@@ -121,17 +115,14 @@ class _Page<T> implements Paged<T> {
   final DateTime? nextBefore;
 }
 
-/// The signed-in patient's conversation with their doctor. Like every call of
-/// [DoctorChatRepository] it throws [PaymentRequired] while the chat is not unlocked.
+/// The signed-in patient's conversation with their doctor.
 class FirestoreDoctorChatRepository implements DoctorChatRepository {
-  FirestoreDoctorChatRepository(
-    this._entitlements, {
+  FirestoreDoctorChatRepository({
     FirebaseFirestore? firestore,
     String? Function()? uid,
   }) : _firestore = firestore,
        _uid = uid ?? (() => FirebaseAuth.instance.currentUser?.uid);
 
-  final EntitlementRepository _entitlements;
   final FirebaseFirestore? _firestore;
   final String? Function() _uid;
 
@@ -148,12 +139,6 @@ class FirestoreDoctorChatRepository implements DoctorChatRepository {
     final id = _uid();
     if (id == null) throw const AppException('error_generic');
     return id;
-  }
-
-  Future<void> _check() async {
-    if (!await _entitlements.hasAccess(PaidFeature.doctorChat)) {
-      throw const _ChatPaymentRequired();
-    }
   }
 
   /// The patient's conversation (the newest one if there are several). Throws
@@ -203,7 +188,6 @@ class FirestoreDoctorChatRepository implements DoctorChatRepository {
 
   @override
   Future<Paged<ChatMessage>> history({int limit = 50, DateTime? before}) async {
-    await _check();
     try {
       Query<Map<String, dynamic>> q = _messages(
         await _conversation(),
@@ -222,7 +206,6 @@ class FirestoreDoctorChatRepository implements DoctorChatRepository {
 
   @override
   Stream<List<ChatMessage>> watch({int limit = 50}) async* {
-    await _check();
     final DocumentReference<Map<String, dynamic>> conversation;
     try {
       conversation = await _conversation();
@@ -253,7 +236,6 @@ class FirestoreDoctorChatRepository implements DoctorChatRepository {
 
   @override
   Future<void> send(String id, String text) async {
-    await _check();
     final body = text.trim();
     if (body.isEmpty || body.runes.length > kMaxChatText) {
       throw const AppException('error_generic');
@@ -271,7 +253,6 @@ class FirestoreDoctorChatRepository implements DoctorChatRepository {
 
   @override
   Future<bool> hasUnread() async {
-    await _check();
     try {
       final conversation = await _conversation();
       final readAt = (await conversation.get()).data()?['patientReadAt'];
@@ -290,7 +271,6 @@ class FirestoreDoctorChatRepository implements DoctorChatRepository {
 
   @override
   Future<void> markRead() async {
-    await _check();
     try {
       await (await _conversation()).update(<String, Object?>{
         'patientReadAt': FieldValue.serverTimestamp(),

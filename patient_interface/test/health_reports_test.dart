@@ -101,7 +101,6 @@ Repositories repos(FakeReportsApi api, {AlertRepository? alerts}) {
     prescriptions: d.prescriptions,
     doses: d.doses,
     weights: FakeWeightRepository(),
-    entitlements: d.entitlements,
     healthReports: api,
   );
 }

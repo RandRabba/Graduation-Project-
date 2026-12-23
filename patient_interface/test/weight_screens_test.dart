@@ -32,7 +32,6 @@ Repositories reposWith(WeightRepository weights) {
     prescriptions: d.prescriptions,
     doses: d.doses,
     weights: weights,
-    entitlements: d.entitlements,
   );
 }
 

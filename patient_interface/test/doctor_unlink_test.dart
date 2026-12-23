@@ -80,7 +80,6 @@ Widget app(
       prescriptions: d.prescriptions,
       doses: d.doses,
       weights: FakeWeightRepository(),
-      entitlements: d.entitlements,
       doctorConnection: connection,
     ),
     child: MaterialApp(
@@ -410,7 +409,6 @@ void main() {
       await phone(tester);
       final chat = FakeChat();
       final d = demoRepositories();
-      await d.entitlements.purchase(PaidFeature.doctorChat);
       await tester.pumpWidget(
         RepositoryScope(
           repos: Repositories(
@@ -422,7 +420,6 @@ void main() {
             prescriptions: d.prescriptions,
             doses: d.doses,
             weights: FakeWeightRepository(),
-            entitlements: d.entitlements,
             doctorConnection: connection,
           ),
           child: MaterialApp(

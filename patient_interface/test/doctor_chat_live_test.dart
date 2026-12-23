@@ -80,7 +80,6 @@ Future<void> open(WidgetTester tester, FakeChat chat) async {
   tester.view.devicePixelRatio = 2.75;
   addTearDown(tester.view.reset);
   final d = demoRepositories();
-  await d.entitlements.purchase(PaidFeature.doctorChat);
   await tester.pumpWidget(
     RepositoryScope(
       repos: Repositories(
@@ -92,7 +91,6 @@ Future<void> open(WidgetTester tester, FakeChat chat) async {
         prescriptions: d.prescriptions,
         doses: d.doses,
         weights: FakeWeightRepository(),
-        entitlements: d.entitlements,
       ),
       child: MaterialApp(
         theme: buildTheme(Brightness.light),
@@ -105,6 +103,12 @@ Future<void> open(WidgetTester tester, FakeChat chat) async {
   );
   await tester.pump();
   await tester.pump();
+}
+
+/// A patient who has not linked a doctor yet.
+class NoDoctorChat extends FakeChat {
+  @override
+  Future<Person> doctor() async => throw const AppException('chat_no_doctor');
 }
 
 Finder bubble(String text) => find.text(text);
@@ -275,6 +279,35 @@ void main() {
     },
   );
 
+  testWidgets('the chat opens directly: nothing to unlock or buy', (
+    tester,
+  ) async {
+    final chat = FakeChat();
+    await open(tester, chat);
+    chat.push([msg('a', 'doctor', 'Hello', t0)]);
+    await tester.pump();
+    expect(chat.listens, 1);
+    expect(bubble('Hello'), findsOneWidget);
+    expect(tester.widget<TextField>(find.byType(TextField)).enabled, isTrue);
+    expect(
+      find.textContaining(RegExp('paid|unlock|purchase', caseSensitive: false)),
+      findsNothing,
+    );
+  });
+
+  testWidgets('without a linked doctor the chat says to link first', (
+    tester,
+  ) async {
+    final chat = NoDoctorChat();
+    await open(tester, chat);
+    expect(
+      find.textContaining('You are not linked to a doctor yet.'),
+      findsOneWidget,
+    );
+    expect(find.byType(TextField), findsNothing);
+    expect(chat.listens, 0);
+  });
+
   testWidgets('the demo chat is live too: a reply shows without reopening', (
     tester,
   ) async {
@@ -282,7 +315,6 @@ void main() {
     tester.view.devicePixelRatio = 2.75;
     addTearDown(tester.view.reset);
     final d = demoRepositories();
-    await d.entitlements.purchase(PaidFeature.doctorChat);
     await tester.pumpWidget(
       RepositoryScope(
         repos: d,
