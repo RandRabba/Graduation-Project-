@@ -10,7 +10,7 @@ import { DAY, now, today, addDays } from '../core/time.js';
 import { targets, glucoseStats, stRange, IMPACT, ALERT_DAYS } from '../core/clinical.js';
 import { nutritionImpact, findings, gmi, hourlyProfile, alertOrder } from '../core/analytics.js';
 import { PROTOCOLS } from '../core/protocols.js';
-import { readingLabel, card, readRange, rangeControls, wireRange, empty, UNIT } from './components.js';
+import { readingLabel, card, readRange, rangeControls, wireRange, empty, UNIT, deletedNote } from './components.js';
 import { glucoseTimeChart, glucoseLegend, wireTips, hbars, mealScatter, agpChart, agpLegend } from './charts.js';
 import { mealLog, wireMealLog, alertBasis } from './clinical-ui.js';
 import { trendRange } from '../core/trends.js';
@@ -92,7 +92,7 @@ const alertRow = (p, tg, alerts, file) => (a, i) => {
       <bdi class="qty"><b class="v r-${a.st === 'crit' ? 'crit' : a.st}">${h(a.v)}</b> <span>${tt('unit.mgdl')}</span></bdi>
       <span class="pill ${SEVCL[s] ?? 'b-none'}">${tt('al.sev.' + s)}</span>
       <span class="when">${h(ldate(DF.DATE_TIME, a.at))}</span>
-      <small>${a.n > 1 ? tt('ab.n', { n: a.n }) : ''}</small>
+      <small>${a.n > 1 ? tt('ab.n', { n: a.n }) : h(deletedNote(a))}</small>
       <span class="act">${ak ? `<small>${tt('al.reviewed', { d: ldate(DF.DATE_TIME, ak) })}</small>` : `<a class="btn sm" href="${h(alerts.href(a))}">${tt('al.review')}</a>`}</span>
       ${alertBasis(p, a, false, file)}</div>`;
 };

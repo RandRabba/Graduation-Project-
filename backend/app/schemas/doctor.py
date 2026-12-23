@@ -93,6 +93,15 @@ class SosOut(BaseModel):
     seen: bool  # the caregiver opened it
 
 
+class DeletedAlertOut(BaseModel):
+    """A critical glucose alert whose reading the patient deleted (``GET /patients/{id}/deleted-alerts``)."""
+
+    id: str  # the deleted reading's id ("manual-<unix seconds>"); the dashboard's alert id is "a-" + this
+    v: float  # mg/dL
+    at: int  # Unix seconds: when the reading was taken
+    type: Literal["critical_low", "critical_high"]
+
+
 # One chat message as the dashboard reads it: [who, text, at] (at = Unix seconds)
 ChatEntry = tuple[Literal["doctor", "patient"], str, int]
 

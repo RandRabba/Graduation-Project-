@@ -73,6 +73,10 @@ export const medSchedule = v => [t('freq.' + v.freq), ...(v.timing ?? []).map(k 
 export const medLine = v => `${iso(v.drug)} ${medDose(v)} · ${t('route.' + v.route)} · ${medSchedule(v)}`;
 
 export const alertTitle = a => t('al.title.' + a.st, { v: a.v ?? '—' }) + (a.n > 1 ? ' · ' + t('al.episode', { n: a.n }) : '');
+// "Patient deleted this reading" for such an alert (core/notify.js withDeletedAlerts), '' for every other one
+export const deletedNote = a => (a.deleted ? t('al.deleted') : '');
+// One alert in a medical report (reports.html). sev: crit_hi | crit_lo | low | ctrl
+export const reportAlertItem = (a, sev) => `<li class="r-${a.st === 'crit' ? 'crit' : a.st}"><b>${tt('al.sev.' + sev)}</b> · ${ltr(`${a.v ?? '—'} ${t('unit.mgdl')}`)}${a.n > 1 ? ` · ${tt('ab.n', { n: a.n })}` : ''} · ${h(ldate(DF.DATE_TIME, a.at))}${a.deleted ? ` · ${h(deletedNote(a))}` : ''}</li>`;
 // Consultation type as displayed: only Initial or Follow-up. An older record stored as 'urgent' is a follow-up visit;
 // the record itself (kind, date, notes, treatment changes) is unchanged. Urgency is a separate flag (c.urgent)
 export const consKind = k => t(k === 'initial' ? 'cons.kind.initial' : 'cons.kind.follow_up');
@@ -94,7 +98,7 @@ export const NICON = { glucose: 'alert', sos: 'alert', request: 'calendar', mess
 export function notifText(n) {
   const a = n.a;
   switch (n.kind) {
-    case 'glucose': return { title: alertTitle(a), sub: '' };
+    case 'glucose': return { title: alertTitle(a), sub: deletedNote(a) };
     case 'sos': return { title: t('n.sos'), sub: [a.note, t(a.seen ? 'n.sos.seen' : a.notified ? 'n.sos.notified' : 'n.sos.alone')].filter(Boolean).join(' · ') };
     case 'request': return { title: t('n.request.' + a.kind), sub: a.note };
     case 'message': return { title: t('n.message'), sub: a.text };

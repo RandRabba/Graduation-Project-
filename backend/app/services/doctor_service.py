@@ -8,7 +8,7 @@ from datetime import date, datetime
 from typing import Any
 
 from app.schemas.clinical import PrescriptionIn
-from app.schemas.doctor import ChatEntry, InstructionEntry, PatientOut, ReadingOut, SosOut, WeightOut
+from app.schemas.doctor import ChatEntry, DeletedAlertOut, InstructionEntry, PatientOut, ReadingOut, SosOut, WeightOut
 
 
 def unix_seconds(value: Any) -> int | None:
@@ -149,6 +149,18 @@ def sos_out(doc: dict[str, Any], notification: dict[str, Any] | None = None) -> 
         notified=notified,
         seen=notified and (notification or {}).get("read") is True,
     )
+
+
+def deleted_alert_out(doc: dict[str, Any]) -> DeletedAlertOut | None:
+    """One stored critical glucose alert, or None when its glucose value or the time of its reading is missing.
+
+    ``at`` is the reading's time (the alert itself is stored one minute later), as in the dashboard's own alerts.
+    """
+    value = doc.get("glucose")
+    at = unix_seconds(doc.get("readingAt"))
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or at is None:
+        return None
+    return DeletedAlertOut(id=str(doc["id"]), v=float(value), at=at, type=doc["type"])
 
 
 def chat_entry(doc: dict[str, Any]) -> ChatEntry | None:

@@ -12,6 +12,8 @@ The Patient Interface is not part of this project.
 Any static web server works. Opening the files directly from disk (`file://`) does not: browsers block
 JavaScript modules there, and the page says so.
 
+After updating the code, hard-refresh the page (Ctrl+Shift+R): the browser can keep old JavaScript files.
+
 Tests (Node 18 or later, nothing to install):
 
 ```
@@ -54,6 +56,14 @@ SOS calls from the Patient App reach the dashboard (`GET /patients/{id}/sos`): e
 whether a caregiver was notified or has seen it, and it counts in the bell. **Open** goes to the chat with that
 patient and **Mark reviewed** records it (`POST /patients/{id}/notifications/sos-<unix ms>/ack`). The page does not
 refresh by itself: a new SOS shows after reloading it (F5). Test data has no SOS calls.
+
+When the patient deletes a critical reading they typed, its alert stays, labelled **"Patient deleted this reading"**
+(Arabic: "حذف المريض هذه القراءة"), in **Notifications**, in the patient file and in the in-browser report
+(`GET /patients/{id}/deleted-alerts`, normally through `GET /dashboard`). "Why this alert" then shows a sentence instead
+of a table. The alert keeps its id, so one already reviewed stays reviewed. The deleted reading is not in the averages,
+charts or status. Only critical alerts of typed readings from the last 10 days: a deleted Low or High reading still
+takes its alert with it. If the list cannot be loaded, the normal alerts still show. Code: `js/core/notify.js`
+`withDeletedAlerts`; tests: `tests/deleted-alerts.test.js`.
 
 Link codes work with the backend: **Patients > Link a patient** asks the backend for a single-use code for one
 patient. The patient types it in the Patient App (**Profile > Link with your doctor**), which sends it to the backend

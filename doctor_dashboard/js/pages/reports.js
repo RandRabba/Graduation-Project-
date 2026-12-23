@@ -10,7 +10,7 @@ import { targets, glucoseStats, dailyAverages, cgmCoverage, periodStatus } from 
 import { matchedPairs } from '../core/analytics.js';
 import { adherence } from '../core/medications.js';
 import { getPatients, getDoctor, reportSeen, markReportSeen } from '../data/api.js';
-import { statusPill, statusSource, patientMeta, reportTitle, avatar, avgChart, medDose, lower, empty, UNIT, consKind, backLink, errorState, emptyState } from '../ui/components.js';
+import { statusPill, statusSource, patientMeta, reportTitle, avatar, avgChart, medDose, lower, empty, UNIT, consKind, reportAlertItem, backLink, errorState, emptyState } from '../ui/components.js';
 
 // Opening a report (?p=&r=) goes straight to it. The reports are worked out in this browser from the patient's
 // readings (core/clinical.js autoReports), so opening one needs the same data as the list and nothing else.
@@ -95,7 +95,7 @@ if (!all) {
 
   <section class="hr-sec"><h2>${tt('hr.alerts')}</h2>
     ${al.length ? `<p class="hr-alsum">${byType.map(([k, n]) => `${tt('al.sev.' + k)} <b>${n}</b>`).join(' · ')}</p>
-    <ul class="hr-list hr-al">${al.slice(0, ALERTS_SHOWN).map(a => `<li class="r-${a.st === 'crit' ? 'crit' : a.st}"><b>${tt('al.sev.' + sevOf(a))}</b> · ${ltr(`${a.v ?? '—'} ${t('unit.mgdl')}`)}${a.n > 1 ? ` · ${tt('ab.n', { n: a.n })}` : ''} · ${h(ldate(DF.DATE_TIME, a.at))}</li>`).join('')}</ul>
+    <ul class="hr-list hr-al">${al.slice(0, ALERTS_SHOWN).map(a => reportAlertItem(a, sevOf(a))).join('')}</ul>
     ${al.length > ALERTS_SHOWN ? `<p class="hr-more">${tt('hr2.more', { n: al.length - ALERTS_SHOWN })}</p>` : ''}` : `<p class="txt">${tt('hr.no_alerts')}</p>`}</section>
 
   ${nm ? `<section class="hr-sec"><h2>${tt('hr.meals')}</h2>

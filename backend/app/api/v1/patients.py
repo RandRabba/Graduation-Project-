@@ -4,7 +4,7 @@ Everything here needs a doctor's token. Per-patient routes also need the
 patient to be linked to that doctor, otherwise the answer is 404.
 """
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, Query
 
@@ -12,10 +12,14 @@ from app.access.doctor_access import get_repository, linked_patient_uid
 from app.auth.deps import require_doctor
 from app.auth.models import CurrentUser
 from app.repositories.doctor_repository import DoctorRepository
-from app.schemas.doctor import PatientOut, ReadingOut, SosOut, WeightOut
+from app.schemas.doctor import DeletedAlertOut, PatientOut, ReadingOut, SosOut, WeightOut
 from app.services import doctor_service
 
 router = APIRouter(tags=["doctor"])
+
+# The dashboard derives its glucose alerts from the readings of the last ALERT_DAYS days
+# (doctor_dashboard/js/core/clinical.js): the deleted ones cover the same period. Keep both numbers equal.
+ALERT_DAYS = 10
 
 
 @router.get("/patients", response_model=dict[str, PatientOut])
@@ -78,6 +82,30 @@ def patient_sos(
         sos = doctor_service.sos_out(doc, notification)
         if sos is not None:
             result.append(sos)
+    return result
+
+
+@router.get("/patients/{patient_id}/deleted-alerts", response_model=list[DeletedAlertOut])
+def patient_deleted_alerts(
+    patient_uid: str = Depends(linked_patient_uid),  # this doctor's linked patients only
+    repo: DoctorRepository = Depends(get_repository),
+    limit: int = Query(50, ge=1, le=200, description="Newest alerts to return"),
+):
+    """Critical glucose alerts of the last ``ALERT_DAYS`` days whose reading the patient deleted, newest first:
+    ``[{id, v, at, type}, ...]``.
+
+    The Patient App keeps an alert when its reading is deleted. "Deleted" means the reading's document is gone. Only
+    readings the patient typed in: simulator readings are test data, and sensor readings cannot be deleted in the app.
+    """
+    since = datetime.now(timezone.utc) - timedelta(days=ALERT_DAYS)
+    result = []
+    for doc in repo.manual_critical_alerts(patient_uid, since=since):
+        alert = doctor_service.deleted_alert_out(doc)
+        if alert is None or alert.at < since.timestamp() or repo.reading_exists(patient_uid, alert.id):
+            continue
+        result.append(alert)
+        if len(result) == limit:
+            break
     return result
 
 

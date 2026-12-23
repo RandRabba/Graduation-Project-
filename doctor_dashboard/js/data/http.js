@@ -28,6 +28,9 @@
 //          ('simulator' = a reading of the sensor simulator, test data: shown labelled Simulator, never counted)
 //   GET    /patients/{id}/weights                   [{id, kg, heightCm, bmi, at, src: 'mi_scale_2'|'manual'}] newest first
 //          (body weights from the Patient App; heightCm and bmi are null without a height. Never shown to caregivers)
+//   GET    /patients/{id}/deleted-alerts            [{id, v, at, type: 'critical_low'|'critical_high'}] newest first
+//          (critical readings of the last 10 days that the patient deleted; id is the deleted reading's id. In GET
+//           /dashboard: `deletedAlerts`, null for a patient whose list could not be read)
 //   GET    /patients/{id}/meals                     [{id, name, type, carbs, kcal, protein, fat, items, at, before, after, imp?}]
 //   GET    /patients/{id}/consultations             [consultation]   POST same path (new consultation) → 201 consultation
 //          (oldest first; the backend gives each one its id and keeps them private to this doctor)
@@ -141,11 +144,12 @@ async function loadFromApiRoutes() {
   const [doctor, patients] = await Promise.all([http.get('/doctor'), http.get('/patients')]);
   const ids = Object.keys(patients);
   const per = async path => Object.fromEntries(await Promise.all(ids.map(async id => [id, await http.get(`/patients/${id}/${path}`)])));
-  // Weights: a patient whose weights cannot be loaded gets null (the Overview says so); the rest of the page still loads
+  // Weights: a patient whose weights cannot be loaded gets null (the Overview says so); the rest of the page still loads.
+  // Deleted alerts the same way (null: api.js shows the normal alerts only)
   const perOrNull = async path => Object.fromEntries(await Promise.all(ids.map(async id => [id, await http.get(`/patients/${id}/${path}`).catch(() => null)])));
-  const [readings, meals, consultations, doses, requests, ins, chat, sos, weights, reminders] = await Promise.all([
-    per('readings'), per('meals'), per('consultations'), per('doses'), per('requests'), per('instructions'), per('chat'), per('sos'), perOrNull('weights'),
+  const [readings, meals, consultations, doses, requests, ins, chat, sos, weights, deletedAlerts, reminders] = await Promise.all([
+    per('readings'), per('meals'), per('consultations'), per('doses'), per('requests'), per('instructions'), per('chat'), per('sos'), perOrNull('weights'), perOrNull('deleted-alerts'),
     remindersP]);
   const reviewed = await reviewedP;
-  return { doctor, patients, readings, meals, consultations, doses, requests, ins, chat, sos, weights, reminders, reviewed };
+  return { doctor, patients, readings, meals, consultations, doses, requests, ins, chat, sos, weights, deletedAlerts, reminders, reviewed };
 }

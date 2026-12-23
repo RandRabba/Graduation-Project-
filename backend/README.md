@@ -53,6 +53,8 @@ It needs the service-account key at `backend/secrets/firebase-service-account.js
 | `GET /patients/{id}/readings?limit=500&since=<unix s>` | `[{id, v, at, src: cgm\|manual, type: FBS\|RBS\|PPBS}]`, newest first |
 | `GET /patients/{id}/weights?limit=200&since=<unix s>` | `[{id, kg, heightCm, bmi, at, src: mi_scale_2\|manual}]`, newest first: the body weights the Patient App stored (`patients/{uid}/weights`, from the Mi Smart Scale 2 or typed in). `heightCm` is the height given with that reading and `bmi` is worked out from it (both null without a height). Doctors only, linked patients only; caregivers never see weights |
 | `GET /patients/{id}/sos?limit=50` | `[{id, at, note, notified, seen}]` newest first: the SOS calls the patient sent (the `emergency` alerts of `patients/{uid}/alerts`). `id` is `sos-<unix ms>`, `at` is Unix seconds, `note` is what the patient wrote (may be empty), `notified` is whether a caregiver was told, and `seen` whether that caregiver has opened it (read from `caregiverNotifications/{uid}_{id}`) |
+| `GET /patients/{id}/deleted-alerts?limit=50` | `[{id, v, at, type: critical_low\|critical_high}]` newest first: the critical glucose alerts whose reading the patient deleted (the Patient App keeps the alert in `patients/{uid}/alerts`). "Deleted" means `patients/{uid}/readings/{id}` no longer exists. `id` is the deleted reading's id, `v` is mg/dL and `at` is when the reading was taken. Only readings the patient typed in (ids starting with `manual-`: never the simulator's or an unknown origin) and only the last 10 days. An alert without a glucose value or reading time is skipped |
+| `GET /dashboard` | everything a dashboard page needs for all linked patients in one answer; each per-patient part is `{"1": [...], "2": [...]}`, the same as its separate route. `deletedAlerts` holds the `deleted-alerts` lists; it is `null` for a patient whose list could not be read (the error is logged and the rest still loads, as for `weights`). The separate `deleted-alerts` route fails normally |
 | `GET /patients/{id}/{meals,requests}` | `[]` for now: not stored anywhere yet, but the dashboard asks for them on load |
 | `POST /patients/{id}/reminders` body `{type: glu\|meal\|appt\|custom, title, at, rep: once\|daily\|weekly, notes?}` | `201 {id, pid, type, title, at, rep, src: "doctor", st: "up", notes?}`: a reminder for a linked patient (see Reminders). `title` 1 to 120 characters, `at` Unix seconds in the future, `notes` up to 500 characters; other fields are ignored |
 | `GET /reminders` | `[{id, pid, type, title, at, rep, src: "doctor", st: up\|done\|missed, notes?}]` soonest first: the reminders this doctor set, for the patients linked now (at most 100 per patient) |
@@ -72,6 +74,10 @@ It needs the service-account key at `backend/secrets/firebase-service-account.js
 | `POST /link-codes/redeem` body `{code}` (**patient** token) | `{alreadyLinked, doctorName}`: uses the code up and links this patient to the doctor; `409` `already_linked_to_another_doctor` when the patient already has a different doctor (the code stays pending) |
 | `POST /me/doctor/unlink` (**patient** token) | `{unlinked: n}`; always `200`, repeating it is safe: deletes the patient's link (the doctor then gets `404` for this patient) and marks the conversation `unlinkedAt`; nothing else is deleted |
 | `PUT /me/devices` body `{token, lang, platform}`, `POST /me/devices/remove` body `{token}` (**patient** token) | `204`; this phone starts / stops getting the patient's push notifications |
+
+**Cost of `deletedAlerts`.** It adds a few Firestore reads per dashboard load. For each linked patient: one read per
+stored alert of the last 10 days (at most the newest 500), plus one read per critical `manual-` alert to check whether
+its reading still exists.
 
 **Patient numbers.** `{id}` is a small whole number (1, 2, 3...) that belongs to
 the calling doctor, not the patient's Firebase uid: the dashboard uses whole

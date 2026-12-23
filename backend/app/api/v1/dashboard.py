@@ -38,7 +38,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter(tags=["doctor"])
 
 # Per patient: the dashboard's key → the same route function as GET /patients/{id}/<route>, with the same defaults
-_PER_PATIENT = ("readings", "meals", "consultations", "doses", "requests", "ins", "chat", "sos", "weights")
+_PER_PATIENT = ("readings", "meals", "consultations", "doses", "requests", "ins", "chat", "sos", "weights", "deletedAlerts")
 _WORKERS = 8
 
 
@@ -54,10 +54,10 @@ def dashboard_data(
     clinical: ClinicalRepository = Depends(clinical_api.get_clinical_repository),
     reminders: ReminderRepository = Depends(reminders_api.get_reminder_repository),
 ):
-    """``{doctor, patients, readings, meals, consultations, doses, requests, ins, chat, sos, weights, reminders,
-    reviewed}``: per-patient parts are ``{patientNumber: [...]}``, exactly what the separate routes answer
-    (doctor_dashboard/js/data/http.js loadFromApi). A patient whose weights cannot be read gets ``null`` there (as
-    the dashboard already handles); any other failure fails the request, like a failed page load before."""
+    """``{doctor, patients, readings, meals, consultations, doses, requests, ins, chat, sos, weights,
+    deletedAlerts, reminders, reviewed}``: per-patient parts are ``{patientNumber: [...]}``, exactly what the separate routes answer
+    (doctor_dashboard/js/data/http.js loadFromApi). A patient whose weights or deleted alerts cannot be read gets
+    ``null`` there (as the dashboard already handles); any other failure fails the request, like a failed page load before."""
     links = _links(doctor, repo)
     now, zone = doses_api.get_now(), doses_api.get_clinic_zone()
 
@@ -76,6 +76,12 @@ def dashboard_data(
             return chat_api.read_chat(doctor=doctor, patient_uid=uid, chat=chat, limit=200)
         if kind == "sos":
             return patients_api.patient_sos(patient_uid=uid, repo=repo, limit=50)
+        if kind == "deletedAlerts":
+            try:
+                return patients_api.patient_deleted_alerts(patient_uid=uid, repo=repo, limit=50)
+            except Exception:
+                logger.exception("Could not read a patient's deleted alerts")
+                return None
         if kind == "weights":
             try:
                 return patients_api.patient_weights(patient_uid=uid, repo=repo, limit=200, since=None)

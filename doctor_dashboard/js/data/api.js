@@ -15,7 +15,7 @@ import { deriveRegimen, syncPayload, treatmentKind, TIMING } from '../core/medic
 import { PROTOCOLS, protocolOf, effectiveTargets, defaultProtocolId } from '../core/protocols.js';
 import { interventionFlags } from '../core/analytics.js';
 import { cleanWeights } from '../core/weights.js';
-import { buildNotifications } from '../core/notify.js';
+import { buildNotifications, withDeletedAlerts } from '../core/notify.js';
 import { buildSampleData } from './mock/sample-data.js';
 import { buildDemoData, demoReviewed } from './mock/demo-patients.js';
 import { http, loadFromApi, loadSos, onWrite } from './http.js';
@@ -164,6 +164,8 @@ function enrich(d, s) {
     x.weights = cleanWeights(d.weights?.[id] === null ? null : (d.weights?.[id] ?? []));
     // Alerts from the backend, otherwise derived from the readings with the same rule
     x.alerts = d.alerts?.[id] ?? deriveAlerts(x.readings, x, t0 - ALERT_DAYS * DAY);
+    // plus the critical alerts whose reading the patient deleted (alerts only: no reading, status or statistic changes)
+    x.alerts = withDeletedAlerts(x.alerts, d.deletedAlerts?.[id], x.readings);
     // API mode: the backend's instructions only (the Patient App shows the same ones); test data also keeps this tab's
     x.ins = MOCK ? [...(s.ins[id] ?? []), ...(d.ins?.[id] ?? [])] : (d.ins?.[id] ?? []);
     // Overall status: normal / abnormal ('ctrl') / critical only. From the backend when it sends one; otherwise

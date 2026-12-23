@@ -57,6 +57,8 @@ otherwise 404.
 | GET | `/patients/{n}/readings` | D | Glucose readings, newest first | `limit` (≤2000), `since` | `[{id, v, at, src: cgm\|manual, type: FBS\|RBS\|PPBS}]` | Dashboard |
 | GET | `/patients/{n}/weights` | D | Body weights | `limit` (≤1000), `since` | `[{id, kg, heightCm, bmi, at, src}]` | Dashboard |
 | GET | `/patients/{n}/sos` | D | SOS calls | `limit` (≤200) | `[{id, at, note, notified, seen}]` | Dashboard |
+| GET | `/patients/{n}/deleted-alerts` | D | Critical glucose alerts of the last 10 days whose reading the patient deleted (only typed readings, ids `manual-…`), newest first | `limit` (≤200, default 50) | `[{id, v, at, type: critical_low\|critical_high}]` | Dashboard (normally through `/dashboard`) |
+| GET | `/dashboard` | D | Everything a dashboard page needs for all linked patients, in one answer. Includes `deletedAlerts`: `null` for a patient whose list could not be read (the rest still loads). It adds a few Firestore reads per load: each patient's alerts of the last 10 days, plus one check per critical typed one | — | per-patient parts `{"1": [...]}`, as the separate routes answer | Dashboard |
 | GET | `/patients/{n}/meals`, `/requests` | D | **Placeholders: always `[]`** | — | `[]` | Dashboard |
 | GET / POST | `/patients/{n}/chat` | D | Read / send chat (a new doctor message also sends a private push notification to the patient's phone) | POST `{text}` | `[[who, text, at]]` / one message | Dashboard |
 | GET / POST | `/patients/{n}/instructions` | D | Read / add medical instructions | POST `{text}` | `[[text, at]]` | Dashboard |
@@ -113,7 +115,7 @@ otherwise 404.
 | `users/{uid}` | `role`, `email`, `fullName`, `phone`, patient: `diabetesType`, `dateOfBirth`; caregiver: `notificationPrefs`; test accounts: `testAccount` | Apps (own profile; role and email cannot change), backend (email change, `make_doctor`) | Owner; linked caregiver (patient profile); backend |
 | `links/{caregiverEmail}` | `patientUid`, `caregiverEmail`, `status` pending/active, `shareGlucose`, `caregiverUid`, `claimedAt`, `createdAt` | Patient App (create/delete), Caregiver App (claim/delete) | Both sides, rules lookups, backend (email-change check, glucose notification) |
 | `patients/{uid}/readings/{source-unixSec}` | `value`, `at`, `source`, `timing?`, `note?`, `sensor?`, `createdAt` | Patient App | Patient; caregiver if `shareGlucose`; backend |
-| `patients/{uid}/alerts/{id}` | `type`, `message`, `at`, `read`, `glucose?`, `readingAt?`, `caregiverNotified?`; SOS `sos-{ms}` | Patient App; backend (`report_ready`, only when enabled) | Patient; backend (SOS) |
+| `patients/{uid}/alerts/{id}` | `type`, `message`, `at`, `read`, `glucose?`, `readingAt?`, `caregiverNotified?`; SOS `sos-{ms}` | Patient App; backend (`report_ready`, only when enabled) | Patient; backend (SOS, critical alerts of deleted readings) |
 | `patients/{uid}/reminders/{id}` | reminder fields, `source` patient/doctor, `assignedBy`, `assignedByUid` | Patient App (own), backend (doctor's) | Patient; linked caregiver (rule allows; the app does not use it); backend |
 | `patients/{uid}/doses/{versionId_day_time}` | `versionId`, `day`, `time`, `taken`, `at` | Patient App | Patient; backend |
 | `patients/{uid}/weights/{source-unixSec}` | `kg`, `heightCm?`, `at`, `source`, `steady?`, `raw?`, `createdAt` | Patient App (create only) | Patient; backend. **Caregivers denied** |

@@ -10,10 +10,28 @@ import { DAY, now } from './time.js';
 
 export const NOTIF_KINDS = ['sos', 'glucose', 'request', 'message', 'treatment', 'followup', 'adherence'];
 
+// The patient's alerts plus the critical ones whose reading the patient deleted (GET /patients/{id}/deleted-alerts:
+// [{ id: the reading's id, v, at }]), newest first. The alerts are derived from the readings, so without this a deleted
+// reading would take its alert with it. Such an alert keeps the id it had before (`a-<reading id>`, core/clinical.js
+// deriveAlerts), so the doctor's review of it still counts, and carries `deleted: true`. A reading that is still in
+// `readings` is not deleted: its own alert is used, never two. No list (null: it could not be read; or an older
+// backend): the alerts as they are.
+export function withDeletedAlerts(alerts, deleted, readings = []) {
+  const known = new Set([...alerts.map(a => a.id), ...readings.map(r => `a-${r.id}`)]), extra = [];
+  for (const d of Array.isArray(deleted) ? deleted : []) {
+    if (!d || typeof d.id !== 'string' || !d.id || !Number.isFinite(d.v) || !Number.isFinite(d.at)) continue;
+    const id = `a-${d.id}`;
+    if (known.has(id)) continue;
+    known.add(id);
+    extra.push({ id, st: 'crit', v: d.v, at: d.at, n: 1, end: d.at, deleted: true });
+  }
+  return extra.length ? [...alerts, ...extra].sort((a, b) => b.at - a.at) : alerts;
+}
+
 export function buildNotifications(p, chat = [], t = now()) {
   const out = [], after = ts => p.consultations.find(c => c.at > ts);
   // Glucose alerts: level 2 readings are critical, other abnormal readings are warnings
-  for (const a of p.alerts) out.push({ id: a.id, pid: p.id, kind: 'glucose', sev: a.st === 'crit' ? 'crit' : 'warn', at: a.at, a: { st: a.st, v: a.v, n: a.n } });
+  for (const a of p.alerts) out.push({ id: a.id, pid: p.id, kind: 'glucose', sev: a.st === 'crit' ? 'crit' : 'warn', at: a.at, a: { st: a.st, v: a.v, n: a.n, ...(a.deleted ? { deleted: true } : {}) } });
   // SOS calls from the Patient App are always critical. The doctor reviews them by hand: nothing else handles them
   for (const s of p.sos ?? []) out.push({ id: s.id, pid: p.id, kind: 'sos', sev: 'crit', at: s.at, a: { note: s.note ?? '', notified: !!s.notified, seen: !!s.seen } });
   // Consultation requests sent from the Patient App; a later consultation answers them

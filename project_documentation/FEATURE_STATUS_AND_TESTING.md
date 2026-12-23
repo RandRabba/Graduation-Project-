@@ -14,7 +14,7 @@ Status labels:
 
 | Feature | Application | Status | Evidence | Remaining work |
 |---|---|---|---|---|
-| Email/password sign-up, login, profile, forgot / change password | Patient App | Implemented and tested | `auth.dart`, `auth_screen.dart` (`ForgotPasswordScreen`, `ChangePasswordScreen`), `test/auth_test.dart`, `test/account_and_readings_test.dart` | Try forgot and change password against the real Firebase |
+| Email/password sign-up, login, profile, forgot / change password | Patient App | Implemented and tested | `auth.dart`, `auth_screen.dart` (`ForgotPasswordScreen`, `ChangePasswordScreen`), `test/auth_test.dart`, `test/account_and_readings_test.dart`; forgot password (2026-12-19) and change password (2026-12-23) tried by hand on the real Firebase | — |
 | Email change through the backend | Patient App + Backend | Implemented and tested | `email_change.dart`, `PUT /me/email`, `tests/test_email_change.py`, `auth_email_change_test.dart` | — |
 | Manual glucose entry, history, alerts | Patient App | Implemented and tested | `manual_reading.dart`, `firestore_glucose_test.dart` | — |
 | Dexcom G7 pairing / live CGM data | Patient App | Simulated/demo | `SensorSession.pair()` has a `TODO` | Real sensor integration |
@@ -51,6 +51,7 @@ Status labels:
 | Patient list, file, monitoring, statistics | Dashboard | Implemented and tested | `overview.test.js`, `glucose-tab.test.js`, `health-trends.test.js`… | — |
 | Weight card | Dashboard + Backend | Implemented and tested | `weights.test.js`, `weights-api.test.js`, `tests/test_weights.py` | — |
 | SOS shown to the doctor | Dashboard + Backend | Implemented and tested | `sos-api.test.js` | — |
+| Critical alert of a deleted reading shown to the doctor | Dashboard + Backend | Implemented and tested | `GET /patients/{n}/deleted-alerts`, `tests/test_deleted_alerts.py`, `deleted-alerts.test.js`; tried by hand on the real Firebase on 2026-12-23 | Limits: see §4, issue 13 |
 | Consultations, prescription sync | Dashboard + Backend | Implemented and tested | `consultations-api.test.js`, `tests/test_clinical.py` | — |
 | Meals, consultation requests (dashboard) | Dashboard + Backend | Not implemented (backend answers `[]`) | `patients.py` `_NOT_STORED_YET` | Data source |
 | Protocols | Dashboard | Simulated/demo (bundled drafts) | `core/protocols.js` | Clinically approved protocols |
@@ -65,19 +66,19 @@ Status labels:
 | Hosted backend / production deployment | Backend | Not implemented | no deployment config | Hosting, public URL, HTTPS |
 | Firestore rules for weights in the live project | Firebase | Unknown / needs verification | rules not deployed by this work | Check the console / deploy |
 
-## 2. Automated tests (re-run 2026-12-19)
+## 2. Automated tests (backend and dashboard re-run 2026-12-23)
 
 | Suite | Command | Result |
 |---|---|---|
-| Backend | `backend: .venv\Scripts\python -m pytest -q` | **462 passed** (fake in-memory Firestore; on two computers, 2026-12-19) |
+| Backend | `backend: .venv\Scripts\python -m pytest -q` | **492 passed** (fake in-memory Firestore; 2026-12-23) |
 | Patient App | `patient_interface: flutter test` | **352 passed** (2026-12-19) |
 | Caregiver App | `caregiver_app: flutter test` | **115 passed** (last reported 2026-12-19) |
-| Doctor Dashboard | `doctor_dashboard: npm test` | **373 passed** (last reported 2026-12-19) |
+| Doctor Dashboard | `doctor_dashboard: npm test` | **384 passed** (2026-12-23) |
 | Sensor simulator | `sensor_simulator: npm test` | **10 passed** (last reported 2026-12-19) |
 | Static analysis | `flutter analyze` | Patient: no issues (2026-12-19); Caregiver: no issues (2026-12-16) |
 
-The Caregiver App, the dashboard and the simulator were not touched by the unlink and rounding changes, so their
-numbers are the last reported ones.
+The Patient App, the Caregiver App and the simulator were not touched by the deleted-alerts change, so their numbers
+are the last reported ones.
 | Firestore rules | emulator tests (58 checks) | Passed during development, but **kept outside the repo** (temporary folder) |
 | Report delivery end-to-end | Firebase emulators + real backend over HTTP | 22/22 passed (2026-12-15), **emulator only** |
 
@@ -133,8 +134,19 @@ numbers are the last reported ones.
 13. **A deleted reading keeps its alerts.** The patient can delete a reading they typed (Profile › All readings).
     Only the reading document is removed (`GlucoseHistoryScreen._delete`, `FirestoreGlucoseRepository.delete`).
     The alert it raised in `patients/{uid}/alerts` and a critical caregiver notification stay, so a caregiver may
-    still see an alert whose reading is gone from the list. This is kept on purpose (decided with the project
-    owner). No automatic test: the project has no Firestore fake that could prove it, so it is read from the code.
+    still see an alert whose reading is gone from the list. Keeping these two is on purpose (decided with the project
+    owner). No automatic test for this part: the Patient App has no Firestore fake that could prove it, so it is read
+    from the code.
+
+    The doctor also sees the **critical** ones, labelled "Patient deleted this reading": in Notifications, in the
+    patient file and in the in-browser report (`GET /patients/{n}/deleted-alerts`; `tests/test_deleted_alerts.py`,
+    `deleted-alerts.test.js`). The deleted reading is in no average, chart or patient status. Limits:
+    * Only `critical_low` and `critical_high`. A deleted Low or High (not critical) reading still takes its alert
+      away from the doctor.
+    * Only readings the patient typed in (ids starting with `manual-`). Simulator readings and unknown origins are
+      never shown.
+    * Only readings of the last 10 days, the same period as the dashboard's other glucose alerts.
+    * A mistyped reading that the patient deletes also shows to the doctor as a critical alert, with the label.
 
 ## 5. Manual tests still required
 
@@ -153,6 +165,15 @@ numbers are the last reported ones.
 * Caregiver App built with `BACKEND=firebase`: register with an invited email, see readings, receive a critical
   alert and an SOS, call.
 * A real report run against the live project (`run_reports --dry-run` first), only when intended.
+
+### Done by hand on the real Firebase
+
+| Date | Test |
+|---|---|
+| 2026-12-19 | Patient App: forgot password |
+| 2026-12-23 | Patient App: change password |
+| 2026-12-23 | Patient App: delete a reading |
+| 2026-12-23 | Doctor Dashboard: a deleted critical manual reading shows as a "Critical glucose" notification labelled "Patient deleted this reading"; its review page shows a sentence instead of an empty table; the patient's status stayed Normal |
 
 ## 6. External dependencies
 

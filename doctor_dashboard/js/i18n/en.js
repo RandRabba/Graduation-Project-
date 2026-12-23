@@ -228,6 +228,8 @@ export default {
     "al.title.crit": "Critical glucose: {v} mg/dL",
     "al.title.high": "High reading: {v} mg/dL",
     "al.title.low": "Low glucose: {v} mg/dL",
+    "al.deleted": "Patient deleted this reading",
+    "al.deleted_why": "The patient deleted this reading in the app, so it is not in the readings, averages or charts. The alert is kept.",
     "prof.change_photo": "Change photo",
     "prof.edit_btn": "Edit Profile",
     "prof.edit": "Edit profile",

@@ -4,7 +4,7 @@ import { h, ic } from '../core/dom.js';
 import { adherence, syncPayload } from '../core/medications.js';
 import { PROTOCOLS } from '../core/protocols.js';
 import { LABS, bmi } from '../core/record.js';
-import { medDose, medSchedule, medLine, consKind, readingLabel } from './components.js';
+import { medDose, medSchedule, medLine, consKind, readingLabel, deletedNote } from './components.js';
 import { targets, stRange, statusReason } from '../core/clinical.js';
 import { DAY } from '../core/time.js';
 import { SYNC_READY } from '../data/api.js';
@@ -247,6 +247,9 @@ export function alertBasis(p, a, open = false, compact = false) {
   const rs = (a.n > 1 ? p.readings.filter(r => r.src === 'cgm' && r.at >= a.at && r.at <= end && same(r))
     : p.readings.filter(r => r.at === a.at && r.v === a.v).slice(0, 1)).sort((x, y) => x.at - y.at);
   const rule = a.st === 'ctrl' ? t('ab.rule_ctrl', { v: tg.high }) : t(a.st === 'crit' ? 'ab.rule_l2' : 'ab.rule', { r: stRange(a.st, tg, a.v) });
+  // the patient deleted the reading: there is no row to show, so a sentence says why instead of an empty table
+  if (a.deleted) return `<details class="abasis"${open ? ' open' : ''}><summary>${compact ? tt('ab.details') : `${tt('ab.title')} · ${h(rule)} · ${h(deletedNote(a))}`}${chev()}</summary>
+    ${compact ? `<p class="abrule">${tt('ab.title')}: ${h(rule)}</p>` : ''}<p class="abdel">${tt('al.deleted_why')}</p></details>`;
   return `<details class="abasis"${open ? ' open' : ''}>${compact ? `<summary>${tt('ab.details')}${chev()}</summary><p class="abrule">${tt('ab.title')}: ${h(rule)}</p>`
     : `<summary>${tt('ab.title')} · ${h(rule)} · ${tt('ab.n', { n: rs.length })}${chev()}</summary>`}
     <div class="tscroll"><table class="tbl sm"><thead><tr><th>${tt('ab.c.time')}</th><th>mg/dL</th><th>${tt('ab.c.src')}</th><th>${tt('ab.c.class')}</th></tr></thead>

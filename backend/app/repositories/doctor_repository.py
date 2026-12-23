@@ -14,7 +14,8 @@ Collections used (see firebase/README.md):
   (``id`` = the dashboard's notification id, ``at``); the key is a hash of the id
 * ``patients/{uid}/readings/{id}``         the patient's glucose readings
 * ``patients/{uid}/weights/{id}``          the patient's body weights (never shared with caregivers)
-* ``patients/{uid}/alerts/{id}``           the patient's alerts; the ones of type ``emergency`` are SOS calls
+* ``patients/{uid}/alerts/{id}``           the patient's alerts; the ones of type ``emergency`` are SOS calls. A glucose
+  alert has the id of the reading that raised it (``{source}-{unix seconds}``) and stays when that reading is deleted
 * ``caregiverNotifications/{uid}_{alertId}``  what the caregiver was told about an alert (``read`` = opened)
 """
 
@@ -26,6 +27,10 @@ from google.cloud import firestore
 from google.cloud.firestore import FieldFilter
 
 from app.repositories.chat_repository import conversation_id
+
+
+# Glucose alerts read for one patient's window (see ``manual_critical_alerts``)
+ALERTS_READ_MAX = 500
 
 
 def _with_id(snapshot) -> dict[str, Any]:
@@ -209,6 +214,27 @@ class DoctorRepository:
         calls = [_with_id(s) for s in query.stream()]
         calls.sort(key=lambda c: _seconds(c.get("at")), reverse=True)
         return calls[:limit]
+
+    def manual_critical_alerts(self, patient_uid: str, *, since: datetime) -> list[dict[str, Any]]:
+        """The critical glucose alerts of readings the patient typed in, stored for ``since`` or later, newest first.
+
+        The alert's id is its reading's id, so ``manual-`` means a typed reading: the sensor simulator's (test data)
+        and any unknown origin are left out. Only ``at`` is queried (no composite index), at most the newest
+        ``ALERTS_READ_MAX`` alerts of the window; type and origin are filtered here.
+        """
+        query = self._db.collection("patients").document(patient_uid).collection("alerts")
+        query = query.where(filter=FieldFilter("at", ">=", since))
+        query = query.order_by("at", direction=firestore.Query.DESCENDING).limit(ALERTS_READ_MAX)
+        return [
+            alert
+            for alert in (_with_id(s) for s in query.stream())
+            if alert["id"].startswith("manual-") and alert.get("type") in ("critical_low", "critical_high")
+        ]
+
+    def reading_exists(self, patient_uid: str, reading_id: str) -> bool:
+        """Whether the patient still has this reading (one document read)."""
+        readings = self._db.collection("patients").document(patient_uid).collection("readings")
+        return readings.document(reading_id).get().exists
 
     def caregiver_notification(self, patient_uid: str, alert_id: str) -> dict[str, Any] | None:
         """The notification the patient's alert ``alert_id`` made for the caregiver (``{uid}_{alertId}``); None if none."""
