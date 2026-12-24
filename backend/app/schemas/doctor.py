@@ -107,10 +107,6 @@ class DoseOut(BaseModel):
     taken: bool
 
 
-# A medical instruction as the dashboard reads it: [text, at] (at = Unix seconds)
-InstructionEntry = tuple[str, int]
-
-
 class ChatIn(BaseModel):
     text: str = Field(max_length=2000)
 
@@ -142,7 +138,3 @@ class DeviceIn(BaseModel):
 
 class DeviceOut(BaseModel):
     token: str = Field(min_length=20, max_length=4096)
-
-
-class InstructionIn(ChatIn):
-    """Same limits as a chat message: 1 to 2000 characters, not blank."""

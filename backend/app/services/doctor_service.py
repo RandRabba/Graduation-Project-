@@ -8,7 +8,7 @@ from datetime import date, datetime
 from typing import Any
 
 from app.schemas.clinical import PrescriptionIn
-from app.schemas.doctor import ChatEntry, InstructionEntry, PatientOut, ReadingOut, SosOut, WeightOut
+from app.schemas.doctor import ChatEntry, PatientOut, ReadingOut, SosOut, WeightOut
 
 
 def unix_seconds(value: Any) -> int | None:
@@ -157,14 +157,6 @@ def chat_entry(doc: dict[str, Any]) -> ChatEntry | None:
     if who not in ("doctor", "patient") or not isinstance(text, str) or not text.strip() or at is None:
         return None
     return who, text, at
-
-
-def instruction_entry(doc: dict[str, Any]) -> InstructionEntry | None:
-    """One stored instruction as the dashboard's ``[text, at]``, or None when it is broken."""
-    text, at = doc.get("text"), unix_seconds(doc.get("createdAt"))
-    if not isinstance(text, str) or not text.strip() or at is None:
-        return None
-    return text, at
 
 
 def consultation_out(doc: dict[str, Any]) -> dict[str, Any] | None:

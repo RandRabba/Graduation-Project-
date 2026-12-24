@@ -290,20 +290,6 @@ class Reminder {
   final DateTime? dueOn;
 }
 
-class DoctorInstruction {
-  const DoctorInstruction({
-    required this.title,
-    required this.body,
-    required this.sharedOn,
-    required this.doctor,
-  });
-
-  final LocalizedText title;
-  final LocalizedText body;
-  final DateTime sharedOn;
-  final LocalizedText doctor;
-}
-
 class EmergencyContact {
   const EmergencyContact({
     required this.name,

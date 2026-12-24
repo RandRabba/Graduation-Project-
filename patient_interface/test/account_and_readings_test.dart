@@ -453,7 +453,6 @@ void main() {
             glucose: repo,
             alerts: d.alerts,
             doctorChat: d.doctorChat,
-            instructions: d.instructions,
             prescriptions: d.prescriptions,
             doses: d.doses,
             weights: d.weights,

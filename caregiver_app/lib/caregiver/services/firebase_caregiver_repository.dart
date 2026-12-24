@@ -21,10 +21,8 @@ import 'reminder_math.dart';
 /// health reports (daily, weekly, monthly) are worked out from the same
 /// readings as the chart, so both appear only while the patient shares glucose.
 ///
-/// Not connected: HbA1c (no lab result is stored anywhere) and doctor
-/// instructions (the Firestore rules let only the patient read them). They stay
-/// empty here, so the screens show their empty states instead of invented
-/// numbers.
+/// Not connected: HbA1c (no lab result is stored anywhere). It stays empty
+/// here, so the screens show their empty states instead of invented numbers.
 class FirebaseCaregiverRepository implements CaregiverRepository {
   FirebaseCaregiverRepository(this._session) {
     // Real readings carry real dates: "today", "5 min ago" and month names must
@@ -185,8 +183,4 @@ class FirebaseCaregiverRepository implements CaregiverRepository {
   /// estimate from a few finger-prick readings would mislead).
   @override
   HbA1cRecord? hba1c(AccessLevel level) => null;
-
-  /// The Firestore rules let only the patient read the doctor's instructions.
-  @override
-  List<DoctorInstruction> instructions(AccessLevel level) => const <DoctorInstruction>[];
 }

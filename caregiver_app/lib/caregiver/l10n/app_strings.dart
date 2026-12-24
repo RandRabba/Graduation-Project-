@@ -188,17 +188,13 @@ class AppStrings {
     'rs_off': 'Off',
     'remEmpty': 'No reminders to show. They appear here when the patient has reminders and shares glucose with you.',
     'repEmpty': 'No reports yet. They appear here when the patient has shared glucose readings with you.',
-    'insEmpty': "The patient's doctor instructions are not available in this app yet.",
     'repPeriodLbl': 'Report period',
-    // Patient information and instructions
+    // Patient information
     'ptTitle': 'Patient information',
     'dtype': 'Diabetes type',
     'ecL': 'Emergency contact',
     'ecNone': "The patient hasn't saved a phone number yet. Ask them to add one in their app under Profile.",
     'docL': 'Assigned doctor',
-    'insT': 'Doctor instructions',
-    'insNote': 'Shared with you by the patient. Only the doctor can create or change instructions.',
-    'sharedBy': 'Shared by',
     'roPatient': 'Read-only. Only the patient can change this information.',
     // Profile and settings
     'profT': 'Profile',
@@ -251,7 +247,6 @@ class AppStrings {
     'pv_hist': 'Glucose readings, charts and trends',
     'pv_rep': 'Health reports',
     'pv_rem': 'Medication and measurement reminders',
-    'pv_ins': 'Doctor instructions shared with you',
     'pv_never': 'Never available to caregivers: adding or editing readings, medications, reminders or the medical profile.',
     'helpT': 'Help and support',
     'h1': "Why can't I add or change anything?",
@@ -467,17 +462,13 @@ class AppStrings {
     'rs_off': 'متوقف',
     'remEmpty': 'لا توجد تذكيرات للعرض. تظهر هنا عندما يكون لدى المريض تذكيرات ويشارك قراءات السكر معك.',
     'repEmpty': 'لا توجد تقارير بعد. تظهر هنا عندما يشارك المريض قراءات السكر معك.',
-    'insEmpty': 'تعليمات طبيب المريض غير متاحة في هذا التطبيق بعد.',
     'repPeriodLbl': 'فترة التقرير',
-    // Patient information and instructions
+    // Patient information
     'ptTitle': 'معلومات المريض',
     'dtype': 'نوع السكري',
     'ecL': 'جهة اتصال الطوارئ',
     'ecNone': 'لم يحفظ المريض رقم هاتف بعد. اطلب منه إضافته في تطبيقه من الملف الشخصي.',
     'docL': 'الطبيب المسؤول',
-    'insT': 'تعليمات الطبيب',
-    'insNote': 'شاركها المريض معك. الطبيب وحده يستطيع إنشاء التعليمات أو تعديلها.',
-    'sharedBy': 'شاركها',
     'roPatient': 'للعرض فقط. المريض وحده يستطيع تغيير هذه المعلومات.',
     // Profile and settings
     'profT': 'الملف الشخصي',
@@ -530,7 +521,6 @@ class AppStrings {
     'pv_hist': 'قراءات الجلوكوز والرسوم البيانية والاتجاهات',
     'pv_rep': 'التقارير الصحية',
     'pv_rem': 'تذكيرات الدواء والقياس',
-    'pv_ins': 'تعليمات الطبيب المشاركة معك',
     'pv_never': 'غير متاح للمرافقين إطلاقًا: إضافة القراءات أو تعديلها، الأدوية، التذكيرات، أو الملف الطبي.',
     'helpT': 'المساعدة والدعم',
     'h1': 'لماذا لا أستطيع إضافة أو تعديل أي شيء؟',

@@ -17,7 +17,7 @@ const { addConsultation, syncPrescriptions, getPatients, SYNC_READY } = await im
 mem.set('dms-auth', JSON.stringify({ idToken: 'id-1', refreshToken: 'r-1', exp: Date.now() + 3600e3 }));   // signed in
 // A consultation documented in this tab while the dashboard was on test data: it must never show in API mode
 const onTestData = { id: 'c-test', at: 1700000000, kind: 'initial', mode: 'in_person', status: 'final', meds: [], plan: 'test data only' };
-mem.set('dms-state', JSON.stringify({ ack: {}, repSeen: {}, chat: {}, ins: {}, rem: [], remdel: [], cons: { 1: [onTestData] } }));
+mem.set('dms-state', JSON.stringify({ ack: {}, repSeen: {}, chat: {}, rem: [], remdel: [], cons: { 1: [onTestData] } }));
 
 const med = (over = {}) => ({ act: 'start', rx: 'rx-1', drug: 'Metformin', route: 'oral', dose: 500, unit: 'mg', freq: 'twice_daily',
   timing: ['with_breakfast', 'with_dinner'], days: null, notes: '', reason: 'First line', ...over });

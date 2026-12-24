@@ -3,7 +3,7 @@
 /// The backend marks the conversation `unlinkedAt` when the patient unlinks (`POST /me/doctor/unlink`) and sets it
 /// back to null when the patient links again (the same conversation is reused). Only a real [Timestamp] means
 /// "unlinked"; a missing field and null both mean "linked". The conversation is the one [findConversation] picks,
-/// so this agrees with what the chat, prescriptions and instructions show. The Firestore rules let the patient read
+/// so this agrees with what the chat and prescriptions show. The Firestore rules let the patient read
 /// it; nothing here writes.
 library;
 

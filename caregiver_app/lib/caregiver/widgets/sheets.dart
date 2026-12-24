@@ -368,7 +368,7 @@ class _DemoSheet extends StatelessWidget {
               decoration: BoxDecoration(color: pal.bg, borderRadius: BorderRadius.circular(14)),
               child: Text(
                 'Everything in the caregiver app is read-only: there are no add, edit '
-                'or delete controls for readings, reminders, medications or doctor instructions.',
+                'or delete controls for readings, reminders or medications.',
                 style: context.subStyle(12.5),
               ),
             ),

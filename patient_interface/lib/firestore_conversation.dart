@@ -1,7 +1,7 @@
 /// Finds the conversation the signed-in patient shares with their doctor.
 ///
 /// `conversations/{doctorUid}_{patientUid}` is made by the backend when the patient links with a doctor. The
-/// doctor's instructions and prescriptions are stored inside it, so the patient finds them through it (see
+/// doctor's prescriptions are stored inside it, so the patient finds them through it (see
 /// `firebase/README.md`). The chat has its own copy of this lookup in `firestore_chat.dart`.
 library;
 

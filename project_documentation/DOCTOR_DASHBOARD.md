@@ -35,7 +35,7 @@ clears the cache.
 3. `loadFromApi()` (`http.js`) loads, in parallel:
    * `GET /doctor` and `GET /patients`;
    * for every linked patient: `readings`, `meals` (always empty), `consultations`, `doses`, `requests` (always
-     empty), `instructions`, `chat`, `sos` and `weights`;
+     empty), `chat`, `sos` and `weights`;
    * `GET /reminders`.
 
    If one request fails, the whole page load fails (weights are the exception: they may fail per patient).
@@ -58,7 +58,7 @@ clears the cache.
 | Statistics | `statistics.html` | Population and per-patient statistics over a fixed period | readings, doses, consultations |
 | Reports (in-browser) | `reports.html` | Weekly glucose reports **calculated in the browser** (first after 14 days, then weekly), printable | readings, doses, consultations |
 | Notifications | `notifications.html` (`alerts.html` only redirects here) | Unreviewed notifications, then an archive | computed in the browser; review → `POST /patients/{n}/notifications/{nid}/ack` |
-| Chat | `chat.html` | Messages and medical instructions per patient | `/patients/{n}/chat`, `/instructions` |
+| Chat | `chat.html` | Messages per patient | `/patients/{n}/chat` |
 | Reminders | `reminders.html` | Patient, system and doctor reminders; add and delete the doctor's own | `/reminders`, `POST`/`DELETE /patients/{n}/reminders` |
 | Consultation | `consultation.html` | Document a consultation; the only place medication changes; drafts in `localStorage` | `POST /patients/{n}/consultations`, then `POST /prescriptions/sync` |
 | Profile | `profile.html` | Name and email read-only from `/doctor`; other fields (photo, hospital, preferences) **saved only in this browser** | `/doctor` |
@@ -113,7 +113,7 @@ Authorization is enforced by the backend on every request (see `BACKEND_AND_FIRE
 * The medication regimen is derived in the browser from consultations, then synced to the Patient App
   (`prescriptions/sync`).
 * Adherence comes from `GET /patients/{n}/doses`.
-* Medical instructions and chat use `conversations/{d}_{p}`.
+* The chat uses `conversations/{d}_{p}`.
 * Doctor reminders are written to `patients/{p}/reminders` with `source:'doctor'`.
 * A weight card is shown (`GET /weights`): latest weight, BMI, change and trend.
 * SOS calls (`GET /sos`) appear as critical notifications.
@@ -122,13 +122,13 @@ Authorization is enforced by the backend on every request (see `BACKEND_AND_FIRE
 
 ## 8. Tests
 
-`npm test` runs 23 `node:test` files: **307 tests, all passing** (re-run 2026-12-16). The tests use a fake `fetch`
+`npm test` runs 31 `node:test` files: **371 tests, all passing** (re-run 2026-12-24). The tests use a fake `fetch`
 and fake storage; there are no browser tests. The new health-reports UI was **not opened in a real browser**
 during this work.
 
 ## 9. Documentation drift
 
 `doctor_dashboard/README.md`, section "Not functional yet (needs the FastAPI backend)", still lists the
-synchronisation of prescriptions, instructions, messages, readings, dose logs and storing consultations. These are
+synchronisation of prescriptions, messages, readings, dose logs and storing consultations. These are
 **now implemented through the backend**. The section is out of date; meals, consultation requests, protocols and
 QR scanning are still missing.

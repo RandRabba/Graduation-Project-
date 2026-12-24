@@ -256,16 +256,7 @@ export function buildSampleData({ lang = 'en', scenario = 'all' } = {}) {
   }
   meals.sort((a, b) => b.at - a.at);
 
-  // ===== Messages, instructions, requests and reminders (phase events) =====
-  const ins = {
-    ok: [[L('Good control. Continue basal insulin 14 units at bedtime and metformin 1000 mg twice daily.', 'سيطرة جيدة. استمر على الإنسولين القاعدي 14 وحدة قبل النوم والميتفورمين 1000 ملغ مرتين يومياً.'), at(-3, 10)],
-      [L('Keep checking your fasting glucose every morning.', 'استمر في قياس السكر الصائم كل صباح.'), at(-12, 9)]],
-    ctrl: [[L('Increase basal insulin from 14 to 16 units at bedtime and send me your fasting readings for 3 days.', 'ارفع الإنسولين القاعدي من 14 إلى 16 وحدة قبل النوم وأرسل لي قراءات الصيام لمدة 3 أيام.'), at(-2, 10.5)],
-      [L('Reduce rice and bread portions at lunch and walk 20 minutes after meals.', 'قلل كمية الأرز والخبز في الغداء وامشِ 20 دقيقة بعد الوجبات.'), at(-9, 11)]],
-    crit: [[L('Urgent: recheck glucose manually and test ketones. If above 300 with vomiting or drowsiness, go to the emergency department.', 'عاجل: أعد قياس السكر يدوياً وافحص الكيتونات. إذا كان فوق 300 مع تقيؤ أو نعاس شديد توجه إلى الطوارئ.'), lastAt + 1200],
-      [L('After the night-time low, reduce bedtime insulin to 12 units and always carry 15 g of fast-acting sugar.', 'بعد الهبوط الليلي، خفّض إنسولين النوم إلى 12 وحدة واحمل دائماً 15 غ من السكر سريع المفعول.'), at(-3, 9.5)]],
-    new: [],
-  };
+  // ===== Messages, requests and reminders (phase events) =====
   const chat = {
     ok: [['patient', L('Good morning doctor, my fasting reading was 112 today and I feel fine.', 'صباح الخير دكتورة، قراءة الصيام اليوم 112 وأشعر أنني بخير.'), at(-1, 8.5)],
       ['doctor', L('Excellent. Your readings are in range most of the time. Keep the same doses and routine.', 'ممتاز. قراءاتك ضمن النطاق معظم الوقت. استمر على نفس الجرعات والروتين.'), at(-1, 9)]],
@@ -295,17 +286,15 @@ export function buildSampleData({ lang = 'en', scenario = 'all' } = {}) {
   };
   // Times relative to now (lastAt + …) are already in the last phase; the others move with their phase
   const place = (k, ts) => (ts > at(-1, 23.99) && k === final ? ts : ev(k, ts));
-  const insOut = [], chatOut = [], reqOut = [], remOut = [];
+  const chatOut = [], reqOut = [], remOut = [];
   for (const k of keys) {
-    for (const [text, ts] of ins[k]) { const t = place(k, ts); if (t !== null && t <= now) insOut.push([text, t]); }
     for (const [who, text, ts] of chat[k]) { const t = place(k, ts); if (t !== null && t <= now) chatOut.push([who, text, t]); }
     for (const [id, ts, kind, urgent, note] of req[k] ?? []) { const t = place(k, ts); if (t !== null && t <= now) reqOut.push({ id, at: t, kind, urgent, note }); }
     rem[k].forEach((x, i) => { const t = x[2] > now ? (k === final ? x[2] : null) : ev(k, x[2]);
       if (t !== null) remOut.push({ id: `s${k}${i}`, pid: 1, type: x[0], title: x[1], at: t, rep: x[3], src: x[4], st: x[5] }); });
   }
   chatOut.sort((a, b) => a[2] - b[2]);
-  insOut.sort((a, b) => b[1] - a[1]);
 
   return { patients, readings: { 1: R }, meals: { 1: meals }, consultations: { 1: C }, doses: { 1: doses },
-    requests: { 1: reqOut }, ins: { 1: insOut }, chat: { 1: chatOut }, reminders: remOut };
+    requests: { 1: reqOut }, chat: { 1: chatOut }, reminders: remOut };
 }

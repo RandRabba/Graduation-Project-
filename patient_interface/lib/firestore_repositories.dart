@@ -17,7 +17,6 @@ import 'alert_rules.dart';
 import 'app_error.dart';
 import 'firestore_chat.dart';
 import 'firestore_doses.dart';
-import 'firestore_instructions.dart';
 import 'firestore_prescriptions.dart';
 import 'firestore_reminders.dart';
 import 'firestore_weights.dart';
@@ -31,7 +30,6 @@ Repositories firebaseRepositories() {
     glucose: FirestoreGlucoseRepository(),
     alerts: FirestoreAlertRepository(),
     doctorChat: FirestoreDoctorChatRepository(),
-    instructions: FirestoreDoctorInstructionRepository(),
     prescriptions: FirestorePrescriptionRepository(),
     doses: FirestoreDoseRepository(),
     weights: FirestoreWeightRepository(),

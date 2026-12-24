@@ -14,7 +14,6 @@ import '../../widgets/page_frame.dart';
 import '../../widgets/patient_style.dart';
 import '../../widgets/sheets.dart';
 import '../../widgets/state_view.dart';
-import '../patient/instructions_screen.dart';
 import '../patient/patient_info_screen.dart';
 import '../reminders/reminders_screen.dart';
 import '../reports/reports_screen.dart';
@@ -152,11 +151,6 @@ class _QuickAccess extends StatelessWidget {
             ],
           ),
         ),
-      ),
-      SettingsTile(
-        AppIcons.syringe,
-        s.t('insT'),
-        onTap: () => pushScreen(context, const InstructionsScreen()),
       ),
       SettingsTile(
         AppIcons.clock,

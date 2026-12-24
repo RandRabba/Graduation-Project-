@@ -38,7 +38,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter(tags=["doctor"])
 
 # Per patient: the dashboard's key → the same route function as GET /patients/{id}/<route>, with the same defaults
-_PER_PATIENT = ("readings", "meals", "consultations", "doses", "requests", "ins", "chat", "sos", "weights")
+_PER_PATIENT = ("readings", "meals", "consultations", "doses", "requests", "chat", "sos", "weights")
 _WORKERS = 8
 
 
@@ -54,7 +54,7 @@ def dashboard_data(
     clinical: ClinicalRepository = Depends(clinical_api.get_clinical_repository),
     reminders: ReminderRepository = Depends(reminders_api.get_reminder_repository),
 ):
-    """``{doctor, patients, readings, meals, consultations, doses, requests, ins, chat, sos, weights, reminders,
+    """``{doctor, patients, readings, meals, consultations, doses, requests, chat, sos, weights, reminders,
     reviewed}``: per-patient parts are ``{patientNumber: [...]}``, exactly what the separate routes answer
     (doctor_dashboard/js/data/http.js loadFromApi). A patient whose weights cannot be read gets ``null`` there (as
     the dashboard already handles); any other failure fails the request, like a failed page load before."""
@@ -70,8 +70,6 @@ def dashboard_data(
             return clinical_api.read_consultations(patient_uid=uid, doctor=doctor, clinical=clinical, limit=500)
         if kind == "doses":
             return doses_api.read_doses(doctor=doctor, patient_uid=uid, repo=repo, clinical=clinical, now=now, zone=zone, days=30)
-        if kind == "ins":
-            return chat_api.read_instructions(doctor=doctor, patient_uid=uid, chat=chat, limit=200)
         if kind == "chat":
             return chat_api.read_chat(doctor=doctor, patient_uid=uid, chat=chat, limit=200)
         if kind == "sos":

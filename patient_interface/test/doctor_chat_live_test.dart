@@ -87,7 +87,6 @@ Future<void> open(WidgetTester tester, FakeChat chat) async {
         glucose: d.glucose,
         alerts: d.alerts,
         doctorChat: chat,
-        instructions: d.instructions,
         prescriptions: d.prescriptions,
         doses: d.doses,
         weights: FakeWeightRepository(),

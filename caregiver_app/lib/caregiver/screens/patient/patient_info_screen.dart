@@ -6,14 +6,11 @@ import '../../theme/app_palette.dart';
 import '../../theme/text_styles.dart';
 import '../../utils/formatters.dart';
 import '../../widgets/app_card.dart';
-import '../../widgets/app_icon.dart';
 import '../../widgets/buttons.dart';
 import '../../widgets/lock_note.dart';
 import '../../widgets/patient_style.dart';
 import '../../widgets/sheets.dart';
 import '../../widgets/state_view.dart';
-import '../routes.dart';
-import 'instructions_screen.dart';
 
 /// Patient information, read-only. Only the patient can change any of it.
 class PatientInfoScreen extends StatelessWidget {
@@ -108,15 +105,6 @@ class PatientInfoScreen extends StatelessWidget {
                 ),
               ],
             ],
-          ),
-        ),
-        AppCard(
-          padding: EdgeInsets.zero,
-          margin: const EdgeInsets.only(bottom: CgGap.lg),
-          child: SettingsTile(
-            AppIcons.syringe,
-            s.t('insT'),
-            onTap: () => pushScreen(context, const InstructionsScreen()),
           ),
         ),
         LockNote(s.t('roPatient')),

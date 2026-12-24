@@ -19,7 +19,6 @@ Repositories demoRepositories() {
     glucose: glucose,
     alerts: glucose.alerts,
     doctorChat: DemoDoctorChatRepository(),
-    instructions: DemoDoctorInstructionRepository(),
     prescriptions: DemoPrescriptionRepository(),
     doses: DemoDoseRepository(),
     weights: DemoWeightRepository(),
@@ -448,26 +447,6 @@ class DemoDoctorChatRepository implements DoctorChatRepository {
 
   @override
   Future<void> markRead() async {}
-}
-
-/// Example instructions from the doctor, newest first.
-class DemoDoctorInstructionRepository implements DoctorInstructionRepository {
-  @override
-  Future<List<DoctorInstruction>> list() async {
-    final now = DateTime.now();
-    return [
-      DoctorInstruction(
-        id: 'i2',
-        text: 'Check your glucose before every meal this week.',
-        at: now.subtract(const Duration(hours: 5)),
-      ),
-      DoctorInstruction(
-        id: 'i1',
-        text: 'Drink more water and bring your glucose log to the next visit.',
-        at: now.subtract(const Duration(days: 3)),
-      ),
-    ];
-  }
 }
 
 /// Doses marked as taken, kept in memory only (they are gone when the app closes).

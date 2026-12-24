@@ -1,7 +1,7 @@
 // Patient file: Overview, Glucose Monitoring, Nutrition, Medications, Consultations, Reports.
 // Reviewing a glucose alert (?alert=<id>) happens here, after looking at the patient's data.
 // Treatment can only be changed by documenting a consultation (consultation.html).
-// Messages and medical instructions are on the Chat page; the Overview tab is drawn by ui/overview.js.
+// Messages are on the Chat page; the Overview tab is drawn by ui/overview.js.
 import { mount } from '../ui/layout.js';
 import { t, tt, ldate, DF, chev } from '../core/i18n.js';
 import { $, h, ic, params, qint, url } from '../core/dom.js';

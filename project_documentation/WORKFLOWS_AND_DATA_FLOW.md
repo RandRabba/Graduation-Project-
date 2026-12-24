@@ -65,7 +65,7 @@ flowchart LR
   P -- "links/{caregiverEmail}<br/>pending → active<br/>(0 or 1 caregiver)" --> C
   D -- "linkCodes/{code}" --> P
   P -- "redeem → doctors/D/patients/P {seq, linkedAt}<br/>unlink → link deleted" --> D
-  D --- CONV["conversations/D_P<br/>messages, instructions, prescriptions"]
+  D --- CONV["conversations/D_P<br/>messages, prescriptions"]
 ```
 
 The DMS serves one doctor: many patients may be linked to that doctor, but each patient has **at most one doctor**
@@ -215,8 +215,8 @@ link number. A failure answers 404.
 | Patient's own reports | Always available | Always available |
 | Other doctors' access | Unchanged | Unchanged |
 | Dashboard patient file, readings, weights, doses, SOS | 404, the patient disappears | Visible again, under a **new patient number** |
-| Chat / instructions / prescriptions (`conversations/{d}_{p}`) | Not deleted. The conversation is marked `unlinkedAt`. The patient can still **read** them (rule needs only `patientUid`) but cannot send messages (rule needs the link); the app shows the chat read-only with a note | The same conversation is reused (`unlinkedAt` is cleared), so the **old history comes back** |
-| Medicines, today's doses and instructions in the Patient App | Still shown: the app reads them through the old conversation (whether they should stop is **not decided**) | Shown, from the same conversation |
+| Chat / prescriptions (`conversations/{d}_{p}`) | Not deleted. The conversation is marked `unlinkedAt`. The patient can still **read** them (rule needs only `patientUid`) but cannot send messages (rule needs the link); the app shows the chat read-only with a note | The same conversation is reused (`unlinkedAt` is cleared), so the **old history comes back** |
+| Medicines and today's doses in the Patient App | Still shown: the app reads them through the old conversation (whether they should stop is **not decided**) | Shown, from the same conversation |
 | Consultations and acks (`doctors/{d}/patients/{p}/consultations`, `/acks`) | Not deleted. Firestore does not cascade-delete subcollections | The link document is re-created at the **same path**, so **old consultations and review states reappear** (by Firestore semantics; **not tested**) |
 
 The patient unlinks with **Unlink Doctor** (Profile › Link with your doctor, on the screen that shows the connection;

@@ -62,7 +62,7 @@ test('adding sends only the form fields to the patient route, keeps nothing loca
 
 test('a reminder left in this browser by the demo never shows with the backend', async () => {
   reset();
-  mem.set('dms-state', JSON.stringify({ ack: {}, repSeen: {}, chat: {}, ins: {}, rem: [{ id: 'r-local', pid: 1, type: 'glu', title: 'Local', at: FUTURE, rep: 'once', src: 'doctor', st: 'up' }], remdel: ['srv-1'], cons: {} }));
+  mem.set('dms-state', JSON.stringify({ ack: {}, repSeen: {}, chat: {}, rem: [{ id: 'r-local', pid: 1, type: 'glu', title: 'Local', at: FUTURE, rep: 'once', src: 'doctor', st: 'up' }], remdel: ['srv-1'], cons: {} }));
   server = [{ id: 'srv-1', pid: 1, type: 'glu', title: 'From the backend', at: FUTURE, rep: 'once', src: 'doctor', st: 'up' }];
   const list = mine(await (await page()).getReminders());
   assert.deepEqual(list.map(r => r.id), ['srv-1']);   // the local one is not added, the local "deleted" mark is ignored

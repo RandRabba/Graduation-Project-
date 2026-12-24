@@ -32,14 +32,14 @@ The module (`CaregiverModule`) is self-contained and could be pushed from anothe
 
 | Tab | Screen | Content |
 |---|---|---|
-| Home | `home/home_screen.dart` | Greeting, latest reading, latest alerts, quick access (Instructions, Reminders, Reports, Patient info), time in range and glucose curve with range tabs |
+| Home | `home/home_screen.dart` | Greeting, latest reading, latest alerts, quick access (Reminders, Reports, Patient info), time in range and glucose curve with range tabs |
 | Readings | `readings/readings_screen.dart` | Glucose history (read-only) |
 | Alerts | `alerts/alerts_screen.dart` (+ `alert_detail_screen.dart`) | New alerts first, then history; the tab shows the unread count. Opening marks the alert seen, never "resolved". "Mark all as read" |
 | Profile | `profile/profile_screen.dart` | Caregiver's own name and phone (editable), the connection to the patient, notification preferences, change password, privacy, help, disconnect, sign out |
 
 Other screens:
 * Auth: `login_screen.dart`, `register_screen.dart`.
-* Patient: `patient_info_screen.dart`, `instructions_screen.dart`.
+* Patient: `patient_info_screen.dart`.
 * `reminders_screen.dart`.
 * Reports: `reports_screen.dart`, `report_detail_screen.dart`.
 
@@ -79,7 +79,6 @@ Other screens:
 | Reminders (read-only) | Yes, only while `shareGlucose` is true (the app shows them only then, although the rules would let any linked caregiver read them) | live listener on `patients/{pid}/reminders` (up to 200); mapped in `services/reminder_math.dart`. Status: done / off come from the patient's own flags, missed is a one-time reminder whose time passed, and a daily or weekly one always shows as upcoming at its next time (the patient app stores no "done today") |
 | Health reports (daily 7, weekly 4, monthly 3) | Yes, only while `shareGlucose` is true | worked out in the app from the same readings as the chart (`buildReports` in `services/glucose_math.dart`), not read from anywhere. A day, week or month without readings has no report. There is no PDF download (the PDF reports are the doctor's document). Simulator readings count, like they do in the chart. When the patient has more than 500 readings, a report that would start before the oldest loaded reading is left out. Not linked to the backend's PDF reports |
 | HbA1c | **Not connected** (always null): no lab value is stored anywhere, and an estimate from a few finger-prick readings would mislead | — |
-| Doctor instructions | **Not connected** (always empty): the rules let only the patient read `conversations/*/instructions`. Showing them needs a rules change (deployed by hand to the live project) and a patient consent choice | — |
 | Weights | No access (the rules deny it) | — |
 
 ### Emergency / SOS
@@ -98,17 +97,17 @@ UI no longer branches on it.
 
 ## 4. Mock mode
 
-`MockCaregiverRepository` / `MockCaregiverAuth` contain a full demo patient, including reports, reminders, HbA1c,
-instructions and "repeated abnormal" alerts. **Those features exist only as demo data.**
+`MockCaregiverRepository` / `MockCaregiverAuth` contain a full demo patient, including reports, reminders, HbA1c
+and "repeated abnormal" alerts. **Those features exist only as demo data.**
 
 ## 5. Tests and build
 
-* 7 test files, **50 tests, all passing** (re-run 2026-12-16): alerts read, strings, auth, formatters, glucose
+* 10 test files, **115 tests, all passing** (re-run 2026-12-24): alerts read, strings, auth, formatters, glucose
   maths, notification preferences, and a widget test that the app opens on sign-in.
-* 3 test files were added with the reminders and reports: `reminders_test.dart` (status, order, texts),
+* 3 of them came with the reminders and reports: `reminders_test.dart` (status, order, texts),
   `reports_test.dart` (windows, counts, trends, charts) and `firebase_data_test.dart` (the session and repository
-  against a fake Firestore). Re-run `flutter test` for the new total.
-* `flutter analyze`: no issues (2026-12-16).
+  against a fake Firestore).
+* `flutter analyze`: no issues (2026-12-24).
 * A debug APK dated 2026-12-09 exists. No new caregiver build was made in the latest work.
 * Real-device and real-Firebase testing of the Caregiver App during this audit: **not done. Needs manual
   verification.**
@@ -126,6 +125,6 @@ instructions and "repeated abnormal" alerts. **Those features exist only as demo
   * own profile, notification preferences (stored only).
 * **Partially implemented:** notification preferences (stored, not used); emergency contact (patient's own phone
   only).
-* **Simulated / demo only:** HbA1c, instructions, repeated-abnormal alerts, everything in the mock mode.
+* **Simulated / demo only:** HbA1c, repeated-abnormal alerts, everything in the mock mode.
 * **Not implemented:** push notifications; access to the backend's health-report PDFs; choosing between
   several patients.

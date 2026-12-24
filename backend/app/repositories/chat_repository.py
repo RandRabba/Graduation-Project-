@@ -9,8 +9,8 @@ Collections used (see firebase/README.md):
   its doctor by looking for the conversation of its own uid.
 * ``conversations/{id}/messages/{messageId}``              ``senderRole`` ('doctor' or 'patient'),
   ``senderUid``, ``text``, ``createdAt`` (server time).
-* ``conversations/{id}/instructions/{instructionId}``      the doctor's medical instructions to the patient:
-  ``doctorUid``, ``text``, ``createdAt``. Written here only; the patient can read them.
+* ``conversations/{id}/instructions/{instructionId}``      old documents of a removed feature (medical
+  instructions). They stay in Firestore, but no route reads or writes them any more.
 
 ``unlinkedAt`` on a conversation: when the patient unlinked from that doctor (``POST /me/doctor/unlink`` or
 ``scripts/link_patient.py --remove``). Only a real timestamp means "unlinked"; a missing field and ``None`` both
@@ -105,22 +105,6 @@ class ChatRepository:
         rows = [{"id": s.id, **(s.to_dict() or {})} for s in query.stream()]
         rows.reverse()
         return rows
-
-    def instructions(self, doctor_uid: str, patient_uid: str, *, limit: int) -> list[dict[str, Any]]:
-        """The newest ``limit`` instructions, newest first."""
-        query = (
-            self._conversation(doctor_uid, patient_uid)
-            .collection("instructions")
-            .order_by("createdAt", direction=firestore.Query.DESCENDING)
-            .limit(limit)
-        )
-        return [{"id": s.id, **(s.to_dict() or {})} for s in query.stream()]
-
-    def add_instruction(self, doctor_uid: str, patient_uid: str, text: str) -> dict[str, Any]:
-        """Store a medical instruction for the patient and return it (with the server's time)."""
-        ref = self._conversation(doctor_uid, patient_uid).collection("instructions").document()
-        ref.set({"doctorUid": doctor_uid, "text": text, "createdAt": firestore.SERVER_TIMESTAMP})
-        return {"id": ref.id, **(ref.get().to_dict() or {})}
 
     def watch_messages(self, doctor_uid: str, patient_uid: str, on_message) -> Any:
         """Calls ``on_message(message)`` for every message ADDED to this one conversation from now on
