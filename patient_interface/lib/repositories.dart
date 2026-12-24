@@ -88,12 +88,6 @@ abstract class DoctorChatRepository {
   Future<void> markRead();
 }
 
-/// The medical instructions the patient's doctor wrote, newest first.
-abstract class DoctorInstructionRepository {
-  /// Throws `AppException('chat_no_doctor')` when the patient is not linked to a doctor yet.
-  Future<List<DoctorInstruction>> list();
-}
-
 /// The prescriptions the patient's doctor sent: every version, current and past, in no set order.
 abstract class PrescriptionRepository {
   /// Throws `AppException('chat_no_doctor')` when the patient is not linked to a doctor yet.
@@ -131,7 +125,6 @@ class Repositories {
     required this.glucose,
     required this.alerts,
     required this.doctorChat,
-    required this.instructions,
     required this.prescriptions,
     required this.doses,
     required this.weights,
@@ -143,7 +136,6 @@ class Repositories {
   final GlucoseRepository glucose;
   final AlertRepository alerts;
   final DoctorChatRepository doctorChat;
-  final DoctorInstructionRepository instructions;
   final PrescriptionRepository prescriptions;
   final DoseRepository doses;
   final WeightRepository weights;

@@ -381,7 +381,7 @@ test('demo: three patients, statuses calculated from readings (Sobhi critical, S
 
 test('demo: Sobhi is his complete original record, unchanged (sample-data.js scenario "all")', () => {
   const orig = buildSampleData({ scenario: 'all' }), demo = buildDemoData({});
-  for (const k of ['patients', 'readings', 'meals', 'consultations', 'doses', 'requests', 'ins', 'chat']) assert.deepEqual(demo[k][1], orig[k][1], k);
+  for (const k of ['patients', 'readings', 'meals', 'consultations', 'doses', 'requests', 'chat']) assert.deepEqual(demo[k][1], orig[k][1], k);
   assert.deepEqual(demo.reminders, orig.reminders);
 });
 

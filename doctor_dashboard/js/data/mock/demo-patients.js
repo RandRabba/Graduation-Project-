@@ -5,7 +5,7 @@
 // Test patients use ids 1–4.
 //
 //   1 Sobhi (صبحي)  Critical    his complete original record, unchanged, from sample-data.js (scenario "all"):
-//                               3 weeks of readings, meals, 4 consultations, prescriptions, doses, instructions,
+//                               3 weeks of readings, meals, 4 consultations, prescriptions, doses,
 //                               messages, requests, reminders, and the health reports generated from them
 //   2 Soso (سوسو)   Normal      registered 16 days ago, awaiting the initial consultation
 //   3 Fofo (فوفو)   Abnormal    registered 16 days ago, awaiting the initial consultation
@@ -111,7 +111,7 @@ export function buildDemoData({ lang = 'en' } = {}) {
   patients[4] = { ...nw.patients[1], name: L('Lulu', 'لولو'), names: { en: 'Lulu', ar: 'لولو' }, age: 38, sex: 'F', linkedAt: null };
   const add = (k, own = { 2: [], 3: [] }) => ({ 1: sobhi[k][1], ...own, 4: k === 'patients' ? patients[4] : nw[k][1] });
   return { patients: add('patients', patients), readings: add('readings', readings), meals: add('meals', meals),
-    consultations: add('consultations'), doses: add('doses'), requests: add('requests'), ins: add('ins'), chat: add('chat'),
+    consultations: add('consultations'), doses: add('doses'), requests: add('requests'), chat: add('chat'),
     reminders: sobhi.reminders };
 }
 

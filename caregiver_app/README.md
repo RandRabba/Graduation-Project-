@@ -74,9 +74,8 @@ and SOS, live) and the patient's phone for "Emergency contact" are connected too
 "Mark all as read" on the Alerts tab, sets `read: true` on the notification, so it stays read
 after a restart (read never means resolved). The patient's reminders (read-only) and the daily, weekly and
 monthly health reports (worked out from the shared readings) are connected too, and both appear only while
-the patient shares glucose. HbA1c and the doctor's instructions are **not connected**: no lab value is stored
-anywhere, and the rules let only the patient read the instructions. They show their empty states, not
-invented numbers. To try it before the patient app writes links, see "Try the
+the patient shares glucose. HbA1c is **not connected**: no lab value is stored anywhere. It shows its empty
+state, not invented numbers. To try it before the patient app writes links, see "Try the
 caregiver app before the patient app is connected" in `../firebase/README.md`.
 
 ## Theme
@@ -168,7 +167,7 @@ lib/
       alerts/                    Notifications list, Notification details
       reports/                   Health reports list, Report details
       reminders/                 Reminders
-      patient/                   Patient information, Doctor instructions
+      patient/                   Patient information
       profile/                   Profile, Change password, Notification preferences, Privacy, Help
 ```
 
@@ -185,7 +184,6 @@ lib/
 | Health reports | `screens/reports/reports_screen.dart`, `report_detail_screen.dart` |
 | Reminders | `screens/reminders/reminders_screen.dart` |
 | Patient information | `screens/patient/patient_info_screen.dart` |
-| Doctor instructions | `screens/patient/instructions_screen.dart` |
 | Caregiver profile | `screens/profile/profile_screen.dart` |
 | Settings | Profile screen, plus `change_password_screen.dart`, `notification_prefs_screen.dart`, `privacy_screen.dart`, `help_screen.dart` |
 
@@ -227,7 +225,7 @@ One fixed set of screens. Everything is read-only; there is no add, edit or dele
 | Notifications (all), notification details, safety guidance | AI assistant and doctor chat |
 | Readings history, chart, filters, HbA1c | Manual reading entry |
 | Time in range, average, highest, lowest | Caregiver management (that is the patient's job) |
-| Reports, reminders, doctor instructions | Editing the patient's profile |
+| Reports, reminders | Editing the patient's profile |
 | Diabetes type, assigned doctor | |
 
 **Access tiers are dormant.** The earlier prototype had Basic and Extended monitoring. The

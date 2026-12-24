@@ -579,7 +579,7 @@ void main() {
 
   group('what is not connected', () {
     test(
-      'HbA1c and the doctor instructions stay empty, even with data shared',
+      'HbA1c stays empty, even with data shared',
       () async {
         db.docs['patients/pat1/readings/a'] = _reading(
           100,
@@ -592,7 +592,6 @@ void main() {
         await linkedCaregiver(shares: true);
 
         expect(repo.hba1c(AccessLevel.extended), isNull);
-        expect(repo.instructions(AccessLevel.extended), isEmpty);
       },
     );
 
@@ -606,7 +605,6 @@ void main() {
         db.listened.where((String p) => p.startsWith('conversations')),
         isEmpty,
       );
-      expect(repo.instructions(AccessLevel.extended), isEmpty);
     });
   });
 }

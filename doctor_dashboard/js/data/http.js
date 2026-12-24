@@ -43,8 +43,6 @@
 //   GET    /patients/{id}/requests                  [{id, at, kind: 'initial'|'follow_up'|'urgent', urgent, note}]
 //   GET    /patients/{id}/alerts                    [{id, st, v, at}]   (optional: derived from readings if missing)
 //   POST   /patients/{id}/notifications/{nid}/ack
-//   GET    /patients/{id}/instructions              [[text, at]]         POST same path {text} → 201 [text, at]
-//          (newest first; this doctor's medical instructions, shown in the Patient App under Profile > Care team)
 //   GET    /patients/{id}/chat                      [[who, text, at]]    POST same path {text} → 201 [who, text, at]
 //          (who: 'doctor' | 'patient'; oldest first, the newest 200; the conversation is shared with the Patient App.
 //           Opening it also creates the conversation of a patient linked before chat existed)
@@ -143,9 +141,9 @@ async function loadFromApiRoutes() {
   const per = async path => Object.fromEntries(await Promise.all(ids.map(async id => [id, await http.get(`/patients/${id}/${path}`)])));
   // Weights: a patient whose weights cannot be loaded gets null (the Overview says so); the rest of the page still loads
   const perOrNull = async path => Object.fromEntries(await Promise.all(ids.map(async id => [id, await http.get(`/patients/${id}/${path}`).catch(() => null)])));
-  const [readings, meals, consultations, doses, requests, ins, chat, sos, weights, reminders] = await Promise.all([
-    per('readings'), per('meals'), per('consultations'), per('doses'), per('requests'), per('instructions'), per('chat'), per('sos'), perOrNull('weights'),
+  const [readings, meals, consultations, doses, requests, chat, sos, weights, reminders] = await Promise.all([
+    per('readings'), per('meals'), per('consultations'), per('doses'), per('requests'), per('chat'), per('sos'), perOrNull('weights'),
     remindersP]);
   const reviewed = await reviewedP;
-  return { doctor, patients, readings, meals, consultations, doses, requests, ins, chat, sos, weights, reminders, reviewed };
+  return { doctor, patients, readings, meals, consultations, doses, requests, chat, sos, weights, reminders, reviewed };
 }

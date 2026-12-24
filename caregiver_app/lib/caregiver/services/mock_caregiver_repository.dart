@@ -162,21 +162,6 @@ class MockCaregiverRepository implements CaregiverRepository {
     Reminder(name: LocalizedText('Basal insulin', 'الإنسولين القاعدي'), type: ReminderType.insulin, time: '22:00', repeat: ReminderRepeat.daily, status: ReminderStatus.upcoming),
   ];
 
-  static final List<DoctorInstruction> _instructions = <DoctorInstruction>[
-    DoctorInstruction(
-      title: const LocalizedText('Morning fasting check', 'قياس الصيام صباحًا'),
-      body: const LocalizedText('Keep taking the fasting reading before breakfast each day.', 'استمر في قياس السكر صائمًا قبل الفطور كل يوم.'),
-      sharedOn: DateTime(2026, 10, 28),
-      doctor: const LocalizedText('Dr. Hana Saleh', 'د. هناء صالح'),
-    ),
-    DoctorInstruction(
-      title: const LocalizedText('Follow-up visit', 'موعد المتابعة'),
-      body: const LocalizedText('Review the weekly report together before the next visit.', 'راجعا التقرير الأسبوعي معًا قبل الزيارة القادمة.'),
-      sharedOn: DateTime(2026, 10, 25),
-      doctor: const LocalizedText('Dr. Hana Saleh', 'د. هناء صالح'),
-    ),
-  ];
-
   @override
   GlucoseReading? latestReading({required bool stale}) =>
       stale ? _readings[2] : _readings[0];
@@ -249,10 +234,6 @@ class MockCaregiverRepository implements CaregiverRepository {
     list.sort((a, b) => a.time.compareTo(b.time));
     return list;
   }
-
-  @override
-  List<DoctorInstruction> instructions(AccessLevel level) =>
-      level == AccessLevel.extended ? List<DoctorInstruction>.unmodifiable(_instructions) : const <DoctorInstruction>[];
 
   static ChartRange _rangeFor(ReportPeriod p) {
     switch (p) {

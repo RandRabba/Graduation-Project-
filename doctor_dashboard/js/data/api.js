@@ -4,7 +4,7 @@
 // Either way the raw data goes through the same enrichment (classification, status, treatment, flags,
 // notifications), so every page shows the same numbers.
 //
-// With the backend: sign-in (data/auth.js), and the prescriptions, reminders, messages, instructions, consultations and
+// With the backend: sign-in (data/auth.js), and the prescriptions, reminders, messages, consultations and
 // reviews are stored by the backend. What stays in this browser tab: the "seen" state of the on-screen reports.
 import { CONFIG } from '../config.js';
 import { LANG, t, iso } from '../core/i18n.js';
@@ -125,7 +125,7 @@ export async function getPatients() {
   }
   return patientsCache;
 }
-const EMPTY_STATE = { ack: {}, repSeen: {}, chat: {}, ins: {}, rem: [], remdel: [], cons: {} };
+const EMPTY_STATE = { ack: {}, repSeen: {}, chat: {}, rem: [], remdel: [], cons: {} };
 function enrich(d, s) {
   const out = {}, t0 = now();
   for (const [key, f] of Object.entries(d.patients ?? {})) {
@@ -164,8 +164,6 @@ function enrich(d, s) {
     x.weights = cleanWeights(d.weights?.[id] === null ? null : (d.weights?.[id] ?? []));
     // Alerts from the backend, otherwise derived from the readings with the same rule
     x.alerts = d.alerts?.[id] ?? deriveAlerts(x.readings, x, t0 - ALERT_DAYS * DAY);
-    // API mode: the backend's instructions only (the Patient App shows the same ones); test data also keeps this tab's
-    x.ins = MOCK ? [...(s.ins[id] ?? []), ...(d.ins?.[id] ?? [])] : (d.ins?.[id] ?? []);
     // Overall status: normal / abnormal ('ctrl') / critical only. From the backend when it sends one; otherwise
     // calculated from the readings. Test data never sends a status, so it is always calculated
     const st = ['high', 'low'].includes(x.status) ? 'ctrl' : x.status;
@@ -339,11 +337,7 @@ export async function healthReportPdf(pid, rid, lang = LANG) {
 // Opening a report marks it reviewed (it stops being "new"), like other notifications
 export async function markHealthReportReviewed(pid, rid) { return ackNotification(pid, healthReportNid(rid)); }
 
-// ===== Instructions and chat =====
-export async function addInstruction(pid, text) {
-  if (!MOCK) { await http.post(`/patients/${pid}/instructions`, { text }); return; }   // the page reloads and reads it back
-  updateState(s => { (s.ins[pid] ??= []).unshift([text, now()]); });
-}
+// ===== Chat =====
 // API mode: the conversation is the backend's (GET / POST /patients/{id}/chat, shared with the Patient App); nothing is
 // kept in this browser, so a message is never shown twice. Mock mode: test data plus the messages written in this browser
 export async function getChat(pid) {

@@ -296,18 +296,6 @@ class ChatMessage {
   bool get fromPatient => senderRole == 'patient';
 }
 
-/// A medical instruction the doctor wrote for the patient.
-class DoctorInstruction {
-  const DoctorInstruction({
-    required this.id,
-    required this.text,
-    required this.at,
-  });
-
-  final String id, text;
-  final DateTime at;
-}
-
 /// One prescription the doctor sent. A changed dose is a new one, and the old one stays as history.
 class Prescription {
   const Prescription({

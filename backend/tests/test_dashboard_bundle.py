@@ -4,7 +4,7 @@ from tests.conftest import T0, T1, T2, auth
 from tests.test_chat import msg
 
 PER = {"readings": "readings", "meals": "meals", "consultations": "consultations", "doses": "doses", "requests": "requests",
-       "ins": "instructions", "chat": "chat", "sos": "sos", "weights": "weights"}
+       "chat": "chat", "sos": "sos", "weights": "weights"}
 
 
 def seed(db):

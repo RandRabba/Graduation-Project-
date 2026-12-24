@@ -63,8 +63,6 @@ It needs the service-account key at `backend/secrets/firebase-service-account.js
 | `GET /patients/{id}/consultations?limit=500` | `[{id, at, kind, mode, ...}, ...]` oldest first: this doctor's consultations with the patient, as the dashboard saved them (see Consultations and prescriptions) |
 | `POST /patients/{id}/consultations` body: the consultation | `201 {id, ...}`: saves it (private to the doctor) and answers with the stored record and its new `id` |
 | `POST /patients/{id}/prescriptions/sync` body: one prescription or a list (at most 200), the dashboard's `syncPayload` | `200 {synced: n}`: copies the prescription versions where the Patient App reads them; a version sent again replaces the stored one |
-| `GET /patients/{id}/instructions?limit=200` | `[[text, at], ...]` newest first: this doctor's medical instructions to the patient |
-| `POST /patients/{id}/instructions` body `{text}` | `201 [text, at]`: the doctor gives the patient an instruction (1 to 2000 characters); the Patient App shows it |
 | `POST /patients/{id}/notifications/{nid}/ack` | `204`; records that the doctor reviewed a notification (opening a conversation reviews its messages) |
 | `POST /doctor/link-codes` body `{label}` | `201 {id, label, code, at, st: "pending", usedAt: null}`: a new single-use code for one patient (at most 50 unused: more is 409) |
 | `GET /doctor/link-codes` | this doctor's codes, pending and used, newest first |
@@ -126,9 +124,9 @@ before chat existed, the first `GET /patients/{id}/chat` makes it. The Patient A
 **Deploy the rules after updating** (`firebase deploy --only firestore`, from the `firebase` folder), or the Patient
 App cannot read or write the chat.
 
-The doctor's **medical instructions** are in the same conversation, `conversations/{id}/instructions`. Only this
-backend writes them; the patient reads them in **Profile > Care team > Doctor's instructions** (not behind the paid
-chat). A patient who relinks with the same doctor keeps the history.
+The separate "medical instructions" feature was removed (2026-12-24): the doctor and the patient talk through the
+chat. Old documents in `conversations/{id}/instructions` stay in Firestore, unused. A patient who relinks with the
+same doctor keeps the chat history.
 
 ## Consultations and prescriptions
 
@@ -296,7 +294,7 @@ email and password, and every request carries the ID token.
 
 What works: sign-in and sign-out, the doctor's patients, their readings and the
 status and alerts the dashboard calculates from them. What does not exist yet,
-so it fails or stays empty: consultations, prescriptions, instructions,
+so it fails or stays empty: consultations, prescriptions,
 reports, and saving the doctor's profile (it stays in the browser).
 
 ### Reminders

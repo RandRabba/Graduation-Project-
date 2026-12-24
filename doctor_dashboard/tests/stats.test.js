@@ -27,7 +27,7 @@ globalThis.fetch = async url => {
   if (path === '/dashboard') return json(200, { doctor: { id: 'd1', name: 'Dr', email: 'd@x' },
     patients: { 1: { name: 'A', age: 40, sex: null, reportedType: 'Type 2', linkedAt: 1 }, 2: { name: 'B', age: 50, sex: null, reportedType: 'Type 1', linkedAt: 1 } },
     readings: { 1: r1, 2: r2.slice(0, 500) }, meals: { 1: [], 2: [] }, consultations: { 1: [], 2: [] }, doses: { 1: [], 2: [] }, requests: { 1: [], 2: [] },
-    ins: { 1: [], 2: [] }, chat: { 1: [], 2: [] }, sos: { 1: [], 2: [] }, weights: { 1: [], 2: [] }, reminders: [], reviewed: {} });
+    chat: { 1: [], 2: [] }, sos: { 1: [], 2: [] }, weights: { 1: [], 2: [] }, reminders: [], reviewed: {} });
   if (path === '/patients/2/readings') { const since = Number(u.searchParams.get('since')), lim = Number(u.searchParams.get('limit'));
     return json(200, r2.filter(r => r.at >= since).slice(0, lim)); }
   return json(200, []);

@@ -169,17 +169,16 @@ Secondary screens are opened with `Navigator.push(MaterialPageRoute(...))`, main
   (`DoctorConnection`: none, linked, unlinked). If it cannot be read, the screen shows the code form and the chat
   leaves its input as it is.
 * After an unlink the code form comes back, the chat input is disabled with a note ("You are no longer linked to
-  your doctor. You can read your previous messages."), and the old messages, instructions and prescriptions stay
+  your doctor. You can read your previous messages."), and the old messages and prescriptions stay
   readable, medicines and today's doses included. A new code links again, to the same conversation.
 * The backend URL is the compile-time constant `BACKEND_URL`, default `http://127.0.0.1:8000/api/v1`.
   On a real phone this needs `adb reverse tcp:8000 tcp:8000` and the backend running on the computer.
 
-### Doctor chat, instructions (`doctor_chat_screen.dart`, `firestore_chat.dart`, `doctor_instructions_screen.dart`)
+### Doctor chat (`doctor_chat_screen.dart`, `firestore_chat.dart`)
 
 * The chat reads and writes `conversations/{doctorUid}_{patientUid}/messages`. It polls every 5 seconds.
   Patient messages are at most 2000 characters (enforced by the rules).
 * The conversation opens directly: there is no paywall. Without a linked doctor the screen says to link first.
-* Medical instructions: read-only from `conversations/.../instructions`.
 * **Push notification** (`push.dart`, `push_firebase.dart`; Android only): when the doctor writes, the phone gets a
   private notification ("New message from your doctor", never the text); tapping it opens the chat. After
   sign-in the app registers its FCM token with the backend (`PUT /me/devices`, again when Firebase renews it)
@@ -201,7 +200,7 @@ Secondary screens are opened with `Navigator.push(MaterialPageRoute(...))`, main
 
 * **Health:** personal info, target range (display only: 70–180 mg/dL), all readings, weight history, health
   reports, notifications, reminders.
-* **Care:** link with your doctor, chat with doctor, instructions, my medications, caregiver.
+* **Care:** link with your doctor, chat with doctor, my medications, caregiver.
 * **Devices:** Dexcom G7 (opens the Sensor tab), Mi Smart Scale 2.
 * **Preferences:** language (EN/AR), appearance (light/dark/system). Both are **in memory only** and reset on
   restart.
@@ -213,15 +212,14 @@ Secondary screens are opened with `Navigator.push(MaterialPageRoute(...))`, main
 |---|---|
 | Profile, glucose readings, alerts, reminders, doses, weights | Firestore (`users/{uid}`, `patients/{uid}/…`) |
 | Caregiver link, caregiver notifications | Firestore (`links/{email}`, `caregiverNotifications/…`) |
-| Chat, instructions, prescriptions | Firestore (`conversations/{d}_{p}/…`) |
+| Chat, prescriptions | Firestore (`conversations/{d}_{p}/…`) |
 | Health reports and PDFs | Backend only (`healthReports/…`, read through the API) |
 | Meals and meal analyses, sensor pairing state, language, theme | Memory only (lost on restart) |
 | Scheduled reminder notifications | The phone's notification scheduler |
 
 ## 4. Tests and build
 
-* 18 test files, **279 tests, all passing** (re-run on 2026-12-16). `flutter analyze`: no issues (2026-12-15,
-  after the chatbot removal).
+* 22 test files, **349 tests, all passing** (re-run on 2026-12-24). `flutter analyze`: no issues (2026-12-24).
 * Debug APK built 2026-12-15 23:54 (`build/app/outputs/flutter-apk/app-debug.apk`).
 * On-device check of this exact build on the OPPO CPH2219 (`adb install -r` succeeded): **inconclusive.** After
   launch, another app (`com.example.diabetes_app`) was in the foreground. When DMS was brought to the front the

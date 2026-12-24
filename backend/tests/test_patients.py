@@ -165,11 +165,22 @@ def test_sos_needs_a_linked_doctor(client, db):
 
 
 def test_not_stored_yet_endpoints_return_empty_lists(client):
-    for name in ("meals", "consultations", "doses", "requests", "instructions", "chat"):
+    for name in ("meals", "consultations", "doses", "requests", "chat"):
         r = client.get(f"/api/v1/patients/1/{name}", headers=DOC)
         assert r.status_code == 200 and r.json() == [], name
         assert client.get(f"/api/v1/patients/2/{name}", headers=DOC).status_code == 404, name
     # GET /reminders is now stored and tested in test_reminders.py
+
+
+def test_the_removed_instruction_routes_answer_404(client, db):
+    """For the linked doctor too. An old instruction document stays stored, and nothing returns or adds one."""
+    old = ("conversations", "doc1_p1", "instructions", "i1")
+    db.put(*old, {"doctorUid": "doc1", "text": "Drink more water", "createdAt": T1})
+    assert client.get("/api/v1/patients/1/chat", headers=DOC).status_code == 200   # the doctor is linked
+    assert client.get("/api/v1/patients/1/instructions", headers=DOC).status_code == 404
+    assert client.post("/api/v1/patients/1/instructions", json={"text": "Rest today"}, headers=DOC).status_code == 404
+    assert [path for path in db._store if "instructions" in path] == [old]
+    assert "ins" not in client.get("/api/v1/dashboard", headers=DOC).json()
 
 
 def test_cors_allows_the_dashboard_origin_only(client):

@@ -25,7 +25,7 @@ globalThis.fetch = async (url, init = {}) => {
   calls.push(`${method} ${path}`);
   await new Promise(r => setTimeout(r, 5));
   if (path === '/dashboard') return json(200, { doctor: { id: 'd1', name: 'Dr', email: 'd@x' }, patients: { 1: { name: 'P', age: 40, sex: null, reportedType: 'Type 2', linkedAt: 1 } },
-    readings: { 1: [] }, meals: { 1: [] }, consultations: { 1: [] }, doses: { 1: [] }, requests: { 1: [] }, ins: { 1: [] }, chat: { 1: [] }, sos: { 1: [] }, weights: { 1: [] }, reminders: [], reviewed: {} });
+    readings: { 1: [] }, meals: { 1: [] }, consultations: { 1: [] }, doses: { 1: [] }, requests: { 1: [] }, chat: { 1: [] }, sos: { 1: [] }, weights: { 1: [] }, reminders: [], reviewed: {} });
   if (path === '/sos') return json(200, { 1: sosNow });
   return json(method === 'GET' ? 200 : 204, method === 'GET' ? [] : null);
 };

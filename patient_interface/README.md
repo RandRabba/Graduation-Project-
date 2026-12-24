@@ -39,9 +39,6 @@ only; they come from the prescriptions the dashboard sends when the doctor saves
 (`lib/firestore_prescriptions.dart`, `conversations/{id}/prescriptions`). If the doses taken cannot be loaded (for
 example the rules are not deployed yet) the medications still show and the ticks are off. Pull down to refresh.
 
-**Profile > Care team > Doctor's instructions** lists the medical instructions the doctor wrote on the dashboard,
-newest first (`lib/firestore_instructions.dart`). The app only reads them; pull down to refresh.
-
 After updating, **deploy the new rules**: `firebase deploy --only firestore` in the `firebase` folder.
 
 ## Getting Started

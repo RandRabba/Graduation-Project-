@@ -355,7 +355,6 @@ void main() {
       for (int d = 1; d <= 7; d++) 'rpt_w$d',
       'remEmpty',
       'repEmpty',
-      'insEmpty',
     ];
 
     test('every key is translated into English and Arabic', () {

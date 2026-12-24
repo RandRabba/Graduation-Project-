@@ -277,7 +277,7 @@ test('the dashboard\'s write actions all go through the backend client, so none 
   const writes = [...api.matchAll(/http\.(post|put|del)\(/g)].length;
   assert.ok(writes >= 9, String(writes));   // 9 since opening an on-screen report stopped calling a route the backend never had
   // (markReportSeen is not a backend write: the on-screen reports are worked out in the browser, see its own test)
-  for (const fn of ['addConsultation', 'syncPrescriptions', 'ackNotification', 'addInstruction', 'sendMessage',
+  for (const fn of ['addConsultation', 'syncPrescriptions', 'ackNotification', 'sendMessage',
     'addReminder', 'deleteReminder', 'createLinkCode', 'cancelLinkCode']) {
     const body = api.slice(api.indexOf(`export async function ${fn}(`)).split('\nexport ')[0];
     assert.match(body, /http\.(post|put|del)\(/, fn);
@@ -286,8 +286,8 @@ test('the dashboard\'s write actions all go through the backend client, so none 
   for (const p of pages) assert.doesNotMatch(readFileSync(new URL(`../js/pages/${p}.js`, import.meta.url), 'utf8'), /\bfetch\(/, p);
 });
 
-test('real write actions drop the copy: a message, an instruction, a reminder, a notification, a link code', async () => {
-  for (const act of [a => a.sendMessage(1, 'hi'), a => a.addInstruction(1, 'drink water'), a => a.ackNotification(1, 'n1'),
+test('real write actions drop the copy: a message, a reminder, a notification, a link code', async () => {
+  for (const act of [a => a.sendMessage(1, 'hi'), a => a.ackNotification(1, 'n1'),
     a => a.addReminder({ pid: 1, type: 'glu', title: 'Check', at: 1790000000, rep: 'none' }),
     a => a.createLinkCode('for Sobhi')]) {
     reset(); signInAs('doc1');

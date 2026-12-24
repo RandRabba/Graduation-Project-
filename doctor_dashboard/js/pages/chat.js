@@ -1,16 +1,15 @@
 // Chat: messaging with every patient assigned to the doctor (no subscription system), like a desktop messenger.
 //   chat.html        the conversation list only; NO conversation is opened or selected automatically. The
 //                    conversation area shows "Select a conversation to start messaging."
-//   chat.html?p=<id> that patient's conversation: a compact patient header, the thread (messages and the doctor's
-//                    medical instructions, oldest first, a date line when the day changes) and the composer.
+//   chat.html?p=<id> that patient's conversation: a compact patient header, the thread (messages, oldest first,
+//                    a date line when the day changes) and the composer.
 // Large screens: the list stays beside the conversation. Small screens (≤ 820px): one pane at a time, the list
 // first; opening a conversation shows it with a Back button to the list.
 // The list: newest conversation first, a search (any stored name or the patient ID), and per patient the number of
 // patient messages not yet answered or reviewed (the same 'message' notifications as everywhere else; real counts,
 // never invented). Opening a conversation reviews its message notifications, as before.
 // One conversation per doctor and patient: one text box and Send (a normal message, POST /patients/{id}/chat, the
-// conversation the Patient App shows). There is no separate "medical instruction" mode any more; instructions sent
-// earlier stay in the thread (read-only history) and in the Patient App, nothing is deleted.
+// conversation the Patient App shows).
 import { mount, refreshCounts } from '../ui/layout.js';
 import { t, tt, ldate, DF } from '../core/i18n.js';
 import { $, $$, h, ic, nl2br, params } from '../core/dom.js';
@@ -38,15 +37,12 @@ if (!Object.keys(all).length) {
   const convs = await Promise.all(Object.values(all).map(async x => { const c = await getChat(x.id); return { p: x, last: c[c.length - 1] ?? null }; }));
   convs.sort((a, b) => ((b.last?.[2] ?? -1) - (a.last?.[2] ?? -1)) || a.p.name.localeCompare(b.p.name));
   const d0 = today(), dayLbl = ts => (ts >= d0 ? t('day.today') : ts >= addDays(d0, -1) ? t('day.yesterday') : ldate(DF.DATE, ts));
-  // One thread, oldest first: messages and the medical instructions sent before (p.ins, history only), a date line
-  // when the day changes
+  // One thread, oldest first: messages, a date line when the day changes
   const threadHtml = (p, msgs) => {
-    const items = [...msgs.map(m => ({ k: m[0], text: m[1], at: m[2] })), ...p.ins.map(i => ({ k: 'ins', text: i[0], at: i[1] }))].sort((a, b) => a.at - b.at);
+    const items = msgs.map(m => ({ k: m[0], text: m[1], at: m[2] })).sort((a, b) => a.at - b.at);
     let lastDay = null;
     return items.map(x => { const dl = dayLbl(x.at), sep = dl !== lastDay ? `<div class="tday"><span>${h(dl)}</span></div>` : ''; lastDay = dl;
-      return sep + (x.k === 'ins'
-        ? `<div class="tins"><span class="tins-l">${ic('steth')} ${tt('com2.ins_tag')}</span><p dir="auto">${nl2br(x.text)}</p><small>${h(ldate(DF.TIME, x.at))}</small></div>`
-        : `<div class="b ${x.k === 'doctor' ? 'doctor' : 'patient'}"><p dir="auto">${nl2br(x.text)}</p><small>${h(ldate(DF.TIME, x.at))}</small></div>`); }).join('')
+      return sep + `<div class="b ${x.k === 'doctor' ? 'doctor' : 'patient'}"><p dir="auto">${nl2br(x.text)}</p><small>${h(ldate(DF.TIME, x.at))}</small></div>`; }).join('')
       || emptyState('chat', 'chat.start', '', '', { name: p.name });
   };
   const when = ts => (ts >= d0 ? ldate(DF.TIME, ts) : ts >= addDays(d0, -1) ? t('day.yesterday') : ldate(DF.DATE, ts));
@@ -113,7 +109,7 @@ if (!Object.keys(all).length) {
   const keyOf = (who, text, at) => `${who}|${at}|${text}`;
   const seen = new Set(msgsArr.map(m => keyOf(m[0], m[1], m[2])));
   const nearEnd = () => box.scrollHeight - box.scrollTop - box.clientHeight < 60;
-  let lastAt = Math.max(0, ...msgsArr.map(m => m[2]), ...(id ? all[id].ins.map(i => i[1]) : []));
+  let lastAt = Math.max(0, ...msgsArr.map(m => m[2]));
   let live = false, pendingAcks = [];
   const bubble = (who, text, at, day) => `${day ? `<div class="tday"><span>${h(day)}</span></div>` : ''}<div class="b ${who === 'doctor' ? 'doctor' : 'patient'}" data-at="${at}"><p dir="auto">${nl2br(text)}</p><small>${h(ldate(DF.TIME, at))}</small></div>`;
   async function ackVisible() {

@@ -47,7 +47,7 @@ globalThis.fetch = async (url, init = {}) => {
   if (path === '/dashboard') return bundle ? json(200, {
     doctor: { id: 'd1', name: 'Dr. One', email: 'doc@example.com', specialty: '', hospital: '', phone: '', location: '' },
     patients: { 1: { name: 'P', age: 40, sex: null, reportedType: 'Type 2', linkedAt: 1780000000 } },
-    readings: { 1: [] }, meals: { 1: [] }, consultations: { 1: [] }, doses: { 1: [] }, requests: { 1: [] }, ins: { 1: [] },
+    readings: { 1: [] }, meals: { 1: [] }, consultations: { 1: [] }, doses: { 1: [] }, requests: { 1: [] },
     chat: { 1: [['patient', 'hello', 1790000000]] }, sos: { 1: [] }, weights: { 1: [] }, reminders: [], reviewed,
   }) : json(404, { detail: 'Not Found' });
   if (path === '/doctor') return json(200, { id: 'd1', name: 'Dr. One', email: 'doc@example.com' });

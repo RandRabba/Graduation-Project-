@@ -28,7 +28,6 @@ class PrivacyScreen extends StatelessWidget {
       'pv_hist',
       'pv_rep',
       'pv_rem',
-      'pv_ins',
     ];
 
     return SubPage(

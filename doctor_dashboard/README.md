@@ -29,7 +29,7 @@ sign-in lives in this browser tab (sessionStorage) and ends with **Sign out** in
 **Log out** in the sidebar, or when the tab closes. The default stays `'mock'`: then `login.html` shows only a
 **Sign in** button and no account is needed. How to start the backend and what it answers today: `backend/README.md`.
 
-Not connected yet (these fail or stay empty with the backend): consultations, prescriptions, instructions,
+Not connected yet (these fail or stay empty with the backend): consultations, prescriptions,
 reports and reminders.
 
 Chat works with the backend: **Chat** shows the conversation with each patient, shared with the Patient App
@@ -43,11 +43,6 @@ prescriptions are sent to the Patient App (`POST /patients/{id}/prescriptions/sy
 **Profile > Care team > My medications**. If that send fails the consultation is still saved and the page says so;
 the **Send again** button on the **Medications** tab repeats it. In API mode the page shows only what the backend
 returns, with no copy kept in the browser.
-
-Medical instructions work with the backend too: the **Medical instruction** mode of the composer on a patient's
-Communication tab stores the instruction through the backend (`POST /patients/{id}/instructions`), and the patient
-sees it in **Profile > Care team > Doctor's instructions**. In API mode the page shows only what the backend returns,
-with no copy kept in the browser.
 
 SOS calls from the Patient App reach the dashboard (`GET /patients/{id}/sos`): each one is a critical notification
 ("SOS call from the patient") in the **Critical medical alerts** box of **Notifications**, with the patient's note and
@@ -141,7 +136,7 @@ js/
 
 - Three fictional test patients (`js/data/mock/demo-patients.js`, ids 1–3):
   **Sobhi** (صبحي, Critical) — his complete original record from `sample-data.js` (scenario `all`), unchanged:
-  3 weeks of readings and meals, 4 consultations, prescriptions and doses, instructions, messages, requests,
+  3 weeks of readings and meals, 4 consultations, prescriptions and doses, messages, requests,
   reminders and 2 health reports. **Soso** (سوسو, Normal) and **Fofo** (فوفو, Abnormal) — kept minimal: 16 days of
   hourly sensor readings, meals on the last 3 days, awaiting their initial consultation (so no prescriptions yet).
   Test data is loaded only when `dataSource: 'mock'` and `testMode: true` in `js/config.js`. Real (API) data never mixes with it.

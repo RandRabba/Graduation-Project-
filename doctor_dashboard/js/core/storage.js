@@ -3,7 +3,7 @@
 //
 // localStorage (kept after closing the browser): language, appearance, doctor profile and preferences.
 // sessionStorage (this browser tab only): Test Mode scenario and what the doctor does on test data
-// (reviewed alerts, opened reports, sent messages/instructions, added/deleted reminders).
+// (reviewed alerts, opened reports, sent messages, added/deleted reminders).
 // Like the PHP version, the dashboard opens on "All" again in a new session, and changing the scenario
 // clears that session state so every page matches the new scenario.
 
@@ -44,10 +44,10 @@ export function setScenario(v) {
 
 // ===== Doctor actions on the data (until the backend stores them) =====
 // { ack: {pid: {alertId: ts}}, repSeen: {pid: {reportId: ts}}, chat: {pid: [[who,text,ts]]},
-//   ins: {pid: [[text,ts]]}, rem: [reminder], remdel: [id], cons: {pid: [consultation]} }
+//   rem: [reminder], remdel: [id], cons: {pid: [consultation]} }
 // ack holds every reviewed notification (glucose alerts and the other kinds) by its id
 export function state() {
-  return Object.assign({ ack: {}, repSeen: {}, chat: {}, ins: {}, rem: [], remdel: [], cons: {} }, session.get('dms-state', {}));
+  return Object.assign({ ack: {}, repSeen: {}, chat: {}, rem: [], remdel: [], cons: {} }, session.get('dms-state', {}));
 }
 export function updateState(fn) { const s = state(); fn(s); session.set('dms-state', s); return s; }
 

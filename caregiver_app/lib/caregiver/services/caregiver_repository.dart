@@ -100,7 +100,4 @@ abstract class CaregiverRepository {
 
   /// Patient reminders. Empty for [AccessLevel.basic].
   List<Reminder> reminders(AccessLevel level);
-
-  /// Doctor instructions the patient shared. Empty for [AccessLevel.basic].
-  List<DoctorInstruction> instructions(AccessLevel level);
 }

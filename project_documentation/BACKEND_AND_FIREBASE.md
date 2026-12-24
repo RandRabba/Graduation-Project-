@@ -59,7 +59,6 @@ otherwise 404.
 | GET | `/patients/{n}/sos` | D | SOS calls | `limit` (≤200) | `[{id, at, note, notified, seen}]` | Dashboard |
 | GET | `/patients/{n}/meals`, `/requests` | D | **Placeholders: always `[]`** | — | `[]` | Dashboard |
 | GET / POST | `/patients/{n}/chat` | D | Read / send chat (a new doctor message also sends a private push notification to the patient's phone) | POST `{text}` | `[[who, text, at]]` / one message | Dashboard |
-| GET / POST | `/patients/{n}/instructions` | D | Read / add medical instructions | POST `{text}` | `[[text, at]]` | Dashboard |
 | POST | `/patients/{n}/notifications/{nid}/ack` | D | Mark a notification reviewed (also `report-{id}`) | — | 204 | Dashboard |
 | GET / POST | `/patients/{n}/consultations` | D | Read / save consultations | `ConsultationIn` | consultation with `id` | Dashboard |
 | POST | `/patients/{n}/prescriptions/sync` | D | Copy derived prescriptions where the Patient App reads them | one or a list (≤200) of `PrescriptionIn` | `{synced: n}` | Dashboard |
@@ -126,7 +125,8 @@ otherwise 404.
 | `linkCodes/{code}` | `doctorUid`, `label`, `status`, `createdAt`, `usedAt`, `usedBy` | Backend only (transactions) | Backend only (no rule) |
 | `conversations/{d}_{p}` | `doctorUid`, `patientUid`, `doctorName`, `createdAt`, `patientReadAt`, `unlinkedAt?` (a timestamp means the patient unlinked; missing or null means linked) | Backend (create, `unlinkedAt`), patient (`patientReadAt` only) | Patient; backend |
 | `…/messages/{id}` | `senderRole`, `senderUid`, `text` (≤2000), `createdAt` | Patient (own, only while linked), backend (doctor's) | Patient; backend |
-| `…/instructions/{id}`, `…/prescriptions/{versionId}` | doctor's instructions / prescriptions | Backend only | Patient; backend |
+| `…/prescriptions/{versionId}` | prescriptions | Backend only | Patient; backend |
+| `…/instructions/{id}` | old doctor's instructions (feature removed 2026-12-24); the documents stay, unused | Nothing now | Nothing now |
 | `reportEnrollment/{patientUid}` | `anchorDay` (written once) | Backend | Backend only |
 | `healthReports/{patientUid}_{firstDay}` | report record (see §6) | Backend | Backend only (no rule) |
 | `healthReports/{id}/pdfChunks_en`, `pdfChunks_ar`, `deliveries/{doctorUid}`, `events/{auto}` | PDF chunks, deliveries, audit trail | Backend | Backend |

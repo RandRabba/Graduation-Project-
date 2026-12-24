@@ -34,14 +34,14 @@ Status labels:
 | Doctor link (redeem code; one doctor per patient) | Patient App + Backend | Implemented and tested | `doctor_link_test.dart`, `tests/test_link_codes.py`, `tests/test_patient_unlink.py` (409 for a second doctor), emulator end-to-end | QR scanning not implemented |
 | Doctor chat | Patient App + Backend + Dashboard | Implemented and tested | `firestore_chat_test.dart`, `tests/test_chat.py`, `chat-api.test.js` | — |
 | Chat paywall / purchase | Patient App | Removed (the chat opens directly) | `doctor_chat_screen.dart`, `doctor_chat_live_test.dart` | — |
-| Doctor instructions | Patient App + Backend + Dashboard | Implemented and tested | `firestore_instructions_test.dart`, `tests/test_instructions.py` | — |
+| Doctor instructions | Patient App + Caregiver App + Backend + Dashboard | Removed (2026-12-24): the doctor and the patient talk through the chat | `tests/test_patients.py` (`test_the_removed_instruction_routes_answer_404`) | None. Old instruction documents (`conversations/{d}_{p}/instructions`) stay in Firestore; nothing reads or writes them. The Firestore rules block for them was left unchanged on purpose |
 | Health reports screen + PDF viewer | Patient App | Implemented and tested (widget tests with fakes) | `health_reports_test.dart` (17 tests) | Device check with the real backend |
 | Chatbot | Patient App | Removed (not implemented) | `ai_screen.dart` deleted, no references | Commit the removal |
 | Language / theme persistence | Patient App | Not implemented | `AppSettings` "in memory only" | — |
 | Caregiver register/login (Firebase) | Caregiver App | Implemented and tested (unit) | `test/auth_test.dart` | Real-Firebase manual test |
 | Caregiver readings, chart, alerts, read state | Caregiver App | Implemented but not fully tested | `firebase_caregiver_session.dart`, `alerts_read_test.dart` | Real-Firebase manual test |
 | Caregiver reminders (read-only) and health reports | Caregiver App | Implemented and tested (unit, fake Firestore) | `reminder_math.dart`, `glucose_math.dart`, `reminders_test.dart`, `reports_test.dart`, `firebase_data_test.dart` | Real-Firebase manual test |
-| Caregiver HbA1c, doctor instructions | Caregiver App | Simulated/demo (mock only; empty in Firebase mode) | `firebase_caregiver_repository.dart` returns empty | HbA1c has no data source; instructions need a Firestore rules change and patient consent |
+| Caregiver HbA1c | Caregiver App | Simulated/demo (mock only; empty in Firebase mode) | `firebase_caregiver_repository.dart` returns empty | HbA1c has no data source |
 | Caregiver notification preferences | Caregiver App | Partially implemented (stored, unused) | `notification_prefs_test.dart` | Use them |
 | Push notification of a new doctor message | Patient App + Backend | Implemented and tested (unit); delivery to a real phone: Unknown / needs verification | `backend/app/services/push.py`, `tests/test_inbox_and_push.py`, `patient_interface/lib/push.dart`, `test/push_test.dart` | Check it on a phone; Android only |
 | Push notifications for caregivers (critical glucose, SOS) | Caregiver App | Not implemented | no `firebase_messaging` in `caregiver_app`; alerts arrive through the live listener while the app is open | Needs a sender and the project owner's decision |
@@ -65,19 +65,18 @@ Status labels:
 | Hosted backend / production deployment | Backend | Not implemented | no deployment config | Hosting, public URL, HTTPS |
 | Firestore rules for weights in the live project | Firebase | Unknown / needs verification | rules not deployed by this work | Check the console / deploy |
 
-## 2. Automated tests (re-run 2026-12-19)
+## 2. Automated tests (re-run 2026-12-24)
 
 | Suite | Command | Result |
 |---|---|---|
-| Backend | `backend: .venv\Scripts\python -m pytest -q` | **462 passed** (fake in-memory Firestore; on two computers, 2026-12-19) |
-| Patient App | `patient_interface: flutter test` | **354 passed** (2026-12-24) |
-| Caregiver App | `caregiver_app: flutter test` | **115 passed** (last reported 2026-12-19) |
-| Doctor Dashboard | `doctor_dashboard: npm test` | **373 passed** (last reported 2026-12-19) |
+| Backend | `backend: .venv\Scripts\python -m pytest -q` | **449 passed** (fake in-memory Firestore; 2026-12-24) |
+| Patient App | `patient_interface: flutter test` | **349 passed** (2026-12-24) |
+| Caregiver App | `caregiver_app: flutter test` | **115 passed** (2026-12-24) |
+| Doctor Dashboard | `doctor_dashboard: npm test` | **371 passed** (2026-12-24) |
 | Sensor simulator | `sensor_simulator: npm test` | **10 passed** (last reported 2026-12-19) |
-| Static analysis | `flutter analyze` | Patient: no issues (2026-12-19); Caregiver: no issues (2026-12-16) |
+| Static analysis | `flutter analyze` | Patient: no issues (2026-12-24); Caregiver: no issues (2026-12-24) |
 
-The Caregiver App, the dashboard and the simulator were not touched by the unlink and rounding changes, so their
-numbers are the last reported ones.
+The simulator was not touched by the latest changes, so its number is the last reported one.
 | Firestore rules | emulator tests (58 checks) | Passed during development, but **kept outside the repo** (temporary folder) |
 | Report delivery end-to-end | Firebase emulators + real backend over HTTP | 22/22 passed (2026-12-15), **emulator only** |
 
@@ -100,8 +99,8 @@ numbers are the last reported ones.
    * Consultations and review "acks" live under `doctors/{d}/patients/{p}/…`. Unlinking deletes only the link
      document, so they reappear when the same doctor links again.
    * The conversation (`conversations/{d}_{p}`) is reused, so the chat history and prescriptions return too.
-   * After an unlink the patient can still read the old conversation. The app reads the medicines, today's doses
-     and the instructions through that conversation, so they stay visible too. Whether they should stop after an
+   * After an unlink the patient can still read the old conversation. The app reads the medicines and today's doses
+     through that conversation, so they stay visible too. Whether they should stop after an
      unlink is **not decided** (project owner).
 
    Health reports are correctly **not** restored.
