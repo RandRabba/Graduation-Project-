@@ -109,6 +109,11 @@ class GlucoseReading {
   /// (`manual`) or a test reading of the sensor simulator (`simulator`, see `kSimulatorSource`
   /// in simulator_inbox.dart). Readings that came from a real sensor or meter stay.
   bool get canDelete => source == 'manual' || source == 'simulator';
+
+  /// Whether deleting this reading also removes the alert it raised from the patient's
+  /// notifications. Kept apart from [canDelete] on purpose: the alert of a real sensor or
+  /// meter reading stays, even if deleting such a reading ever becomes possible.
+  bool get alertGoesWithReading => source == 'manual' || source == 'simulator';
 }
 
 class AlertItem {

@@ -277,14 +277,23 @@ class DemoGlucoseRepository implements GlucoseRepository {
   }
 
   @override
-  Future<void> delete(String id) async {
-    _readings.removeWhere((r) => r.id == id);
+  Future<void> delete(GlucoseReading reading) async {
+    _readings.removeWhere((r) => r.id == reading.id);
+    if (reading.alertGoesWithReading) alerts._removeOf(reading.id);
   }
 }
 
 class DemoAlertRepository implements AlertRepository {
   final _items = <AlertItem>[];
   var _n = 0;
+
+  /// Reading id -> id of the alert it raised.
+  final _ofReading = <String, String>{};
+
+  void _removeOf(String readingId) {
+    final alertId = _ofReading.remove(readingId);
+    if (alertId != null) _items.removeWhere((a) => a.id == alertId);
+  }
 
   AlertItem? _fromReading(GlucoseReading r, {bool read = false}) {
     final v = r.value.round();
@@ -302,13 +311,15 @@ class DemoAlertRepository implements AlertRepository {
       GlucoseLevel.inRange => ('', ''),
     };
     if (type.isEmpty) return null;
-    return _add(
+    final alert = _add(
       type,
       message,
       r,
       r.at.add(const Duration(minutes: 1)),
       read: read,
     );
+    _ofReading[r.id] = alert.id;
+    return alert;
   }
 
   AlertItem _add(

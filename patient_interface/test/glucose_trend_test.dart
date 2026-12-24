@@ -62,10 +62,10 @@ class FakeGlucoseRepository implements GlucoseRepository {
   final deleted = <String>[];
 
   @override
-  Future<void> delete(String id) async {
+  Future<void> delete(GlucoseReading reading) async {
     if (fail != null) throw fail!;
-    deleted.add(id);
-    stored.removeWhere((r) => r.id == id);
+    deleted.add(reading.id);
+    stored.removeWhere((r) => r.id == reading.id);
   }
 }
 

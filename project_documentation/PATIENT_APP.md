@@ -69,10 +69,12 @@ Secondary screens are opened with `Navigator.push(MaterialPageRoute(...))`, main
   critical reading taken within the last 3 hours also writes `caregiverNotifications/{uid}_{readingId}`, if an
   active caregiver link exists. The glucose value is left out when the patient does not share glucose.
 * Glucose history screen: every stored reading, page by page (Profile › All readings).
-* A reading the patient typed (or the simulator made) can be deleted there, after a question. Only the reading
-  document is removed (`GlucoseHistoryScreen._delete`, `FirestoreGlucoseRepository.delete`): the alert it raised
-  and a critical caregiver notification stay, so a caregiver may still see an alert whose reading is gone from
-  the list. This is deliberate.
+* A reading the patient typed (or the simulator made) can be deleted there, after a question. The alert it
+  raised is removed from the patient's own notifications too, and the badge refreshes
+  (`GlucoseHistoryScreen._delete`, `FirestoreGlucoseRepository.delete`). SOS alerts, report alerts and the alerts of
+  other readings stay. A critical notification already sent to the caregiver also stays, so a caregiver may still
+  see one whose reading is gone (see `FEATURE_STATUS_AND_TESTING.md` §4, item 13). Sensor and meter readings cannot
+  be deleted here.
 
 ### Weight and the Xiaomi Mi Smart Scale 2 (`mi_scale.dart`, `scale_scanner.dart`, `scale_screen.dart`, `weight.dart`, `weight_history_screen.dart`, `firestore_weights.dart`)
 
@@ -219,7 +221,7 @@ Secondary screens are opened with `Navigator.push(MaterialPageRoute(...))`, main
 
 ## 4. Tests and build
 
-* 22 test files, **349 tests, all passing** (re-run on 2026-12-24). `flutter analyze`: no issues (2026-12-24).
+* 23 test files, **360 tests, all passing** (re-run on 2026-12-24). `flutter analyze`: no issues (2026-12-24).
 * Debug APK built 2026-12-15 23:54 (`build/app/outputs/flutter-apk/app-debug.apk`).
 * On-device check of this exact build on the OPPO CPH2219 (`adb install -r` succeeded): **inconclusive.** After
   launch, another app (`com.example.diabetes_app`) was in the foreground. When DMS was brought to the front the

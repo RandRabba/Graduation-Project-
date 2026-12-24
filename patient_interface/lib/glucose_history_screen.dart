@@ -111,8 +111,9 @@ class _GlucoseHistoryScreenState extends State<GlucoseHistoryScreen> {
     AppScope.read<AlertInbox>(context).refresh();
   }
 
-  /// Asks first, then removes a reading the patient entered by mistake. The alerts it raised
-  /// stay in the history; the Summary and the dashboard chart are updated in step.
+  /// Asks first, then removes a reading the patient entered by mistake, with the alert it raised
+  /// in the patient's own notifications (what the caregiver was sent stays). The Summary, the
+  /// dashboard chart and the alert badge are updated in step.
   Future<void> _delete(GlucoseReading r) async {
     final ok = await showDialog<bool>(
       context: context,
@@ -141,7 +142,7 @@ class _GlucoseHistoryScreenState extends State<GlucoseHistoryScreen> {
     if (ok != true || !mounted) return;
     final glucose = context.repos.glucose;
     try {
-      await glucose.delete(r.id);
+      await glucose.delete(r);
     } catch (e) {
       if (mounted) showSnack(context, errorText(context, e));
       return;
@@ -151,6 +152,7 @@ class _GlucoseHistoryScreenState extends State<GlucoseHistoryScreen> {
     setState(() => _byId.remove(r.id));
     showSnack(context, context.tr('reading_deleted'));
     AppScope.read<SensorSession>(context).loadToday(glucose).catchError((_) {});
+    AppScope.read<AlertInbox>(context).refresh();
   }
 
   @override

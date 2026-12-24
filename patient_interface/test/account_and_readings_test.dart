@@ -431,7 +431,7 @@ void main() {
     test('the demo repository really removes the reading', () async {
       final repo = DemoGlucoseRepository();
       final first = (await repo.history(limit: 50)).items.first;
-      await repo.delete(first.id);
+      await repo.delete(first);
       final ids = (await repo.history(limit: 50)).items.map((r) => r.id);
       expect(ids, isNot(contains(first.id)));
     });
@@ -461,7 +461,10 @@ void main() {
             notifier: SensorSession(),
             child: AppScope<GlucoseTrendData>(
               notifier: trend,
-              child: _app(const GlucoseHistoryScreen()),
+              child: AppScope<AlertInbox>(
+                notifier: AlertInbox(d.alerts),
+                child: _app(const GlucoseHistoryScreen()),
+              ),
             ),
           ),
         ),

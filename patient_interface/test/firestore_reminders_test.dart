@@ -17,6 +17,9 @@ import 'package:patient_interface/repositories.dart';
 
 class FakeDb implements FirebaseFirestore {
   final docs = <String, Map<String, dynamic>>{};
+
+  /// Paths whose delete is refused.
+  final failDelete = <String>{};
   var _next = 0;
   String newId() => 'auto${++_next}';
 
@@ -31,12 +34,21 @@ class FakeDb implements FirebaseFirestore {
 // Test-only fake; Firestore marks this @sealed so apps do not subclass it in production code.
 // ignore: subtype_of_sealed_class
 class _Collection implements CollectionReference<Map<String, dynamic>> {
-  _Collection(this.db, this.path, [this._orderBy, this._limit]);
+  _Collection(
+    this.db,
+    this.path, [
+    this._orderBy,
+    this._limit,
+    this._descending = false,
+    this._equal,
+  ]);
   final FakeDb db;
   @override
   final String path;
   final String? _orderBy;
   final int? _limit;
+  final bool _descending;
+  final (String, Object?)? _equal;
 
   @override
   String get id => path.split('/').last;
@@ -47,13 +59,35 @@ class _Collection implements CollectionReference<Map<String, dynamic>> {
 
   @override
   Query<Map<String, dynamic>> orderBy(Object field, {bool descending = false}) {
-    assert(!descending);
-    return _Collection(db, path, field as String, _limit);
+    return _Collection(db, path, field as String, _limit, descending, _equal);
+  }
+
+  /// Only `isEqualTo` is supported.
+  @override
+  Query<Map<String, dynamic>> where(
+    Object field, {
+    Object? isEqualTo,
+    Object? isNotEqualTo,
+    Object? isLessThan,
+    Object? isLessThanOrEqualTo,
+    Object? isGreaterThan,
+    Object? isGreaterThanOrEqualTo,
+    Object? arrayContains,
+    Iterable<Object?>? arrayContainsAny,
+    Iterable<Object?>? whereIn,
+    Iterable<Object?>? whereNotIn,
+    bool? isNull,
+  }) {
+    if (isEqualTo == null) throw UnimplementedError('only isEqualTo');
+    return _Collection(db, path, _orderBy, _limit, _descending, (
+      field as String,
+      isEqualTo,
+    ));
   }
 
   @override
   Query<Map<String, dynamic>> limit(int limit) =>
-      _Collection(db, path, _orderBy, limit);
+      _Collection(db, path, _orderBy, limit, _descending, _equal);
 
   @override
   Future<QuerySnapshot<Map<String, dynamic>>> get([GetOptions? options]) async {
@@ -63,12 +97,18 @@ class _Collection implements CollectionReference<Map<String, dynamic>> {
         if (e.key.startsWith(prefix) && !e.key.substring(prefix.length).contains('/'))
           _QueryDoc(e.key.substring(prefix.length), {...e.value}),
     ];
+    final equal = _equal;
+    if (equal != null) {
+      found.removeWhere((d) => d.data()[equal.$1] != equal.$2);
+    }
     final field = _orderBy;
     if (field != null) {
       // Firestore leaves out documents without the ordered field
       found.removeWhere((d) => d.data()[field] is! Timestamp);
       found.sort(
-        (a, b) => (a.data()[field] as Timestamp).compareTo(b.data()[field] as Timestamp),
+        (a, b) =>
+            (a.data()[field] as Timestamp).compareTo(b.data()[field] as Timestamp) *
+            (_descending ? -1 : 1),
       );
     }
     return _Query(found.take(_limit ?? found.length).toList());
@@ -111,7 +151,12 @@ class _Doc implements DocumentReference<Map<String, dynamic>> {
   }
 
   @override
-  Future<void> delete() async => db.docs.remove(path);
+  Future<void> delete() async {
+    if (db.failDelete.contains(path)) {
+      throw FirebaseException(plugin: 'cloud_firestore', code: 'permission-denied');
+    }
+    db.docs.remove(path);
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
