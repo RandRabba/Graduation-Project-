@@ -16,7 +16,7 @@ Status labels:
 |---|---|---|---|---|
 | Email/password sign-up, login, profile, forgot / change password | Patient App | Implemented and tested | `auth.dart`, `auth_screen.dart` (`ForgotPasswordScreen`, `ChangePasswordScreen`), `test/auth_test.dart`, `test/account_and_readings_test.dart` | Try forgot and change password against the real Firebase |
 | Email change through the backend | Patient App + Backend | Implemented and tested | `email_change.dart`, `PUT /me/email`, `tests/test_email_change.py`, `auth_email_change_test.dart` | — |
-| Manual glucose entry, history, alerts | Patient App | Implemented and tested | `manual_reading.dart`, `firestore_glucose_test.dart` | — |
+| Manual glucose entry, history, alerts | Patient App | Implemented and tested | `manual_reading.dart`, `firestore_glucose_test.dart`, `reading_delete_alert_test.dart`; deleting a reading with its alert tried by hand in Chrome with the real Firebase and the test patient on 2026-12-24 (one High reading, 200 mg/dL: the badge went 19 → 20 → 19, the alert left the list, the new question text showed) | The caregiver's copy stays (see §4, item 13) |
 | Dexcom G7 pairing / live CGM data | Patient App | Simulated/demo | `SensorSession.pair()` has a `TODO` | Real sensor integration |
 | Mi Smart Scale 2 over BLE | Patient App | Implemented and tested (unit); real-device reliability: Unknown / needs verification | `mi_scale_test.dart`, `scale_session_test.dart` | Repeated weigh-ins on the physical phone |
 | Manual weight entry, weight history, BMI | Patient App | Implemented and tested | `weight_test.dart`, `weight_screens_test.dart` | Live rules deployment unknown |
@@ -70,7 +70,7 @@ Status labels:
 | Suite | Command | Result |
 |---|---|---|
 | Backend | `backend: .venv\Scripts\python -m pytest -q` | **449 passed** (fake in-memory Firestore; 2026-12-24) |
-| Patient App | `patient_interface: flutter test` | **349 passed** (2026-12-24) |
+| Patient App | `patient_interface: flutter test` | **360 passed** (2026-12-24) |
 | Caregiver App | `caregiver_app: flutter test` | **115 passed** (2026-12-24) |
 | Doctor Dashboard | `doctor_dashboard: npm test` | **371 passed** (2026-12-24) |
 | Sensor simulator | `sensor_simulator: npm test` | **10 passed** (last reported 2026-12-19) |
@@ -129,11 +129,23 @@ The simulator was not touched by the latest changes, so its number is the last r
     * `caregiver_app/lib/caregiver/caregiver_module.dart` mentions a non-existent `ApiCaregiverRepository`.
     * `patient_interface/lib/repositories.dart` header says the app uses example instances "until real ones
       exist".
-13. **A deleted reading keeps its alerts.** The patient can delete a reading they typed (Profile › All readings).
-    Only the reading document is removed (`GlucoseHistoryScreen._delete`, `FirestoreGlucoseRepository.delete`).
-    The alert it raised in `patients/{uid}/alerts` and a critical caregiver notification stay, so a caregiver may
-    still see an alert whose reading is gone from the list. This is kept on purpose (decided with the project
-    owner). No automatic test: the project has no Firestore fake that could prove it, so it is read from the code.
+13. **The caregiver keeps the notification of a deleted reading.** The patient can delete a reading they typed or
+    one the simulator made (Profile › All readings).
+    * **Patient App:** the alert the reading raised (`patients/{uid}/alerts/{readingId}`) is removed with it, and the
+      notification badge refreshes (`FirestoreGlucoseRepository.delete`, `reading_delete_alert_test.dart`). SOS
+      alerts, report alerts and the alerts of other readings stay. If only the alert cannot be deleted, the reading
+      is still deleted and the alert stays.
+    * **Sensor and meter readings** cannot be deleted in the app, so their alerts stay. This is a product rule.
+    * **Caregiver: not done yet.** What was already sent (`caregiverNotifications`) stays, so a caregiver may still
+      see a notification whose reading is gone. The Firestore rules give the patient no delete permission there and
+      were not changed. Removing it needs a rules change, the project owner's written approval, and a manual deploy
+      of the rules before the app update.
+    * **Doctor dashboard** (unchanged): it works out alerts in the browser from the existing readings, so the alert
+      of a deleted reading disappears at the next load.
+    * **Same minute (known limitation, not fixed):** if the patient deletes a critical typed reading and adds a
+      corrected critical one for the same minute, it gets the same id, so the caregiver keeps the old notification
+      and value.
+    * **Old alerts** of readings deleted before this change stay: real data was not cleaned up.
 
 ## 5. Manual tests still required
 

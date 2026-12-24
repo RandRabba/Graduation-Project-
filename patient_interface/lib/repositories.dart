@@ -45,9 +45,10 @@ abstract class GlucoseRepository {
 
   Future<GlucoseAddResult> add(List<GlucoseReading> readings);
 
-  /// Removes one stored reading (an entry made by mistake). The alerts and notifications it
-  /// already raised stay in the history; deleting never raises or clears an alert.
-  Future<void> delete(String id);
+  /// Removes one stored reading (an entry made by mistake) and, for a typed or simulator
+  /// reading ([GlucoseReading.alertGoesWithReading]), the alert it raised in the patient's own
+  /// notifications. What was already sent to the caregiver stays.
+  Future<void> delete(GlucoseReading reading);
 }
 
 /// The signed-in user's alert history.

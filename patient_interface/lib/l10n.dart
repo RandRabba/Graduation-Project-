@@ -432,7 +432,7 @@ abstract final class L10n {
     'delete_reading': 'Delete reading',
     'delete_reading_title': 'Delete this reading?',
     'delete_reading_body':
-        'The {v} mg/dL reading from {time} will disappear from your history and charts. Alerts that were already sent stay.',
+        'The {v} mg/dL reading from {time} will disappear from your history and charts. Any alert it raised is removed from your notifications. What was already sent to your caregiver stays.',
     'reading_deleted': 'Reading deleted.',
     'reading_saved_alert': 'Reading saved · {alert} notification recorded.',
     'reading_duplicate': 'A reading at this time is already saved.',
@@ -1132,7 +1132,7 @@ abstract final class L10n {
     'delete_reading': 'حذف القراءة',
     'delete_reading_title': 'حذف هذه القراءة؟',
     'delete_reading_body':
-        'ستختفي قراءة {v} mg/dL المسجّلة {time} من سجلّك ومخططاتك. التنبيهات التي أُرسلت سابقًا تبقى.',
+        'ستختفي قراءة {v} mg/dL المسجّلة {time} من سجلّك ومخططاتك. وسيُزال من إشعاراتك أي تنبيه نتج عنها. ما أُرسل سابقًا إلى مقدّم الرعاية يبقى.',
     'reading_deleted': 'تم حذف القراءة.',
     'reading_saved_alert': 'تم حفظ القراءة · سُجّل إشعار: {alert}.',
     'reading_duplicate': 'توجد قراءة محفوظة في هذا الوقت بالفعل.',

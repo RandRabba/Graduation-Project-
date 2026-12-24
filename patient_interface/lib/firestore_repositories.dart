@@ -306,11 +306,19 @@ class FirestoreGlucoseRepository implements GlucoseRepository {
   }
 
   @override
-  Future<void> delete(String id) async {
+  Future<void> delete(GlucoseReading reading) async {
     try {
-      await _docs.readings.doc(id).delete();
+      await _docs.readings.doc(reading.id).delete();
     } on FirebaseException catch (e) {
       throw AppException.of(e);
+    }
+    if (!reading.alertGoesWithReading) return;
+    try {
+      // the alert is stored under the id of the reading that raised it
+      await _docs.alerts.doc(reading.id).delete();
+    } on FirebaseException {
+      // The reading is already gone, so the delete must not look failed: the
+      // alert then simply stays.
     }
   }
 
