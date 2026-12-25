@@ -727,6 +727,49 @@ abstract final class L10n {
     'err_many': 'Too many attempts. Please wait a moment and try again.',
     'err_not_patient': 'This isn’t a patient account. Caregivers use the $kAppName Caregiver app.',
     'err_link_taken': 'This email is already linked to another patient.',
+    // help & support
+    'help_emergency_title': 'Emergency',
+    'help_emergency_body':
+        '$kAppName does not replace your doctor or emergency services: in a serious situation, contact your doctor or call your local emergency number.',
+    'help_start_title': 'Getting started',
+    'help_start_body':
+        '$kAppName helps you keep your diabetes records in one place and share your glucose readings with your doctor.',
+    'help_start_sensor': '“Sensor”: add a glucose reading by hand.',
+    'help_start_summary':
+        "“Summary”: see today's latest reading, your charts and your weight.",
+    'help_start_meals':
+        '“Meals”: add a photo of your meal. The analysis is only a sample for now.',
+    'help_start_profile':
+        '“Profile”: find all your readings, weight history, reminders, notifications and your doctor.',
+    'help_reading_title': 'Adding a reading',
+    'help_reading_1': 'Open the “Sensor” tab and choose “Manual”.',
+    'help_reading_2':
+        'Type the number shown on your glucose meter. You can also choose a reading type.',
+    'help_reading_3': 'Tap “Save reading”. The time is recorded for you.',
+    'help_reading_earlier':
+        'For an earlier reading, open Profile > “All glucose readings”, tap\u00a0+, enter the value and the time, then tap “Save”.',
+    'help_reminders_title': 'Reminders and notifications',
+    'help_reminders_1': 'Open Profile > “Reminders” and tap\u00a0+.',
+    'help_reminders_2':
+        'Enter a title, then choose the category, the repeat, the date and the time.',
+    'help_reminders_3':
+        "Tap “Save”. Allow notifications if your phone asks, or the reminder won't ring.",
+    'help_reminders_delete':
+        "To delete a reminder, tap it, then “Edit reminder”, then “Delete reminder”. Reminders set by your doctor can't be edited or deleted here.",
+    'help_notifications':
+        'Profile > “Notifications” lists warnings about readings outside your target range and the emergency messages you sent. Your reminders appear on your phone, not in this list.',
+    'help_doctor_title': 'Your doctor',
+    'help_doctor_1': 'Ask your doctor for a link code.',
+    'help_doctor_2':
+        'Open Profile > “Link with your doctor” and enter the code.',
+    'help_doctor_3': 'Tap “Link with my doctor”.',
+    'help_doctor_linked':
+        'Once linked, your doctor can see your glucose readings, and your health reports are shared with them. You can unlink on the same page.',
+    'help_doctor_chat':
+        "To write to your doctor, open Profile > “Chat with your doctor”. Messages aren't monitored around the clock.",
+    'help_about_title': 'About',
+    'help_about_body':
+        '$kAppName (Diabetes Management System) is part of a graduation project.',
   };
 
   static const _ar = <String, String>{
@@ -1415,6 +1458,46 @@ abstract final class L10n {
     'err_not_patient':
         'هذا ليس حساب مريض. يستخدم مقدّمو الرعاية تطبيق $kAppName لمقدّم الرعاية.',
     'err_link_taken': 'هذا البريد مرتبط بمريض آخر بالفعل.',
+    // help & support
+    'help_emergency_title': 'الطوارئ',
+    'help_emergency_body':
+        'لا يُغني $kAppName عن طبيبك أو خدمات الطوارئ: في الحالات الخطيرة، تواصل مع طبيبك أو اتصل برقم الطوارئ المحلي.',
+    'help_start_title': 'البداية',
+    'help_start_body':
+        'يساعدك $kAppName على حفظ سجلات السكري في مكان واحد ومشاركة قراءات السكر مع طبيبك.',
+    'help_start_sensor': '«المستشعر»: أضف قراءة سكر يدويًا.',
+    'help_start_summary': '«الملخص»: شاهد آخر قراءة اليوم ومخططاتك ووزنك.',
+    'help_start_meals':
+        '«الوجبات»: أضف صورة لوجبتك. التحليل مجرد مثال في الوقت الحالي.',
+    'help_start_profile':
+        '«حسابي»: تجد فيه كل قراءاتك وسجل الوزن والتذكيرات والإشعارات وطبيبك.',
+    'help_reading_title': 'إضافة قراءة',
+    'help_reading_1': 'افتح تبويب «المستشعر» واختر «يدوي».',
+    'help_reading_2':
+        'اكتب الرقم الظاهر على جهاز قياس السكر. يمكنك أيضًا اختيار نوع القراءة.',
+    'help_reading_3': 'اضغط «حفظ القراءة». يُسجَّل الوقت تلقائيًا.',
+    'help_reading_earlier':
+        'لإضافة قراءة سابقة، افتح حسابي ← «كل قراءات السكر»، واضغط\u00a0+، وأدخل القيمة والوقت، ثم اضغط «حفظ».',
+    'help_reminders_title': 'التذكيرات والإشعارات',
+    'help_reminders_1': 'افتح حسابي ← «التذكيرات» واضغط\u00a0+.',
+    'help_reminders_2': 'أدخل عنوانًا، ثم اختر الفئة والتكرار والتاريخ والوقت.',
+    'help_reminders_3':
+        'اضغط «حفظ». اسمح بالإشعارات إذا طلب هاتفك ذلك، وإلا فلن يرن التذكير.',
+    'help_reminders_delete':
+        'لحذف تذكير، اضغط عليه، ثم «تعديل التذكير»، ثم «حذف التذكير». لا يمكنك هنا تعديل أو حذف التذكيرات التي عيّنها طبيبك.',
+    'help_notifications':
+        'تعرض صفحة حسابي ← «الإشعارات» تحذيرات القراءات خارج نطاقك المستهدف ونداءات الطوارئ التي أرسلتها. أما تذكيراتك فتظهر على هاتفك وليس في هذه القائمة.',
+    'help_doctor_title': 'طبيبك',
+    'help_doctor_1': 'اطلب من طبيبك رمز ربط.',
+    'help_doctor_2': 'افتح حسابي ← «الربط مع طبيبك» وأدخل الرمز.',
+    'help_doctor_3': 'اضغط «الربط مع طبيبي».',
+    'help_doctor_linked':
+        'بعد الربط يستطيع طبيبك رؤية قراءات السكر، وتُشارَك تقاريرك الصحية معه. يمكنك إلغاء الربط من الصفحة نفسها.',
+    'help_doctor_chat':
+        'لمراسلة طبيبك، افتح حسابي ← «تحدّث مع طبيبك». لا تُتابَع الرسائل على مدار الساعة.',
+    'help_about_title': 'حول',
+    'help_about_body':
+        'تطبيق $kAppName (نظام إدارة السكري) جزء من مشروع تخرّج.',
   };
 
   static String of(

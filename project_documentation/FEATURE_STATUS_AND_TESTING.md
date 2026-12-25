@@ -70,7 +70,7 @@ Status labels:
 | Suite | Command | Result |
 |---|---|---|
 | Backend | `backend: .venv\Scripts\python -m pytest -q` | **449 passed** (fake in-memory Firestore; 2026-12-24) |
-| Patient App | `patient_interface: flutter test` | **468 passed** (2026-12-25: 389 older tests + 79 for large text and layout) |
+| Patient App | `patient_interface: flutter test` | **481 passed** (2026-12-25: 389 older tests + 79 for large text and layout + 13 for Help & support) |
 | Caregiver App | `caregiver_app: flutter test` | **115 passed** (2026-12-24) |
 | Doctor Dashboard | `doctor_dashboard: npm test` | **371 passed** (2026-12-24) |
 | Sensor simulator | `sensor_simulator: npm test` | **10 passed** (last reported 2026-12-19) |
@@ -160,6 +160,18 @@ The simulator was not touched by the latest changes, so its number is the last r
         delete dialog, cancel), Weight history and the enter-weight screen, the Mi Smart Scale screen, Sensor (pairing
         step 3, warm-up view, Sensor details), Reminders (list, Add reminder, saving one) and Notifications.
       * In English: the top of Summary and the trend card, and Sensor with a paired sensor.
+      * In English and Arabic, dark mode: the Help & support page, every card, opened from its row in Profile. (That
+        the row has no "Soon" badge is covered by a test, not by a phone photo.)
+      * In Arabic: the top of Profile with a long email address; the email wraps after the "@".
+      * Function only, with no photo of the layout: Change email (then signing in with the new email) and Change
+        password both worked.
+      * In English only, dark mode: Profile › Personal information, Change password and My medications opened and nothing
+        was cut. No password was typed on Change password this time (its function: see the bullet above).
+      * In English, dark mode: the manual reading field with "256" typed (keyboard open, not saved); the number fits.
+      * In English, dark mode: the Help & support card "Reminders and notifications"; "tap +." stays on one line, so the
+        no-break space works.
+      * In Arabic: the Sensor tab with no sensor paired; on the Dexcom drawing, the word "Dexcom" stays inside the
+        device.
     * **Not checked on the phone yet:** see the list in §5.
     * **On purpose:** the words on the Dexcom drawing keep a fixed size, because they are part of the picture. The note
       of a reminder in the list is a two-line preview; a tap opens all of it. The bottom bar labels stop growing at
@@ -169,7 +181,14 @@ The simulator was not touched by the latest changes, so its number is the last r
       `caregiver_screen.dart` was left alone because it also holds the SOS code.
     * **Not checked at large text:** the page that opens from the "Next plan" card.
     * **Product decisions, not layout bugs:** some controls only say "This feature isn't available yet": "More" and the
-      + buttons of insulin and medication in Daily logs, and "Help & support" in Profile.
+      + buttons of insulin and medication in Daily logs. ("Help & support" in Profile is now a real read-only page:
+      fixed text, in English and Arabic.)
+15. **Two texts of the Patient App are wrong (not fixed).** Both are left for a separate change.
+    * **"About DMS"** (`about_body`) still says the app helps you pair the Dexcom G7 and chat about general health
+      questions. Pairing is only a demo, and the chatbot was removed.
+    * **The Notifications subtitle** (`alerts_subtitle`) promises "reminders and updates from your doctor", but no code
+      creates a notification from the doctor in that list. ("Health report ready" comes from the backend's report job
+      and is off by default.)
 
 ## 5. Manual tests still required
 
@@ -182,9 +201,6 @@ The simulator was not touched by the latest changes, so its number is the last r
     try: a wrong code, the Arabic (right-to-left) look of the link screen, and the refusal with a second doctor.
 * Patient App with large system text (what was already checked on 2026-12-25 is in §4, item 14). Not checked on the
   phone yet:
-  * Profile (header, Personal information, Change password, My medications);
-  * the Dexcom drawing;
-  * the manual number with 256;
   * the meal tile and meal details (needs a real meal analysis);
   * the weigh-in dial with a real scale reading;
   * the sign in, sign up and doctor link screens.
