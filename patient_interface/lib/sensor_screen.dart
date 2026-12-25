@@ -23,15 +23,9 @@ String mmss(Duration d) =>
       : ('status_paired', p.primary, Icons.link_rounded);
 }
 
-class SensorStatusPill extends StatelessWidget {
-  const SensorStatusPill({super.key, this.onDark = false});
-  final bool onDark;
-
-  @override
-  Widget build(BuildContext context) {
-    final (key, color, icon) = sensorStatus(context.sensor, context.palette);
-    return StatusPill(context.tr(key), color, icon: icon, onDark: onDark);
-  }
+StatusPill sensorPill(BuildContext context, {bool onDark = false}) {
+  final (key, color, icon) = sensorStatus(context.sensor, context.palette);
+  return StatusPill(context.tr(key), color, icon: icon, onDark: onDark);
 }
 
 class SensorScreen extends StatefulWidget {
@@ -115,7 +109,7 @@ class _SensorScreenState extends State<SensorScreen>
           PageHeader(
             context.tr('sensor_title'),
             subtitle: context.tr('sensor_subtitle'),
-            trailing: const SensorStatusPill(),
+            trailing: sensorPill(context),
           ),
           _modeSwitch(),
           if (_mode == 1) ...[
@@ -158,29 +152,16 @@ class _SensorScreenState extends State<SensorScreen>
   static const _modeInset = Gap.md + 2, _modeGap = Gap.sm + 2, _modeIcon = 24.0;
 
   /// Whether two mode cards fit side by side in [width]: the longest word of [titles] and
-  /// [subs] must fit in one card, or it would be broken in the middle. Measured, so it is right
-  /// for every language, font and system text size.
+  /// [subs] must fit in one card, or it would be broken in the middle.
   bool _modesFit(double width, List<String> titles, List<String> subs) {
     // a card less its padding, its 1 px border, the icon and the space after it
     final room =
         (width - _modeGap) / 2 - 2 * (_modeInset + 1) - _modeIcon - _modeGap;
-    bool fits(String text, TextStyle style) {
-      final painter = TextPainter(
-        text: TextSpan(
-          text: text,
-          style: context.text.bodyMedium!.merge(style), // what Material passes on
-        ),
-        textDirection: Directionality.of(context),
-        textScaler: MediaQuery.textScalerOf(context),
-        locale: Localizations.localeOf(context),
-      )..layout();
-      final word = painter.minIntrinsicWidth;
-      painter.dispose();
-      return word <= room;
-    }
-
-    return titles.every((t) => fits(t, _modeTitle)) &&
-        subs.every((t) => fits(t, _modeSub));
+    final base = context.text.bodyMedium!; // what Material passes on
+    return wordsFit(context, room, [
+      for (final t in titles) (t, base.merge(_modeTitle)),
+      for (final t in subs) (t, base.merge(_modeSub)),
+    ]);
   }
 
   Widget _modeSwitch() {
@@ -290,11 +271,18 @@ class _SensorScreenState extends State<SensorScreen>
               offset: Offset(0, (_float.value - .5) * 12),
               child: child,
             ),
-            child: const FittedBox(child: _DexcomArt()),
+            // the words on the drawing are part of it: they keep their size
+            child: MediaQuery.withNoTextScaling(
+              child: const FittedBox(child: _DexcomArt()),
+            ),
           ),
         ),
         const SizedBox(height: Gap.lg),
-        Text(kSensorName, style: context.text.headlineMedium),
+        Text(
+          kSensorName,
+          textAlign: TextAlign.center,
+          style: context.text.headlineMedium,
+        ),
         const SizedBox(height: Gap.xs),
         Text(
           context.tr('sensor_desc'),
@@ -342,36 +330,25 @@ class _SensorScreenState extends State<SensorScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  context.tr('current_glucose'),
-                  style: const TextStyle(
-                    color: soft,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-              const SensorStatusPill(onDark: true),
-            ],
+          TitleWithPill(
+            context.tr('current_glucose'),
+            const TextStyle(
+              color: soft,
+              fontSize: 15,
+              fontWeight: FontWeight.w500,
+            ),
+            sensorPill(context, onDark: true),
           ),
           const SizedBox(height: Gap.md),
-          Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(
-                  text: latest == null ? '--' : '${latest.dy.round()}',
-                  style: context.text.displaySmall!.copyWith(
-                    color: Colors.white,
-                  ),
-                ),
-                const TextSpan(
-                  text: '  mg/dL',
-                  style: TextStyle(fontSize: 16, color: soft),
-                ),
-              ],
+          LayoutBuilder(
+            builder: (context, box) => valueText(
+              context,
+              box.maxWidth,
+              latest == null ? '--' : '${latest.dy.round()}',
+              context.text.displaySmall!.copyWith(color: Colors.white),
+              'mg/dL',
+              const TextStyle(fontSize: 16, color: soft),
+              gap: '  ',
             ),
           ),
           if (level != null) ...[
@@ -393,25 +370,26 @@ class _SensorScreenState extends State<SensorScreen>
             ),
           ],
           const SizedBox(height: Gap.lg),
-          Row(
-            children: [
-              Expanded(
-                child: _HeroFact(
+          LayoutBuilder(
+            builder: (context, box) {
+              final facts = [
+                _HeroFact(
                   Icons.trending_flat_rounded,
                   context.tr('trend'),
                   '--',
                 ),
-              ),
-              Expanded(
-                child: _HeroFact(
+                _HeroFact(
                   Icons.schedule_rounded,
                   context.tr('last_update'),
                   latest == null
                       ? context.tr('no_data_yet')
                       : _hourLabel(latest.dx),
                 ),
-              ),
-            ],
+              ];
+              return facts.every((f) => f.fits(context, box.maxWidth / 2))
+                  ? Row(children: [for (final f in facts) Expanded(child: f)])
+                  : Column(spacing: Gap.sm, children: facts);
+            },
           ),
           if (s.warming) ...[
             const SizedBox(height: Gap.lg),
@@ -510,29 +488,35 @@ class _HeroFact extends StatelessWidget {
   final IconData icon;
   final String label, value;
 
+  static const _iconSize = 20.0;
+  static const _labelStyle = TextStyle(
+    color: Color(0xD9FFFFFF),
+    fontSize: 12.5,
+  );
+  static const _valueStyle = TextStyle(
+    color: Colors.white,
+    fontSize: 15,
+    fontWeight: FontWeight.w600,
+  );
+
+  /// Whether no word of the label is split and the value stays on one line in [width].
+  bool fits(BuildContext context, double width) {
+    final room = width - _iconSize - Gap.sm;
+    return wordsFit(context, room, [(label, _labelStyle)]) &&
+        textRoom(context, value, _valueStyle).line <= room;
+  }
+
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      Icon(icon, size: 20, color: Colors.white),
+      Icon(icon, size: _iconSize, color: Colors.white),
       const SizedBox(width: Gap.sm),
       Expanded(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              label,
-              style: const TextStyle(color: Color(0xD9FFFFFF), fontSize: 12.5),
-            ),
-            Text(
-              value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+            Text(label, style: _labelStyle),
+            Text(value, style: _valueStyle),
           ],
         ),
       ),

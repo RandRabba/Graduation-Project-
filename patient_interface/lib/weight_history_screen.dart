@@ -205,43 +205,15 @@ class WeightRow extends StatelessWidget {
         '${context.tr('height')} ${cmText(r.heightCm!)} cm',
       if (bmi != null) '${context.tr('bmi')} ${bmi.toStringAsFixed(1)}',
     ].join(' · ');
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Gap.lg, vertical: Gap.md),
-      child: Row(
-        children: [
-          IconCircle(
-            r.fromScale ? Icons.monitor_weight_rounded : Icons.edit_outlined,
-            size: 38,
-          ),
-          const SizedBox(width: Gap.md + 2),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: kgText(r.kg),
-                        style: context.text.titleLarge,
-                      ),
-                      TextSpan(text: ' kg', style: context.text.labelSmall),
-                    ],
-                  ),
-                ),
-                Text(
-                  detail,
-                  style: context.text.bodyMedium,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: Gap.sm),
-          Text(timeLabel(context, r.at), style: context.text.labelMedium),
-        ],
+    return HistoryRow(
+      icon: IconCircle(
+        r.fromScale ? Icons.monitor_weight_rounded : Icons.edit_outlined,
+        size: 38,
       ),
+      value: kgText(r.kg),
+      unit: 'kg',
+      detail: detail,
+      end: [(timeLabel(context, r.at), context.text.labelMedium)],
     );
   }
 }
@@ -435,10 +407,8 @@ class _ManualWeightSheetState extends State<ManualWeightSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final bmi = bmiOf(
-      double.tryParse(_kg.text.trim()),
-      heightFromText(_height.text),
-    );
+    final kg = double.tryParse(_kg.text.trim());
+    final bmi = bmiOf(kg, heightFromText(_height.text));
     final decimal = [DecimalInputFormatter()];
     const side = Gap.xl + 4;
     // Keyboard-aware: the sheet sits above the keyboard, the fields scroll, and the
@@ -468,44 +438,50 @@ class _ManualWeightSheetState extends State<ManualWeightSheet> {
                       style: context.text.bodyMedium,
                     ),
                     const SizedBox(height: Gap.xl),
-                    TextFormField(
-                      key: const ValueKey('weight-kg'),
-                      controller: _kg,
-                      autofocus: true,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      inputFormatters: decimal,
-                      onChanged: (_) => setState(() {}),
-                      validator: (v) =>
-                          validWeightKg(double.tryParse(v?.trim() ?? ''))
-                          ? null
-                          : context.tr('v_weight'),
-                      decoration: InputDecoration(
-                        labelText: context.tr('weight_kg'),
-                        suffixText: 'kg',
-                        prefixIcon: const Icon(Icons.monitor_weight_outlined),
+                    LabelledField(
+                      context.tr('weight_kg'),
+                      builder: (label) => TextFormField(
+                        key: const ValueKey('weight-kg'),
+                        controller: _kg,
+                        autofocus: true,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        inputFormatters: decimal,
+                        onChanged: (_) => setState(() {}),
+                        validator: (v) =>
+                            validWeightKg(double.tryParse(v?.trim() ?? ''))
+                            ? null
+                            : context.tr('v_weight'),
+                        decoration: InputDecoration(
+                          labelText: label,
+                          suffixText: 'kg',
+                          prefixIcon: const Icon(Icons.monitor_weight_outlined),
+                        ),
                       ),
                     ),
                     const SizedBox(height: Gap.md),
-                    TextFormField(
-                      key: const ValueKey('weight-height'),
-                      controller: _height,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      inputFormatters: decimal,
-                      onChanged: (_) => setState(() {}),
-                      validator: (v) {
-                        final h = heightFromText(v ?? '');
-                        return h == null || validHeightCm(h)
-                            ? null
-                            : context.tr('v_height');
-                      },
-                      decoration: InputDecoration(
-                        labelText: context.tr('height_cm_optional'),
-                        suffixText: 'cm',
-                        prefixIcon: const Icon(Icons.height_rounded),
+                    LabelledField(
+                      context.tr('height_cm_optional'),
+                      builder: (label) => TextFormField(
+                        key: const ValueKey('weight-height'),
+                        controller: _height,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        inputFormatters: decimal,
+                        onChanged: (_) => setState(() {}),
+                        validator: (v) {
+                          final h = heightFromText(v ?? '');
+                          return h == null || validHeightCm(h)
+                              ? null
+                              : context.tr('v_height');
+                        },
+                        decoration: InputDecoration(
+                          labelText: label,
+                          suffixText: 'cm',
+                          prefixIcon: const Icon(Icons.height_rounded),
+                        ),
                       ),
                     ),
                     const SizedBox(height: Gap.md),
@@ -520,7 +496,7 @@ class _ManualWeightSheetState extends State<ManualWeightSheet> {
                         ),
                         const SizedBox(width: Gap.sm),
                         Expanded(
-                          child: Text(
+                          child: GluedText(
                             context.tr('weight_time_auto', {
                               'time': dateTimeLabel(context, _at),
                             }),
@@ -534,7 +510,11 @@ class _ManualWeightSheetState extends State<ManualWeightSheet> {
                     const SizedBox(height: Gap.md),
                     Text(
                       bmi == null
-                          ? context.tr('bmi_needs_height')
+                          ? context.tr(
+                              validWeightKg(kg)
+                                  ? 'bmi_needs_height'
+                                  : 'bmi_needs_weight',
+                            )
                           : context.tr('bmi_preview', {
                               'bmi': bmi.toStringAsFixed(1),
                             }),

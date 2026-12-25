@@ -142,6 +142,7 @@ abstract final class L10n {
     'v_height': 'Enter a height between 50 and 250 cm, or leave it empty.',
     'bmi_preview': 'BMI {bmi}',
     'bmi_needs_height': 'Add your height to see your BMI.',
+    'bmi_needs_weight': 'Add your weight to see your BMI.',
     'weight_saved': 'Weight saved.',
     'weight_not_saved_offline':
         'Not saved: no connection. Your reading is kept, try again.',
@@ -857,6 +858,7 @@ abstract final class L10n {
     'v_height': 'أدخل طولًا بين 50 و250 سم، أو اتركه فارغًا.',
     'bmi_preview': 'مؤشر كتلة الجسم {bmi}',
     'bmi_needs_height': 'أضف طولك لرؤية مؤشر كتلة الجسم.',
+    'bmi_needs_weight': 'أضف وزنك لرؤية مؤشر كتلة الجسم.',
     'weight_saved': 'تم حفظ الوزن.',
     'weight_not_saved_offline': 'لم يُحفظ: لا يوجد اتصال. قراءتك محفوظة هنا، حاول مجددًا.',
     'weight_measured': '{time} · {source}',

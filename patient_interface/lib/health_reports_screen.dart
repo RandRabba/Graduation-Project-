@@ -197,7 +197,7 @@ class _ReportCard extends StatelessWidget {
                       style: context.text.titleMedium,
                     ),
                     if (r.generatedAt != null)
-                      Text(
+                      GluedText(
                         context.tr('report_created', {
                           'time': dateTimeLabel(context, r.generatedAt!),
                         }),
@@ -304,8 +304,9 @@ class _ReportViewerScreenState extends State<ReportViewerScreen> {
   Widget build(BuildContext context) {
     final pdf = _pdf;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(reportPeriod(context, widget.report)),
+      appBar: pageBar(
+        context,
+        reportPeriod(context, widget.report),
         actions: [
           IconButton(
             key: const ValueKey('report-share'),

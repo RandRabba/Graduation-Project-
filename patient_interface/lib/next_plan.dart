@@ -25,11 +25,15 @@ class NextPlanCard extends StatelessWidget {
                 top: Radius.circular(Radii.lg),
               ),
             ),
-            child: Row(
-              children: [
-                Container(
-                  width: 60,
-                  height: 60,
+            // the icon goes above the title when a word would not fit beside it
+            child: LayoutBuilder(
+              builder: (context, box) {
+                const iconSize = 60.0;
+                final title = context.tr('plan_card_title');
+                final style = context.text.titleLarge;
+                final icon = Container(
+                  width: iconSize,
+                  height: iconSize,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: p.hero,
@@ -39,15 +43,27 @@ class NextPlanCard extends StatelessWidget {
                     color: Colors.white,
                     size: 30,
                   ),
-                ),
-                const SizedBox(width: Gap.lg),
-                Expanded(
-                  child: Text(
-                    context.tr('plan_card_title'),
-                    style: context.text.titleLarge,
-                  ),
-                ),
-              ],
+                );
+                final text = Text(title, style: style);
+                return wordsFit(context, box.maxWidth - iconSize - Gap.lg, [
+                      (title, style),
+                    ])
+                    ? Row(
+                        children: [
+                          icon,
+                          const SizedBox(width: Gap.lg),
+                          Expanded(child: text),
+                        ],
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          icon,
+                          const SizedBox(height: Gap.md),
+                          text,
+                        ],
+                      );
+              },
             ),
           ),
           Padding(
@@ -429,7 +445,7 @@ class _HeroNumber extends StatelessWidget {
                 ),
               ),
               TextSpan(
-                text: ' $unit',
+                text: glued(' $unit'),
                 style: const TextStyle(color: Color(0xD9FFFFFF), fontSize: 13),
               ),
             ],

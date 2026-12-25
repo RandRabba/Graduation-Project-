@@ -221,11 +221,11 @@ class _DosesToday extends StatelessWidget {
                   : (v) => onToggle(s, v ?? false),
               controlAffinity: ListTileControlAffinity.leading,
               contentPadding: const EdgeInsets.symmetric(horizontal: Gap.md),
-              title: Text(
+              title: GluedText(
                 '${s.drug} · ${formatDose(s.dose)} '
                 '${s.unit == 'units' ? context.tr('unit_units') : s.unit}',
               ),
-              subtitle: Text(_clockLabel(context, s.time)),
+              subtitle: GluedText(_clockLabel(context, s.time)),
             ),
         ],
       ),
@@ -271,18 +271,33 @@ class _MedicationCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(child: Text(p.drug, style: context.text.titleMedium)),
-              if (past)
-                Text(context.tr('meds_status_$status'), style: muted),
-            ],
+          // the status goes under the name when a word would not fit beside it
+          LayoutBuilder(
+            builder: (context, box) {
+              final style = context.text.titleMedium;
+              final name = Text(p.drug, style: style);
+              if (!past) return Row(children: [Expanded(child: name)]);
+              final label = context.tr('meds_status_$status');
+              final room = box.maxWidth - textRoom(context, label, muted).line;
+              final state = Text(label, style: muted);
+              return wordsFit(context, room, [(p.drug, style)])
+                  ? Row(
+                      children: [
+                        Expanded(child: name),
+                        state,
+                      ],
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [name, state],
+                    );
+            },
           ),
           const SizedBox(height: Gap.xs),
-          Text(dose, style: context.text.bodyLarge),
+          GluedText(dose, style: context.text.bodyLarge),
           if (times.isNotEmpty) ...[
             const SizedBox(height: Gap.xs),
-            Text(context.tr('meds_times', {'times': times}), style: muted),
+            GluedText(context.tr('meds_times', {'times': times}), style: muted),
           ],
           const SizedBox(height: Gap.xs),
           Text(dates, style: muted),

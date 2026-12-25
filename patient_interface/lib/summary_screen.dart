@@ -10,7 +10,7 @@ import 'l10n.dart';
 import 'models.dart';
 import 'next_plan.dart';
 import 'scale_screen.dart';
-import 'sensor_screen.dart' show SensorStatusPill, mmss, sensorStatus;
+import 'sensor_screen.dart' show mmss, sensorPill, sensorStatus;
 import 'theme.dart';
 import 'weight.dart';
 import 'weight_history_screen.dart';
@@ -182,7 +182,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
       MaterialPageRoute(
         fullscreenDialog: true,
         builder: (ctx) => Scaffold(
-          appBar: AppBar(title: Text(ctx.tr('glucose_curve'))),
+          appBar: pageBar(ctx, ctx.tr('glucose_curve')),
           body: SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(Gap.lg),
@@ -338,37 +338,28 @@ class _SummaryScreenState extends State<SummaryScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  context.tr('latest_reading'),
-                  style: const TextStyle(
-                    color: soft,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-              const SensorStatusPill(onDark: true),
-            ],
+          TitleWithPill(
+            context.tr('latest_reading'),
+            const TextStyle(
+              color: soft,
+              fontSize: 15,
+              fontWeight: FontWeight.w500,
+            ),
+            sensorPill(context, onDark: true),
           ),
           const SizedBox(height: Gap.md),
-          Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(
-                  text: latest == null ? '--' : '${latest.dy.round()}',
-                  style: context.text.displaySmall!.copyWith(
-                    color: Colors.white,
-                    fontSize: 56,
-                  ),
-                ),
-                const TextSpan(
-                  text: '  mg/dL',
-                  style: TextStyle(fontSize: 17, color: soft),
-                ),
-              ],
+          LayoutBuilder(
+            builder: (context, box) => valueText(
+              context,
+              box.maxWidth,
+              latest == null ? '--' : '${latest.dy.round()}',
+              context.text.displaySmall!.copyWith(
+                color: Colors.white,
+                fontSize: 56,
+              ),
+              'mg/dL',
+              const TextStyle(fontSize: 17, color: soft),
+              gap: '  ',
             ),
           ),
           if (level != null) ...[
@@ -396,6 +387,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
               minimumSize: const Size.fromHeight(52),
               shape: const StadiumBorder(),
               textStyle: const TextStyle(
+                fontFamily: kSystemFont,
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
               ),
@@ -426,72 +418,63 @@ class _SummaryScreenState extends State<SummaryScreen> {
           const SizedBox(height: Gap.lg),
           TimeInRangeBar(low: st.low, inRange: st.inRange, high: st.high),
           const SizedBox(height: Gap.md + 2),
-          Row(
-            children: [
-              _Legend(
-                context.tr('low'),
-                st.low,
-                p.critical,
-                Icons.south_rounded,
-              ),
-              _Legend(
-                context.tr('in_range'),
-                st.inRange,
-                p.normal,
-                Icons.check_circle_rounded,
-              ),
-              _Legend(
-                context.tr('high'),
-                st.high,
-                p.caution,
-                Icons.north_rounded,
-              ),
-            ],
+          LayoutBuilder(
+            builder: (context, box) {
+              final legends = [
+                _Legend(
+                  context.tr('low'),
+                  st.low,
+                  p.critical,
+                  Icons.south_rounded,
+                ),
+                _Legend(
+                  context.tr('in_range'),
+                  st.inRange,
+                  p.normal,
+                  Icons.check_circle_rounded,
+                ),
+                _Legend(
+                  context.tr('high'),
+                  st.high,
+                  p.caution,
+                  Icons.north_rounded,
+                ),
+              ];
+              return legends.every((l) => l.fits(context, box.maxWidth / 3))
+                  ? Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [for (final l in legends) Expanded(child: l)],
+                    )
+                  : Column(spacing: Gap.sm, children: legends);
+            },
           ),
           const SizedBox(height: Gap.xl),
-          Row(
-            children: [
-              Expanded(
-                child: StatTile(
-                  context.tr('ehba1c'),
-                  Icons.bloodtype_outlined,
-                  value: GlucoseStats.fmt(st.ehba1c, digits: 1),
-                  unit: '%',
-                ),
-              ),
-              const SizedBox(width: Gap.md),
-              Expanded(
-                child: StatTile(
-                  context.tr('average'),
-                  Icons.functions_rounded,
-                  value: GlucoseStats.fmt(st.average),
-                  unit: 'mg/dL',
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: Gap.md),
-          Row(
-            children: [
-              Expanded(
-                child: StatTile(
-                  context.tr('highest'),
-                  Icons.arrow_upward_rounded,
-                  value: GlucoseStats.fmt(st.highest),
-                  unit: 'mg/dL',
-                ),
-              ),
-              const SizedBox(width: Gap.md),
-              Expanded(
-                child: StatTile(
-                  context.tr('lowest'),
-                  Icons.arrow_downward_rounded,
-                  value: GlucoseStats.fmt(st.lowest),
-                  unit: 'mg/dL',
-                ),
-              ),
-            ],
-          ),
+          StatTiles([
+            StatTile(
+              context.tr('ehba1c'),
+              Icons.bloodtype_outlined,
+              value: GlucoseStats.fmt(st.ehba1c, digits: 1),
+              unit: '%',
+            ),
+            StatTile(
+              context.tr('average'),
+              Icons.functions_rounded,
+              value: GlucoseStats.fmt(st.average),
+              unit: 'mg/dL',
+            ),
+            StatTile(
+              context.tr('highest'),
+              Icons.arrow_upward_rounded,
+              value: GlucoseStats.fmt(st.highest),
+              unit: 'mg/dL',
+            ),
+            StatTile(
+              context.tr('lowest'),
+              Icons.arrow_downward_rounded,
+              value: GlucoseStats.fmt(st.lowest),
+              unit: 'mg/dL',
+            ),
+          ]),
         ],
       ),
     );
@@ -573,40 +556,57 @@ class _SummaryScreenState extends State<SummaryScreen> {
     VoidCallback? onAdd,
   }) {
     final p = context.palette;
-    final label = context.tr(key);
+    final label = context.tr(key), text = detail ?? context.tr('no_entries');
+    final labelStyle = context.text.bodyLarge!.copyWith(
+      fontWeight: FontWeight.w600,
+    );
+    final textStyle = context.text.bodyMedium;
+    const iconSize = 42.0, iconGap = Gap.md + 2;
+    final circle = IconCircle(icon, size: iconSize);
+    final add = IconButton(
+      tooltip: context.tr('add_entry', {'item': label}),
+      onPressed: onAdd ?? _soon,
+      style: IconButton.styleFrom(
+        backgroundColor: p.primarySoft,
+        foregroundColor: p.primary,
+      ),
+      icon: const Icon(Icons.add_rounded),
+    );
+    final texts = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: labelStyle),
+        GluedText(text, style: textStyle),
+      ],
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: Gap.md),
-      child: Row(
-        children: [
-          IconCircle(icon, size: 42),
-          const SizedBox(width: Gap.md + 2),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: context.text.bodyLarge!.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                Text(
-                  detail ?? context.tr('no_entries'),
-                  style: context.text.bodyMedium,
-                ),
-              ],
-            ),
-          ),
-          IconButton(
-            tooltip: context.tr('add_entry', {'item': label}),
-            onPressed: onAdd ?? _soon,
-            style: IconButton.styleFrom(
-              backgroundColor: p.primarySoft,
-              foregroundColor: p.primary,
-            ),
-            icon: const Icon(Icons.add_rounded),
-          ),
-        ],
+      // the texts go under the icon and the button when a word would not fit between them
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final room =
+              box.maxWidth - iconSize - iconGap - kMinInteractiveDimension;
+          return wordsFit(context, room, [
+                (label, labelStyle),
+                (text, textStyle),
+              ])
+              ? Row(
+                  children: [
+                    circle,
+                    const SizedBox(width: iconGap),
+                    Expanded(child: texts),
+                    add,
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [circle, const Spacer(), add]),
+                    const SizedBox(height: Gap.xs),
+                    texts,
+                  ],
+                );
+        },
       ),
     );
   }
@@ -618,7 +618,12 @@ class _SummaryScreenState extends State<SummaryScreen> {
   Widget _weight() {
     final w = context.weights;
     final latest = w.latest;
-    final change = changeText(weightChange(latest, w.previous));
+    final signed = changeText(weightChange(latest, w.previous));
+    // in Arabic the sign would go to the other side of the number: "0.15+"
+    final change =
+        signed != null && Directionality.of(context) == TextDirection.rtl
+        ? '\u2066$signed\u2069'
+        : signed;
     final bmi = latest?.bmi;
     final String caption;
     if (latest != null) {
@@ -667,7 +672,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
             ),
           ]),
           const SizedBox(height: Gap.md),
-          Text(caption, style: context.text.bodyMedium),
+          GluedText(caption, style: context.text.bodyMedium),
           if (w.error != null && latest == null)
             TextButton.icon(
               onPressed: w.loading ? null : w.retry,
@@ -740,32 +745,33 @@ class _Legend extends StatelessWidget {
   final Color color;
   final IconData icon;
 
+  static const _iconSize = 16.0, _iconGap = 6.0;
+
+  String get _value => '${GlucoseStats.fmt(percent)}%';
+
+  /// Whether no word of the label, nor the number, is split in [width].
+  bool fits(BuildContext context, double width) => wordsFit(
+    context,
+    width - _iconSize - _iconGap,
+    [(label, context.text.labelSmall), (_value, context.text.titleMedium)],
+  );
+
   @override
-  Widget build(BuildContext context) => Expanded(
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, size: 16, color: color),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: context.text.labelSmall,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              Text(
-                '${GlucoseStats.fmt(percent)}%',
-                style: context.text.titleMedium,
-              ),
-            ],
-          ),
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Icon(icon, size: _iconSize, color: color),
+      const SizedBox(width: _iconGap),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: context.text.labelSmall),
+            Text(_value, style: context.text.titleMedium),
+          ],
         ),
-      ],
-    ),
+      ),
+    ],
   );
 }
 

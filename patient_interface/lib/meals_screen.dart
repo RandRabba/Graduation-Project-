@@ -107,7 +107,7 @@ class _MealsScreenState extends State<MealsScreen> {
             ctx.tr(e.type.labelKey),
             style: ctx.text.labelMedium!.copyWith(color: ctx.palette.primary),
           ),
-          Text(_when(ctx, e.at), style: ctx.text.bodyMedium),
+          GluedText(_when(ctx, e.at), style: ctx.text.bodyMedium),
           const SizedBox(height: Gap.md),
           AnalysisView(e.analysis),
           TextButton.icon(
@@ -295,24 +295,37 @@ class _MealsScreenState extends State<MealsScreen> {
                   ),
           ),
           const SizedBox(height: Gap.md),
-          Row(
-            children: [
-              Expanded(
-                child: SoftButton(
-                  context.tr('meal_camera'),
-                  icon: Icons.photo_camera_rounded,
-                  onPressed: _busy ? null : () => _pick(ImageSource.camera),
-                ),
-              ),
-              const SizedBox(width: Gap.sm + 2),
-              Expanded(
-                child: SoftButton(
-                  context.tr('meal_gallery'),
-                  icon: Icons.photo_library_rounded,
-                  onPressed: _busy ? null : () => _pick(ImageSource.gallery),
-                ),
-              ),
-            ],
+          LayoutBuilder(
+            builder: (context, box) {
+              const gap = Gap.sm + 2;
+              final camera = SoftButton(
+                context.tr('meal_camera'),
+                icon: Icons.photo_camera_rounded,
+                onPressed: _busy ? null : () => _pick(ImageSource.camera),
+              );
+              final gallery = SoftButton(
+                context.tr('meal_gallery'),
+                icon: Icons.photo_library_rounded,
+                onPressed: _busy ? null : () => _pick(ImageSource.gallery),
+              );
+              final half = (box.maxWidth - gap) / 2;
+              return SoftButton.fits(context, half, camera.label) &&
+                      SoftButton.fits(context, half, gallery.label)
+                  ? Row(
+                      children: [
+                        Expanded(child: camera),
+                        const SizedBox(width: gap),
+                        Expanded(child: gallery),
+                      ],
+                    )
+                  : Column(
+                      children: [
+                        camera,
+                        const SizedBox(height: gap),
+                        gallery,
+                      ],
+                    );
+            },
           ),
           const SizedBox(height: Gap.md + 2),
           Wrap(
@@ -400,20 +413,14 @@ class AnalysisView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                context.tr('meal_result'),
-                style: context.text.titleMedium,
-              ),
-            ),
-            StatusPill(
-              context.tr(a.impact.labelKey),
-              impactColor,
-              icon: impactIcon,
-            ),
-          ],
+        TitleWithPill(
+          context.tr('meal_result'),
+          context.text.titleMedium!,
+          StatusPill(
+            context.tr(a.impact.labelKey),
+            impactColor,
+            icon: impactIcon,
+          ),
         ),
         if (a.isDemo) ...[
           const SizedBox(height: Gap.md),
@@ -461,58 +468,41 @@ class AnalysisView extends StatelessWidget {
           ],
         ),
         const SizedBox(height: Gap.lg),
-        Row(
-          children: [
-            Expanded(
-              child: StatTile(
-                context.tr('carbs_short'),
-                Icons.bakery_dining_outlined,
-                value: _g(a.carbs),
-                unit: 'g',
-              ),
-            ),
-            const SizedBox(width: Gap.md),
-            Expanded(
-              child: StatTile(
-                context.tr('calories'),
-                Icons.local_fire_department_outlined,
-                value: _g(a.calories),
-                unit: 'kcal',
-              ),
-            ),
-          ],
-        ),
+        StatTiles([
+          StatTile(
+            context.tr('carbs_short'),
+            Icons.bakery_dining_outlined,
+            value: _g(a.carbs),
+            unit: 'g',
+          ),
+          StatTile(
+            context.tr('calories'),
+            Icons.local_fire_department_outlined,
+            value: _g(a.calories),
+            unit: 'kcal',
+          ),
+        ]),
         const SizedBox(height: Gap.md),
-        Row(
-          children: [
-            Expanded(
-              child: StatTile(
-                context.tr('protein'),
-                Icons.fitness_center_rounded,
-                value: _g(a.protein),
-                unit: 'g',
-              ),
-            ),
-            const SizedBox(width: Gap.md),
-            Expanded(
-              child: StatTile(
-                context.tr('fat'),
-                Icons.opacity_rounded,
-                value: _g(a.fat),
-                unit: 'g',
-              ),
-            ),
-            const SizedBox(width: Gap.md),
-            Expanded(
-              child: StatTile(
-                context.tr('fiber'),
-                Icons.grass_rounded,
-                value: _g(a.fiber),
-                unit: 'g',
-              ),
-            ),
-          ],
-        ),
+        StatTiles([
+          StatTile(
+            context.tr('protein'),
+            Icons.fitness_center_rounded,
+            value: _g(a.protein),
+            unit: 'g',
+          ),
+          StatTile(
+            context.tr('fat'),
+            Icons.opacity_rounded,
+            value: _g(a.fat),
+            unit: 'g',
+          ),
+          StatTile(
+            context.tr('fiber'),
+            Icons.grass_rounded,
+            value: _g(a.fiber),
+            unit: 'g',
+          ),
+        ], columns: 3),
         const SizedBox(height: Gap.xl),
         Text(context.tr('detected_foods'), style: context.text.titleMedium),
         const SizedBox(height: Gap.sm),
@@ -546,7 +536,7 @@ class _FoodRow extends StatelessWidget {
               fontWeight: FontWeight.w600,
             ),
           ),
-          Text(
+          GluedText(
             context.tr('food_line', {
               'g': _g(f.grams),
               'c': _g(f.carbs),
@@ -621,54 +611,66 @@ class _MealTile extends StatelessWidget {
     final p = context.palette;
     final a = e.analysis;
     final (color, icon) = impactStyle(a.impact, p);
+    final name = context.text.bodyLarge!.copyWith(fontWeight: FontWeight.w600);
+    final texts = [
+      (a.title, name),
+      (
+        '${context.tr(e.type.labelKey)} · ${_when(context, e.at)}',
+        context.text.labelSmall!,
+      ),
+      (
+        context.tr('meal_tile_line', {'c': _g(a.carbs), 'a': _pct(a.accuracy)}),
+        context.text.labelMedium!,
+      ),
+    ];
+    final pill = StatusPill(context.tr(a.impact.labelKey), color, icon: icon);
+    const photoSize = 60.0;
+    final photo = ClipRRect(
+      borderRadius: BorderRadius.circular(Radii.sm),
+      child: Image.memory(
+        e.photo,
+        width: photoSize,
+        height: photoSize,
+        fit: BoxFit.cover,
+      ),
+    );
     return AppCard(
       margin: const EdgeInsets.only(bottom: Gap.sm + 2),
       padding: const EdgeInsets.all(Gap.md),
       onTap: onTap,
-      child: Row(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(Radii.sm),
-            child: Image.memory(
-              e.photo,
-              width: 60,
-              height: 60,
-              fit: BoxFit.cover,
-            ),
-          ),
-          const SizedBox(width: Gap.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  a.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.text.bodyLarge!.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                Text(
-                  '${context.tr(e.type.labelKey)} · ${_when(context, e.at)}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.text.labelSmall,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  context.tr('meal_tile_line', {
-                    'c': _g(a.carbs),
-                    'a': _pct(a.accuracy),
-                  }),
-                  style: context.text.labelMedium,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: Gap.sm),
-          StatusPill(context.tr(a.impact.labelKey), color, icon: icon),
-        ],
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final room = box.maxWidth - photoSize - Gap.md;
+          final narrow = room - Gap.sm - pill.lineWidth(context);
+          bool lines(int n, (String, TextStyle) t) =>
+              textRoom(context, t.$1, t.$2, maxWidth: narrow).height <
+              (n + .5) * textRoom(context, t.$1, t.$2).height;
+          // beside the pill while the texts are still short there, else above it
+          final pillBeside =
+              wordsFit(context, narrow, texts) &&
+              lines(2, texts[0]) &&
+              lines(1, texts[1]) &&
+              lines(2, texts[2]);
+          final photoBeside = wordsFit(context, room, texts);
+          final column = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (!photoBeside) ...[photo, const SizedBox(height: Gap.sm)],
+              GluedText(texts[0].$1, style: texts[0].$2),
+              GluedText(texts[1].$1, style: texts[1].$2),
+              const SizedBox(height: 2),
+              GluedText(texts[2].$1, style: texts[2].$2),
+              if (!pillBeside) ...[const SizedBox(height: Gap.sm), pill],
+            ],
+          );
+          return Row(
+            children: [
+              if (photoBeside) ...[photo, const SizedBox(width: Gap.md)],
+              Expanded(child: column),
+              if (pillBeside) ...[const SizedBox(width: Gap.sm), pill],
+            ],
+          );
+        },
       ),
     );
   }

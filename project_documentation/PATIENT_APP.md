@@ -92,7 +92,8 @@ Secondary screens are opened with `Navigator.push(MaterialPageRoute(...))`, main
 * Android permissions: `BLUETOOTH_SCAN` (neverForLocation), `BLUETOOTH_CONNECT`, plus legacy permissions for
   Android 11 and older. BLE is not required to install the app. iOS has an `NSBluetoothAlwaysUsageDescription`.
 * **Manual weight entry:** a sheet from Weight history with weight, optional height (prefilled), BMI preview
-  and automatic time.
+  and automatic time. While the BMI cannot be worked out, a hint asks for the weight first (missing, or outside
+  2–300 kg), then for the height.
 * Storage: `patients/{uid}/weights/{source}-{unixSeconds}` with
   `{kg, heightCm?, at, source:'mi_scale_2'|'manual', steady?, raw?, createdAt}`.
   * Limits: kg 2–300, height 50–250 cm. The same limits are in the rules.
@@ -222,9 +223,45 @@ Secondary screens are opened with `Navigator.push(MaterialPageRoute(...))`, main
 | Meals and meal analyses, sensor pairing state, language, theme | Memory only (lost on restart) |
 | Scheduled reminder notifications | The phone's notification scheduler |
 
-## 4. Tests and build
+## 4. Large text and layout rules
 
-* 24 test files, **389 tests, all passing** (re-run on 2026-12-25). `flutter analyze`: no issues (2026-12-25).
+**The rule.** The app measures the longest word at the phone's text size (`textRoom` and `wordsFit` in `common.dart`).
+If everything fits, the normal layout stays. If a word would be broken, or a value split or cut, the parts go one
+under the other. Labels and values wrap between words and are not cut with "…". A field label that does not fit goes
+above its field (`LabelledField`). On All readings, all rows of one day use the same layout.
+
+* **Bottom bar:** its labels grow up to ×1.3 only. Four labels share the width of the phone, and this is also the
+  limit of Material's own navigation bar.
+* **Numbers and units:** `GluedText` keeps "161 cm", "65 mg/dL", "70–180" and "6:40 PM" on one line, with a no-break
+  space (U+00A0) and a word joiner (U+2060). They are added only when the text is drawn: stored text, and what screen
+  readers say, do not change. In large values (`Stat`, history rows, the weight dial) the unit may go under the number.
+* **Weight dial:** its number shrinks a little at ×2.0 to fit the dial (at 320 dp from 46 to 38 dp, still drawn at
+  76 px).
+* **Arabic sign:** the weight change on Summary is drawn as "+0.15", not "0.15+". Display only; English is unchanged.
+* **Email in the Profile header:** it wraps after the "@", and after a dot only when a part is still too long.
+
+**Layout tests** (in `test/`):
+
+* `layout_check.dart` finds the faults on the screen that is showing: `cut`, `brokenWord`, `tooTall`, `overflow`,
+  `shrunk` (drawn smaller than the phone asks for) and `apart` (a number apart from its unit). It reads displayed
+  text, not the text typed in a field; `layout_screens.dart` checks the typed glucose value on its own.
+* `layout_screens.dart` holds the screens and made-up data. `layout_en_test.dart` and `layout_ar_test.dart` run them at
+  320 and 360 dp, text ×1.0, ×1.5 and ×2.0.
+* **To add a screen:** add a `_Screen` to `_screens` with a name, a widget type that is only on that screen, and the
+  `steps` (taps) that open it. The test fails if the screen did not open or a tap missed.
+* **Accepted faults** are in the `intended` list. Each `Allowed` entry names the widget, the faults and the reason. Add
+  one only for a product decision.
+* `glued_text_test.dart` tests the number and unit rule; `bmi_hint_test.dart` tests the BMI hint.
+* **To run them**, from `patient_interface/`: `flutter test test/layout_en_test.dart test/layout_ar_test.dart`, or
+  `flutter test` for everything.
+* **Fonts:** they are read from disk, Roboto from the Flutter SDK and IBM Plex Sans Arabic from
+  `backend/app/reports/fonts`. A missing file fails the tests with a message. The phone's own font can be a little
+  wider or narrower, so a check on a real phone is still useful.
+
+## 5. Tests and build
+
+* 28 test files, **468 tests, all passing** (re-run on 2026-12-25): 389 older tests and 79 for large text and layout
+  (added in three steps: 29, 18 and 32). `flutter analyze`: no issues (2026-12-25).
 * Debug APK built 2026-12-15 23:54 (`build/app/outputs/flutter-apk/app-debug.apk`).
 * On-device check of this exact build on the OPPO CPH2219 (`adb install -r` succeeded): **inconclusive.** After
   launch, another app (`com.example.diabetes_app`) was in the foreground. When DMS was brought to the front the

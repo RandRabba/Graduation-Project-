@@ -219,18 +219,23 @@ class DoctorBadge extends StatelessWidget {
   const DoctorBadge({super.key});
 
   @override
-  Widget build(BuildContext context) => StatusPill(
-    context.tr('assigned_by_doctor'),
-    context.palette.primary,
-    icon: Icons.medical_services_rounded,
-  );
+  Widget build(BuildContext context) => doctorPill(context);
 }
+
+StatusPill doctorPill(BuildContext context) => StatusPill(
+  context.tr('assigned_by_doctor'),
+  context.palette.primary,
+  icon: Icons.medical_services_rounded,
+);
 
 class _ReminderTile extends StatelessWidget {
   const _ReminderTile(this.r, {required this.onTap, required this.onToggle});
   final Reminder r;
   final VoidCallback onTap;
   final ValueChanged<bool> onToggle;
+
+  /// The width of the switch (the "done" mark is narrower).
+  static const _endWidth = 60.0;
 
   @override
   Widget build(BuildContext context) {
@@ -253,56 +258,74 @@ class _ReminderTile extends StatelessWidget {
           Gap.sm,
           Gap.md,
         ),
-        child: Row(
-          children: [
-            IconCircle(
+        child: LayoutBuilder(
+          builder: (context, box) {
+            const iconSize = 38.0, iconGap = Gap.md + 2;
+            final title = context.text.bodyLarge!.copyWith(
+              fontWeight: FontWeight.w600,
+              decoration: r.completed ? TextDecoration.lineThrough : null,
+              color: r.completed ? p.muted : null,
+            );
+            final when = r.completed
+                ? '${context.tr('status_done')} · ${dateTimeLabel(context, r.dueAt)}'
+                : _schedule(context, r);
+            final icon = IconCircle(
               r.completed ? Icons.check_rounded : _categoryIcon(r.category),
-              size: 38,
+              size: iconSize,
               color: r.completed ? p.normal : (active ? null : p.muted),
-            ),
-            const SizedBox(width: Gap.md + 2),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (r.fromDoctor) ...[
-                    const DoctorBadge(),
-                    const SizedBox(height: Gap.xs),
-                  ],
-                  Text(
-                    r.title,
-                    style: context.text.bodyLarge!.copyWith(
-                      fontWeight: FontWeight.w600,
-                      decoration: r.completed
-                          ? TextDecoration.lineThrough
-                          : null,
-                      color: r.completed ? p.muted : null,
-                    ),
-                  ),
-                  Text(
-                    r.completed
-                        ? '${context.tr('status_done')} · ${dateTimeLabel(context, r.dueAt)}'
-                        : _schedule(context, r),
-                    style: context.text.bodyMedium,
-                  ),
-                  if (r.description.isNotEmpty)
-                    Text(
-                      r.description,
-                      style: context.text.labelSmall,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+            );
+            final end = r.completed
+                ? Padding(
+                    padding: const EdgeInsets.all(Gap.md),
+                    child: Icon(Icons.task_alt_rounded, color: p.normal),
+                  )
+                : Switch(value: r.enabled, onChanged: onToggle);
+            final text = Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (r.fromDoctor) ...[
+                  const DoctorBadge(),
+                  const SizedBox(height: Gap.xs),
                 ],
-              ),
-            ),
-            if (r.completed)
-              Padding(
-                padding: const EdgeInsets.all(Gap.md),
-                child: Icon(Icons.task_alt_rounded, color: p.normal),
-              )
-            else
-              Switch(value: r.enabled, onChanged: onToggle),
-          ],
+                Text(r.title, style: title),
+                GluedText(when, style: context.text.bodyMedium),
+                if (r.description.isNotEmpty)
+                  Text(
+                    r.description,
+                    style: context.text.labelSmall,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+              ],
+            );
+            // when a word would not fit between the icon and the switch, the text goes under them
+            final room = box.maxWidth - iconSize - iconGap - _endWidth;
+            final beside =
+                wordsFit(context, room, [
+                  (r.title, title),
+                  (when, context.text.bodyMedium),
+                  (r.description, context.text.labelSmall),
+                ]) &&
+                (!r.fromDoctor ||
+                    doctorPill(context).wordWidth(context) <= room);
+            return beside
+                ? Row(
+                    children: [
+                      icon,
+                      const SizedBox(width: iconGap),
+                      Expanded(child: text),
+                      end,
+                    ],
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(children: [icon, const Spacer(), end]),
+                      const SizedBox(height: Gap.xs),
+                      text,
+                    ],
+                  );
+          },
         ),
       ),
     );
@@ -550,6 +573,74 @@ class _ReminderEditorState extends State<ReminderEditor> {
     }
   }
 
+  Widget _chip(String key, IconData icon, double maxWidth) {
+    final p = context.palette;
+    final on = _category == key;
+    final label = context.tr('cat_$key');
+    final style = context.text.labelLarge!.copyWith(
+      fontWeight: FontWeight.w600,
+    );
+    final withIcon = chipIconFits(context, label, style, maxWidth);
+    return ChoiceChip(
+      avatar: withIcon
+          ? Icon(icon, size: 18, color: on ? p.onPrimary : p.primary)
+          : null,
+      labelPadding: withIcon ? null : EdgeInsets.zero,
+      label: Text(label),
+      selected: on,
+      showCheckmark: false,
+      selectedColor: p.primary,
+      labelStyle: TextStyle(
+        fontWeight: FontWeight.w600,
+        color: on ? p.onPrimary : p.ink,
+      ),
+      onSelected: (_) => setState(() => _category = key),
+    );
+  }
+
+  /// "Reminder on". The icon goes above the text when a word would not fit between it and the switch.
+  Widget _enabledTile() => LayoutBuilder(
+    builder: (context, box) {
+      const start = Gap.lg, end = Gap.md, iconSize = 38.0;
+      // the switch and the gaps beside the text
+      const switchWidth = 60.0, gap = 16.0;
+      final style = context.text.bodyLarge!.copyWith(
+        fontWeight: FontWeight.w500,
+      );
+      final text = context.tr('reminder_on');
+      final beside = wordsFit(
+        context,
+        box.maxWidth - start - end - iconSize - switchWidth - 2 * gap,
+        [(text, style)],
+      );
+      const icon = IconCircle(
+        Icons.notifications_active_rounded,
+        size: iconSize,
+      );
+      return SwitchListTile(
+        contentPadding: const EdgeInsetsDirectional.fromSTEB(
+          start,
+          Gap.xs,
+          end,
+          Gap.xs,
+        ),
+        secondary: beside ? icon : null,
+        title: beside
+            ? Text(text, style: style)
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  icon,
+                  const SizedBox(height: Gap.xs),
+                  Text(text, style: style),
+                ],
+              ),
+        value: _enabled,
+        onChanged: (v) => setState(() => _enabled = v),
+      );
+    },
+  );
+
   @override
   Widget build(BuildContext context) {
     final loc = MaterialLocalizations.of(context);
@@ -565,54 +656,47 @@ class _ReminderEditorState extends State<ReminderEditor> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                TextFormField(
-                  controller: _title,
-                  maxLength: 80,
-                  textCapitalization: TextCapitalization.sentences,
-                  validator: (v) => (v?.trim().isEmpty ?? true)
-                      ? context.tr('v_required')
-                      : null,
-                  decoration: InputDecoration(
-                    labelText: context.tr('reminder_title'),
-                    counterText: '',
+                LabelledField(
+                  context.tr('reminder_title'),
+                  prefix: false,
+                  builder: (label) => TextFormField(
+                    controller: _title,
+                    maxLength: 80,
+                    textCapitalization: TextCapitalization.sentences,
+                    validator: (v) => (v?.trim().isEmpty ?? true)
+                        ? context.tr('v_required')
+                        : null,
+                    decoration: InputDecoration(
+                      labelText: label,
+                      counterText: '',
+                    ),
                   ),
                 ),
                 const SizedBox(height: Gap.md),
-                TextFormField(
-                  controller: _description,
-                  maxLength: 300,
-                  minLines: 2,
-                  maxLines: 4,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: InputDecoration(
-                    labelText: context.tr('reminder_description'),
+                LabelledField(
+                  context.tr('reminder_description'),
+                  prefix: false,
+                  builder: (label) => TextFormField(
+                    controller: _description,
+                    maxLength: 300,
+                    minLines: 2,
+                    maxLines: 4,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: InputDecoration(labelText: label),
                   ),
                 ),
                 const SizedBox(height: Gap.sm),
                 Text(context.tr('category'), style: context.text.labelMedium),
                 const SizedBox(height: Gap.sm),
-                Wrap(
-                  spacing: Gap.sm,
-                  runSpacing: Gap.sm,
-                  children: [
-                    for (final (key, icon) in _categories)
-                      ChoiceChip(
-                        avatar: Icon(
-                          icon,
-                          size: 18,
-                          color: _category == key ? p.onPrimary : p.primary,
-                        ),
-                        label: Text(context.tr('cat_$key')),
-                        selected: _category == key,
-                        showCheckmark: false,
-                        selectedColor: p.primary,
-                        labelStyle: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          color: _category == key ? p.onPrimary : p.ink,
-                        ),
-                        onSelected: (_) => setState(() => _category = key),
-                      ),
-                  ],
+                LayoutBuilder(
+                  builder: (context, box) => Wrap(
+                    spacing: Gap.sm,
+                    runSpacing: Gap.sm,
+                    children: [
+                      for (final (key, icon) in _categories)
+                        _chip(key, icon, box.maxWidth),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: Gap.xl),
                 Text(context.tr('repeat'), style: context.text.labelMedium),
@@ -643,26 +727,7 @@ class _ReminderEditorState extends State<ReminderEditor> {
             value: timeLabel(context, _at),
             onTap: _pickTime,
           ),
-          SwitchListTile(
-            contentPadding: const EdgeInsetsDirectional.fromSTEB(
-              Gap.lg,
-              Gap.xs,
-              Gap.md,
-              Gap.xs,
-            ),
-            secondary: const IconCircle(
-              Icons.notifications_active_rounded,
-              size: 38,
-            ),
-            title: Text(
-              context.tr('reminder_on'),
-              style: context.text.bodyLarge!.copyWith(
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            value: _enabled,
-            onChanged: (v) => setState(() => _enabled = v),
-          ),
+          _enabledTile(),
         ]),
         if (_error != null) ...[
           ErrorBanner(_error!),
