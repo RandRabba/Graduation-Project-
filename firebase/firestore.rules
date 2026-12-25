@@ -252,7 +252,9 @@ service cloud.firestore {
     // /caregiverNotifications/{id}
     // One document per caregiver, written by the patient app when something
     // needs the caregiver (critical reading, SOS). The caregiver can only
-    // mark it as read.
+    // mark it as read. The patient can delete the notification of a typed or
+    // simulator reading, only together with (or after) the reading itself:
+    // never an SOS, and never the notification of a sensor reading.
     // ------------------------------------------------------------------
     match /caregiverNotifications/{id} {
       allow read: if (hasEmail() && resource.data.caregiverEmail == myEmail())
@@ -271,6 +273,13 @@ service cloud.firestore {
         && resource.data.caregiverEmail == myEmail()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
         && request.resource.data.read is bool;
+
+      allow delete: if signedIn()
+        && resource.data.patientUid == request.auth.uid
+        && resource.data.kind in ['critical_low', 'critical_high']
+        && resource.data.readingId is string
+        && resource.data.readingId.matches('(manual|simulator)-[0-9]+')
+        && !existsAfter(/databases/$(database)/documents/patients/$(request.auth.uid)/readings/$(resource.data.readingId));
     }
   }
 }

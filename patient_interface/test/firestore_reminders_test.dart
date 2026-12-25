@@ -20,12 +20,39 @@ class FakeDb implements FirebaseFirestore {
 
   /// Paths whose delete is refused.
   final failDelete = <String>{};
+
+  /// Collections that cannot be reached: asking the server fails, and the cache is empty.
+  final offline = <String>{};
   var _next = 0;
   String newId() => 'auto${++_next}';
 
   @override
   CollectionReference<Map<String, dynamic>> collection(String path) =>
       _Collection(this, path);
+
+  @override
+  WriteBatch batch() => _Batch(this);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// Deletes only. All or nothing: when one delete is refused, none happens.
+class _Batch implements WriteBatch {
+  _Batch(this.db);
+  final FakeDb db;
+  final _deletes = <String>[];
+
+  @override
+  void delete(DocumentReference document) => _deletes.add(document.path);
+
+  @override
+  Future<void> commit() async {
+    if (_deletes.any(db.failDelete.contains)) {
+      throw FirebaseException(plugin: 'cloud_firestore', code: 'permission-denied');
+    }
+    _deletes.forEach(db.docs.remove);
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -40,7 +67,7 @@ class _Collection implements CollectionReference<Map<String, dynamic>> {
     this._orderBy,
     this._limit,
     this._descending = false,
-    this._equal,
+    this._equal = const [],
   ]);
   final FakeDb db;
   @override
@@ -48,7 +75,7 @@ class _Collection implements CollectionReference<Map<String, dynamic>> {
   final String? _orderBy;
   final int? _limit;
   final bool _descending;
-  final (String, Object?)? _equal;
+  final List<(String, Object?)> _equal;
 
   @override
   String get id => path.split('/').last;
@@ -62,7 +89,7 @@ class _Collection implements CollectionReference<Map<String, dynamic>> {
     return _Collection(db, path, field as String, _limit, descending, _equal);
   }
 
-  /// Only `isEqualTo` is supported.
+  /// Only `isEqualTo` is supported; a document must match every one.
   @override
   Query<Map<String, dynamic>> where(
     Object field, {
@@ -79,10 +106,10 @@ class _Collection implements CollectionReference<Map<String, dynamic>> {
     bool? isNull,
   }) {
     if (isEqualTo == null) throw UnimplementedError('only isEqualTo');
-    return _Collection(db, path, _orderBy, _limit, _descending, (
-      field as String,
-      isEqualTo,
-    ));
+    return _Collection(db, path, _orderBy, _limit, _descending, [
+      ..._equal,
+      (field as String, isEqualTo),
+    ]);
   }
 
   @override
@@ -91,15 +118,18 @@ class _Collection implements CollectionReference<Map<String, dynamic>> {
 
   @override
   Future<QuerySnapshot<Map<String, dynamic>>> get([GetOptions? options]) async {
+    if (db.offline.contains(path)) {
+      if (options?.source != Source.server) return _Query([]);
+      throw FirebaseException(plugin: 'cloud_firestore', code: 'unavailable');
+    }
     final prefix = '$path/';
     final found = [
       for (final e in db.docs.entries)
         if (e.key.startsWith(prefix) && !e.key.substring(prefix.length).contains('/'))
           _QueryDoc(e.key.substring(prefix.length), {...e.value}),
     ];
-    final equal = _equal;
-    if (equal != null) {
-      found.removeWhere((d) => d.data()[equal.$1] != equal.$2);
+    for (final (field, value) in _equal) {
+      found.removeWhere((d) => d.data()[field] != value);
     }
     final field = _orderBy;
     if (field != null) {

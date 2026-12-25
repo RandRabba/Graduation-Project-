@@ -47,7 +47,8 @@ abstract class GlucoseRepository {
 
   /// Removes one stored reading (an entry made by mistake) and, for a typed or simulator
   /// reading ([GlucoseReading.alertGoesWithReading]), the alert it raised in the patient's own
-  /// notifications. What was already sent to the caregiver stays.
+  /// notifications and the notification the caregiver was sent about it. The reading and the
+  /// caregiver's notification go together: if one cannot be deleted, neither is, and this throws.
   Future<void> delete(GlucoseReading reading);
 }
 

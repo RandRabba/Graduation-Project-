@@ -86,6 +86,8 @@ Other screens:
 * The patient's SOS arrives as a `caregiverNotifications` document with `kind:'sos'` and the patient's note.
 * **"Call now"** opens the phone dialer (`tel:`) with the emergency contact. In Firebase mode that is the
   patient's own phone number from their profile.
+* A critical glucose notification can disappear from the list when the patient deletes the typed or simulator reading
+  it was about (once the new Firestore rule is published). An SOS stays.
 * Alerts appear only while the app is running (Firestore listener). There are **no push notifications** when
   the app is closed.
 
