@@ -118,8 +118,10 @@ class _GlucoseHistoryScreenState extends State<GlucoseHistoryScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        // the text can be longer than the phone at a large text size
+        scrollable: true,
         title: Text(ctx.tr('delete_reading_title')),
-        content: Text(
+        content: GluedText(
           ctx.tr('delete_reading_body', {
             'v': r.value.round(),
             'time': dateTimeLabel(ctx, r.at),
@@ -226,89 +228,70 @@ class _GlucoseHistoryScreenState extends State<GlucoseHistoryScreen> {
     final today = DateTime(n.year, n.month, n.day);
     return [
       for (final MapEntry(key: day, value: list) in days.entries)
-        SettingsGroup(
-          day == today ? context.tr('today') : loc.formatFullDate(day),
-          [
-            for (final r in list)
-              _ReadingRow(r, onDelete: r.canDelete ? () => _delete(r) : null),
-          ],
+        LayoutBuilder(
+          builder: (context, box) {
+            final rows = [
+              for (final r in list)
+                _ReadingRow(r, onDelete: r.canDelete ? () => _delete(r) : null),
+            ];
+            // inside the border of the card
+            final width = box.maxWidth - 2 - 2 * HistoryRow.padding;
+            final stacked = !rows.every((r) => r.fits(context, width));
+            return SettingsGroup(
+              day == today ? context.tr('today') : loc.formatFullDate(day),
+              [for (final r in rows) r.build(context, stacked: stacked)],
+            );
+          },
         ),
     ];
   }
 }
 
-class _ReadingRow extends StatelessWidget {
+/// One reading of a day. When one row of the day needs its details under the value, all do.
+class _ReadingRow {
   const _ReadingRow(this.r, {this.onDelete});
   final GlucoseReading r;
 
   /// Null for a reading the patient may not delete (it came from a sensor or a meter).
   final VoidCallback? onDelete;
 
-  @override
-  Widget build(BuildContext context) {
+  String _source(BuildContext context) => context.tr(
+    'source_${['manual', 'dexcom', 'meter', 'simulator'].contains(r.source) ? r.source : 'other'}',
+  );
+
+  /// Without the note: a long note changes its own row only.
+  bool fits(BuildContext context, double width) =>
+      build(context).fits(context, width, _source(context));
+
+  HistoryRow build(BuildContext context, {bool stacked = false}) {
     final p = context.palette;
     final level = GlucoseLevel.of(r.value);
-    final source = context.tr(
-      'source_${['manual', 'dexcom', 'meter', 'simulator'].contains(r.source) ? r.source : 'other'}',
-    );
     final detail = [
-      source,
+      _source(context),
       if (r.sensor != null) r.sensor!,
       if (r.note != null && r.note!.isNotEmpty) r.note!,
     ].join(' · ');
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Gap.lg, vertical: Gap.md),
-      child: Row(
-        children: [
-          IconCircle(level.icon, color: level.color(p), size: 38),
-          const SizedBox(width: Gap.md + 2),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: '${r.value.round()}',
-                        style: context.text.titleLarge,
-                      ),
-                      TextSpan(text: ' mg/dL', style: context.text.labelSmall),
-                    ],
-                  ),
-                ),
-                Text(
-                  detail,
-                  style: context.text.bodyMedium,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: Gap.sm),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(timeLabel(context, r.at), style: context.text.labelMedium),
-              const SizedBox(height: Gap.xs),
-              Text(
-                context.tr(level.labelKey),
-                style: context.text.labelSmall!.copyWith(color: level.color(p)),
-              ),
-            ],
-          ),
-          if (onDelete != null) ...[
-            const SizedBox(width: Gap.xs),
-            IconButton(
+    return HistoryRow(
+      icon: IconCircle(level.icon, color: level.color(p), size: 38),
+      value: '${r.value.round()}',
+      unit: 'mg/dL',
+      stacked: stacked,
+      detail: detail,
+      end: [
+        (timeLabel(context, r.at), context.text.labelMedium),
+        (
+          context.tr(level.labelKey),
+          context.text.labelSmall!.copyWith(color: level.color(p)),
+        ),
+      ],
+      action: onDelete == null
+          ? null
+          : IconButton(
               tooltip: context.tr('delete_reading'),
               onPressed: onDelete,
               visualDensity: VisualDensity.compact,
               icon: const Icon(Icons.delete_outline_rounded, size: 22),
             ),
-          ],
-        ],
-      ),
     );
   }
 }
@@ -403,46 +386,55 @@ class _AddReadingSheetState extends State<_AddReadingSheet> {
               style: context.text.bodyMedium,
             ),
             const SizedBox(height: Gap.xl),
-            TextFormField(
-              controller: _value,
-              autofocus: true,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-              ],
-              validator: (v) {
-                final n = double.tryParse(v ?? '');
-                return n == null || n < 20 || n > 600
-                    ? context.tr('v_glucose')
-                    : null;
-              },
-              decoration: InputDecoration(
-                labelText: context.tr('glucose_value'),
-                suffixText: 'mg/dL',
-                prefixIcon: const Icon(Icons.water_drop_outlined),
-              ),
-            ),
-            const SizedBox(height: Gap.md),
-            InkWell(
-              borderRadius: BorderRadius.circular(Radii.md),
-              onTap: _pickTime,
-              child: InputDecorator(
-                decoration: InputDecoration(
-                  labelText: context.tr('measured_at'),
-                  prefixIcon: const Icon(Icons.schedule_rounded),
+            LabelledField(
+              context.tr('glucose_value'),
+              builder: (label) => TextFormField(
+                controller: _value,
+                autofocus: true,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
                 ),
-                child: Text(dateTimeLabel(context, _at)),
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                ],
+                validator: (v) {
+                  final n = double.tryParse(v ?? '');
+                  return n == null || n < 20 || n > 600
+                      ? context.tr('v_glucose')
+                      : null;
+                },
+                decoration: InputDecoration(
+                  labelText: label,
+                  suffixText: 'mg/dL',
+                  prefixIcon: const Icon(Icons.water_drop_outlined),
+                ),
               ),
             ),
             const SizedBox(height: Gap.md),
-            TextFormField(
-              controller: _note,
-              maxLength: 200,
-              decoration: InputDecoration(
-                labelText: context.tr('note_optional'),
-                prefixIcon: const Icon(Icons.notes_rounded),
+            LabelledField(
+              context.tr('measured_at'),
+              builder: (label) => InkWell(
+                borderRadius: BorderRadius.circular(Radii.md),
+                onTap: _pickTime,
+                child: InputDecorator(
+                  decoration: InputDecoration(
+                    labelText: label,
+                    prefixIcon: const Icon(Icons.schedule_rounded),
+                  ),
+                  child: GluedText(dateTimeLabel(context, _at)),
+                ),
+              ),
+            ),
+            const SizedBox(height: Gap.md),
+            LabelledField(
+              context.tr('note_optional'),
+              builder: (label) => TextFormField(
+                controller: _note,
+                maxLength: 200,
+                decoration: InputDecoration(
+                  labelText: label,
+                  prefixIcon: const Icon(Icons.notes_rounded),
+                ),
               ),
             ),
             if (_error != null) ...[

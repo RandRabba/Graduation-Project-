@@ -148,7 +148,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       children: [
         Padding(
           padding: const EdgeInsets.only(bottom: Gap.lg),
-          child: Text(
+          child: GluedText(
             context.tr('alerts_subtitle', {
               'low': kTargetLow,
               'high': kTargetHigh,
@@ -218,20 +218,33 @@ class _AlertCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          context.tr(known ? 'alert_${a.type}' : 'alert_other'),
-                          style: context.text.titleMedium!.copyWith(
-                            fontWeight: a.read
-                                ? FontWeight.w600
-                                : FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                      if (!a.read) StatusPill(context.tr('new'), p.primary),
-                    ],
+                  // the pill goes under the title when a word would not fit beside it
+                  LayoutBuilder(
+                    builder: (context, box) {
+                      final text = context.tr(
+                        known ? 'alert_${a.type}' : 'alert_other',
+                      );
+                      final style = context.text.titleMedium!.copyWith(
+                        fontWeight: a.read ? FontWeight.w600 : FontWeight.w800,
+                      );
+                      final title = Text(text, style: style);
+                      if (a.read) {
+                        return Row(children: [Expanded(child: title)]);
+                      }
+                      final pill = StatusPill(context.tr('new'), p.primary);
+                      final room = box.maxWidth - pill.lineWidth(context);
+                      return wordsFit(context, room, [(text, style)])
+                          ? Row(
+                              children: [
+                                Expanded(child: title),
+                                pill,
+                              ],
+                            )
+                          : Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [title, pill],
+                            );
+                    },
                   ),
                   if (a.simulated) ...[
                     const SizedBox(height: Gap.xs),
@@ -242,7 +255,7 @@ class _AlertCard extends StatelessWidget {
                     ),
                   ],
                   const SizedBox(height: Gap.xs),
-                  Text(body, style: context.text.bodyLarge),
+                  GluedText(body, style: context.text.bodyLarge),
                   const SizedBox(height: Gap.sm),
                   Wrap(
                     spacing: Gap.md,
@@ -295,7 +308,7 @@ class _Meta extends StatelessWidget {
     children: [
       Icon(icon, size: 15, color: context.palette.muted),
       const SizedBox(width: Gap.xs),
-      Flexible(child: Text(text, style: context.text.labelSmall)),
+      Flexible(child: GluedText(text, style: context.text.labelSmall)),
     ],
   );
 }

@@ -160,68 +160,85 @@ class _ManualReadingCardState extends State<ManualReadingCard> {
             ),
             child: Directionality(
               textDirection: TextDirection.ltr,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      label: context.tr('glucose_value'),
-                      child: TextField(
-                        key: const ValueKey('manual-value'),
-                        controller: _value,
-                        focusNode: _focus,
-                        keyboardType: TextInputType.number,
-                        textInputAction: TextInputAction.done,
-                        textAlign: TextAlign.center,
-                        maxLength: 3,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                        ],
-                        onChanged: (_) => setState(() {}),
-                        onTap: () => setState(() {}),
-                        onSubmitted: (_) => _save(),
-                        style: TextStyle(
-                          fontSize: 56,
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  const unitStyle = TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  );
+                  TextStyle number(double fontSize) => TextStyle(
+                    fontSize: fontSize,
+                    fontWeight: FontWeight.w800,
+                    color: p.ink,
+                    height: 1.1,
+                  );
+                  // three digits and the cursor
+                  double digits(double fontSize) =>
+                      textRoom(context, '000', number(fontSize)).line + 4;
+                  var size = 56.0;
+                  final beside =
+                      digits(size) +
+                          textRoom(context, 'mg/dL', unitStyle).line <=
+                      box.maxWidth;
+                  // a number that is cut would read as another number
+                  while (digits(size) > box.maxWidth && size > 12) {
+                    size -= 1;
+                  }
+                  final field = Semantics(
+                    label: context.tr('glucose_value'),
+                    child: TextField(
+                      key: const ValueKey('manual-value'),
+                      controller: _value,
+                      focusNode: _focus,
+                      keyboardType: TextInputType.number,
+                      textInputAction: TextInputAction.done,
+                      textAlign: TextAlign.center,
+                      maxLength: 3,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      onChanged: (_) => setState(() {}),
+                      onTap: () => setState(() {}),
+                      onSubmitted: (_) => _save(),
+                      style: number(size),
+                      decoration: InputDecoration(
+                        counterText: '',
+                        hintText: '000',
+                        hintStyle: TextStyle(
+                          fontSize: size,
                           fontWeight: FontWeight.w800,
-                          color: p.ink,
-                          height: 1.1,
+                          color: p.border,
                         ),
-                        decoration: InputDecoration(
-                          counterText: '',
-                          hintText: '000',
-                          hintStyle: TextStyle(
-                            fontSize: 56,
-                            fontWeight: FontWeight.w800,
-                            color: p.border,
-                          ),
-                          filled: false,
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          contentPadding: EdgeInsets.zero,
-                        ),
+                        filled: false,
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        contentPadding: EdgeInsets.zero,
                       ),
                     ),
-                  ),
-                  Text(
+                  );
+                  final unit = Text(
                     'mg/dL',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                      color: p.muted,
-                    ),
-                  ),
-                ],
+                    style: unitStyle.copyWith(color: p.muted),
+                  );
+                  return beside
+                      ? Row(
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            Expanded(child: field),
+                            unit,
+                          ],
+                        )
+                      : Column(children: [field, unit]);
+                },
               ),
             ),
           ),
           const SizedBox(height: Gap.sm),
-          SizedBox(
-            height: 30,
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 30),
             child: Center(
               child: showError
-                  ? Text(
+                  ? GluedText(
                       context.tr('v_glucose'),
                       style: context.text.bodyMedium!.copyWith(
                         color: p.critical,
@@ -233,7 +250,7 @@ class _ManualReadingCardState extends State<ManualReadingCard> {
                       level.color(p),
                       icon: level.icon,
                     )
-                  : Text(
+                  : GluedText(
                       context.tr('manual_range_hint'),
                       style: context.text.labelSmall,
                     ),
@@ -266,11 +283,13 @@ class _ManualReadingCardState extends State<ManualReadingCard> {
             children: [
               Icon(Icons.schedule_rounded, size: 16, color: p.muted),
               const SizedBox(width: Gap.xs),
-              Text(
-                context.tr('recorded_now', {
-                  'time': timeLabel(context, DateTime.now()),
-                }),
-                style: context.text.labelSmall,
+              Flexible(
+                child: GluedText(
+                  context.tr('recorded_now', {
+                    'time': timeLabel(context, DateTime.now()),
+                  }),
+                  style: context.text.labelSmall,
+                ),
               ),
             ],
           ),
@@ -343,7 +362,10 @@ class _ManualReadingCardState extends State<ManualReadingCard> {
             ],
           ),
           const SizedBox(height: Gap.sm),
-          Text(dateTimeLabel(context, s.at), style: context.text.bodyMedium),
+          GluedText(
+            dateTimeLabel(context, s.at),
+            style: context.text.bodyMedium,
+          ),
           if (s.alert) ...[
             const SizedBox(height: Gap.md),
             Text(

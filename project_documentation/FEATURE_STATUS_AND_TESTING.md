@@ -16,7 +16,7 @@ Status labels:
 |---|---|---|---|---|
 | Email/password sign-up, login, profile, forgot / change password | Patient App | Implemented and tested | `auth.dart`, `auth_screen.dart` (`ForgotPasswordScreen`, `ChangePasswordScreen`), `test/auth_test.dart`, `test/account_and_readings_test.dart` | Try forgot and change password against the real Firebase |
 | Email change through the backend | Patient App + Backend | Implemented and tested | `email_change.dart`, `PUT /me/email`, `tests/test_email_change.py`, `auth_email_change_test.dart` | — |
-| Manual glucose entry, history, alerts | Patient App | Implemented and tested | `manual_reading.dart`, `firestore_glucose_test.dart`, `reading_delete_alert_test.dart`; deleting a reading with its alert tried by hand in Chrome with the real Firebase and the test patient on 2026-12-24 (one High reading, 200 mg/dL: the badge went 19 → 20 → 19, the alert left the list, the new question text showed); Sensor / Manual cards: `sensor_mode_selector_test.dart`, and checked by hand on the phone (OPPO CPH2219) on 2026-12-25 in English at normal text size and in Arabic at normal and at the largest system text size (every word complete) | The caregiver's copy stays (see §4, item 13); large system text on other parts of the app (see §4, item 14) |
+| Manual glucose entry, history, alerts | Patient App | Implemented and tested | `manual_reading.dart`, `firestore_glucose_test.dart`, `reading_delete_alert_test.dart`; deleting a reading with its alert tried by hand in Chrome with the real Firebase and the test patient on 2026-12-24 (one High reading, 200 mg/dL: the badge went 19 → 20 → 19, the alert left the list, the new question text showed); Sensor / Manual cards: `sensor_mode_selector_test.dart`, and checked by hand on the phone (OPPO CPH2219) on 2026-12-25 in English at normal text size and in Arabic at normal and at the largest system text size (every word complete) | The caregiver's copy stays (see §4, item 13); large system text: see §4, item 14 |
 | Dexcom G7 pairing / live CGM data | Patient App | Simulated/demo | `SensorSession.pair()` has a `TODO` | Real sensor integration |
 | Mi Smart Scale 2 over BLE | Patient App | Implemented and tested (unit); real-device reliability: Unknown / needs verification | `mi_scale_test.dart`, `scale_session_test.dart` | Repeated weigh-ins on the physical phone |
 | Manual weight entry, weight history, BMI | Patient App | Implemented and tested | `weight_test.dart`, `weight_screens_test.dart` | Live rules deployment unknown |
@@ -70,7 +70,7 @@ Status labels:
 | Suite | Command | Result |
 |---|---|---|
 | Backend | `backend: .venv\Scripts\python -m pytest -q` | **449 passed** (fake in-memory Firestore; 2026-12-24) |
-| Patient App | `patient_interface: flutter test` | **389 passed** (2026-12-25) |
+| Patient App | `patient_interface: flutter test` | **468 passed** (2026-12-25: 389 older tests + 79 for large text and layout) |
 | Caregiver App | `caregiver_app: flutter test` | **115 passed** (2026-12-24) |
 | Doctor Dashboard | `doctor_dashboard: npm test` | **371 passed** (2026-12-24) |
 | Sensor simulator | `sensor_simulator: npm test` | **10 passed** (last reported 2026-12-19) |
@@ -145,12 +145,31 @@ The simulator was not touched by the latest changes, so its number is the last r
     * **Same minute (known limitation, not fixed):** if the patient deletes a critical typed reading and adds a
       corrected critical one for the same minute, it gets the same id, so the caregiver keeps the old notification
       and value.
+    * **Checked by hand on 2026-12-25** (OPPO CPH2219, real Firebase, test patient): a manual reading of 36 mg/dL
+      (critical low) was saved. The caregiver received the notification and the doctor dashboard showed the alert.
+      After the reading was deleted in All readings, the doctor's alert disappeared and the caregiver's notification
+      stayed, as described above. It is still not fixed.
     * **Old alerts** of readings deleted before this change stay: real data was not cleaned up.
-14. **Large system text still breaks some screens (not fixed).** Patient App; to be handled in a separate change.
-    * The Sensor tab page title breaks in the middle of the word next to the "No sensor" pill.
-    * The target-range value on Profile is cut with an ellipsis.
-    * The "Paired at" date is cut in Arabic on a 360 dp screen.
-    * Other overflows at text ×2.0, for example the manual number field.
+14. **Large system text: fixed in the Patient App** (2026-12-25), on the screens the layout tests open, in English and
+    Arabic, at text ×1.0, ×1.5 and ×2.0 on 320 and 360 dp (`layout_en_test.dart`, `layout_ar_test.dart`; rules in
+    `PATIENT_APP.md` §4). Phone checks and what is left:
+    * **Checked by hand on the phone on 2026-12-25** (OPPO CPH2219, system text ×1.6, real Firebase, test patient).
+      Nothing was cut or split at that size, and no small box was seen inside "mg/dL".
+      * In Arabic: Summary (latest-reading card, period tabs, time in range, the four tiles, trend selector with its
+        7 measurements and tabs, Daily logs, weight card with the +0.15 sign), the Meals strip, All readings (rows,
+        delete dialog, cancel), Weight history and the enter-weight screen, the Mi Smart Scale screen, Sensor (pairing
+        step 3, warm-up view, Sensor details), Reminders (list, Add reminder, saving one) and Notifications.
+      * In English: the top of Summary and the trend card, and Sensor with a paired sensor.
+    * **Not checked on the phone yet:** see the list in §5.
+    * **On purpose:** the words on the Dexcom drawing keep a fixed size, because they are part of the picture. The note
+      of a reminder in the list is a two-line preview; a tap opens all of it. The bottom bar labels stop growing at
+      ×1.3 and app bar titles at ×1.34. The number on the weight dial shrinks a little at ×2.0 to fit the dial (at
+      320 dp from 46 to 38 dp, still drawn at 76 px).
+    * **Known limit:** a long email address on the caregiver screen can still break in the middle of a word.
+      `caregiver_screen.dart` was left alone because it also holds the SOS code.
+    * **Not checked at large text:** the page that opens from the "Next plan" card.
+    * **Product decisions, not layout bugs:** some controls only say "This feature isn't available yet": "More" and the
+      + buttons of insulin and medication in Daily logs, and "Help & support" in Profile.
 
 ## 5. Manual tests still required
 
@@ -161,6 +180,14 @@ The simulator was not touched by the latest changes, so its number is the last r
   * redeeming a real code;
   * unlinking and linking again (done by hand on 2026-12-19: unlink, relink with a new code, same chat). Still to
     try: a wrong code, the Arabic (right-to-left) look of the link screen, and the refusal with a second doctor.
+* Patient App with large system text (what was already checked on 2026-12-25 is in §4, item 14). Not checked on the
+  phone yet:
+  * Profile (header, Personal information, Change password, My medications);
+  * the Dexcom drawing;
+  * the manual number with 256;
+  * the meal tile and meal details (needs a real meal analysis);
+  * the weigh-in dial with a real scale reading;
+  * the sign in, sign up and doctor link screens.
 * Mi Smart Scale 2: several weigh-ins in a row on the OPPO; a saved weight appears in the dashboard.
 * Live Firebase rules: confirm the deployed rules match `firebase/firestore.rules`, or deploy deliberately.
 * Dashboard in a real browser (API mode):

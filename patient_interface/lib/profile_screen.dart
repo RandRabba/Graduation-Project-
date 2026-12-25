@@ -290,53 +290,72 @@ class _ProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = context.auth.user;
+    final name = (user?.fullName.isNotEmpty ?? false)
+        ? user!.fullName
+        : context.tr('guest');
+    final signedIn = user?.email.isNotEmpty ?? false;
+    final email = signedIn ? user!.email : context.tr('not_signed_in');
+    const nameStyle = TextStyle(
+      color: Colors.white,
+      fontSize: 21,
+      fontWeight: FontWeight.w700,
+    );
+    const emailStyle = TextStyle(color: Color(0xD9FFFFFF), fontSize: 14);
+    final icon = Container(
+      width: 64,
+      height: 64,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.white.withAlpha(36),
+      ),
+      child: const Icon(Icons.person_rounded, size: 34, color: Colors.white),
+    );
     return AppCard(
       gradient: context.palette.hero,
       margin: const EdgeInsets.only(bottom: Gap.xl),
-      child: Row(
-        children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white.withAlpha(36),
-            ),
-            child: const Icon(
-              Icons.person_rounded,
-              size: 34,
-              color: Colors.white,
-            ),
-          ),
-          const SizedBox(width: Gap.lg),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  (user?.fullName.isNotEmpty ?? false)
-                      ? user!.fullName
-                      : context.tr('guest'),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 21,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  (user?.email.isNotEmpty ?? false)
-                      ? user!.email
-                      : context.tr('not_signed_in'),
-                  style: const TextStyle(
-                    color: Color(0xD9FFFFFF),
-                    fontSize: 14,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final room = box.maxWidth - 64 - Gap.lg;
+          // an address may wrap after its "@"
+          final at = email.indexOf('@') + 1;
+          final parts = signedIn && at > 0
+              ? [email.substring(0, at), email.substring(at)]
+              : [email];
+          bool fits(double width) => wordsFit(context, width, [
+            for (final s in parts) (s, emailStyle),
+          ]);
+          final beside =
+              wordsFit(context, room, [(name, nameStyle)]) && fits(room);
+          var shown = parts.join('\u200b');
+          // a part that is still too long may also wrap after a dot
+          if (signedIn && !beside && !fits(box.maxWidth)) {
+            shown = shown.replaceAll('.', '.\u200b');
+          }
+          final texts = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(name, style: nameStyle),
+              const SizedBox(height: 2),
+              GluedText(email, drawn: shown, style: emailStyle),
+            ],
+          );
+          return beside
+              ? Row(
+                  children: [
+                    icon,
+                    const SizedBox(width: Gap.lg),
+                    Expanded(child: texts),
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    icon,
+                    const SizedBox(height: Gap.md),
+                    texts,
+                  ],
+                );
+        },
       ),
     );
   }
@@ -446,62 +465,66 @@ class _PersonalInfoPageState extends State<_PersonalInfoPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TextField(
-                controller: _name,
-                textCapitalization: TextCapitalization.words,
-                decoration: InputDecoration(
-                  labelText: context.tr('full_name'),
-                  prefixIcon: const Icon(Icons.person_outline_rounded),
-                ),
-              ),
-              const SizedBox(height: Gap.md),
-              TextField(
-                controller: _email,
-                keyboardType: TextInputType.emailAddress,
-                decoration: InputDecoration(
-                  labelText: context.tr('email'),
-                  prefixIcon: const Icon(Icons.alternate_email_rounded),
-                ),
-              ),
-              const SizedBox(height: Gap.md),
-              TextField(
-                controller: _phone,
-                keyboardType: TextInputType.phone,
-                decoration: InputDecoration(
-                  labelText: context.tr('phone'),
-                  prefixIcon: const Icon(Icons.phone_outlined),
-                ),
-              ),
-              const SizedBox(height: Gap.md),
-              InkWell(
-                borderRadius: BorderRadius.circular(Radii.md),
-                onTap: _pickDob,
-                child: InputDecorator(
+              LabelledField(
+                context.tr('full_name'),
+                builder: (label) => TextField(
+                  controller: _name,
+                  textCapitalization: TextCapitalization.words,
                   decoration: InputDecoration(
-                    labelText: context.tr('date_of_birth'),
-                    prefixIcon: const Icon(Icons.cake_outlined),
-                  ),
-                  child: Text(
-                    _dob == null
-                        ? context.tr('not_set')
-                        : loc.formatMediumDate(_dob!),
+                    labelText: label,
+                    prefixIcon: const Icon(Icons.person_outline_rounded),
                   ),
                 ),
               ),
               const SizedBox(height: Gap.md),
-              DropdownButtonFormField<String>(
-                initialValue: _type,
-                decoration: InputDecoration(
-                  labelText: context.tr('diabetes_type'),
-                  prefixIcon: const Icon(Icons.bloodtype_outlined),
+              LabelledField(
+                context.tr('email'),
+                builder: (label) => TextField(
+                  controller: _email,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: InputDecoration(
+                    labelText: label,
+                    prefixIcon: const Icon(Icons.alternate_email_rounded),
+                  ),
                 ),
-                items: [
-                  for (final t in _types)
-                    DropdownMenuItem(
-                      value: t,
-                      child: Text(context.tr('dt_$t')),
+              ),
+              const SizedBox(height: Gap.md),
+              LabelledField(
+                context.tr('phone'),
+                builder: (label) => TextField(
+                  controller: _phone,
+                  keyboardType: TextInputType.phone,
+                  decoration: InputDecoration(
+                    labelText: label,
+                    prefixIcon: const Icon(Icons.phone_outlined),
+                  ),
+                ),
+              ),
+              const SizedBox(height: Gap.md),
+              LabelledField(
+                context.tr('date_of_birth'),
+                builder: (label) => InkWell(
+                  borderRadius: BorderRadius.circular(Radii.md),
+                  onTap: _pickDob,
+                  child: InputDecorator(
+                    decoration: InputDecoration(
+                      labelText: label,
+                      prefixIcon: const Icon(Icons.cake_outlined),
                     ),
-                ],
+                    child: Text(
+                      _dob == null
+                          ? context.tr('not_set')
+                          : loc.formatMediumDate(_dob!),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: Gap.md),
+              LabelledDropdown(
+                context.tr('diabetes_type'),
+                icon: Icons.bloodtype_outlined,
+                value: _type,
+                items: [for (final t in _types) (t, context.tr('dt_$t'))],
                 onChanged: (v) => setState(() => _type = v),
               ),
             ],
@@ -524,7 +547,7 @@ class _AboutPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     return Scaffold(
-      appBar: AppBar(title: Text(context.tr('about_app'))),
+      appBar: pageBar(context, context.tr('about_app')),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(

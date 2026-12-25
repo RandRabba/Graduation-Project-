@@ -71,6 +71,38 @@ class _AuthFrame extends StatelessWidget {
   }
 }
 
+/// A question with the button to the other form beside it, or under it when a word would not fit.
+class _OtherForm extends StatelessWidget {
+  const _OtherForm(this.question, this.action, {required this.onTap});
+  final String question, action;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final style = context.text.bodyMedium;
+      final button = TextButton(onPressed: onTap, child: Text(action));
+      // the padding of the button is 12 at each side
+      final taken =
+          textRoom(context, action, context.text.labelLarge).line + 2 * Gap.md;
+      return wordsFit(context, box.maxWidth - taken, [(question, style)])
+          ? Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Flexible(child: Text(question, style: style)),
+                button,
+              ],
+            )
+          : Column(
+              children: [
+                Text(question, style: style, textAlign: TextAlign.center),
+                button,
+              ],
+            );
+    },
+  );
+}
+
 class _PasswordField extends StatefulWidget {
   const _PasswordField({
     required this.controller,
@@ -93,25 +125,29 @@ class _PasswordFieldState extends State<_PasswordField> {
   bool _hidden = true;
 
   @override
-  Widget build(BuildContext context) => TextFormField(
-    controller: widget.controller,
-    obscureText: _hidden,
-    autofillHints: [
-      widget.newPassword ? AutofillHints.newPassword : AutofillHints.password,
-    ],
-    textInputAction: widget.onSubmitted == null
-        ? TextInputAction.next
-        : TextInputAction.done,
-    onFieldSubmitted: (_) => widget.onSubmitted?.call(),
-    validator: widget.validator,
-    decoration: InputDecoration(
-      labelText: widget.label,
-      prefixIcon: const Icon(Icons.lock_outline_rounded),
-      suffixIcon: IconButton(
-        tooltip: context.tr(_hidden ? 'show_password' : 'hide_password'),
-        onPressed: () => setState(() => _hidden = !_hidden),
-        icon: Icon(
-          _hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+  Widget build(BuildContext context) => LabelledField(
+    widget.label,
+    suffix: true,
+    builder: (label) => TextFormField(
+      controller: widget.controller,
+      obscureText: _hidden,
+      autofillHints: [
+        widget.newPassword ? AutofillHints.newPassword : AutofillHints.password,
+      ],
+      textInputAction: widget.onSubmitted == null
+          ? TextInputAction.next
+          : TextInputAction.done,
+      onFieldSubmitted: (_) => widget.onSubmitted?.call(),
+      validator: widget.validator,
+      decoration: InputDecoration(
+        labelText: label,
+        prefixIcon: const Icon(Icons.lock_outline_rounded),
+        suffixIcon: IconButton(
+          tooltip: context.tr(_hidden ? 'show_password' : 'hide_password'),
+          onPressed: () => setState(() => _hidden = !_hidden),
+          icon: Icon(
+            _hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+          ),
         ),
       ),
     ),
@@ -188,15 +224,18 @@ class _LoginScreenState extends State<LoginScreen> {
             child: AutofillGroup(
               child: Column(
                 children: [
-                  TextFormField(
-                    controller: _email,
-                    keyboardType: TextInputType.emailAddress,
-                    autofillHints: const [AutofillHints.email],
-                    textInputAction: TextInputAction.next,
-                    validator: (v) => _validateEmail(context, v),
-                    decoration: InputDecoration(
-                      labelText: context.tr('email'),
-                      prefixIcon: const Icon(Icons.alternate_email_rounded),
+                  LabelledField(
+                    context.tr('email'),
+                    builder: (label) => TextFormField(
+                      controller: _email,
+                      keyboardType: TextInputType.emailAddress,
+                      autofillHints: const [AutofillHints.email],
+                      textInputAction: TextInputAction.next,
+                      validator: (v) => _validateEmail(context, v),
+                      decoration: InputDecoration(
+                        labelText: label,
+                        prefixIcon: const Icon(Icons.alternate_email_rounded),
+                      ),
                     ),
                   ),
                   const SizedBox(height: Gap.md),
@@ -225,22 +264,12 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ),
         ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Flexible(
-              child: Text(
-                context.tr('no_account'),
-                style: context.text.bodyMedium,
-              ),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(
-                context,
-              ).push(MaterialPageRoute(builder: (_) => const SignUpScreen())),
-              child: Text(context.tr('create_account')),
-            ),
-          ],
+        _OtherForm(
+          context.tr('no_account'),
+          context.tr('create_account'),
+          onTap: () => Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const SignUpScreen())),
         ),
       ],
     );
@@ -337,16 +366,19 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               key: _form,
               child: Column(
                 children: [
-                  TextFormField(
-                    controller: _email,
-                    keyboardType: TextInputType.emailAddress,
-                    autofillHints: const [AutofillHints.email],
-                    textInputAction: TextInputAction.done,
-                    onFieldSubmitted: (_) => _submit(),
-                    validator: (v) => _validateEmail(context, v),
-                    decoration: InputDecoration(
-                      labelText: context.tr('email'),
-                      prefixIcon: const Icon(Icons.alternate_email_rounded),
+                  LabelledField(
+                    context.tr('email'),
+                    builder: (label) => TextFormField(
+                      controller: _email,
+                      keyboardType: TextInputType.emailAddress,
+                      autofillHints: const [AutofillHints.email],
+                      textInputAction: TextInputAction.done,
+                      onFieldSubmitted: (_) => _submit(),
+                      validator: (v) => _validateEmail(context, v),
+                      decoration: InputDecoration(
+                        labelText: label,
+                        prefixIcon: const Icon(Icons.alternate_email_rounded),
+                      ),
                     ),
                   ),
                   const SizedBox(height: Gap.xl),
@@ -570,31 +602,37 @@ class _SignUpScreenState extends State<SignUpScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  TextFormField(
-                    controller: _name,
-                    textCapitalization: TextCapitalization.words,
-                    autofillHints: const [AutofillHints.name],
-                    textInputAction: TextInputAction.next,
-                    maxLength: 80,
-                    validator: (v) => (v?.trim().length ?? 0) < 2
-                        ? context.tr('v_name')
-                        : null,
-                    decoration: InputDecoration(
-                      labelText: context.tr('full_name'),
-                      prefixIcon: const Icon(Icons.person_outline_rounded),
-                      counterText: '',
+                  LabelledField(
+                    context.tr('full_name'),
+                    builder: (label) => TextFormField(
+                      controller: _name,
+                      textCapitalization: TextCapitalization.words,
+                      autofillHints: const [AutofillHints.name],
+                      textInputAction: TextInputAction.next,
+                      maxLength: 80,
+                      validator: (v) => (v?.trim().length ?? 0) < 2
+                          ? context.tr('v_name')
+                          : null,
+                      decoration: InputDecoration(
+                        labelText: label,
+                        prefixIcon: const Icon(Icons.person_outline_rounded),
+                        counterText: '',
+                      ),
                     ),
                   ),
                   const SizedBox(height: Gap.md),
-                  TextFormField(
-                    controller: _email,
-                    keyboardType: TextInputType.emailAddress,
-                    autofillHints: const [AutofillHints.email],
-                    textInputAction: TextInputAction.next,
-                    validator: (v) => _validateEmail(context, v),
-                    decoration: InputDecoration(
-                      labelText: context.tr('email'),
-                      prefixIcon: const Icon(Icons.alternate_email_rounded),
+                  LabelledField(
+                    context.tr('email'),
+                    builder: (label) => TextFormField(
+                      controller: _email,
+                      keyboardType: TextInputType.emailAddress,
+                      autofillHints: const [AutofillHints.email],
+                      textInputAction: TextInputAction.next,
+                      validator: (v) => _validateEmail(context, v),
+                      decoration: InputDecoration(
+                        labelText: label,
+                        prefixIcon: const Icon(Icons.alternate_email_rounded),
+                      ),
                     ),
                   ),
                   const SizedBox(height: Gap.md),
@@ -629,57 +667,59 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     style: context.text.labelMedium,
                   ),
                   const SizedBox(height: Gap.sm),
-                  DropdownButtonFormField<String>(
-                    initialValue: _type,
-                    decoration: InputDecoration(
-                      labelText: context.tr('diabetes_type'),
-                      prefixIcon: const Icon(Icons.bloodtype_outlined),
-                    ),
+                  LabelledDropdown(
+                    context.tr('diabetes_type'),
+                    icon: Icons.bloodtype_outlined,
+                    value: _type,
                     items: [
-                      for (final t in _diabetesTypes)
-                        DropdownMenuItem(
-                          value: t,
-                          child: Text(context.tr('dt_$t')),
-                        ),
+                      for (final t in _diabetesTypes) (t, context.tr('dt_$t')),
                     ],
                     onChanged: (v) => setState(() => _type = v),
                   ),
                   const SizedBox(height: Gap.md),
-                  InkWell(
-                    borderRadius: BorderRadius.circular(Radii.md),
-                    onTap: _pickDob,
-                    child: InputDecorator(
-                      decoration: InputDecoration(
-                        labelText: context.tr('date_of_birth'),
-                        prefixIcon: const Icon(Icons.cake_outlined),
-                      ),
-                      child: Text(
-                        _dob == null
-                            ? context.tr('not_set')
-                            : loc.formatMediumDate(_dob!),
+                  LabelledField(
+                    context.tr('date_of_birth'),
+                    builder: (label) => InkWell(
+                      borderRadius: BorderRadius.circular(Radii.md),
+                      onTap: _pickDob,
+                      child: InputDecorator(
+                        decoration: InputDecoration(
+                          labelText: label,
+                          prefixIcon: const Icon(Icons.cake_outlined),
+                        ),
+                        child: Text(
+                          _dob == null
+                              ? context.tr('not_set')
+                              : loc.formatMediumDate(_dob!),
+                        ),
                       ),
                     ),
                   ),
                   const SizedBox(height: Gap.md),
-                  TextFormField(
-                    controller: _phone,
-                    keyboardType: TextInputType.phone,
-                    autofillHints: const [AutofillHints.telephoneNumber],
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9+ ()-]')),
-                    ],
-                    maxLength: 20,
-                    validator: (v) {
-                      final s = v?.trim() ?? '';
-                      return s.isNotEmpty &&
-                              s.replaceAll(RegExp('[^0-9]'), '').length < 6
-                          ? context.tr('v_phone')
-                          : null;
-                    },
-                    decoration: InputDecoration(
-                      labelText: context.tr('phone'),
-                      prefixIcon: const Icon(Icons.phone_outlined),
-                      counterText: '',
+                  LabelledField(
+                    context.tr('phone'),
+                    builder: (label) => TextFormField(
+                      controller: _phone,
+                      keyboardType: TextInputType.phone,
+                      autofillHints: const [AutofillHints.telephoneNumber],
+                      inputFormatters: [
+                        FilteringTextInputFormatter.allow(
+                          RegExp(r'[0-9+ ()-]'),
+                        ),
+                      ],
+                      maxLength: 20,
+                      validator: (v) {
+                        final s = v?.trim() ?? '';
+                        return s.isNotEmpty &&
+                                s.replaceAll(RegExp('[^0-9]'), '').length < 6
+                            ? context.tr('v_phone')
+                            : null;
+                      },
+                      decoration: InputDecoration(
+                        labelText: label,
+                        prefixIcon: const Icon(Icons.phone_outlined),
+                        counterText: '',
+                      ),
                     ),
                   ),
                   const SizedBox(height: Gap.xl),
@@ -693,20 +733,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
             ),
           ),
         ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Flexible(
-              child: Text(
-                context.tr('have_account'),
-                style: context.text.bodyMedium,
-              ),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(context.tr('sign_in')),
-            ),
-          ],
+        _OtherForm(
+          context.tr('have_account'),
+          context.tr('sign_in'),
+          onTap: () => Navigator.of(context).pop(),
         ),
       ],
     );

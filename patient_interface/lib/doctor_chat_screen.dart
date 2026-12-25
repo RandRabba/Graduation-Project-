@@ -581,7 +581,7 @@ class _MessageBubble extends StatelessWidget {
                 ],
                 // can shrink (a short message with "Not sent" and Retry, large text)
                 Flexible(
-                  child: Text(
+                  child: GluedText(
                     time,
                     style: TextStyle(
                       fontSize: 11.5,

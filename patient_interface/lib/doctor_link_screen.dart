@@ -203,23 +203,34 @@ class _DoctorLinkScreenState extends State<DoctorLinkScreen> {
     ),
     Form(
       key: _form,
-      child: TextFormField(
-        controller: _code,
-        enabled: !_busy,
-        autofocus: true,
-        autocorrect: false,
-        enableSuggestions: false,
-        textDirection: TextDirection.ltr, // the code reads left to right in Arabic too
-        textCapitalization: TextCapitalization.characters,
-        textInputAction: TextInputAction.done,
-        inputFormatters: [LengthLimitingTextInputFormatter(24)],
-        onFieldSubmitted: (_) => _submit(),
-        validator: (v) =>
-            normalizeLinkCode(v ?? '') == null ? context.tr('err_code_format') : null,
-        decoration: InputDecoration(
-          labelText: context.tr('link_code_label'),
-          hintText: context.tr('link_code_hint'),
-          prefixIcon: const Icon(Icons.vpn_key_outlined),
+      child: LabelledField(
+        context.tr('link_code_label'),
+        hint: context.tr('link_code_hint'),
+        builder: (label) => TextFormField(
+          controller: _code,
+          enabled: !_busy,
+          autofocus: true,
+          autocorrect: false,
+          enableSuggestions: false,
+          textDirection: TextDirection.ltr, // the code reads left to right in Arabic too
+          textCapitalization: TextCapitalization.characters,
+          textInputAction: TextInputAction.done,
+          inputFormatters: [LengthLimitingTextInputFormatter(24)],
+          onFieldSubmitted: (_) => _submit(),
+          validator: (v) =>
+              normalizeLinkCode(v ?? '') == null ? context.tr('err_code_format') : null,
+          decoration: InputDecoration(
+            labelText: label,
+            hintText: label == null ? null : context.tr('link_code_hint'),
+            // too long for one line: it wraps after a hyphen
+            hint: label != null
+                ? null
+                : Text(
+                    context.tr('link_code_hint'),
+                    style: context.text.bodyLarge!.copyWith(color: context.palette.hint),
+                  ),
+            prefixIcon: const Icon(Icons.vpn_key_outlined),
+          ),
         ),
       ),
     ),

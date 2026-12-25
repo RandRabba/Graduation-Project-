@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+/// The font Android uses when a style names none. Named on the button labels and app bar titles so
+/// that tests can measure them with a real font; on the phone nothing changes.
+const kSystemFont = 'sans-serif';
+
 /// Spacing scale (logical pixels).
 abstract final class Gap {
   static const xs = 4.0, sm = 8.0, md = 12.0, lg = 16.0, xl = 20.0, xxl = 28.0;
@@ -227,7 +231,7 @@ ThemeData buildTheme(Brightness brightness) {
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
-      titleTextStyle: text.titleLarge,
+      titleTextStyle: text.titleLarge!.copyWith(fontFamily: kSystemFont),
     ),
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: p.surface,

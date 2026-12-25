@@ -132,7 +132,9 @@ class _CgmAppState extends State<CgmApp> with WidgetsBindingObserver {
     if (!live && alerts.isEmpty) return;
     final label = _tr('simulator_new_reading', 'Simulator reading');
     _messenger.currentState?.showSnackBar(
-      SnackBar(content: Text('$label: ${readings.first.value.round()} mg/dL')),
+      SnackBar(
+        content: GluedText('$label: ${readings.first.value.round()} mg/dL'),
+      ),
     );
   }
 
@@ -496,8 +498,11 @@ class _NavItem extends StatelessWidget {
               const SizedBox(height: Gap.xs),
               Text(
                 context.tr(tab.$3),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                // four labels share the width of the phone, so they grow less than other text: up
+                // to the limit Material's own navigation bar has
+                textScaler: MediaQuery.textScalerOf(
+                  context,
+                ).clamp(maxScaleFactor: 1.3),
                 style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
@@ -523,6 +528,12 @@ class _Tour extends StatelessWidget {
     final p = context.palette;
     final tab = _tabs[step];
     final last = step == _tabs.length - 1;
+    // a little less room at the sides when the title would not fit
+    final card = MediaQuery.sizeOf(context).width - 2 * Gap.lg;
+    final title = (context.tr(tab.$3), context.text.headlineMedium);
+    final side = wordsFit(context, card - 2 * (Gap.xl + 4), [title])
+        ? Gap.xl + 4
+        : Gap.lg;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () {}, // swallow taps while the tour is showing
@@ -535,7 +546,10 @@ class _Tour extends StatelessWidget {
               Container(
                 width: double.infinity,
                 margin: const EdgeInsets.symmetric(horizontal: Gap.lg),
-                padding: const EdgeInsets.all(Gap.xl + 4),
+                padding: EdgeInsets.symmetric(
+                  horizontal: side,
+                  vertical: Gap.xl + 4,
+                ),
                 decoration: BoxDecoration(
                   color: p.surface,
                   borderRadius: BorderRadius.circular(Radii.xl),

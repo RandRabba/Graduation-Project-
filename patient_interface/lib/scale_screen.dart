@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'app_state.dart';
 import 'common.dart';
@@ -369,19 +370,24 @@ class _ScaleScreenState extends State<ScaleScreen> {
         final busy = status == ScaleStatus.saving;
         final bmi = bmiOf(s.kg, heightFromText(_height.text));
         return [
-          TextField(
-            key: const ValueKey('scale-height'),
-            controller: _height,
-            enabled: !busy,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [DecimalInputFormatter()],
-            onChanged: (_) => setState(() {}),
-            // when the keyboard opens, scroll far enough to also show Save below
-            scrollPadding: const EdgeInsets.only(bottom: 200),
-            decoration: InputDecoration(
-              labelText: context.tr('height_cm_optional'),
-              suffixText: 'cm',
-              prefixIcon: const Icon(Icons.height_rounded),
+          LabelledField(
+            context.tr('height_cm_optional'),
+            builder: (label) => TextField(
+              key: const ValueKey('scale-height'),
+              controller: _height,
+              enabled: !busy,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              inputFormatters: [DecimalInputFormatter()],
+              onChanged: (_) => setState(() {}),
+              // when the keyboard opens, scroll far enough to also show Save below
+              scrollPadding: const EdgeInsets.only(bottom: 200),
+              decoration: InputDecoration(
+                labelText: label,
+                suffixText: 'cm',
+                prefixIcon: const Icon(Icons.height_rounded),
+              ),
             ),
           ),
           const SizedBox(height: Gap.sm),
@@ -501,7 +507,7 @@ class _StatusHeader extends StatelessWidget {
 }
 
 /// A full-width secondary action: outlined, clearly different from the filled
-/// primary button, and as easy to tap (52 px high).
+/// primary button, and as easy to tap (at least 52 px high).
 class _SecondaryButton extends StatelessWidget {
   const _SecondaryButton(this.label, {required this.onPressed, this.icon});
   final String label;
@@ -511,21 +517,29 @@ class _SecondaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    return SizedBox(
-      width: double.infinity,
-      height: 52,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(
+        minWidth: double.infinity,
+        minHeight: 52,
+      ),
       child: OutlinedButton.icon(
         onPressed: onPressed,
         icon: icon == null ? const SizedBox.shrink() : Icon(icon, size: 20),
-        label: Text(label),
+        label: ButtonLabel(label, null),
         style: OutlinedButton.styleFrom(
           foregroundColor: p.primary,
           side: BorderSide(
             color: onPressed == null ? p.border : p.primary,
             width: 1.5,
           ),
-          shape: const StadiumBorder(),
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(26),
+          ),
+          textStyle: const TextStyle(
+            fontFamily: kSystemFont,
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
     );
@@ -544,16 +558,55 @@ class _WeightDial extends StatelessWidget {
   final double? kg;
   final bool steady, busy, done;
 
+  static const _ring = 8.0, _iconSize = 28.0;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      LayoutBuilder(builder: (context, box) => _dial(context, box.maxWidth));
+
+  Widget _dial(BuildContext context, double maxWidth) {
     final p = context.palette;
-    final size = (MediaQuery.sizeOf(context).width * .6).clamp(180.0, 240.0);
+    final base = (MediaQuery.sizeOf(context).width * .6).clamp(180.0, 240.0);
     final value = kg;
     final valueColor = steady
         ? p.primary
         : (value ?? 0) > 0
         ? p.ink
         : p.muted;
+    TextStyle number(double fontSize) => TextStyle(
+      fontSize: fontSize,
+      fontWeight: FontWeight.w700,
+      height: 1.1,
+      letterSpacing: -1,
+      color: valueColor,
+    );
+    final unit = context.text.titleMedium!.copyWith(color: p.muted);
+    // the widest weight, so the dial keeps its size while the weight changes
+    const widest = '000.00';
+    // the circle needed for a number with the check mark above it and the unit under it
+    double needed(double fontSize) {
+      final n = textRoom(context, widest, number(fontSize));
+      final u = textRoom(context, 'kg', unit);
+      final top = steady ? _iconSize : 0.0,
+          half = (top + n.height + u.height) / 2;
+      // the middle of the number is not the middle of the circle
+      final y = (top + n.height / 2 - half).abs() + n.height * .35;
+      final corner = math.sqrt(math.pow(n.line / 2, 2) + y * y);
+      return 2 * (math.max(corner, half) + _ring + Gap.sm);
+    }
+
+    var fontSize = base * .24, size = base;
+    double? numberWidth;
+    if (valueLine(context, widest, number(fontSize), 'kg', unit) >
+        base - 2 * _ring) {
+      // the dial grows with the text, up to the width of the page; then the number stops growing
+      while (needed(fontSize) > maxWidth && fontSize > 12) {
+        fontSize -= 1;
+      }
+      size = needed(fontSize).clamp(math.min(base, maxWidth), maxWidth);
+      // the unit wraps under the number
+      numberWidth = textRoom(context, widest, number(fontSize)).line + 1;
+    }
     return SizedBox.square(
       dimension: size,
       child: Stack(
@@ -566,14 +619,14 @@ class _WeightDial extends StatelessWidget {
               color: p.surface,
               border: Border.all(
                 color: steady ? p.primary : p.primarySoft,
-                width: 8,
+                width: _ring,
               ),
             ),
           ),
           if (busy)
             Positioned.fill(
               child: CircularProgressIndicator(
-                strokeWidth: 8,
+                strokeWidth: _ring,
                 color: p.primaryBright,
                 backgroundColor: Colors.transparent,
                 semanticsLabel: context.tr('scale_searching'),
@@ -586,30 +639,27 @@ class _WeightDial extends StatelessWidget {
                 Icon(
                   done ? Icons.check_circle_rounded : Icons.check_rounded,
                   color: p.primary,
-                  size: 28,
+                  size: _iconSize,
                 ),
               // digits always left to right, also in Arabic
-              Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(
-                      text: value == null ? '--' : kgText(value),
-                      style: TextStyle(
-                        fontSize: size * .24,
-                        fontWeight: FontWeight.w700,
-                        height: 1.1,
-                        letterSpacing: -1,
-                        color: valueColor,
-                      ),
-                    ),
-                    TextSpan(
-                      text: ' kg',
-                      style: context.text.titleMedium!.copyWith(color: p.muted),
-                    ),
-                  ],
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: numberWidth ?? double.infinity,
                 ),
-                key: const ValueKey('scale-kg'),
-                textDirection: TextDirection.ltr,
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: value == null ? '--' : kgText(value),
+                        style: number(fontSize),
+                      ),
+                      TextSpan(text: ' kg', style: unit),
+                    ],
+                  ),
+                  key: const ValueKey('scale-kg'),
+                  textAlign: numberWidth == null ? null : TextAlign.center,
+                  textDirection: TextDirection.ltr,
+                ),
               ),
             ],
           ),

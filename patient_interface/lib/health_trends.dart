@@ -233,19 +233,32 @@ class _HealthTrendsCardState extends State<HealthTrendsCard> {
                 '${context.tr(weekly ? 'basis_weekly' : _metric.basisKey)} · ${_metric.unit}',
           ),
           const SizedBox(height: Gap.md),
-          // measurement picker: horizontally scrolling chips
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final m in HealthMetric.values)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(end: Gap.sm),
-                    child: _chip(m),
-                  ),
-              ],
+          // measurement picker: one line to scroll sideways, or, with enlarged text, as many lines
+          // as it takes, because a chip cut at the edge can no longer be read
+          if (MediaQuery.textScalerOf(context).scale(1) > 1)
+            LayoutBuilder(
+              builder: (context, box) => Wrap(
+                spacing: Gap.sm,
+                runSpacing: Gap.xs,
+                children: [
+                  for (final m in HealthMetric.values)
+                    _chip(m, maxWidth: box.maxWidth),
+                ],
+              ),
+            )
+          else
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final m in HealthMetric.values)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: Gap.sm),
+                      child: _chip(m),
+                    ),
+                ],
+              ),
             ),
-          ),
           const SizedBox(height: Gap.md),
           PillTabs(
             labels: [for (final d in _periods) context.tr('period_$d')],
@@ -281,7 +294,7 @@ class _HealthTrendsCardState extends State<HealthTrendsCard> {
           if (selected != null)
             Padding(
               padding: const EdgeInsets.only(top: Gap.xs),
-              child: Text(
+              child: GluedText(
                 _metric.perReading
                     ? '${loc.formatMediumDate(selected.day)} · '
                           '${loc.formatTimeOfDay(TimeOfDay.fromDateTime(selected.day))}'
@@ -317,13 +330,21 @@ class _HealthTrendsCardState extends State<HealthTrendsCard> {
     );
   }
 
-  Widget _chip(HealthMetric m) {
+  Widget _chip(HealthMetric m, {double maxWidth = double.infinity}) {
     final p = context.palette;
     final on = m == _metric;
+    final label = context.tr(m.labelKey);
+    final style = context.text.labelLarge!.copyWith(
+      fontWeight: FontWeight.w600,
+    );
+    final withIcon = chipIconFits(context, label, style, maxWidth);
     return ChoiceChip(
       key: ValueKey('metric-${m.name}'),
-      avatar: Icon(m.icon, size: 18, color: on ? p.onPrimary : p.primary),
-      label: Text(context.tr(m.labelKey)),
+      avatar: withIcon
+          ? Icon(m.icon, size: 18, color: on ? p.onPrimary : p.primary)
+          : null,
+      labelPadding: withIcon ? null : EdgeInsets.zero,
+      label: Text(label),
       selected: on,
       showCheckmark: false,
       selectedColor: p.primary,
