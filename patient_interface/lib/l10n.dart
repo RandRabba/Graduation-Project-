@@ -619,7 +619,7 @@ abstract final class L10n {
     // sensor modes, doctor reminders, trends, next plan
     'record_how': 'How do you want to record your glucose?',
     'mode_sensor': 'Sensor',
-    'mode_sensor_sub': 'From your $kSensorName',
+    'mode_sensor_sub': 'From your sensor',
     'mode_manual': 'Manual',
     'mode_manual_sub': 'Type it in',
     'manual_title': 'Enter your reading',
@@ -1309,7 +1309,7 @@ abstract final class L10n {
     // sensor modes, doctor reminders, trends, next plan
     'record_how': 'كيف تريد تسجيل السكر؟',
     'mode_sensor': 'المستشعر',
-    'mode_sensor_sub': 'من $kSensorName',
+    'mode_sensor_sub': 'من مستشعرك',
     'mode_manual': 'يدوي',
     'mode_manual_sub': 'أدخلها بنفسك',
     'manual_title': 'أدخل قراءتك',

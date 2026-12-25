@@ -16,7 +16,7 @@ Status labels:
 |---|---|---|---|---|
 | Email/password sign-up, login, profile, forgot / change password | Patient App | Implemented and tested | `auth.dart`, `auth_screen.dart` (`ForgotPasswordScreen`, `ChangePasswordScreen`), `test/auth_test.dart`, `test/account_and_readings_test.dart` | Try forgot and change password against the real Firebase |
 | Email change through the backend | Patient App + Backend | Implemented and tested | `email_change.dart`, `PUT /me/email`, `tests/test_email_change.py`, `auth_email_change_test.dart` | — |
-| Manual glucose entry, history, alerts | Patient App | Implemented and tested | `manual_reading.dart`, `firestore_glucose_test.dart`, `reading_delete_alert_test.dart`; deleting a reading with its alert tried by hand in Chrome with the real Firebase and the test patient on 2026-12-24 (one High reading, 200 mg/dL: the badge went 19 → 20 → 19, the alert left the list, the new question text showed) | The caregiver's copy stays (see §4, item 13) |
+| Manual glucose entry, history, alerts | Patient App | Implemented and tested | `manual_reading.dart`, `firestore_glucose_test.dart`, `reading_delete_alert_test.dart`; deleting a reading with its alert tried by hand in Chrome with the real Firebase and the test patient on 2026-12-24 (one High reading, 200 mg/dL: the badge went 19 → 20 → 19, the alert left the list, the new question text showed); Sensor / Manual cards: `sensor_mode_selector_test.dart`, and checked by hand on the phone (OPPO CPH2219) on 2026-12-25 in English at normal text size and in Arabic at normal and at the largest system text size (every word complete) | The caregiver's copy stays (see §4, item 13); large system text on other parts of the app (see §4, item 14) |
 | Dexcom G7 pairing / live CGM data | Patient App | Simulated/demo | `SensorSession.pair()` has a `TODO` | Real sensor integration |
 | Mi Smart Scale 2 over BLE | Patient App | Implemented and tested (unit); real-device reliability: Unknown / needs verification | `mi_scale_test.dart`, `scale_session_test.dart` | Repeated weigh-ins on the physical phone |
 | Manual weight entry, weight history, BMI | Patient App | Implemented and tested | `weight_test.dart`, `weight_screens_test.dart` | Live rules deployment unknown |
@@ -65,16 +65,16 @@ Status labels:
 | Hosted backend / production deployment | Backend | Not implemented | no deployment config | Hosting, public URL, HTTPS |
 | Firestore rules for weights in the live project | Firebase | Unknown / needs verification | rules not deployed by this work | Check the console / deploy |
 
-## 2. Automated tests (re-run 2026-12-24)
+## 2. Automated tests (re-run 2026-12-24; Patient App 2026-12-25)
 
 | Suite | Command | Result |
 |---|---|---|
 | Backend | `backend: .venv\Scripts\python -m pytest -q` | **449 passed** (fake in-memory Firestore; 2026-12-24) |
-| Patient App | `patient_interface: flutter test` | **360 passed** (2026-12-24) |
+| Patient App | `patient_interface: flutter test` | **389 passed** (2026-12-25) |
 | Caregiver App | `caregiver_app: flutter test` | **115 passed** (2026-12-24) |
 | Doctor Dashboard | `doctor_dashboard: npm test` | **371 passed** (2026-12-24) |
 | Sensor simulator | `sensor_simulator: npm test` | **10 passed** (last reported 2026-12-19) |
-| Static analysis | `flutter analyze` | Patient: no issues (2026-12-24); Caregiver: no issues (2026-12-24) |
+| Static analysis | `flutter analyze` | Patient: no issues (2026-12-25); Caregiver: no issues (2026-12-24) |
 
 The simulator was not touched by the latest changes, so its number is the last reported one.
 | Firestore rules | emulator tests (58 checks) | Passed during development, but **kept outside the repo** (temporary folder) |
@@ -146,6 +146,11 @@ The simulator was not touched by the latest changes, so its number is the last r
       corrected critical one for the same minute, it gets the same id, so the caregiver keeps the old notification
       and value.
     * **Old alerts** of readings deleted before this change stay: real data was not cleaned up.
+14. **Large system text still breaks some screens (not fixed).** Patient App; to be handled in a separate change.
+    * The Sensor tab page title breaks in the middle of the word next to the "No sensor" pill.
+    * The target-range value on Profile is cut with an ellipsis.
+    * The "Paired at" date is cut in Arabic on a 360 dp screen.
+    * Other overflows at text ×2.0, for example the manual number field.
 
 ## 5. Manual tests still required
 

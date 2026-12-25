@@ -150,60 +150,89 @@ class _SensorScreenState extends State<SensorScreen>
   }
 
   // ---------- Sensor / Manual switch ----------
+  static const _modeTitle = TextStyle(
+    fontSize: 15.5,
+    fontWeight: FontWeight.w700,
+  );
+  static const _modeSub = TextStyle(fontSize: 13.5, height: 1.25);
+  static const _modeInset = Gap.md + 2, _modeGap = Gap.sm + 2, _modeIcon = 24.0;
+
+  /// Whether two mode cards fit side by side in [width]: the longest word of [titles] and
+  /// [subs] must fit in one card, or it would be broken in the middle. Measured, so it is right
+  /// for every language, font and system text size.
+  bool _modesFit(double width, List<String> titles, List<String> subs) {
+    // a card less its padding, its 1 px border, the icon and the space after it
+    final room =
+        (width - _modeGap) / 2 - 2 * (_modeInset + 1) - _modeIcon - _modeGap;
+    bool fits(String text, TextStyle style) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: text,
+          style: context.text.bodyMedium!.merge(style), // what Material passes on
+        ),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        locale: Localizations.localeOf(context),
+      )..layout();
+      final word = painter.minIntrinsicWidth;
+      painter.dispose();
+      return word <= room;
+    }
+
+    return titles.every((t) => fits(t, _modeTitle)) &&
+        subs.every((t) => fits(t, _modeSub));
+  }
+
   Widget _modeSwitch() {
     final p = context.palette;
     Widget option(int i, IconData icon, String title, String sub) {
       final on = _mode == i;
-      return Expanded(
-        child: Semantics(
-          selected: on,
-          button: true,
-          child: Material(
-            color: on ? p.primary : p.surface,
+      return Semantics(
+        selected: on,
+        button: true,
+        child: Material(
+          color: on ? p.primary : p.surface,
+          borderRadius: BorderRadius.circular(Radii.lg),
+          child: InkWell(
+            key: ValueKey('record-mode-$i'),
             borderRadius: BorderRadius.circular(Radii.lg),
-            child: InkWell(
-              key: ValueKey('record-mode-$i'),
-              borderRadius: BorderRadius.circular(Radii.lg),
-              onTap: () => setState(() => _mode = i),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.all(Gap.md + 2),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(Radii.lg),
-                  border: Border.all(color: on ? p.primary : p.border),
-                ),
-                child: Row(
-                  children: [
-                    Icon(icon, color: on ? p.onPrimary : p.primary),
-                    const SizedBox(width: Gap.sm + 2),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.w700,
-                              color: on ? p.onPrimary : p.ink,
-                            ),
+            onTap: () => setState(() => _mode = i),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              padding: const EdgeInsets.all(_modeInset),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(Radii.lg),
+                border: Border.all(color: on ? p.primary : p.border),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    icon,
+                    size: _modeIcon,
+                    color: on ? p.onPrimary : p.primary,
+                  ),
+                  const SizedBox(width: _modeGap),
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: _modeTitle.copyWith(
+                            color: on ? p.onPrimary : p.ink,
                           ),
-                          Text(
-                            sub,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              color: on ? p.onPrimary.withAlpha(220) : p.muted,
-                            ),
+                        ),
+                        Text(
+                          sub,
+                          style: _modeSub.copyWith(
+                            color: on ? p.onPrimary : p.muted,
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -211,6 +240,10 @@ class _SensorScreenState extends State<SensorScreen>
       );
     }
 
+    final titles = [context.tr('mode_sensor'), context.tr('mode_manual')];
+    final subs = [context.tr('mode_sensor_sub'), context.tr('mode_manual_sub')];
+    final sensor = option(0, Icons.sensors_rounded, titles[0], subs[0]);
+    final manual = option(1, Icons.edit_note_rounded, titles[1], subs[1]);
     return Padding(
       padding: const EdgeInsets.only(bottom: Gap.lg),
       child: Column(
@@ -218,22 +251,26 @@ class _SensorScreenState extends State<SensorScreen>
         children: [
           Text(context.tr('record_how'), style: context.text.labelMedium),
           const SizedBox(height: Gap.sm),
-          Row(
-            children: [
-              option(
-                0,
-                Icons.sensors_rounded,
-                context.tr('mode_sensor'),
-                context.tr('mode_sensor_sub'),
-              ),
-              const SizedBox(width: Gap.sm + 2),
-              option(
-                1,
-                Icons.edit_note_rounded,
-                context.tr('mode_manual'),
-                context.tr('mode_manual_sub'),
-              ),
-            ],
+          LayoutBuilder(
+            builder: (context, box) => _modesFit(box.maxWidth, titles, subs)
+                ? IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(child: sensor),
+                        const SizedBox(width: _modeGap),
+                        Expanded(child: manual),
+                      ],
+                    ),
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      sensor,
+                      const SizedBox(height: _modeGap),
+                      manual,
+                    ],
+                  ),
           ),
         ],
       ),

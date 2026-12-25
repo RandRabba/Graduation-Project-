@@ -57,7 +57,10 @@ Secondary screens are opened with `Navigator.push(MaterialPageRoute(...))`, main
 
 ### Sensor and glucose (`sensor_screen.dart`, `manual_reading.dart`, `app_state.dart`, `firestore_repositories.dart`)
 
-* The Sensor tab has two modes: "read from the sensor" and "type it in".
+* The Sensor tab has two modes: "read from the sensor" and "type it in". The two cards at the top wrap their text, and
+  go one under the other only when a word would not fit in half the width (measured, so it also holds for large system
+  text). The sensor card's subtitle reads "From your sensor" / "من مستشعرك" and does not name Dexcom, because sensor
+  pairing is a demo.
 * **Dexcom G7 pairing is simulated.** The pairing sheet asks for a 4-digit code, and `SensorSession.pair()`
   stores the code and starts a 30-minute warm-up countdown. The code says
   `// TODO: hand code to your real Dexcom pairing logic (BLE / API)`. No CGM data is received from any device.
@@ -221,7 +224,7 @@ Secondary screens are opened with `Navigator.push(MaterialPageRoute(...))`, main
 
 ## 4. Tests and build
 
-* 23 test files, **360 tests, all passing** (re-run on 2026-12-24). `flutter analyze`: no issues (2026-12-24).
+* 24 test files, **389 tests, all passing** (re-run on 2026-12-25). `flutter analyze`: no issues (2026-12-25).
 * Debug APK built 2026-12-15 23:54 (`build/app/outputs/flutter-apk/app-debug.apk`).
 * On-device check of this exact build on the OPPO CPH2219 (`adb install -r` succeeded): **inconclusive.** After
   launch, another app (`com.example.diabetes_app`) was in the foreground. When DMS was brought to the front the
