@@ -1,4 +1,5 @@
-// Deleting a reading and the alert it raised: what goes, what stays, and what the screen shows.
+// Deleting a reading, the alert it raised and the caregiver's notification: what goes, what stays,
+// and what the screen shows.
 // The real repositories run on the small Firestore fake of firestore_reminders_test.dart.
 import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import 'package:patient_interface/app_state.dart';
 import 'package:patient_interface/demo_data.dart';
 import 'package:patient_interface/firestore_repositories.dart';
 import 'package:patient_interface/glucose_history_screen.dart';
+import 'package:patient_interface/l10n.dart';
 import 'package:patient_interface/models.dart';
 import 'package:patient_interface/repositories.dart';
 import 'package:patient_interface/theme.dart';
@@ -19,6 +21,7 @@ final _t = DateTime(2026, 12, 14, 12);
 
 const _readings = 'patients/p1/readings';
 const _alerts = 'patients/p1/alerts';
+const _sent = 'caregiverNotifications';
 
 /// Stores a critical reading and its alert, as the app does.
 void _put(FakeDb db, String id, String source, int hoursAgo) {
@@ -35,6 +38,15 @@ void _putAlert(FakeDb db, String id, String type, int hoursAgo) =>
       'read': false,
     };
 
+/// What the caregiver was sent about the reading [readingId] of [uid].
+void _notify(FakeDb db, String readingId, {String uid = 'p1'}) =>
+    db.docs['$_sent/${uid}_$readingId'] = {
+      'patientUid': uid,
+      'kind': 'critical_high',
+      'readingId': readingId,
+      'read': false,
+    };
+
 /// Two typed readings, one of the simulator and one of a sensor, each with its alert; an SOS, a
 /// report alert, and what the caregiver was sent.
 FakeDb _db() {
@@ -45,11 +57,7 @@ FakeDb _db() {
   _put(db, 'dexcom-1', 'dexcom', 4);
   _putAlert(db, 'sos-1', 'emergency', 5);
   _putAlert(db, 'report-r1', 'report_ready', 6);
-  db.docs['caregiverNotifications/p1_manual-1'] = {
-    'kind': 'critical_high',
-    'readingId': 'manual-1',
-    'read': false,
-  };
+  _notify(db, 'manual-1');
   return db;
 }
 
@@ -69,10 +77,11 @@ void main() {
         final db = _db();
         final before = {...db.docs.keys};
         await _repo(db).delete(_reading(id, source));
-        // the other alerts, the SOS, the report and the caregiver's notification stay
+        // the other alerts, the SOS and the report stay; only manual-1 notified the caregiver
         expect(before.difference(db.docs.keys.toSet()), {
           '$_readings/$id',
           '$_alerts/$id',
+          if (id == 'manual-1') '$_sent/p1_manual-1',
         });
       });
     }
@@ -89,7 +98,9 @@ void main() {
     });
 
     test('a reading that raised no alert is deleted alone', () async {
-      final db = _db()..docs.remove('$_alerts/manual-1');
+      final db = _db()
+        ..docs.remove('$_alerts/manual-1')
+        ..docs.remove('$_sent/p1_manual-1');
       final before = {...db.docs.keys};
       await _repo(db).delete(_reading('manual-1', 'manual'));
       expect(before.difference(db.docs.keys.toSet()), {'$_readings/manual-1'});
@@ -110,6 +121,93 @@ void main() {
       await _repo(db).delete(_reading('manual-1', 'manual'));
       expect(db.docs.containsKey('$_readings/manual-1'), isFalse);
       expect(db.docs.containsKey('$_alerts/manual-1'), isTrue);
+    });
+  });
+
+  group("The caregiver's notification of a deleted reading", () {
+    /// What is gone after deleting the reading [id].
+    Future<Set<String>> gone(FakeDb db, String id, String source) async {
+      final before = {...db.docs.keys};
+      await _repo(db).delete(_reading(id, source));
+      return before.difference(db.docs.keys.toSet());
+    }
+
+    /// Tries to delete manual-1, which must fail with [key] and delete nothing.
+    Future<void> refused(FakeDb db, String key) async {
+      final before = {...db.docs.keys};
+      await expectLater(
+        _repo(db).delete(_reading('manual-1', 'manual')),
+        throwsA(isA<AppException>().having((e) => e.key, 'key', key)),
+      );
+      expect(db.docs.keys.toSet(), before);
+    }
+
+    for (final (id, source) in [
+      ('manual-1', 'manual'),
+      ('simulator-1', 'simulator'),
+    ]) {
+      test('goes with a $source reading; an SOS and the others stay', () async {
+        final db = _db();
+        for (final other in ['manual-1', 'manual-2', 'simulator-1', 'dexcom-1']) {
+          _notify(db, other);
+        }
+        db.docs['$_sent/p1_sos-1'] = {
+          'patientUid': 'p1',
+          'kind': 'sos',
+          'read': false,
+        };
+        expect(await gone(db, id, source), {
+          '$_readings/$id',
+          '$_alerts/$id',
+          '$_sent/p1_$id',
+        });
+      });
+
+      test('a $source reading without one goes with its alert only', () async {
+        final db = _db()..docs.remove('$_sent/p1_$id');
+        expect(await gone(db, id, source), {'$_readings/$id', '$_alerts/$id'});
+      });
+    }
+
+    test('stays when the reading is from a sensor', () async {
+      final db = _db();
+      _notify(db, 'dexcom-1');
+      expect(await gone(db, 'dexcom-1', 'dexcom'), {'$_readings/dexcom-1'});
+    });
+
+    test("goes with the reading when the patient's own alert is missing", () async {
+      final db = _db()..docs.remove('$_alerts/manual-1');
+      expect(await gone(db, 'manual-1', 'manual'), {
+        '$_readings/manual-1',
+        '$_sent/p1_manual-1',
+      });
+    });
+
+    test('stays when it is old and does not name its reading', () async {
+      final db = _db();
+      db.docs['$_sent/p1_manual-1']!.remove('readingId');
+      expect(await gone(db, 'manual-1', 'manual'), {
+        '$_readings/manual-1',
+        '$_alerts/manual-1',
+      });
+    });
+
+    test('of another patient stays, even for the same reading id', () async {
+      final db = _db();
+      _notify(db, 'manual-1', uid: 'p2');
+      expect(await gone(db, 'manual-1', 'manual'), {
+        '$_readings/manual-1',
+        '$_alerts/manual-1',
+        '$_sent/p1_manual-1',
+      });
+    });
+
+    test('cannot be looked up: an error, and nothing is deleted', () async {
+      await refused(_db()..offline.add(_sent), 'error_network');
+    });
+
+    test('cannot be deleted: an error, and nothing is deleted', () async {
+      await refused(_db()..failDelete.add('$_sent/p1_manual-1'), 'error_generic');
     });
   });
 
@@ -201,6 +299,36 @@ void main() {
       expect(inbox.unread, 6);
     });
 
+    for (final (name, fail, key) in [
+      (
+        'looked up',
+        (FakeDb db) => db.offline.add(_sent),
+        'error_network',
+      ),
+      (
+        'deleted',
+        (FakeDb db) => db.failDelete.add('$_sent/p1_manual-1'),
+        'error_generic',
+      ),
+    ]) {
+      testWidgets(
+        "when the caregiver's notification cannot be $name, the error shows and all stays",
+        (tester) async {
+          final db = _db();
+          fail(db);
+          final before = {...db.docs.keys};
+          final inbox = await open(tester, db);
+          await deleteFirst(tester);
+          final screen = tester.element(find.byType(GlucoseHistoryScreen));
+          expect(find.text(L10n.of(screen, key)), findsOneWidget);
+          expect(find.text('Reading deleted.'), findsNothing);
+          expect(find.byTooltip('Delete reading'), findsNWidgets(3));
+          expect(inbox.unread, 6);
+          expect(db.docs.keys.toSet(), before);
+        },
+      );
+    }
+
     testWidgets('the question says what goes and what stays (EN)', (tester) async {
       await open(tester, _db());
       await tester.tap(find.byTooltip('Delete reading').first);
@@ -208,7 +336,8 @@ void main() {
       expect(
         find.textContaining(
           'Any alert it raised is removed from your notifications. '
-          'What was already sent to your caregiver stays.',
+          'If your caregiver was notified about it, that notification is removed too, '
+          'but they may have already seen it.',
         ),
         findsOneWidget,
       );
@@ -221,7 +350,8 @@ void main() {
       expect(
         find.textContaining(
           'وسيُزال من إشعاراتك أي تنبيه نتج عنها. '
-          'ما أُرسل سابقًا إلى مقدّم الرعاية يبقى.',
+          'وإذا كان مقدّم الرعاية قد تلقّى إشعارًا عنها فسيُزال أيضًا، '
+          'لكن ربما يكون قد اطّلع عليه.',
         ),
         findsOneWidget,
       );

@@ -307,8 +307,20 @@ class FirestoreGlucoseRepository implements GlucoseRepository {
 
   @override
   Future<void> delete(GlucoseReading reading) async {
+    final ref = _docs.readings.doc(reading.id);
     try {
-      await _docs.readings.doc(reading.id).delete();
+      final sent = reading.alertGoesWithReading
+          ? await _notificationsOf(reading.id)
+          : const <DocumentReference<Map<String, dynamic>>>[];
+      if (sent.isEmpty) {
+        await ref.delete();
+      } else {
+        // both or nothing: the caregiver never keeps the notification of a
+        // reading that is gone
+        final batch = _docs.db.batch()..delete(ref);
+        sent.forEach(batch.delete);
+        await batch.commit();
+      }
     } on FirebaseException catch (e) {
       throw AppException.of(e);
     }
@@ -320,6 +332,21 @@ class FirestoreGlucoseRepository implements GlucoseRepository {
       // The reading is already gone, so the delete must not look failed: the
       // alert then simply stays.
     }
+  }
+
+  /// What the caregiver was sent about the reading [readingId]; empty when they
+  /// were not notified. A query, because the rules refuse to read a document
+  /// that does not exist. Asks the server, so it fails without a connection
+  /// instead of answering "none" from an empty cache.
+  Future<List<DocumentReference<Map<String, dynamic>>>> _notificationsOf(
+    String readingId,
+  ) async {
+    final col = _docs.db.collection('caregiverNotifications');
+    final snap = await col
+        .where('patientUid', isEqualTo: _docs.uid)
+        .where('readingId', isEqualTo: readingId)
+        .get(const GetOptions(source: Source.server));
+    return [for (final d in snap.docs) col.doc(d.id)];
   }
 
   /// The newest readings, sent again after every change. The app uses it to

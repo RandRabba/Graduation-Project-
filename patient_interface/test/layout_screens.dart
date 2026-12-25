@@ -698,6 +698,39 @@ void layoutTests(String lang) {
     }
   });
 
+  testWidgets('the delete question can be read to its end and answered ($lang)', (
+    t,
+  ) async {
+    addTearDown(t.view.reset);
+    final question = _screens.firstWhere((s) => s.name == 'Delete reading');
+    for (final width in _widths) {
+      for (final scale in _scales) {
+        await _open(t, question, lang, width, scale, () {
+          final where = '${width.round()} dp, text x$scale';
+          Finder inside(Finder f) =>
+              find.descendant(of: find.byType(AlertDialog), matching: f);
+          final body = inside(
+            find.textContaining(
+              lang == 'ar'
+                  ? 'لكن ربما يكون قد اطّلع عليه.'
+                  : 'but they may have already seen it.',
+            ),
+          );
+          expect(body, findsOneWidget, reason: where);
+          final buttons = inside(find.byType(TextButton));
+          expect(buttons.hitTestable(), findsNWidgets(2), reason: where);
+          // where the text ends once the question is scrolled down
+          final scroll = t.state<ScrollableState>(inside(find.byType(Scrollable)));
+          final end = t.getRect(body).bottom - scroll.position.maxScrollExtent;
+          for (final button in buttons.evaluate()) {
+            final top = t.getRect(find.byWidget(button.widget)).top;
+            expect(end, lessThanOrEqualTo(top), reason: where);
+          }
+        });
+      }
+    }
+  });
+
   testWidgets('every measurement can be read and picked ($lang)', (t) async {
     addTearDown(t.view.reset);
     final summary = _screens.firstWhere((s) => s.name == 'Summary, no sensor');

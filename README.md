@@ -79,7 +79,7 @@ It signs in only with a patient account marked as a test account, and writes rea
 
 | Part | Command (in its folder) | Last recorded result |
 |---|---|---|
-| Patient App | `flutter test` | 483 passed (2026-12-25) |
+| Patient App | `flutter test` | 497 passed (2026-12-26) |
 | Caregiver App | `flutter test` | 115 passed (2026-12-24) |
 | Doctor Dashboard | `npm test` | 371 passed (2026-12-24) |
 | Backend | `python -m pytest` | 449 passed (2026-12-24) |

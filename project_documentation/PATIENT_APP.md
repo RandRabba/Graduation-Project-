@@ -74,9 +74,12 @@ Secondary screens are opened with `Navigator.push(MaterialPageRoute(...))`, main
 * A reading the patient typed (or the simulator made) can be deleted there, after a question. The alert it
   raised is removed from the patient's own notifications too, and the badge refreshes
   (`GlucoseHistoryScreen._delete`, `FirestoreGlucoseRepository.delete`). SOS alerts, report alerts and the alerts of
-  other readings stay. A critical notification already sent to the caregiver also stays, so a caregiver may still
-  see one whose reading is gone (see `FEATURE_STATUS_AND_TESTING.md` §4, item 13). Sensor and meter readings cannot
-  be deleted here.
+  other readings stay. Sensor and meter readings cannot be deleted here.
+* If the caregiver was notified about that reading, their notification is deleted together with it: both or nothing. If
+  that fails, nothing is deleted and an error shows. The app asks the server first, so deleting needs a connection. The
+  caregiver may have already seen the notification. An SOS is never deleted. **This needs a Firestore rule that is not
+  published yet, and it has not been tried on a phone** (limits and steps: `FEATURE_STATUS_AND_TESTING.md` §4, item 13,
+  and §5).
 
 ### Weight and the Xiaomi Mi Smart Scale 2 (`mi_scale.dart`, `scale_scanner.dart`, `scale_screen.dart`, `weight.dart`, `weight_history_screen.dart`, `firestore_weights.dart`)
 
@@ -272,10 +275,11 @@ above its field (`LabelledField`). On All readings, all rows of one day use the 
 
 ## 5. Tests and build
 
-* 30 test files, **483 tests, all passing** (re-run on 2026-12-25): 389 older tests, 79 for large text and layout
-  (added in three steps: 29, 18 and 32), 13 for Help & support (11 in `help_screen_test.dart`, 2 layout tests), and 2
-  for the "About DMS" and Notifications texts (`app_texts_test.dart`).
-  `flutter analyze`: no issues (2026-12-25).
+* 30 test files, **497 tests, all passing** (re-run on 2026-12-26): 389 older tests, 79 for large text and layout
+  (added in three steps: 29, 18 and 32), 13 for Help & support (11 in `help_screen_test.dart`, 2 layout tests), 2
+  for the "About DMS" and Notifications texts (`app_texts_test.dart`), and 14 for deleting a reading together with the
+  caregiver's notification (12 in `reading_delete_alert_test.dart`, 2 layout tests).
+  `flutter analyze`: no issues (2026-12-26).
 * Debug APK built 2026-12-15 23:54 (`build/app/outputs/flutter-apk/app-debug.apk`).
 * On-device check of this exact build on the OPPO CPH2219 (`adb install -r` succeeded): **inconclusive.** After
   launch, another app (`com.example.diabetes_app`) was in the foreground. When DMS was brought to the front the
