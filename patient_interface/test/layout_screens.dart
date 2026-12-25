@@ -19,6 +19,7 @@ import 'package:patient_interface/glucose_history_screen.dart';
 import 'package:patient_interface/health_reports.dart';
 import 'package:patient_interface/health_reports_screen.dart';
 import 'package:patient_interface/health_trends.dart';
+import 'package:patient_interface/help_screen.dart';
 import 'package:patient_interface/l10n.dart';
 import 'package:patient_interface/main.dart';
 import 'package:patient_interface/manual_reading.dart';
@@ -512,6 +513,7 @@ final _screens = [
     LabelledDropdown,
     steps: _profile('personal_info'),
   ),
+  _Screen('Help & support', HelpScreen, steps: _profile('help')),
   _Screen(
     'Change password',
     ChangePasswordScreen,

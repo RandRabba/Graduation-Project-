@@ -210,7 +210,17 @@ Secondary screens are opened with `Navigator.push(MaterialPageRoute(...))`, main
 * **Devices:** Dexcom G7 (opens the Sensor tab), Mi Smart Scale 2.
 * **Preferences:** language (EN/AR), appearance (light/dark/system). Both are **in memory only** and reset on
   restart.
-* **About:** about the app. "Help & support" shows "not available yet".
+* **About:** about the app, and Help & support.
+
+### Help & support (`help_screen.dart`)
+
+* Profile › Help & support. A read-only page with fixed text in English and Arabic: it loads nothing, saves nothing and
+  has no links. The texts are the `help_…` keys in `l10n.dart`.
+* One card per topic: Emergency (first, so it is seen without scrolling), Getting started, Adding a reading, Reminders
+  and notifications, Your doctor, About. The emergency card is text only and is not connected to SOS.
+* `help_screen_test.dart` checks the texts in both languages: every quoted name ("Save reading", "Reminders", …) is the
+  app's real label, so renaming a button without updating the help fails a test; and there are no digits, contact
+  details or sensor claims. The steps themselves are not tested: check them by hand when a screen changes.
 
 ## 3. Local vs stored data
 
@@ -235,6 +245,8 @@ above its field (`LabelledField`). On All readings, all rows of one day use the 
 * **Numbers and units:** `GluedText` keeps "161 cm", "65 mg/dL", "70–180" and "6:40 PM" on one line, with a no-break
   space (U+00A0) and a word joiner (U+2060). They are added only when the text is drawn: stored text, and what screen
   readers say, do not change. In large values (`Stat`, history rows, the weight dial) the unit may go under the number.
+* **The "+" in the Help & support texts:** a no-break space (U+00A0) before it keeps "tap +" on one line. Here it is part
+  of the text in `l10n.dart`, not added when drawing.
 * **Weight dial:** its number shrinks a little at ×2.0 to fit the dial (at 320 dp from 46 to 38 dp, still drawn at
   76 px).
 * **Arabic sign:** the weight change on Summary is drawn as "+0.15", not "0.15+". Display only; English is unchanged.
@@ -251,7 +263,8 @@ above its field (`LabelledField`). On All readings, all rows of one day use the 
   `steps` (taps) that open it. The test fails if the screen did not open or a tap missed.
 * **Accepted faults** are in the `intended` list. Each `Allowed` entry names the widget, the faults and the reason. Add
   one only for a product decision.
-* `glued_text_test.dart` tests the number and unit rule; `bmi_hint_test.dart` tests the BMI hint.
+* `glued_text_test.dart` tests the number and unit rule; `bmi_hint_test.dart` tests the BMI hint;
+  `help_screen_test.dart` tests the Help & support page and the space before its "+".
 * **To run them**, from `patient_interface/`: `flutter test test/layout_en_test.dart test/layout_ar_test.dart`, or
   `flutter test` for everything.
 * **Fonts:** they are read from disk, Roboto from the Flutter SDK and IBM Plex Sans Arabic from
@@ -260,8 +273,9 @@ above its field (`LabelledField`). On All readings, all rows of one day use the 
 
 ## 5. Tests and build
 
-* 28 test files, **468 tests, all passing** (re-run on 2026-12-25): 389 older tests and 79 for large text and layout
-  (added in three steps: 29, 18 and 32). `flutter analyze`: no issues (2026-12-25).
+* 29 test files, **481 tests, all passing** (re-run on 2026-12-25): 389 older tests, 79 for large text and layout
+  (added in three steps: 29, 18 and 32), and 13 for Help & support (11 in `help_screen_test.dart`, 2 layout tests).
+  `flutter analyze`: no issues (2026-12-25).
 * Debug APK built 2026-12-15 23:54 (`build/app/outputs/flutter-apk/app-debug.apk`).
 * On-device check of this exact build on the OPPO CPH2219 (`adb install -r` succeeded): **inconclusive.** After
   launch, another app (`com.example.diabetes_app`) was in the foreground. When DMS was brought to the front the

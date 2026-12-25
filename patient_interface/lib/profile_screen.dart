@@ -10,6 +10,7 @@ import 'doctor_link_screen.dart';
 import 'email_change.dart' show kEmailPattern;
 import 'glucose_history_screen.dart';
 import 'health_reports_screen.dart';
+import 'help_screen.dart';
 import 'l10n.dart';
 import 'models.dart';
 import 'my_medications_screen.dart';
@@ -38,7 +39,6 @@ class ProfileScreen extends StatelessWidget {
     final settings = context.settings;
     final sensor = context.sensor;
     final unread = context.inbox.unread;
-    void soon() => showSnack(context, context.tr('not_available'));
     final language = _languages
         .firstWhere(
           (l) => l.$1 == settings.locale,
@@ -174,8 +174,7 @@ class ProfileScreen extends StatelessWidget {
             SettingsTile(
               Icons.help_outline_rounded,
               context.tr('help'),
-              soon: true,
-              onTap: soon,
+              onTap: () => _open(context, const HelpScreen()),
             ),
           ]),
           Center(
