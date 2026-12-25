@@ -70,7 +70,7 @@ Status labels:
 | Suite | Command | Result |
 |---|---|---|
 | Backend | `backend: .venv\Scripts\python -m pytest -q` | **449 passed** (fake in-memory Firestore; 2026-12-24) |
-| Patient App | `patient_interface: flutter test` | **481 passed** (2026-12-25: 389 older tests + 79 for large text and layout + 13 for Help & support) |
+| Patient App | `patient_interface: flutter test` | **483 passed** (2026-12-25: 389 older tests + 79 for large text and layout + 13 for Help & support + 2 for the texts of §4, item 15) |
 | Caregiver App | `caregiver_app: flutter test` | **115 passed** (2026-12-24) |
 | Doctor Dashboard | `doctor_dashboard: npm test` | **371 passed** (2026-12-24) |
 | Sensor simulator | `sensor_simulator: npm test` | **10 passed** (last reported 2026-12-19) |
@@ -183,12 +183,18 @@ The simulator was not touched by the latest changes, so its number is the last r
     * **Product decisions, not layout bugs:** some controls only say "This feature isn't available yet": "More" and the
       + buttons of insulin and medication in Daily logs. ("Help & support" in Profile is now a real read-only page:
       fixed text, in English and Arabic.)
-15. **Two texts of the Patient App are wrong (not fixed).** Both are left for a separate change.
-    * **"About DMS"** (`about_body`) still says the app helps you pair the Dexcom G7 and chat about general health
-      questions. Pairing is only a demo, and the chatbot was removed.
-    * **The Notifications subtitle** (`alerts_subtitle`) promises "reminders and updates from your doctor", but no code
+15. **Three wrong texts of the Patient App: fixed** (2026-12-25), in English and Arabic (`app_texts_test.dart`).
+    * **"About DMS"** (`about_body`) said the app helps you pair the Dexcom G7, analyze your meals and chat about general
+      health questions. Pairing is only a demo, the meal analysis is only a sample, and the chatbot was removed. It now
+      says the app helps you keep your glucose readings, weight and reminders in one place, and share your glucose
+      readings with your doctor.
+    * **The Notifications subtitle** (`alerts_subtitle`) promised "reminders and updates from your doctor", but no code
       creates a notification from the doctor in that list. ("Health report ready" comes from the backend's report job
-      and is off by default.)
+      and is off by default.) It now names only the glucose warnings and the emergency SOS you sent.
+    * **The empty Notifications list** (`no_alerts_body`) said a notification appears when "your doctor assigns a
+      reminder". No code creates one: the doctor's reminders appear in Reminders. It now names only a reading out of
+      range and an SOS you send.
+16. **Meals are kept in memory only** (Patient App) and are lost when the app restarts.
 
 ## 5. Manual tests still required
 

@@ -284,7 +284,7 @@ abstract final class L10n {
     'help': 'Help & support',
     'version': 'Version {v}',
     'about_body':
-        '$kAppName helps you pair your $kSensorName, review your glucose, analyze your meals and chat about general health questions.',
+        '$kAppName helps you keep your glucose readings, weight and reminders in one place, and share your glucose readings with your doctor.',
     'medical_notice': 'Medical notice',
     'about_disclaimer':
         '$kAppName is not a substitute for professional medical advice. Always follow your care team’s guidance on treatment and medication.',
@@ -375,11 +375,11 @@ abstract final class L10n {
     // notifications
     'alerts_title': 'Notifications',
     'alerts_subtitle':
-        'Glucose warnings outside your {low}–{high} mg/dL target, reminders and updates from your doctor, and emergency SOS you sent.',
+        'Glucose warnings outside your {low}–{high} mg/dL target, and the emergency SOS you sent.',
     'mark_all_read': 'Mark all as read',
     'no_alerts': 'No notifications',
     'no_alerts_body':
-        'Notifications appear here when a reading goes out of range, your doctor assigns a reminder, or you send an SOS.',
+        'Notifications appear here when a reading goes out of range or you send an SOS.',
     'alert_critical_low': 'Very low glucose',
     'alert_low': 'Low glucose',
     'alert_high': 'High glucose',
@@ -1035,7 +1035,7 @@ abstract final class L10n {
     'help': 'المساعدة والدعم',
     'version': 'الإصدار {v}',
     'about_body':
-        'يساعدك $kAppName على إقران مستشعر $kSensorName ومتابعة مستوى السكر وتحليل وجباتك والمحادثة حول الأسئلة الصحية العامة.',
+        'يساعدك $kAppName على حفظ قراءات السكر والوزن والتذكيرات في مكان واحد، ومشاركة قراءات السكر مع طبيبك.',
     'medical_notice': 'تنبيه طبي',
     'about_disclaimer':
         'لا يُغني $kAppName عن الاستشارة الطبية المتخصصة. اتبع دائمًا إرشادات فريقك الطبي بشأن العلاج والأدوية.',
@@ -1121,11 +1121,11 @@ abstract final class L10n {
 
     'alerts_title': 'الإشعارات',
     'alerts_subtitle':
-        'تحذيرات السكر خارج النطاق المستهدف {low}–{high} mg/dL، والتذكيرات والتحديثات من طبيبك، ونداءات الطوارئ التي أرسلتها.',
+        'تحذيرات السكر خارج النطاق المستهدف {low}–{high} mg/dL، ونداءات الطوارئ التي أرسلتها.',
     'mark_all_read': 'تعليم الكل كمقروء',
     'no_alerts': 'لا توجد إشعارات',
     'no_alerts_body':
-        'تظهر الإشعارات هنا عندما تخرج قراءة عن النطاق، أو يعيّن طبيبك تذكيرًا، أو ترسل نداء طوارئ.',
+        'تظهر الإشعارات هنا عندما تخرج قراءة عن النطاق، أو ترسل نداء طوارئ.',
     'alert_critical_low': 'سكر منخفض جدًا',
     'alert_low': 'سكر منخفض',
     'alert_high': 'سكر مرتفع',

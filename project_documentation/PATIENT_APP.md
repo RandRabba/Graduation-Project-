@@ -273,8 +273,9 @@ above its field (`LabelledField`). On All readings, all rows of one day use the 
 
 ## 5. Tests and build
 
-* 29 test files, **481 tests, all passing** (re-run on 2026-12-25): 389 older tests, 79 for large text and layout
-  (added in three steps: 29, 18 and 32), and 13 for Help & support (11 in `help_screen_test.dart`, 2 layout tests).
+* 30 test files, **483 tests, all passing** (re-run on 2026-12-25): 389 older tests, 79 for large text and layout
+  (added in three steps: 29, 18 and 32), 13 for Help & support (11 in `help_screen_test.dart`, 2 layout tests), and 2
+  for the "About DMS" and Notifications texts (`app_texts_test.dart`).
   `flutter analyze`: no issues (2026-12-25).
 * Debug APK built 2026-12-15 23:54 (`build/app/outputs/flutter-apk/app-debug.apk`).
 * On-device check of this exact build on the OPPO CPH2219 (`adb install -r` succeeded): **inconclusive.** After
