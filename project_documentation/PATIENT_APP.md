@@ -31,10 +31,9 @@ The tab bar is a floating rounded bar (`_NavBar`). Each tab gets an equal width 
 alive in an `IndexedStack`. Screens switch tabs by index through an `onNavigate(int)` callback. A one-time guided
 tour walks through the four tabs right after sign-up.
 
-**Chatbot status: removed.** `lib/ai_screen.dart` is deleted in the working tree (Git shows ` D`, not staged).
+**Chatbot status: removed.** The removal is committed, and `lib/ai_screen.dart` is not in the repository.
 There is no reference to `AiScreen`, `ai_screen`, `tab_ai` or `ask_chatbot` left in `lib/` or `test/`. The
-chatbot-only strings were removed from `l10n.dart`; `ai_send` was kept because the doctor chat uses it. This
-change is **not committed**.
+chatbot-only strings were removed from `l10n.dart`; `ai_send` was kept because the doctor chat uses it.
 
 Secondary screens are opened with `Navigator.push(MaterialPageRoute(...))`, mainly from Profile and Summary.
 

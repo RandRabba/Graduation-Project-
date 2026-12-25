@@ -17,20 +17,10 @@ The Patient app and the Doctor dashboard are not touched.
 
 ## Verification status (please read)
 
-This code was written **without access to a Flutter or Dart SDK**, so it has **not been
-compiled or run**. What was checked instead, with small Python scripts:
-
-- Brackets are balanced in every Dart file.
-- Every relative import resolves, and every project symbol a file uses is imported there
-  (heuristic), with no obviously unused project imports.
-- Every `.dart` file parses as valid Dart (tree-sitter syntax check, no errors).
-- Every palette token used (`pal.xxx`) exists in `AppPalette`.
-- Every string key used in the UI exists in **both** the English and Arabic tables (identical
-  key sets).
-
-What was *not* checked: type errors, analyzer warnings, layout overflow at runtime, and how
-it looks on a device. Run `flutter analyze` first. If it reports anything, send me the output
-and I will fix it. Then compare each screen with the Patient app in light and dark mode.
+- **Automated tests:** 10 test files, 115 tests, all passing (2026-12-24). Run them with `flutter test`.
+- **`flutter analyze`:** no issues (2026-12-24).
+- **Still to do:** a full test by hand with the real Firebase. The list is in
+  `../project_documentation/FEATURE_STATUS_AND_TESTING.md`, section 5.
 
 ## Run it
 
@@ -304,4 +294,4 @@ Navigator.of(context).push(MaterialPageRoute<void>(
   computed from the reading time.
 - Meals are not shown: the Patient app keeps meals in memory with no caregiver-facing model yet.
 - Settings (language, theme, notification switches, edited profile) are in memory only.
-- No automated tests yet.
+- The automated tests do not use the real Firebase or a real phone (see "Verification status").

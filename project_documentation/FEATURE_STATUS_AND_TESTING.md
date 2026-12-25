@@ -36,7 +36,7 @@ Status labels:
 | Chat paywall / purchase | Patient App | Removed (the chat opens directly) | `doctor_chat_screen.dart`, `doctor_chat_live_test.dart` | — |
 | Doctor instructions | Patient App + Caregiver App + Backend + Dashboard | Removed (2026-12-24): the doctor and the patient talk through the chat | `tests/test_patients.py` (`test_the_removed_instruction_routes_answer_404`) | None. Old instruction documents (`conversations/{d}_{p}/instructions`) stay in Firestore; nothing reads or writes them. The Firestore rules block for them was left unchanged on purpose |
 | Health reports screen + PDF viewer | Patient App | Implemented and tested (widget tests with fakes) | `health_reports_test.dart` (17 tests) | Device check with the real backend |
-| Chatbot | Patient App | Removed (not implemented) | `ai_screen.dart` deleted, no references | Commit the removal |
+| Chatbot | Patient App | Removed (not implemented) | `ai_screen.dart` deleted, no references | None (the removal is committed) |
 | Language / theme persistence | Patient App | Not implemented | `AppSettings` "in memory only" | — |
 | Caregiver register/login (Firebase) | Caregiver App | Implemented and tested (unit) | `test/auth_test.dart` | Real-Firebase manual test |
 | Caregiver readings, chart, alerts, read state | Caregiver App | Implemented but not fully tested | `firebase_caregiver_session.dart`, `alerts_read_test.dart` | Real-Firebase manual test |
@@ -195,6 +195,13 @@ The simulator was not touched by the latest changes, so its number is the last r
       reminder". No code creates one: the doctor's reminders appear in Reminders. It now names only a reading out of
       range and an SOS you send.
 16. **Meals are kept in memory only** (Patient App) and are lost when the app restarts.
+17. **Only the Patient App stops a patient from deleting or changing sensor readings** (known limitation, not fixed).
+    * The app offers delete only for typed and simulator readings (`GlucoseReading.canDelete`) and has no way to edit a
+      reading.
+    * The Firestore rules (`patients/{pid}/readings` in `firebase/firestore.rules`) let the owner create, update and
+      delete any reading, without checking its source or value. A modified client, signed in as the patient, could
+      delete, change or invent a sensor reading.
+    * Tightening the rules needs the project owner's approval and a manual deploy. It is not done.
 
 ## 5. Manual tests still required
 
