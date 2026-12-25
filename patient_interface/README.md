@@ -14,7 +14,8 @@ even when no caregiver was added; it only notifies a caregiver who has been adde
 
 **Profile > Link with your doctor** takes the code the doctor made in the dashboard
 (**Patients > Link a patient**) and sends it to the DMS backend (`backend/`), which links the patient to
-that doctor. This is the one thing the app does through the backend instead of Firebase.
+that doctor. The app also uses the backend for unlinking from the doctor, changing the email, the health
+reports, and registering the phone for push notifications.
 
 1. Start the backend: `uvicorn app.main:app --reload` in `backend/` (see `backend/README.md`).
 2. Run the app on Chrome: `flutter run -d chrome`. The default address `http://127.0.0.1:8000/api/v1` works.
@@ -40,16 +41,3 @@ only; they come from the prescriptions the dashboard sends when the doctor saves
 example the rules are not deployed yet) the medications still show and the ticks are off. Pull down to refresh.
 
 After updating, **deploy the new rules**: `firebase deploy --only firestore` in the `firebase` folder.
-
-## Getting Started
-
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
