@@ -128,7 +128,8 @@ sequenceDiagram
 
 The live Firestore project must have the `weights` rules. On 2026-12-26 the Rules tab of the Firebase console was compared with
 `firebase/firestore.rules` by reading it (not with a tool): the same, including the `weights` rules. That was before the
-new delete rule for `caregiverNotifications`, which is not published yet.
+new delete rule for `caregiverNotifications`. That rule was published by hand later the same day; the live rules were not
+compared again after that.
 
 ## 4. Patient–doctor linking through link codes — **Working (tests + emulator end-to-end)**
 

@@ -145,7 +145,8 @@ erDiagram
 
 **Live Firestore rules:** on 2026-12-26 the Rules tab of the Firebase console was compared with
 `firebase/firestore.rules` by reading it (not with a tool): the same, including the `weights` rules. That was before the
-new delete rule for `caregiverNotifications`, which is **not published yet** (`FEATURE_STATUS_AND_TESTING.md` §4, item 13).
+new delete rule for `caregiverNotifications`. That rule was published by hand later the same day; the live rules were not
+compared again after that (`FEATURE_STATUS_AND_TESTING.md` §4, items 5 and 13).
 
 ## 5. Where to read next
 

@@ -53,7 +53,8 @@ Field names are camelCase. Times are Firestore timestamps.
 
 The id of a `links` document is the caregiver's **lower-case email**.
 
-The delete rule of `caregiverNotifications` is not published yet: publish the rules **before** installing the app update.
+The delete rule of `caregiverNotifications` was published to the live project on 2026-12-26. In another Firebase project,
+publish the rules **before** installing the app: without this rule, a reading that has a notification cannot be deleted.
 
 ### Caregiver onboarding, as the rules enforce it
 
@@ -128,8 +129,9 @@ caregiver from the app.)
   (the token and the `doctor` role) and `backend/app/access` (only the doctor's
   linked patients).
 - One caregiver email follows one patient.
-- The rules could not be run against the emulator here. Check them with
-  `firebase deploy --only firestore`, then try the flow above. The chat, instruction and prescription rules
+- The `/caregiverNotifications` rules (create, read, mark read, delete) were run on the local Firestore emulator on
+  2026-12-26: 37 checks, each against the new rules and the previous ones, 74 of 74 passed. That run did not cover the
+  other rules. Check them with `firebase deploy --only firestore`, then try the flow above. The chat, instruction and prescription rules
   (`conversations/...`) are new: after deploying, send a message from the Patient App
   and from the dashboard, give an instruction, and save a consultation with a medication
   (see `backend/README.md`, "Chat" and "Consultations and prescriptions").
