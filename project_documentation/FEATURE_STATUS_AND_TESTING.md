@@ -16,7 +16,7 @@ Status labels:
 |---|---|---|---|---|
 | Email/password sign-up, login, profile, forgot / change password | Patient App | Implemented and tested | `auth.dart`, `auth_screen.dart` (`ForgotPasswordScreen`, `ChangePasswordScreen`), `test/auth_test.dart`, `test/account_and_readings_test.dart` | Try forgot and change password against the real Firebase |
 | Email change through the backend | Patient App + Backend | Implemented and tested | `email_change.dart`, `PUT /me/email`, `tests/test_email_change.py`, `auth_email_change_test.dart` | — |
-| Manual glucose entry, history, alerts | Patient App | Implemented and tested | `manual_reading.dart`, `firestore_glucose_test.dart`, `reading_delete_alert_test.dart`; deleting a reading with its alert tried by hand in Chrome with the real Firebase and the test patient on 2026-12-24 (one High reading, 200 mg/dL: the badge went 19 → 20 → 19, the alert left the list, the new question text showed; that text has changed again since); Sensor / Manual cards: `sensor_mode_selector_test.dart`, and checked by hand on the phone (OPPO CPH2219) on 2026-12-25 in English at normal text size and in Arabic at normal and at the largest system text size (every word complete) | Deleting the caregiver's notification with the reading: publish the rule and try it on a phone (see §4, item 13); large system text: see §4, item 14 |
+| Manual glucose entry, history, alerts | Patient App | Implemented and tested | `manual_reading.dart`, `firestore_glucose_test.dart`, `reading_delete_alert_test.dart`; deleting a reading with its alert tried by hand in Chrome with the real Firebase and the test patient on 2026-12-24 (one High reading, 200 mg/dL: the badge went 19 → 20 → 19, the alert left the list, the new question text showed; that text has changed again since); Sensor / Manual cards: `sensor_mode_selector_test.dart`, and checked by hand on the phone (OPPO CPH2219) on 2026-12-25 in English at normal text size and in Arabic at normal and at the largest system text size (every word complete) | Limits of deleting a reading: see §4, item 13; large system text: see §4, item 14 |
 | Dexcom G7 pairing / live CGM data | Patient App | Simulated/demo | `SensorSession.pair()` has a `TODO` | Real sensor integration |
 | Mi Smart Scale 2 over BLE | Patient App | Implemented and tested (unit); real-device reliability: Unknown / needs verification | `mi_scale_test.dart`, `scale_session_test.dart` | Repeated weigh-ins on the physical phone |
 | Manual weight entry, weight history, BMI | Patient App | Implemented and tested | `weight_test.dart`, `weight_screens_test.dart` | — (live rules: see §4, item 5) |
@@ -64,7 +64,7 @@ Status labels:
 | Patient "report ready" alert | Backend + Patient App | Implemented, disabled | `REPORTS_PATIENT_ALERTS=false` | Decide whether to enable |
 | Hosted backend / production deployment | Backend | Not implemented | no deployment config | Hosting, public URL, HTTPS |
 | Firestore rules for weights in the live project | Firebase | In the live rules on 2026-12-26 (compared by reading) | §4, item 5 | — |
-| Firestore rule: the patient deletes the caregiver's notification with the reading | Firebase | Implemented but not fully tested: **not published yet** | `firebase/firestore.rules`; emulator tests (§2) | Publish it, then the manual test (§5) |
+| Firestore rule: the patient deletes the caregiver's notification with the reading | Firebase | Implemented and tested; published on 2026-12-26 | `firebase/firestore.rules`; emulator tests (§2); tried by hand on a phone with test accounts on 2026-12-26 (§4, item 13) | — |
 
 ## 2. Automated tests (re-run 2026-12-24; Patient App 2026-12-26)
 
@@ -114,7 +114,8 @@ The simulator was not touched by the latest changes, so its number is the last r
    * The dashboard's `apiBaseUrl` is hard-coded to the same address.
 5. **Live rules.** On 2026-12-26 the Rules tab of the Firebase console was compared with
    `firebase/firestore.rules` by reading it (not with a tool): the same, including the `weights` rules. That was before
-   the new delete rule of item 13, which is not published yet.
+   the new delete rule of item 13. That rule was published by hand later the same day, by pasting the file from `main`
+   into the Rules tab, after saving a copy of the old live rules. The live rules were **not compared again** after that.
 6. Link-code failure throttling is in memory, per process (it resets on restart).
 7. `PatientOut.sex` is always null and gender is never collected. The PDF therefore never shows gender.
 8. `doctor_reminder` and (by default) `report_ready` patient alerts are never written by the backend.
@@ -132,9 +133,14 @@ The simulator was not touched by the latest changes, so its number is the last r
     * `caregiver_app/lib/caregiver/caregiver_module.dart` mentions a non-existent `ApiCaregiverRepository`.
     * `patient_interface/lib/repositories.dart` header says the app uses example instances "until real ones
       exist".
-13. **Deleting a reading also deletes the caregiver's notification: written, but not in use yet** (2026-12-26). It is
-    fixed in the Patient App and in `firebase/firestore.rules`. **The rule is not published yet, and the new behaviour
-    has not been tried on a phone or with the real Firebase.** The steps are in §5.
+13. **Deleting a reading also deletes the caregiver's notification: fixed** (2026-12-26), in the Patient App and in
+    `firebase/firestore.rules`. The rule was published to the live Firebase project the same day.
+    * **Tried by hand on a phone on 2026-12-26** (real Firebase, test accounts: a test patient and a test caregiver):
+      * Before the rule was published: deleting a critical typed reading showed "Something went wrong. Please try
+        again." and deleted nothing. The reading stayed in the list.
+      * After it was published: deleting a critical typed reading removed the reading and its caregiver notification.
+      * With an SOS notification already in the Caregiver App, a critical typed reading (300 mg/dL) was saved and then
+        deleted. Its notification went and the SOS notification stayed.
     * **What the patient can delete:** a reading they typed or one the simulator made (Profile › All readings). Sensor
       and meter readings cannot be deleted in the app, so their alerts and notifications stay. This is a product rule.
     * **What goes with it:** the caregiver's notification of that reading (`caregiverNotifications`) and the alert in
@@ -154,8 +160,8 @@ The simulator was not touched by the latest changes, so its number is the last r
       * The patient can also delete the reading of a real emergency. The caregiver then loses that notification.
       * The app must ask the server for the notification first, so deleting a typed or simulator reading fails without
         a connection.
-      * If the app is updated before the rule is published, deleting a typed critical reading that has a notification
-        shows an error and deletes nothing.
+      * In a Firebase project without this rule, deleting a typed critical reading that has a notification shows an
+        error and deletes nothing.
       * Old notifications without a `readingId`, and the notifications and alerts of readings deleted before this change,
         stay: real data was not cleaned up.
       * If a notification is deleted at the same moment as the caregiver taps "Mark all as read", that whole change can
@@ -232,10 +238,6 @@ The simulator was not touched by the latest changes, so its number is the last r
   * the weigh-in dial with a real scale reading;
   * the sign in, sign up and doctor link screens.
 * Mi Smart Scale 2: several weigh-ins in a row on the OPPO; a saved weight appears in the dashboard.
-* **Deleting a reading and the caregiver's notification** (§4, item 13), after the steps below. With a test patient:
-  1. save a critical typed reading and check that the caregiver gets the notification;
-  2. delete the reading and check that the notification disappears;
-  3. send an SOS and check that it stays.
 * Dashboard in a real browser (API mode):
   * the Health reports (PDF) section: Open, Download, New badge, 404 after an unlink;
   * opening `reports.html?p=&r=` (suspected bug 1).
@@ -243,9 +245,10 @@ The simulator was not touched by the latest changes, so its number is the last r
   alert and an SOS, call.
 * A real report run against the live project (`run_reports --dry-run` first), only when intended.
 
-### Publishing the delete rule (not done yet)
+### How to publish the delete rule
 
-Do the steps in this order: the rule must be live before the app update is installed.
+It was published on 2026-12-26 (§4, items 5 and 13). To do it again, for example in another Firebase project, use this
+order: the rule must be live before the app update is installed.
 
 1. In the Firebase console, open Firestore › Rules and save a copy of the live rules.
 2. Compare them with `firebase/firestore.rules`. Only the `allow delete` rule of `caregiverNotifications` and the comment
@@ -253,7 +256,10 @@ Do the steps in this order: the rule must be live before the app update is insta
 3. Publish the rules: paste the file in the console, or run `firebase deploy --only firestore:rules` in `firebase/`.
 4. Wait a few minutes.
 5. Install the new Patient App.
-6. Do the manual test above.
+6. With a test patient and a test caregiver:
+   * save a critical typed reading and check that the caregiver gets the notification;
+   * delete the reading and check that the notification disappears;
+   * send an SOS and check that it stays.
 
 ## 6. External dependencies
 

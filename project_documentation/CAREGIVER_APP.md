@@ -87,7 +87,7 @@ Other screens:
 * **"Call now"** opens the phone dialer (`tel:`) with the emergency contact. In Firebase mode that is the
   patient's own phone number from their profile.
 * A critical glucose notification can disappear from the list when the patient deletes the typed or simulator reading
-  it was about (once the new Firestore rule is published). An SOS stays.
+  it was about. An SOS stays. Tried by hand on 2026-12-26 with test accounts and a typed reading.
 * Alerts appear only while the app is running (Firestore listener). There are **no push notifications** when
   the app is closed.
 

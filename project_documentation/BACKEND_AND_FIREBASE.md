@@ -153,14 +153,15 @@ otherwise 404.
   unlink the patient can still read everything in the conversation but cannot send.
 * `caregiverNotifications`: the patient can create one only for their own linked caregiver email. The caregiver
   can read their own and change only `read`. The patient can delete the critical notification of a typed or simulator
-  reading, only together with the reading or after it, and never an SOS (**this delete rule is not published yet**).
+  reading, only together with the reading or after it, and never an SOS.
 * `linkCodes`, `doctors`, `fcmDevices`, `reportEnrollment`, `healthReports` and `testHealthReports` have **no rules**, so
   apps cannot read or write them. Only the backend can.
 * The rules header says "There is no server in between". **This is out of date**: the backend now exists and
   bypasses the rules.
 * **Deployment status:** on 2026-12-26 the Rules tab of the Firebase console was compared with
   `firebase/firestore.rules` by reading it (not with a tool): the same, including the `weights` rules. That was before
-  the new delete rule for `caregiverNotifications`, which is **not published yet** (steps in
+  the new delete rule for `caregiverNotifications`. That rule was published by hand later the same day, by pasting the
+  file from `main` into the console. The live rules were not compared again after that (steps in
   `FEATURE_STATUS_AND_TESTING.md` §5).
 * The emulator rules tests used during development are kept in a temporary folder outside the repo, so the repo
   has **no committed rules tests**.

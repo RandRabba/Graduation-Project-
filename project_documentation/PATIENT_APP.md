@@ -77,9 +77,9 @@ Secondary screens are opened with `Navigator.push(MaterialPageRoute(...))`, main
   other readings stay. Sensor and meter readings cannot be deleted here.
 * If the caregiver was notified about that reading, their notification is deleted together with it: both or nothing. If
   that fails, nothing is deleted and an error shows. The app asks the server first, so deleting needs a connection. The
-  caregiver may have already seen the notification. An SOS is never deleted. **This needs a Firestore rule that is not
-  published yet, and it has not been tried on a phone** (limits and steps: `FEATURE_STATUS_AND_TESTING.md` §4, item 13,
-  and §5).
+  caregiver may have already seen the notification. An SOS is never deleted. The Firestore rule for
+  this was published on 2026-12-26, and deleting a typed reading was tried by hand on a phone that day with test accounts
+  (details and limits: `FEATURE_STATUS_AND_TESTING.md` §4, item 13).
 
 ### Weight and the Xiaomi Mi Smart Scale 2 (`mi_scale.dart`, `scale_scanner.dart`, `scale_screen.dart`, `weight.dart`, `weight_history_screen.dart`, `firestore_weights.dart`)
 
