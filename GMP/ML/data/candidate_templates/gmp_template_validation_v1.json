@@ -1,0 +1,2341 @@
+{
+ "approved": 0,
+ "coverage_by_category": {
+  "afternoon_snack": 5,
+  "breakfast": 5,
+  "dinner": 7,
+  "evening_snack": 4,
+  "lunch": 7,
+  "morning_snack": 3
+ },
+ "coverage_by_meal_type": {
+  "breakfast": 5,
+  "dinner": 7,
+  "lunch": 7,
+  "snack": 7
+ },
+ "duplicate_ids": [],
+ "problems": 0,
+ "templates": [
+  {
+   "allergen_absent": [],
+   "allergen_present": [
+    "cereals_containing_gluten",
+    "eggs"
+   ],
+   "allergen_unknown": [
+    "crustaceans",
+    "fish",
+    "peanuts",
+    "soybeans",
+    "milk",
+    "tree_nuts",
+    "celery",
+    "mustard",
+    "sesame",
+    "sulphites",
+    "lupin",
+    "molluscs"
+   ],
+   "allergens": {
+    "celery": "unknown",
+    "cereals_containing_gluten": "present",
+    "crustaceans": "unknown",
+    "eggs": "present",
+    "fish": "unknown",
+    "lupin": "unknown",
+    "milk": "unknown",
+    "molluscs": "unknown",
+    "mustard": "unknown",
+    "peanuts": "unknown",
+    "sesame": "unknown",
+    "soybeans": "unknown",
+    "sulphites": "unknown",
+    "tree_nuts": "unknown"
+   },
+   "approval": "not_approved",
+   "categories": [
+    {
+     "category": "breakfast",
+     "status": "proposed"
+    }
+   ],
+   "components": [
+    {
+     "amount_source": "usda: 2 x 'egg, whole without shell' (50.3 g each) = 100.6 g",
+     "component_id": "c1",
+     "food": "Eggs, Grade A, Large, egg whole",
+     "food_ref": "usda_fdc:748967",
+     "reference_amount": 100.6,
+     "scalable": true,
+     "unit": "g"
+    },
+    {
+     "amount_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review",
+     "component_id": "c2",
+     "food": "Bread, 100% whole wheat, commercial",
+     "food_ref": "usda_fdc:2758994",
+     "reference_amount": 56.0,
+     "scalable": true,
+     "unit": "g"
+    },
+    {
+     "amount_source": "usda: 10 grape tomatoes (2 x '5 tomatoes' = 49.7 g)",
+     "component_id": "c3",
+     "food": "Tomatoes, grape, raw",
+     "food_ref": "usda_fdc:321360",
+     "reference_amount": 99.4,
+     "scalable": true,
+     "unit": "g"
+    }
+   ],
+   "kind": "recipe",
+   "meal_types": [
+    "breakfast"
+   ],
+   "name_en": "Boiled eggs with whole-wheat bread and grape tomatoes",
+   "personalisation": "reference amounts scaled per patient to the approved targets within the approved portion rules (P01-P04); no fixed patient quantity",
+   "problems": [],
+   "recipe_id": "RCP-0101",
+   "reference_totals": {
+    "carbohydrate_g": 31.34,
+    "energy_kcal": 321.94,
+    "fat_g": 12.61,
+    "fiber_g": 5.39,
+    "protein_g": 20.54
+   },
+   "reference_totals_complete": {
+    "carbohydrate_g": true,
+    "energy_kcal": true,
+    "fat_g": true,
+    "fiber_g": true,
+    "protein_g": true
+   },
+   "review_items": [
+    "c2 (Bread, 100% whole wheat, commercial): reference amount 56.0 g is a PROPOSED DRAFT",
+    "c2 (Bread, 100% whole wheat, commercial): energy_kcal value needs acceptance (calculated, USDA 957)",
+    "category 'breakfast' is proposed (reason: Egg + bread + vegetable is a common first-meal composition; protein, starch and )",
+    "definition status 'needs_review': needs the doctor's decision"
+   ],
+   "scalable_components": 3,
+   "status": "needs_review",
+   "template_id": "MT-RCP-0101",
+   "value_bases": {
+    "carbohydrate_g": [
+     "calculated"
+    ],
+    "energy_kcal": [
+     "calculated"
+    ],
+    "fat_g": [
+     "measured"
+    ],
+    "fiber_g": [
+     "measured"
+    ],
+    "protein_g": [
+     "calculated"
+    ]
+   }
+  },
+  {
+   "allergen_absent": [],
+   "allergen_present": [
+    "cereals_containing_gluten",
+    "milk"
+   ],
+   "allergen_unknown": [
+    "crustaceans",
+    "eggs",
+    "fish",
+    "peanuts",
+    "soybeans",
+    "tree_nuts",
+    "celery",
+    "mustard",
+    "sesame",
+    "sulphites",
+    "lupin",
+    "molluscs"
+   ],
+   "allergens": {
+    "celery": "unknown",
+    "cereals_containing_gluten": "present",
+    "crustaceans": "unknown",
+    "eggs": "unknown",
+    "fish": "unknown",
+    "lupin": "unknown",
+    "milk": "present",
+    "molluscs": "unknown",
+    "mustard": "unknown",
+    "peanuts": "unknown",
+    "sesame": "unknown",
+    "soybeans": "unknown",
+    "sulphites": "unknown",
+    "tree_nuts": "unknown"
+   },
+   "approval": "not_approved",
+   "categories": [
+    {
+     "category": "breakfast",
+     "status": "proposed"
+    }
+   ],
+   "components": [
+    {
+     "amount_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review (DRY weight)",
+     "component_id": "c1",
+     "food": "Oats, whole grain, rolled, old fashioned",
+     "food_ref": "usda_fdc:2346396",
+     "reference_amount": 40.0,
+     "scalable": true,
+     "unit": "g"
+    },
+    {
+     "amount_source": "usda: 1 cup = 246 g",
+     "component_id": "c2",
+     "food": "Milk, lowfat, fluid, 1% milkfat, with added vitamin A and vitamin D",
+     "food_ref": "usda_fdc:746772",
+     "reference_amount": 246.0,
+     "scalable": true,
+     "unit": "g"
+    },
+    {
+     "amount_source": "usda: 1 banana, peeled = 115 g",
+     "component_id": "c3",
+     "food": "Bananas, ripe and slightly ripe, raw",
+     "food_ref": "usda_fdc:1105314",
+     "reference_amount": 115.0,
+     "scalable": true,
+     "unit": "g"
+    }
+   ],
+   "kind": "recipe",
+   "meal_types": [
+    "breakfast"
+   ],
+   "name_en": "Rolled oats cooked in 1% milk with banana",
+   "personalisation": "reference amounts scaled per patient to the approved targets within the approved portion rules (P01-P04); no fixed patient quantity",
+   "problems": [],
+   "recipe_id": "RCP-0102",
+   "reference_totals": {
+    "carbohydrate_g": 66.66,
+    "energy_kcal": 368.88,
+    "fat_g": 5.03,
+    "fiber_g": null,
+    "protein_g": 14.56
+   },
+   "reference_totals_complete": {
+    "carbohydrate_g": true,
+    "energy_kcal": true,
+    "fat_g": true,
+    "fiber_g": false,
+    "protein_g": true
+   },
+   "review_items": [
+    "c1 (Oats, whole grain, rolled, old fashioned): reference amount 40.0 g is a PROPOSED DRAFT",
+    "c1 (Oats, whole grain, rolled, old fashioned): energy_kcal value needs acceptance (calculated, USDA 958)",
+    "category 'breakfast' is proposed (reason: Cooked oats with milk and fruit is a typical breakfast cereal dish; not usually )",
+    "definition status 'needs_review': needs the doctor's decision"
+   ],
+   "scalable_components": 3,
+   "status": "needs_review",
+   "template_id": "MT-RCP-0102",
+   "value_bases": {
+    "carbohydrate_g": [
+     "calculated"
+    ],
+    "energy_kcal": [
+     "calculated"
+    ],
+    "fat_g": [
+     "measured"
+    ],
+    "fiber_g": [
+     "measured"
+    ],
+    "protein_g": [
+     "calculated"
+    ]
+   }
+  },
+  {
+   "allergen_absent": [],
+   "allergen_present": [
+    "milk",
+    "tree_nuts"
+   ],
+   "allergen_unknown": [
+    "cereals_containing_gluten",
+    "crustaceans",
+    "eggs",
+    "fish",
+    "peanuts",
+    "soybeans",
+    "celery",
+    "mustard",
+    "sesame",
+    "sulphites",
+    "lupin",
+    "molluscs"
+   ],
+   "allergens": {
+    "celery": "unknown",
+    "cereals_containing_gluten": "unknown",
+    "crustaceans": "unknown",
+    "eggs": "unknown",
+    "fish": "unknown",
+    "lupin": "unknown",
+    "milk": "present",
+    "molluscs": "unknown",
+    "mustard": "unknown",
+    "peanuts": "unknown",
+    "sesame": "unknown",
+    "soybeans": "unknown",
+    "sulphites": "unknown",
+    "tree_nuts": "present"
+   },
+   "approval": "not_approved",
+   "categories": [
+    {
+     "category": "breakfast",
+     "status": "proposed"
+    }
+   ],
+   "components": [
+    {
+     "amount_source": "usda: 1 container = 156 g",
+     "component_id": "c1",
+     "food": "Yogurt, Greek, plain, nonfat",
+     "food_ref": "usda_fdc:330137",
+     "reference_amount": 156.0,
+     "scalable": true,
+     "unit": "g"
+    },
+    {
+     "amount_source": "usda: 1 small fruit = 147 g",
+     "component_id": "c2",
+     "food": "Peaches, yellow, raw",
+     "food_ref": "usda_fdc:325430",
+     "reference_amount": 147.0,
+     "scalable": true,
+     "unit": "g"
+    },
+    {
+     "amount_source": "usda: 1/10 cup whole (1 cup = 135 g)",
+     "component_id": "c3",
+     "food": "Nuts, almonds, dry roasted, with salt added",
+     "food_ref": "usda_fdc:323294",
+     "reference_amount": 13.5,
+     "scalable": true,
+     "unit": "g"
+    }
+   ],
+   "kind": "recipe",
+   "meal_types": [
+    "breakfast"
+   ],
+   "name_en": "Plain nonfat Greek yogurt with yellow peach and roasted almonds",
+   "personalisation": "reference amounts scaled per patient to the approved targets within the approved portion rules (P01-P04); no fixed patient quantity",
+   "problems": [],
+   "recipe_id": "RCP-0103",
+   "reference_totals": {
+    "carbohydrate_g": 22.71,
+    "energy_kcal": 240.6,
+    "fat_g": 8.78,
+    "fiber_g": null,
+    "protein_g": 20.16
+   },
+   "reference_totals_complete": {
+    "carbohydrate_g": true,
+    "energy_kcal": true,
+    "fat_g": true,
+    "fiber_g": false,
+    "protein_g": true
+   },
+   "review_items": [
+    "category 'breakfast' is proposed (reason: Yogurt with fruit and nuts is a common light breakfast; the proposed amount is a)",
+    "definition status 'needs_review': needs the doctor's decision"
+   ],
+   "scalable_components": 3,
+   "status": "needs_review",
+   "template_id": "MT-RCP-0103",
+   "value_bases": {
+    "carbohydrate_g": [
+     "calculated"
+    ],
+    "energy_kcal": [
+     "calculated"
+    ],
+    "fat_g": [
+     "measured"
+    ],
+    "fiber_g": [
+     "measured"
+    ],
+    "protein_g": [
+     "calculated"
+    ]
+   }
+  },
+  {
+   "allergen_absent": [],
+   "allergen_present": [
+    "cereals_containing_gluten",
+    "milk"
+   ],
+   "allergen_unknown": [
+    "crustaceans",
+    "eggs",
+    "fish",
+    "peanuts",
+    "soybeans",
+    "tree_nuts",
+    "celery",
+    "mustard",
+    "sesame",
+    "sulphites",
+    "lupin",
+    "molluscs"
+   ],
+   "allergens": {
+    "celery": "unknown",
+    "cereals_containing_gluten": "present",
+    "crustaceans": "unknown",
+    "eggs": "unknown",
+    "fish": "unknown",
+    "lupin": "unknown",
+    "milk": "present",
+    "molluscs": "unknown",
+    "mustard": "unknown",
+    "peanuts": "unknown",
+    "sesame": "unknown",
+    "soybeans": "unknown",
+    "sulphites": "unknown",
+    "tree_nuts": "unknown"
+   },
+   "approval": "not_approved",
+   "categories": [
+    {
+     "category": "breakfast",
+     "status": "proposed"
+    },
+    {
+     "category": "lunch",
+     "status": "proposed"
+    }
+   ],
+   "components": [
+    {
+     "amount_source": "usda: 1/2 cup (1 cup = 220 g)",
+     "component_id": "c1",
+     "food": "Cheese, cottage, lowfat, 2% milkfat",
+     "food_ref": "usda_fdc:328841",
+     "reference_amount": 110.0,
+     "scalable": true,
+     "unit": "g"
+    },
+    {
+     "amount_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review",
+     "component_id": "c2",
+     "food": "Bread, 100% whole wheat, commercial",
+     "food_ref": "usda_fdc:2758994",
+     "reference_amount": 56.0,
+     "scalable": true,
+     "unit": "g"
+    },
+    {
+     "amount_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review",
+     "component_id": "c3",
+     "food": "Cucumber, with peel, raw",
+     "food_ref": "usda_fdc:2346406",
+     "reference_amount": 100.0,
+     "scalable": true,
+     "unit": "g"
+    }
+   ],
+   "kind": "recipe",
+   "meal_types": [
+    "breakfast",
+    "lunch"
+   ],
+   "name_en": "Low-fat cottage cheese with whole-wheat bread and cucumber",
+   "personalisation": "reference amounts scaled per patient to the approved targets within the approved portion rules (P01-P04); no fixed patient quantity",
+   "problems": [],
+   "recipe_id": "RCP-0104",
+   "reference_totals": {
+    "carbohydrate_g": 32.59,
+    "energy_kcal": 252.54,
+    "fat_g": 4.67,
+    "fiber_g": null,
+    "protein_g": 19.97
+   },
+   "reference_totals_complete": {
+    "carbohydrate_g": true,
+    "energy_kcal": true,
+    "fat_g": true,
+    "fiber_g": false,
+    "protein_g": true
+   },
+   "review_items": [
+    "c2 (Bread, 100% whole wheat, commercial): reference amount 56.0 g is a PROPOSED DRAFT",
+    "c2 (Bread, 100% whole wheat, commercial): energy_kcal value needs acceptance (calculated, USDA 957)",
+    "c3 (Cucumber, with peel, raw): reference amount 100.0 g is a PROPOSED DRAFT",
+    "c3 (Cucumber, with peel, raw): energy_kcal value needs acceptance (calculated, USDA 958)",
+    "category 'breakfast' is proposed (reason: Cheese + bread + vegetable is a common breakfast composition.)",
+    "category 'lunch' is proposed (reason: The same cold plate is a common light lunch; proposed for both, for the doctor t)",
+    "definition status 'needs_review': needs the doctor's decision"
+   ],
+   "scalable_components": 3,
+   "status": "needs_review",
+   "template_id": "MT-RCP-0104",
+   "value_bases": {
+    "carbohydrate_g": [
+     "calculated"
+    ],
+    "energy_kcal": [
+     "calculated"
+    ],
+    "fat_g": [
+     "measured"
+    ],
+    "fiber_g": [
+     "measured"
+    ],
+    "protein_g": [
+     "calculated"
+    ]
+   }
+  },
+  {
+   "allergen_absent": [],
+   "allergen_present": [],
+   "allergen_unknown": [
+    "cereals_containing_gluten",
+    "crustaceans",
+    "eggs",
+    "fish",
+    "peanuts",
+    "soybeans",
+    "milk",
+    "tree_nuts",
+    "celery",
+    "mustard",
+    "sesame",
+    "sulphites",
+    "lupin",
+    "molluscs"
+   ],
+   "allergens": {
+    "celery": "unknown",
+    "cereals_containing_gluten": "unknown",
+    "crustaceans": "unknown",
+    "eggs": "unknown",
+    "fish": "unknown",
+    "lupin": "unknown",
+    "milk": "unknown",
+    "molluscs": "unknown",
+    "mustard": "unknown",
+    "peanuts": "unknown",
+    "sesame": "unknown",
+    "soybeans": "unknown",
+    "sulphites": "unknown",
+    "tree_nuts": "unknown"
+   },
+   "approval": "not_approved",
+   "categories": [
+    {
+     "category": "lunch",
+     "status": "proposed"
+    },
+    {
+     "category": "dinner",
+     "status": "proposed"
+    }
+   ],
+   "components": [
+    {
+     "amount_source": "PROPOSED DRAFT amount (not a USDA household measure; USDA lists: 1 piece = 174 g) - requires review (cooked weight)",
+     "component_id": "c1",
+     "food": "Chicken, broiler or fryers, breast, skinless, boneless, meat only, cooked, braised",
+     "food_ref": "usda_fdc:331960",
+     "reference_amount": 100.0,
+     "scalable": true,
+     "unit": "g"
+    },
+    {
+     "amount_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review (DRY weight)",
+     "component_id": "c2",
+     "food": "Rice, brown, long grain, unenriched, raw",
+     "food_ref": "usda_fdc:2512380",
+     "reference_amount": 50.0,
+     "scalable": true,
+     "unit": "g"
+    },
+    {
+     "amount_source": "usda: 1 cup chopped = 76 g",
+     "component_id": "c3",
+     "food": "Broccoli, raw",
+     "food_ref": "usda_fdc:747447",
+     "reference_amount": 76.0,
+     "scalable": true,
+     "unit": "g"
+    }
+   ],
+   "kind": "recipe",
+   "meal_types": [
+    "lunch",
+    "dinner"
+   ],
+   "name_en": "Cooked chicken breast with brown rice and broccoli",
+   "personalisation": "reference amounts scaled per patient to the approved targets within the approved portion rules (P01-P04); no fixed patient quantity",
+   "problems": [],
+   "recipe_id": "RCP-0201",
+   "reference_totals": {
+    "carbohydrate_g": 43.11,
+    "energy_kcal": 373.74,
+    "fat_g": 5.15,
+    "fiber_g": null,
+    "protein_g": 37.68
+   },
+   "reference_totals_complete": {
+    "carbohydrate_g": true,
+    "energy_kcal": true,
+    "fat_g": true,
+    "fiber_g": false,
+    "protein_g": true
+   },
+   "review_items": [
+    "c1 (Chicken, broiler or fryers, breast, skinless, boneless, meat only, cooked, braised): reference amount 100.0 g is a PROPOSED DRAFT",
+    "c2 (Rice, brown, long grain, unenriched, raw): reference amount 50.0 g is a PROPOSED DRAFT",
+    "c2 (Rice, brown, long grain, unenriched, raw): energy_kcal value needs acceptance (calculated, USDA 958)",
+    "category 'lunch' is proposed (reason: Lean protein + whole grain + vegetable is a complete main meal.)",
+    "category 'dinner' is proposed (reason: The same complete main meal composition is equally suitable for the evening main)",
+    "definition status 'needs_review': needs the doctor's decision"
+   ],
+   "scalable_components": 3,
+   "status": "needs_review",
+   "template_id": "MT-RCP-0201",
+   "value_bases": {
+    "carbohydrate_g": [
+     "calculated"
+    ],
+    "energy_kcal": [
+     "calculated"
+    ],
+    "fat_g": [
+     "measured"
+    ],
+    "fiber_g": [
+     "measured"
+    ],
+    "protein_g": [
+     "calculated"
+    ]
+   }
+  },
+  {
+   "allergen_absent": [],
+   "allergen_present": [
+    "cereals_containing_gluten",
+    "fish"
+   ],
+   "allergen_unknown": [
+    "crustaceans",
+    "eggs",
+    "peanuts",
+    "soybeans",
+    "milk",
+    "tree_nuts",
+    "celery",
+    "mustard",
+    "sesame",
+    "sulphites",
+    "lupin",
+    "molluscs"
+   ],
+   "allergens": {
+    "celery": "unknown",
+    "cereals_containing_gluten": "present",
+    "crustaceans": "unknown",
+    "eggs": "unknown",
+    "fish": "present",
+    "lupin": "unknown",
+    "milk": "unknown",
+    "molluscs": "unknown",
+    "mustard": "unknown",
+    "peanuts": "unknown",
+    "sesame": "unknown",
+    "soybeans": "unknown",
+    "sulphites": "unknown",
+    "tree_nuts": "unknown"
+   },
+   "approval": "not_approved",
+   "categories": [
+    {
+     "category": "lunch",
+     "status": "proposed"
+    }
+   ],
+   "components": [
+    {
+     "amount_source": "usda: 1 can, drained solids = 107 g",
+     "component_id": "c1",
+     "food": "Fish, tuna, light, canned in water, drained solids",
+     "food_ref": "usda_fdc:334194",
+     "reference_amount": 107.0,
+     "scalable": true,
+     "unit": "g"
+    },
+    {
+     "amount_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review",
+     "component_id": "c2",
+     "food": "Bread, 100% whole wheat, commercial",
+     "food_ref": "usda_fdc:2758994",
+     "reference_amount": 56.0,
+     "scalable": true,
+     "unit": "g"
+    },
+    {
+     "amount_source": "PROPOSED DRAFT amount (not a USDA household measure; USDA lists: 1 bunch = 581 g) - requires review",
+     "component_id": "c3",
+     "food": "Lettuce, cos or romaine, raw",
+     "food_ref": "usda_fdc:746769",
+     "reference_amount": 30.0,
+     "scalable": true,
+     "unit": "g"
+    },
+    {
+     "amount_source": "usda: 5 grape tomatoes = 49.7 g",
+     "component_id": "c4",
+     "food": "Tomatoes, grape, raw",
+     "food_ref": "usda_fdc:321360",
+     "reference_amount": 49.7,
+     "scalable": true,
+     "unit": "g"
+    }
+   ],
+   "kind": "recipe",
+   "meal_types": [
+    "lunch"
+   ],
+   "name_en": "Tuna (canned in water) sandwich on whole-wheat bread with romaine and grape tomatoes",
+   "personalisation": "reference amounts scaled per patient to the approved targets within the approved portion rules (P01-P04); no fixed patient quantity",
+   "problems": [],
+   "recipe_id": "RCP-0202",
+   "reference_totals": {
+    "carbohydrate_g": 28.69,
+    "energy_kcal": 261.03,
+    "fat_g": 3.36,
+    "fiber_g": null,
+    "protein_g": 28.36
+   },
+   "reference_totals_complete": {
+    "carbohydrate_g": true,
+    "energy_kcal": true,
+    "fat_g": true,
+    "fiber_g": false,
+    "protein_g": true
+   },
+   "review_items": [
+    "c2 (Bread, 100% whole wheat, commercial): reference amount 56.0 g is a PROPOSED DRAFT",
+    "c2 (Bread, 100% whole wheat, commercial): energy_kcal value needs acceptance (calculated, USDA 957)",
+    "c3 (Lettuce, cos or romaine, raw): reference amount 30.0 g is a PROPOSED DRAFT",
+    "category 'lunch' is proposed (reason: A sandwich with fish and vegetables is a common portable lunch.)",
+    "definition status 'needs_review': needs the doctor's decision"
+   ],
+   "scalable_components": 4,
+   "status": "needs_review",
+   "template_id": "MT-RCP-0202",
+   "value_bases": {
+    "carbohydrate_g": [
+     "calculated"
+    ],
+    "energy_kcal": [
+     "calculated"
+    ],
+    "fat_g": [
+     "measured"
+    ],
+    "fiber_g": [
+     "measured"
+    ],
+    "protein_g": [
+     "calculated"
+    ]
+   }
+  },
+  {
+   "allergen_absent": [],
+   "allergen_present": [],
+   "allergen_unknown": [
+    "cereals_containing_gluten",
+    "crustaceans",
+    "eggs",
+    "fish",
+    "peanuts",
+    "soybeans",
+    "milk",
+    "tree_nuts",
+    "celery",
+    "mustard",
+    "sesame",
+    "sulphites",
+    "lupin",
+    "molluscs"
+   ],
+   "allergens": {
+    "celery": "unknown",
+    "cereals_containing_gluten": "unknown",
+    "crustaceans": "unknown",
+    "eggs": "unknown",
+    "fish": "unknown",
+    "lupin": "unknown",
+    "milk": "unknown",
+    "molluscs": "unknown",
+    "mustard": "unknown",
+    "peanuts": "unknown",
+    "sesame": "unknown",
+    "soybeans": "unknown",
+    "sulphites": "unknown",
+    "tree_nuts": "unknown"
+   },
+   "approval": "not_approved",
+   "categories": [
+    {
+     "category": "lunch",
+     "status": "proposed"
+    },
+    {
+     "category": "dinner",
+     "status": "proposed"
+    }
+   ],
+   "components": [
+    {
+     "amount_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review (DRY weight)",
+     "component_id": "c1",
+     "food": "Lentils, dry",
+     "food_ref": "usda_fdc:2644283",
+     "reference_amount": 50.0,
+     "scalable": true,
+     "unit": "g"
+    },
+    {
+     "amount_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review (DRY weight)",
+     "component_id": "c2",
+     "food": "Rice, white, long grain, unenriched, raw",
+     "food_ref": "usda_fdc:2512381",
+     "reference_amount": 40.0,
+     "scalable": true,
+     "unit": "g"
+    },
+    {
+     "amount_source": "usda: 1/2 onion (143 g)",
+     "component_id": "c3",
+     "food": "Onions, yellow, raw",
+     "food_ref": "usda_fdc:790646",
+     "reference_amount": 71.5,
+     "scalable": true,
+     "unit": "g"
+    }
+   ],
+   "kind": "recipe",
+   "meal_types": [
+    "lunch",
+    "dinner"
+   ],
+   "name_en": "Lentils with white rice and onion",
+   "personalisation": "reference amounts scaled per patient to the approved targets within the approved portion rules (P01-P04); no fixed patient quantity",
+   "problems": [],
+   "recipe_id": "RCP-0203",
+   "reference_totals": {
+    "carbohydrate_g": 69.37,
+    "energy_kcal": 350.49,
+    "fat_g": 1.41,
+    "fiber_g": null,
+    "protein_g": 15.19
+   },
+   "reference_totals_complete": {
+    "carbohydrate_g": true,
+    "energy_kcal": true,
+    "fat_g": true,
+    "fiber_g": false,
+    "protein_g": true
+   },
+   "review_items": [
+    "c1 (Lentils, dry): reference amount 50.0 g is a PROPOSED DRAFT",
+    "c1 (Lentils, dry): energy_kcal value needs acceptance (calculated, USDA 958)",
+    "c2 (Rice, white, long grain, unenriched, raw): reference amount 40.0 g is a PROPOSED DRAFT",
+    "c2 (Rice, white, long grain, unenriched, raw): energy_kcal value needs acceptance (calculated, USDA 958)",
+    "category 'lunch' is proposed (reason: Pulses + grain + vegetable is a complete main meal.)",
+    "category 'dinner' is proposed (reason: The same main-meal composition is suitable for the evening main meal.)",
+    "definition status 'needs_review': needs the doctor's decision"
+   ],
+   "scalable_components": 3,
+   "status": "needs_review",
+   "template_id": "MT-RCP-0203",
+   "value_bases": {
+    "carbohydrate_g": [
+     "calculated",
+     "measured"
+    ],
+    "energy_kcal": [
+     "calculated"
+    ],
+    "fat_g": [
+     "measured"
+    ],
+    "fiber_g": [
+     "measured"
+    ],
+    "protein_g": [
+     "calculated",
+     "measured"
+    ]
+   }
+  },
+  {
+   "allergen_absent": [],
+   "allergen_present": [
+    "cereals_containing_gluten"
+   ],
+   "allergen_unknown": [
+    "crustaceans",
+    "eggs",
+    "fish",
+    "peanuts",
+    "soybeans",
+    "milk",
+    "tree_nuts",
+    "celery",
+    "mustard",
+    "sesame",
+    "sulphites",
+    "lupin",
+    "molluscs"
+   ],
+   "allergens": {
+    "celery": "unknown",
+    "cereals_containing_gluten": "present",
+    "crustaceans": "unknown",
+    "eggs": "unknown",
+    "fish": "unknown",
+    "lupin": "unknown",
+    "milk": "unknown",
+    "molluscs": "unknown",
+    "mustard": "unknown",
+    "peanuts": "unknown",
+    "sesame": "unknown",
+    "soybeans": "unknown",
+    "sulphites": "unknown",
+    "tree_nuts": "unknown"
+   },
+   "approval": "not_approved",
+   "categories": [
+    {
+     "category": "lunch",
+     "status": "proposed"
+    },
+    {
+     "category": "dinner",
+     "status": "proposed"
+    }
+   ],
+   "components": [
+    {
+     "amount_source": "PROPOSED DRAFT amount (not a USDA household measure; USDA lists: 1 paired cooked w crumbles = 155 g) - requires review (cooked crumbles)",
+     "component_id": "c1",
+     "food": "Turkey, ground, 93% lean, 7% fat, pan-broiled crumbles",
+     "food_ref": "usda_fdc:746785",
+     "reference_amount": 85.0,
+     "scalable": true,
+     "unit": "g"
+    },
+    {
+     "amount_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review (DRY weight)",
+     "component_id": "c2",
+     "food": "Pasta, dry, whole grain, spaghetti",
+     "food_ref": "usda_fdc:2759000",
+     "reference_amount": 60.0,
+     "scalable": true,
+     "unit": "g"
+    },
+    {
+     "amount_source": "usda: 1 serving (1/2 cup) = 135 g",
+     "component_id": "c3",
+     "food": "Sauce, pasta, spaghetti/marinara, ready-to-serve",
+     "food_ref": "usda_fdc:332282",
+     "reference_amount": 135.0,
+     "scalable": true,
+     "unit": "g"
+    }
+   ],
+   "kind": "recipe",
+   "meal_types": [
+    "lunch",
+    "dinner"
+   ],
+   "name_en": "Ground turkey with whole-grain spaghetti and marinara sauce",
+   "personalisation": "reference amounts scaled per patient to the approved targets within the approved portion rules (P01-P04); no fixed patient quantity",
+   "problems": [],
+   "recipe_id": "RCP-0204",
+   "reference_totals": {
+    "carbohydrate_g": 54.45,
+    "energy_kcal": 473.51,
+    "fat_g": 13.45,
+    "fiber_g": null,
+    "protein_g": 34.2
+   },
+   "reference_totals_complete": {
+    "carbohydrate_g": true,
+    "energy_kcal": true,
+    "fat_g": true,
+    "fiber_g": false,
+    "protein_g": true
+   },
+   "review_items": [
+    "c1 (Turkey, ground, 93% lean, 7% fat, pan-broiled crumbles): reference amount 85.0 g is a PROPOSED DRAFT",
+    "c2 (Pasta, dry, whole grain, spaghetti): reference amount 60.0 g is a PROPOSED DRAFT",
+    "c2 (Pasta, dry, whole grain, spaghetti): energy_kcal value needs acceptance (calculated, USDA 957)",
+    "category 'lunch' is proposed (reason: Protein + whole-grain pasta + tomato sauce is a complete main meal.)",
+    "category 'dinner' is proposed (reason: Equally suitable as the evening main meal.)",
+    "definition status 'needs_review': needs the doctor's decision"
+   ],
+   "scalable_components": 3,
+   "status": "needs_review",
+   "template_id": "MT-RCP-0204",
+   "value_bases": {
+    "carbohydrate_g": [
+     "calculated"
+    ],
+    "energy_kcal": [
+     "calculated"
+    ],
+    "fat_g": [
+     "measured"
+    ],
+    "fiber_g": [
+     "measured"
+    ],
+    "protein_g": [
+     "calculated"
+    ]
+   }
+  },
+  {
+   "allergen_absent": [],
+   "allergen_present": [
+    "fish"
+   ],
+   "allergen_unknown": [
+    "cereals_containing_gluten",
+    "crustaceans",
+    "eggs",
+    "peanuts",
+    "soybeans",
+    "milk",
+    "tree_nuts",
+    "celery",
+    "mustard",
+    "sesame",
+    "sulphites",
+    "lupin",
+    "molluscs"
+   ],
+   "allergens": {
+    "celery": "unknown",
+    "cereals_containing_gluten": "unknown",
+    "crustaceans": "unknown",
+    "eggs": "unknown",
+    "fish": "present",
+    "lupin": "unknown",
+    "milk": "unknown",
+    "molluscs": "unknown",
+    "mustard": "unknown",
+    "peanuts": "unknown",
+    "sesame": "unknown",
+    "soybeans": "unknown",
+    "sulphites": "unknown",
+    "tree_nuts": "unknown"
+   },
+   "approval": "not_approved",
+   "categories": [
+    {
+     "category": "dinner",
+     "status": "proposed"
+    },
+    {
+     "category": "lunch",
+     "status": "proposed"
+    }
+   ],
+   "components": [
+    {
+     "amount_source": "PROPOSED DRAFT amount (not a USDA household measure; USDA lists: 1 fillet = 176 g) - requires review (RAW weight)",
+     "component_id": "c1",
+     "food": "Fish, haddock, raw",
+     "food_ref": "usda_fdc:333374",
+     "reference_amount": 120.0,
+     "scalable": true,
+     "unit": "g"
+    },
+    {
+     "amount_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review (RAW weight)",
+     "component_id": "c2",
+     "food": "Potatoes, gold, without skin, raw",
+     "food_ref": "usda_fdc:2346403",
+     "reference_amount": 150.0,
+     "scalable": true,
+     "unit": "g"
+    },
+    {
+     "amount_source": "usda: 1 cup drained = 129 g",
+     "component_id": "c3",
+     "food": "Beans, snap, green, canned, regular pack, drained solids",
+     "food_ref": "usda_fdc:321611",
+     "reference_amount": 129.0,
+     "scalable": true,
+     "unit": "g"
+    }
+   ],
+   "kind": "recipe",
+   "meal_types": [
+    "dinner",
+    "lunch"
+   ],
+   "name_en": "Haddock with gold potatoes and green beans",
+   "personalisation": "reference amounts scaled per patient to the approved targets within the approved portion rules (P01-P04); no fixed patient quantity",
+   "problems": [],
+   "recipe_id": "RCP-0301",
+   "reference_totals": {
+    "carbohydrate_g": 29.25,
+    "energy_kcal": 223.25,
+    "fat_g": 1.44,
+    "fiber_g": null,
+    "protein_g": 23.62
+   },
+   "reference_totals_complete": {
+    "carbohydrate_g": true,
+    "energy_kcal": true,
+    "fat_g": true,
+    "fiber_g": false,
+    "protein_g": true
+   },
+   "review_items": [
+    "c1 (Fish, haddock, raw): reference amount 120.0 g is a PROPOSED DRAFT",
+    "c2 (Potatoes, gold, without skin, raw): reference amount 150.0 g is a PROPOSED DRAFT",
+    "c2 (Potatoes, gold, without skin, raw): energy_kcal value needs acceptance (calculated, USDA 958)",
+    "category 'dinner' is proposed (reason: Fish + potato + vegetable is a common evening main meal.)",
+    "category 'lunch' is proposed (reason: The same complete main meal is suitable at midday.)",
+    "definition status 'needs_review': needs the doctor's decision"
+   ],
+   "scalable_components": 3,
+   "status": "needs_review",
+   "template_id": "MT-RCP-0301",
+   "value_bases": {
+    "carbohydrate_g": [
+     "calculated"
+    ],
+    "energy_kcal": [
+     "calculated"
+    ],
+    "fat_g": [
+     "measured"
+    ],
+    "fiber_g": [],
+    "protein_g": [
+     "calculated"
+    ]
+   }
+  },
+  {
+   "allergen_absent": [],
+   "allergen_present": [
+    "eggs",
+    "milk"
+   ],
+   "allergen_unknown": [
+    "cereals_containing_gluten",
+    "crustaceans",
+    "fish",
+    "peanuts",
+    "soybeans",
+    "tree_nuts",
+    "celery",
+    "mustard",
+    "sesame",
+    "sulphites",
+    "lupin",
+    "molluscs"
+   ],
+   "allergens": {
+    "celery": "unknown",
+    "cereals_containing_gluten": "unknown",
+    "crustaceans": "unknown",
+    "eggs": "present",
+    "fish": "unknown",
+    "lupin": "unknown",
+    "milk": "present",
+    "molluscs": "unknown",
+    "mustard": "unknown",
+    "peanuts": "unknown",
+    "sesame": "unknown",
+    "soybeans": "unknown",
+    "sulphites": "unknown",
+    "tree_nuts": "unknown"
+   },
+   "approval": "not_approved",
+   "categories": [
+    {
+     "category": "dinner",
+     "status": "proposed"
+    },
+    {
+     "category": "breakfast",
+     "status": "proposed"
+    }
+   ],
+   "components": [
+    {
+     "amount_source": "usda: 2 x 'egg, whole without shell' (50.3 g each)",
+     "component_id": "c1",
+     "food": "Eggs, Grade A, Large, egg whole",
+     "food_ref": "usda_fdc:748967",
+     "reference_amount": 100.6,
+     "scalable": true,
+     "unit": "g"
+    },
+    {
+     "amount_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review",
+     "component_id": "c2",
+     "food": "Spinach, baby",
+     "food_ref": "usda_fdc:1999632",
+     "reference_amount": 40.0,
+     "scalable": true,
+     "unit": "g"
+    },
+    {
+     "amount_source": "usda: 1/4 cup (1 cup = 86.2 g)",
+     "component_id": "c3",
+     "food": "Cheese, mozzarella, low moisture, part-skim",
+     "food_ref": "usda_fdc:329370",
+     "reference_amount": 21.6,
+     "scalable": true,
+     "unit": "g"
+    }
+   ],
+   "kind": "recipe",
+   "meal_types": [
+    "dinner",
+    "breakfast"
+   ],
+   "name_en": "Egg and baby spinach omelette with part-skim mozzarella",
+   "personalisation": "reference amounts scaled per patient to the approved targets within the approved portion rules (P01-P04); no fixed patient quantity",
+   "problems": [],
+   "recipe_id": "RCP-0302",
+   "reference_totals": {
+    "carbohydrate_g": 2.89,
+    "energy_kcal": 221.55,
+    "fat_g": 14.67,
+    "fiber_g": null,
+    "protein_g": 18.73
+   },
+   "reference_totals_complete": {
+    "carbohydrate_g": true,
+    "energy_kcal": true,
+    "fat_g": true,
+    "fiber_g": false,
+    "protein_g": true
+   },
+   "review_items": [
+    "c2 (Spinach, baby): reference amount 40.0 g is a PROPOSED DRAFT",
+    "c2 (Spinach, baby): energy_kcal value needs acceptance (calculated, USDA 958)",
+    "category 'dinner' is proposed (reason: An omelette with vegetables and cheese is a common light evening meal.)",
+    "category 'breakfast' is proposed (reason: Egg dishes are also typical at breakfast; proposed for both for the doctor to co)",
+    "definition status 'needs_review': needs the doctor's decision"
+   ],
+   "scalable_components": 3,
+   "status": "needs_review",
+   "template_id": "MT-RCP-0302",
+   "value_bases": {
+    "carbohydrate_g": [
+     "calculated"
+    ],
+    "energy_kcal": [
+     "calculated"
+    ],
+    "fat_g": [
+     "measured"
+    ],
+    "fiber_g": [
+     "measured"
+    ],
+    "protein_g": [
+     "calculated"
+    ]
+   }
+  },
+  {
+   "allergen_absent": [],
+   "allergen_present": [
+    "cereals_containing_gluten"
+   ],
+   "allergen_unknown": [
+    "crustaceans",
+    "eggs",
+    "fish",
+    "peanuts",
+    "soybeans",
+    "milk",
+    "tree_nuts",
+    "celery",
+    "mustard",
+    "sesame",
+    "sulphites",
+    "lupin",
+    "molluscs"
+   ],
+   "allergens": {
+    "celery": "unknown",
+    "cereals_containing_gluten": "present",
+    "crustaceans": "unknown",
+    "eggs": "unknown",
+    "fish": "unknown",
+    "lupin": "unknown",
+    "milk": "unknown",
+    "molluscs": "unknown",
+    "mustard": "unknown",
+    "peanuts": "unknown",
+    "sesame": "unknown",
+    "soybeans": "unknown",
+    "sulphites": "unknown",
+    "tree_nuts": "unknown"
+   },
+   "approval": "not_approved",
+   "categories": [
+    {
+     "category": "dinner",
+     "status": "proposed"
+    },
+    {
+     "category": "lunch",
+     "status": "proposed"
+    }
+   ],
+   "components": [
+    {
+     "amount_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review (drained)",
+     "component_id": "c1",
+     "food": "Chickpeas (garbanzo beans, bengal gram), canned, sodium added, drained and rinsed",
+     "food_ref": "usda_fdc:2644288",
+     "reference_amount": 130.0,
+     "scalable": true,
+     "unit": "g"
+    },
+    {
+     "amount_source": "usda: 10 grape tomatoes",
+     "component_id": "c2",
+     "food": "Tomatoes, grape, raw",
+     "food_ref": "usda_fdc:321360",
+     "reference_amount": 99.4,
+     "scalable": true,
+     "unit": "g"
+    },
+    {
+     "amount_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review",
+     "component_id": "c3",
+     "food": "Cucumber, with peel, raw",
+     "food_ref": "usda_fdc:2346406",
+     "reference_amount": 100.0,
+     "scalable": true,
+     "unit": "g"
+    },
+    {
+     "amount_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review",
+     "component_id": "c4",
+     "food": "Bread, 100% whole wheat, commercial",
+     "food_ref": "usda_fdc:2758994",
+     "reference_amount": 28.0,
+     "scalable": true,
+     "unit": "g"
+    }
+   ],
+   "kind": "recipe",
+   "meal_types": [
+    "dinner",
+    "lunch"
+   ],
+   "name_en": "Chickpea salad with grape tomatoes, cucumber and whole-wheat bread",
+   "personalisation": "reference amounts scaled per patient to the approved targets within the approved portion rules (P01-P04); no fixed patient quantity",
+   "problems": [],
+   "recipe_id": "RCP-0303",
+   "reference_totals": {
+    "carbohydrate_g": 47.29,
+    "energy_kcal": 286.74,
+    "fat_g": 5.81,
+    "fiber_g": null,
+    "protein_g": 14.2
+   },
+   "reference_totals_complete": {
+    "carbohydrate_g": true,
+    "energy_kcal": true,
+    "fat_g": true,
+    "fiber_g": false,
+    "protein_g": true
+   },
+   "review_items": [
+    "c1 (Chickpeas (garbanzo beans, bengal gram), canned, sodium added, drained and rinsed): reference amount 130.0 g is a PROPOSED DRAFT",
+    "c1 (Chickpeas (garbanzo beans, bengal gram), canned, sodium added, drained and rinsed): energy_kcal value needs acceptance (calculated, USDA 958)",
+    "c3 (Cucumber, with peel, raw): reference amount 100.0 g is a PROPOSED DRAFT",
+    "c3 (Cucumber, with peel, raw): energy_kcal value needs acceptance (calculated, USDA 958)",
+    "c4 (Bread, 100% whole wheat, commercial): reference amount 28.0 g is a PROPOSED DRAFT",
+    "c4 (Bread, 100% whole wheat, commercial): energy_kcal value needs acceptance (calculated, USDA 957)",
+    "category 'dinner' is proposed (reason: Pulses + vegetables + bread form a complete light main meal.)",
+    "category 'lunch' is proposed (reason: Equally suitable as a midday main meal.)",
+    "definition status 'needs_review': needs the doctor's decision"
+   ],
+   "scalable_components": 4,
+   "status": "needs_review",
+   "template_id": "MT-RCP-0303",
+   "value_bases": {
+    "carbohydrate_g": [
+     "calculated"
+    ],
+    "energy_kcal": [
+     "calculated"
+    ],
+    "fat_g": [
+     "measured"
+    ],
+    "fiber_g": [
+     "measured"
+    ],
+    "protein_g": [
+     "calculated"
+    ]
+   }
+  },
+  {
+   "allergen_absent": [],
+   "allergen_present": [
+    "fish"
+   ],
+   "allergen_unknown": [
+    "cereals_containing_gluten",
+    "crustaceans",
+    "eggs",
+    "peanuts",
+    "soybeans",
+    "milk",
+    "tree_nuts",
+    "celery",
+    "mustard",
+    "sesame",
+    "sulphites",
+    "lupin",
+    "molluscs"
+   ],
+   "allergens": {
+    "celery": "unknown",
+    "cereals_containing_gluten": "unknown",
+    "crustaceans": "unknown",
+    "eggs": "unknown",
+    "fish": "present",
+    "lupin": "unknown",
+    "milk": "unknown",
+    "molluscs": "unknown",
+    "mustard": "unknown",
+    "peanuts": "unknown",
+    "sesame": "unknown",
+    "soybeans": "unknown",
+    "sulphites": "unknown",
+    "tree_nuts": "unknown"
+   },
+   "approval": "not_approved",
+   "categories": [
+    {
+     "category": "dinner",
+     "status": "proposed"
+    }
+   ],
+   "components": [
+    {
+     "amount_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review (RAW weight)",
+     "component_id": "c1",
+     "food": "Fish, salmon, sockeye, wild caught, raw",
+     "food_ref": "usda_fdc:2684440",
+     "reference_amount": 100.0,
+     "scalable": true,
+     "unit": "g"
+    },
+    {
+     "amount_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review (RAW weight)",
+     "component_id": "c2",
+     "food": "Sweet potatoes, orange flesh, without skin, raw",
+     "food_ref": "usda_fdc:2346404",
+     "reference_amount": 150.0,
+     "scalable": true,
+     "unit": "g"
+    },
+    {
+     "amount_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review (RAW weight)",
+     "component_id": "c3",
+     "food": "Squash, summer, green, zucchini, includes skin, raw",
+     "food_ref": "usda_fdc:2685568",
+     "reference_amount": 100.0,
+     "scalable": true,
+     "unit": "g"
+    }
+   ],
+   "kind": "recipe",
+   "meal_types": [
+    "dinner"
+   ],
+   "name_en": "Sockeye salmon with sweet potato and zucchini",
+   "personalisation": "reference amounts scaled per patient to the approved targets within the approved portion rules (P01-P04); no fixed patient quantity",
+   "problems": [],
+   "recipe_id": "RCP-0304",
+   "reference_totals": {
+    "carbohydrate_g": 29.26,
+    "energy_kcal": 268.26,
+    "fat_g": 5.7,
+    "fiber_g": null,
+    "protein_g": 25.65
+   },
+   "reference_totals_complete": {
+    "carbohydrate_g": true,
+    "energy_kcal": true,
+    "fat_g": true,
+    "fiber_g": false,
+    "protein_g": true
+   },
+   "review_items": [
+    "c1 (Fish, salmon, sockeye, wild caught, raw): reference amount 100.0 g is a PROPOSED DRAFT",
+    "c1 (Fish, salmon, sockeye, wild caught, raw): energy_kcal value needs acceptance (calculated, USDA 958)",
+    "c2 (Sweet potatoes, orange flesh, without skin, raw): reference amount 150.0 g is a PROPOSED DRAFT",
+    "c2 (Sweet potatoes, orange flesh, without skin, raw): energy_kcal value needs acceptance (calculated, USDA 958)",
+    "c3 (Squash, summer, green, zucchini, includes skin, raw): reference amount 100.0 g is a PROPOSED DRAFT",
+    "c3 (Squash, summer, green, zucchini, includes skin, raw): energy_kcal value needs acceptance (calculated, USDA 958)",
+    "category 'dinner' is proposed (reason: Fish + starchy vegetable + vegetable is a common evening main meal.)",
+    "definition status 'needs_review': needs the doctor's decision"
+   ],
+   "scalable_components": 3,
+   "status": "needs_review",
+   "template_id": "MT-RCP-0304",
+   "value_bases": {
+    "carbohydrate_g": [
+     "calculated"
+    ],
+    "energy_kcal": [
+     "calculated"
+    ],
+    "fat_g": [
+     "measured"
+    ],
+    "fiber_g": [
+     "measured"
+    ],
+    "protein_g": [
+     "calculated"
+    ]
+   }
+  },
+  {
+   "allergen_absent": [],
+   "allergen_present": [
+    "tree_nuts"
+   ],
+   "allergen_unknown": [
+    "cereals_containing_gluten",
+    "crustaceans",
+    "eggs",
+    "fish",
+    "peanuts",
+    "soybeans",
+    "milk",
+    "celery",
+    "mustard",
+    "sesame",
+    "sulphites",
+    "lupin",
+    "molluscs"
+   ],
+   "allergens": {
+    "celery": "unknown",
+    "cereals_containing_gluten": "unknown",
+    "crustaceans": "unknown",
+    "eggs": "unknown",
+    "fish": "unknown",
+    "lupin": "unknown",
+    "milk": "unknown",
+    "molluscs": "unknown",
+    "mustard": "unknown",
+    "peanuts": "unknown",
+    "sesame": "unknown",
+    "soybeans": "unknown",
+    "sulphites": "unknown",
+    "tree_nuts": "present"
+   },
+   "approval": "not_approved",
+   "categories": [
+    {
+     "category": "morning_snack",
+     "status": "proposed"
+    },
+    {
+     "category": "afternoon_snack",
+     "status": "proposed"
+    }
+   ],
+   "components": [
+    {
+     "amount_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review",
+     "component_id": "c1",
+     "food": "Apples, gala, with skin, raw",
+     "food_ref": "usda_fdc:1750341",
+     "reference_amount": 150.0,
+     "scalable": true,
+     "unit": "g"
+    },
+    {
+     "amount_source": "PROPOSED DRAFT amount (not a USDA household measure; USDA lists: 1 cup whole = 135 g) - requires review",
+     "component_id": "c2",
+     "food": "Nuts, almonds, dry roasted, with salt added",
+     "food_ref": "usda_fdc:323294",
+     "reference_amount": 10.0,
+     "scalable": true,
+     "unit": "g"
+    }
+   ],
+   "kind": "snack",
+   "meal_types": [
+    "snack"
+   ],
+   "name_en": "Gala apple with roasted almonds",
+   "personalisation": "reference amounts scaled per patient to the approved targets within the approved portion rules (P01-P04); no fixed patient quantity",
+   "problems": [],
+   "recipe_id": "SNK-0101",
+   "reference_totals": {
+    "carbohydrate_g": 23.77,
+    "energy_kcal": 144.3,
+    "fat_g": 6.0,
+    "fiber_g": 4.26,
+    "protein_g": 2.24
+   },
+   "reference_totals_complete": {
+    "carbohydrate_g": true,
+    "energy_kcal": true,
+    "fat_g": true,
+    "fiber_g": true,
+    "protein_g": true
+   },
+   "review_items": [
+    "c1 (Apples, gala, with skin, raw): reference amount 150.0 g is a PROPOSED DRAFT",
+    "c1 (Apples, gala, with skin, raw): energy_kcal value needs acceptance (calculated, USDA 958)",
+    "c2 (Nuts, almonds, dry roasted, with salt added): reference amount 10.0 g is a PROPOSED DRAFT",
+    "category 'morning_snack' is proposed (reason: Fruit with a small portion of nuts is a common between-meal snack.)",
+    "category 'afternoon_snack' is proposed (reason: The same small snack suits the afternoon gap between lunch and dinner.)",
+    "definition status 'needs_review': needs the doctor's decision"
+   ],
+   "scalable_components": 2,
+   "status": "needs_review",
+   "template_id": "MT-SNK-0101",
+   "value_bases": {
+    "carbohydrate_g": [
+     "calculated"
+    ],
+    "energy_kcal": [
+     "calculated"
+    ],
+    "fat_g": [
+     "measured"
+    ],
+    "fiber_g": [
+     "measured"
+    ],
+    "protein_g": [
+     "calculated"
+    ]
+   }
+  },
+  {
+   "allergen_absent": [],
+   "allergen_present": [
+    "milk"
+   ],
+   "allergen_unknown": [
+    "cereals_containing_gluten",
+    "crustaceans",
+    "eggs",
+    "fish",
+    "peanuts",
+    "soybeans",
+    "tree_nuts",
+    "celery",
+    "mustard",
+    "sesame",
+    "sulphites",
+    "lupin",
+    "molluscs"
+   ],
+   "allergens": {
+    "celery": "unknown",
+    "cereals_containing_gluten": "unknown",
+    "crustaceans": "unknown",
+    "eggs": "unknown",
+    "fish": "unknown",
+    "lupin": "unknown",
+    "milk": "present",
+    "molluscs": "unknown",
+    "mustard": "unknown",
+    "peanuts": "unknown",
+    "sesame": "unknown",
+    "soybeans": "unknown",
+    "sulphites": "unknown",
+    "tree_nuts": "unknown"
+   },
+   "approval": "not_approved",
+   "categories": [
+    {
+     "category": "morning_snack",
+     "status": "proposed"
+    },
+    {
+     "category": "afternoon_snack",
+     "status": "proposed"
+    }
+   ],
+   "components": [
+    {
+     "amount_source": "PROPOSED DRAFT amount (not a USDA household measure; USDA lists: 1 container = 156 g) - requires review",
+     "component_id": "c1",
+     "food": "Yogurt, Greek, plain, nonfat",
+     "food_ref": "usda_fdc:330137",
+     "reference_amount": 120.0,
+     "scalable": true,
+     "unit": "g"
+    },
+    {
+     "amount_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review",
+     "component_id": "c2",
+     "food": "Strawberries, raw",
+     "food_ref": "usda_fdc:2346409",
+     "reference_amount": 80.0,
+     "scalable": true,
+     "unit": "g"
+    }
+   ],
+   "kind": "snack",
+   "meal_types": [
+    "snack"
+   ],
+   "name_en": "Plain nonfat Greek yogurt with strawberries",
+   "personalisation": "reference amounts scaled per patient to the approved targets within the approved portion rules (P01-P04); no fixed patient quantity",
+   "problems": [],
+   "recipe_id": "SNK-0102",
+   "reference_totals": {
+    "carbohydrate_g": 10.74,
+    "energy_kcal": 99.33,
+    "fat_g": 0.62,
+    "fiber_g": null,
+    "protein_g": 12.87
+   },
+   "reference_totals_complete": {
+    "carbohydrate_g": true,
+    "energy_kcal": true,
+    "fat_g": true,
+    "fiber_g": false,
+    "protein_g": true
+   },
+   "review_items": [
+    "c1 (Yogurt, Greek, plain, nonfat): reference amount 120.0 g is a PROPOSED DRAFT",
+    "c2 (Strawberries, raw): reference amount 80.0 g is a PROPOSED DRAFT",
+    "c2 (Strawberries, raw): energy_kcal value needs acceptance (calculated, USDA 958)",
+    "category 'morning_snack' is proposed (reason: A small yogurt with fruit is a common mid-morning snack.)",
+    "category 'afternoon_snack' is proposed (reason: Also a common afternoon snack.)",
+    "definition status 'needs_review': needs the doctor's decision"
+   ],
+   "scalable_components": 2,
+   "status": "needs_review",
+   "template_id": "MT-SNK-0102",
+   "value_bases": {
+    "carbohydrate_g": [
+     "calculated"
+    ],
+    "energy_kcal": [
+     "calculated"
+    ],
+    "fat_g": [
+     "measured"
+    ],
+    "fiber_g": [],
+    "protein_g": [
+     "calculated"
+    ]
+   }
+  },
+  {
+   "allergen_absent": [],
+   "allergen_present": [
+    "milk"
+   ],
+   "allergen_unknown": [
+    "cereals_containing_gluten",
+    "crustaceans",
+    "eggs",
+    "fish",
+    "peanuts",
+    "soybeans",
+    "tree_nuts",
+    "celery",
+    "mustard",
+    "sesame",
+    "sulphites",
+    "lupin",
+    "molluscs"
+   ],
+   "allergens": {
+    "celery": "unknown",
+    "cereals_containing_gluten": "unknown",
+    "crustaceans": "unknown",
+    "eggs": "unknown",
+    "fish": "unknown",
+    "lupin": "unknown",
+    "milk": "present",
+    "molluscs": "unknown",
+    "mustard": "unknown",
+    "peanuts": "unknown",
+    "sesame": "unknown",
+    "soybeans": "unknown",
+    "sulphites": "unknown",
+    "tree_nuts": "unknown"
+   },
+   "approval": "not_approved",
+   "categories": [
+    {
+     "category": "afternoon_snack",
+     "status": "proposed"
+    }
+   ],
+   "components": [
+    {
+     "amount_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review",
+     "component_id": "c1",
+     "food": "Carrots, baby, raw",
+     "food_ref": "usda_fdc:2258587",
+     "reference_amount": 100.0,
+     "scalable": true,
+     "unit": "g"
+    },
+    {
+     "amount_source": "usda: 1 slice = 17 g",
+     "component_id": "c2",
+     "food": "Cheese, cheddar",
+     "food_ref": "usda_fdc:328637",
+     "reference_amount": 17.0,
+     "scalable": true,
+     "unit": "g"
+    }
+   ],
+   "kind": "snack",
+   "meal_types": [
+    "snack"
+   ],
+   "name_en": "Baby carrots with cheddar cheese",
+   "personalisation": "reference amounts scaled per patient to the approved targets within the approved portion rules (P01-P04); no fixed patient quantity",
+   "problems": [],
+   "recipe_id": "SNK-0103",
+   "reference_totals": {
+    "carbohydrate_g": 9.49,
+    "energy_kcal": 107.61,
+    "fat_g": 5.92,
+    "fiber_g": null,
+    "protein_g": 4.77
+   },
+   "reference_totals_complete": {
+    "carbohydrate_g": true,
+    "energy_kcal": true,
+    "fat_g": true,
+    "fiber_g": false,
+    "protein_g": true
+   },
+   "review_items": [
+    "c1 (Carrots, baby, raw): reference amount 100.0 g is a PROPOSED DRAFT",
+    "c1 (Carrots, baby, raw): energy_kcal value needs acceptance (calculated, USDA 958)",
+    "category 'afternoon_snack' is proposed (reason: Vegetable sticks with a slice of cheese are a common savoury afternoon snack.)",
+    "definition status 'needs_review': needs the doctor's decision"
+   ],
+   "scalable_components": 2,
+   "status": "needs_review",
+   "template_id": "MT-SNK-0103",
+   "value_bases": {
+    "carbohydrate_g": [
+     "calculated"
+    ],
+    "energy_kcal": [
+     "calculated"
+    ],
+    "fat_g": [
+     "measured"
+    ],
+    "fiber_g": [
+     "measured"
+    ],
+    "protein_g": [
+     "calculated"
+    ]
+   }
+  },
+  {
+   "allergen_absent": [],
+   "allergen_present": [
+    "tree_nuts"
+   ],
+   "allergen_unknown": [
+    "cereals_containing_gluten",
+    "crustaceans",
+    "eggs",
+    "fish",
+    "peanuts",
+    "soybeans",
+    "milk",
+    "celery",
+    "mustard",
+    "sesame",
+    "sulphites",
+    "lupin",
+    "molluscs"
+   ],
+   "allergens": {
+    "celery": "unknown",
+    "cereals_containing_gluten": "unknown",
+    "crustaceans": "unknown",
+    "eggs": "unknown",
+    "fish": "unknown",
+    "lupin": "unknown",
+    "milk": "unknown",
+    "molluscs": "unknown",
+    "mustard": "unknown",
+    "peanuts": "unknown",
+    "sesame": "unknown",
+    "soybeans": "unknown",
+    "sulphites": "unknown",
+    "tree_nuts": "present"
+   },
+   "approval": "not_approved",
+   "categories": [
+    {
+     "category": "afternoon_snack",
+     "status": "proposed"
+    },
+    {
+     "category": "evening_snack",
+     "status": "proposed"
+    }
+   ],
+   "components": [
+    {
+     "amount_source": "usda: 1 small pear = 148 g",
+     "component_id": "c1",
+     "food": "Pears, raw, bartlett",
+     "food_ref": "usda_fdc:746773",
+     "reference_amount": 148.0,
+     "scalable": true,
+     "unit": "g"
+    },
+    {
+     "amount_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review",
+     "component_id": "c2",
+     "food": "Nuts, walnuts, English, halves, raw",
+     "food_ref": "usda_fdc:2346394",
+     "reference_amount": 10.0,
+     "scalable": true,
+     "unit": "g"
+    }
+   ],
+   "kind": "snack",
+   "meal_types": [
+    "snack"
+   ],
+   "name_en": "Bartlett pear with walnuts",
+   "personalisation": "reference amounts scaled per patient to the approved targets within the approved portion rules (P01-P04); no fixed patient quantity",
+   "problems": [],
+   "recipe_id": "SNK-0104",
+   "reference_totals": {
+    "carbohydrate_g": 23.44,
+    "energy_kcal": 152.23,
+    "fat_g": 7.21,
+    "fiber_g": 5.11,
+    "protein_g": 2.02
+   },
+   "reference_totals_complete": {
+    "carbohydrate_g": true,
+    "energy_kcal": true,
+    "fat_g": true,
+    "fiber_g": true,
+    "protein_g": true
+   },
+   "review_items": [
+    "c2 (Nuts, walnuts, English, halves, raw): reference amount 10.0 g is a PROPOSED DRAFT",
+    "c2 (Nuts, walnuts, English, halves, raw): energy_kcal value needs acceptance (calculated, USDA 958)",
+    "category 'afternoon_snack' is proposed (reason: Fruit with a small portion of nuts suits the afternoon.)",
+    "category 'evening_snack' is proposed (reason: A small fruit-and-nut snack is also common in the evening; proposed for the doct)",
+    "definition status 'needs_review': needs the doctor's decision"
+   ],
+   "scalable_components": 2,
+   "status": "needs_review",
+   "template_id": "MT-SNK-0104",
+   "value_bases": {
+    "carbohydrate_g": [
+     "calculated"
+    ],
+    "energy_kcal": [
+     "calculated"
+    ],
+    "fat_g": [
+     "measured"
+    ],
+    "fiber_g": [
+     "measured"
+    ],
+    "protein_g": [
+     "calculated"
+    ]
+   }
+  },
+  {
+   "allergen_absent": [],
+   "allergen_present": [
+    "milk"
+   ],
+   "allergen_unknown": [
+    "cereals_containing_gluten",
+    "crustaceans",
+    "eggs",
+    "fish",
+    "peanuts",
+    "soybeans",
+    "tree_nuts",
+    "celery",
+    "mustard",
+    "sesame",
+    "sulphites",
+    "lupin",
+    "molluscs"
+   ],
+   "allergens": {
+    "celery": "unknown",
+    "cereals_containing_gluten": "unknown",
+    "crustaceans": "unknown",
+    "eggs": "unknown",
+    "fish": "unknown",
+    "lupin": "unknown",
+    "milk": "present",
+    "molluscs": "unknown",
+    "mustard": "unknown",
+    "peanuts": "unknown",
+    "sesame": "unknown",
+    "soybeans": "unknown",
+    "sulphites": "unknown",
+    "tree_nuts": "unknown"
+   },
+   "approval": "not_approved",
+   "categories": [
+    {
+     "category": "evening_snack",
+     "status": "proposed"
+    }
+   ],
+   "components": [
+    {
+     "amount_source": "usda: 1 cup = 246 g",
+     "component_id": "c1",
+     "food": "Milk, lowfat, fluid, 1% milkfat, with added vitamin A and vitamin D",
+     "food_ref": "usda_fdc:746772",
+     "reference_amount": 246.0,
+     "scalable": true,
+     "unit": "g"
+    }
+   ],
+   "kind": "snack",
+   "meal_types": [
+    "snack"
+   ],
+   "name_en": "Glass of 1% low-fat milk",
+   "personalisation": "reference amounts scaled per patient to the approved targets within the approved portion rules (P01-P04); no fixed patient quantity",
+   "problems": [],
+   "recipe_id": "SNK-0105",
+   "reference_totals": {
+    "carbohydrate_g": 12.74,
+    "energy_kcal": 105.78,
+    "fat_g": 2.34,
+    "fiber_g": null,
+    "protein_g": 8.31
+   },
+   "reference_totals_complete": {
+    "carbohydrate_g": true,
+    "energy_kcal": true,
+    "fat_g": true,
+    "fiber_g": false,
+    "protein_g": true
+   },
+   "review_items": [
+    "category 'evening_snack' is proposed (reason: A glass of milk is a common evening snack.)",
+    "definition status 'needs_review': needs the doctor's decision"
+   ],
+   "scalable_components": 1,
+   "status": "needs_review",
+   "template_id": "MT-SNK-0105",
+   "value_bases": {
+    "carbohydrate_g": [
+     "calculated"
+    ],
+    "energy_kcal": [
+     "calculated"
+    ],
+    "fat_g": [
+     "measured"
+    ],
+    "fiber_g": [],
+    "protein_g": [
+     "calculated"
+    ]
+   }
+  },
+  {
+   "allergen_absent": [],
+   "allergen_present": [
+    "milk"
+   ],
+   "allergen_unknown": [
+    "cereals_containing_gluten",
+    "crustaceans",
+    "eggs",
+    "fish",
+    "peanuts",
+    "soybeans",
+    "tree_nuts",
+    "celery",
+    "mustard",
+    "sesame",
+    "sulphites",
+    "lupin",
+    "molluscs"
+   ],
+   "allergens": {
+    "celery": "unknown",
+    "cereals_containing_gluten": "unknown",
+    "crustaceans": "unknown",
+    "eggs": "unknown",
+    "fish": "unknown",
+    "lupin": "unknown",
+    "milk": "present",
+    "molluscs": "unknown",
+    "mustard": "unknown",
+    "peanuts": "unknown",
+    "sesame": "unknown",
+    "soybeans": "unknown",
+    "sulphites": "unknown",
+    "tree_nuts": "unknown"
+   },
+   "approval": "not_approved",
+   "categories": [
+    {
+     "category": "evening_snack",
+     "status": "proposed"
+    },
+    {
+     "category": "morning_snack",
+     "status": "proposed"
+    }
+   ],
+   "components": [
+    {
+     "amount_source": "usda: 1/2 cup (1 cup = 220 g)",
+     "component_id": "c1",
+     "food": "Cheese, cottage, lowfat, 2% milkfat",
+     "food_ref": "usda_fdc:328841",
+     "reference_amount": 110.0,
+     "scalable": true,
+     "unit": "g"
+    },
+    {
+     "amount_source": "usda: 1 large wedge = 102 g",
+     "component_id": "c2",
+     "food": "Melons, cantaloupe, raw",
+     "food_ref": "usda_fdc:746770",
+     "reference_amount": 102.0,
+     "scalable": true,
+     "unit": "g"
+    }
+   ],
+   "kind": "snack",
+   "meal_types": [
+    "snack"
+   ],
+   "name_en": "Low-fat cottage cheese with cantaloupe",
+   "personalisation": "reference amounts scaled per patient to the approved targets within the approved portion rules (P01-P04); no fixed patient quantity",
+   "problems": [],
+   "recipe_id": "SNK-0106",
+   "reference_totals": {
+    "carbohydrate_g": 13.06,
+    "energy_kcal": 127.08,
+    "fat_g": 2.71,
+    "fiber_g": null,
+    "protein_g": 12.94
+   },
+   "reference_totals_complete": {
+    "carbohydrate_g": true,
+    "energy_kcal": true,
+    "fat_g": true,
+    "fiber_g": false,
+    "protein_g": true
+   },
+   "review_items": [
+    "category 'evening_snack' is proposed (reason: A small protein + fruit snack is common in the evening.)",
+    "category 'morning_snack' is proposed (reason: Also suitable mid-morning.)",
+    "definition status 'needs_review': needs the doctor's decision"
+   ],
+   "scalable_components": 2,
+   "status": "needs_review",
+   "template_id": "MT-SNK-0106",
+   "value_bases": {
+    "carbohydrate_g": [
+     "calculated"
+    ],
+    "energy_kcal": [
+     "calculated"
+    ],
+    "fat_g": [
+     "measured"
+    ],
+    "fiber_g": [
+     "measured"
+    ],
+    "protein_g": [
+     "calculated"
+    ]
+   }
+  },
+  {
+   "allergen_absent": [],
+   "allergen_present": [
+    "cereals_containing_gluten",
+    "peanuts"
+   ],
+   "allergen_unknown": [
+    "crustaceans",
+    "eggs",
+    "fish",
+    "soybeans",
+    "milk",
+    "tree_nuts",
+    "celery",
+    "mustard",
+    "sesame",
+    "sulphites",
+    "lupin",
+    "molluscs"
+   ],
+   "allergens": {
+    "celery": "unknown",
+    "cereals_containing_gluten": "present",
+    "crustaceans": "unknown",
+    "eggs": "unknown",
+    "fish": "unknown",
+    "lupin": "unknown",
+    "milk": "unknown",
+    "molluscs": "unknown",
+    "mustard": "unknown",
+    "peanuts": "present",
+    "sesame": "unknown",
+    "soybeans": "unknown",
+    "sulphites": "unknown",
+    "tree_nuts": "unknown"
+   },
+   "approval": "not_approved",
+   "categories": [
+    {
+     "category": "evening_snack",
+     "status": "proposed"
+    },
+    {
+     "category": "afternoon_snack",
+     "status": "proposed"
+    }
+   ],
+   "components": [
+    {
+     "amount_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review",
+     "component_id": "c1",
+     "food": "Bread, 100% whole wheat, commercial",
+     "food_ref": "usda_fdc:2758994",
+     "reference_amount": 28.0,
+     "scalable": true,
+     "unit": "g"
+    },
+    {
+     "amount_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review",
+     "component_id": "c2",
+     "food": "Peanut butter, creamy",
+     "food_ref": "usda_fdc:2262072",
+     "reference_amount": 16.0,
+     "scalable": true,
+     "unit": "g"
+    }
+   ],
+   "kind": "snack",
+   "meal_types": [
+    "snack"
+   ],
+   "name_en": "Whole-wheat bread with creamy peanut butter",
+   "personalisation": "reference amounts scaled per patient to the approved targets within the approved portion rules (P01-P04); no fixed patient quantity",
+   "problems": [],
+   "recipe_id": "SNK-0107",
+   "reference_totals": {
+    "carbohydrate_g": 16.08,
+    "energy_kcal": 167.41,
+    "fat_g": 8.89,
+    "fiber_g": 2.66,
+    "protein_g": 7.46
+   },
+   "reference_totals_complete": {
+    "carbohydrate_g": true,
+    "energy_kcal": true,
+    "fat_g": true,
+    "fiber_g": true,
+    "protein_g": true
+   },
+   "review_items": [
+    "c1 (Bread, 100% whole wheat, commercial): reference amount 28.0 g is a PROPOSED DRAFT",
+    "c1 (Bread, 100% whole wheat, commercial): energy_kcal value needs acceptance (calculated, USDA 957)",
+    "c2 (Peanut butter, creamy): reference amount 16.0 g is a PROPOSED DRAFT",
+    "c2 (Peanut butter, creamy): energy_kcal value needs acceptance (calculated, USDA 958)",
+    "category 'evening_snack' is proposed (reason: A small bread-and-spread snack is common in the evening.)",
+    "category 'afternoon_snack' is proposed (reason: Also common in the afternoon.)",
+    "definition status 'needs_review': needs the doctor's decision"
+   ],
+   "scalable_components": 2,
+   "status": "needs_review",
+   "template_id": "MT-SNK-0107",
+   "value_bases": {
+    "carbohydrate_g": [
+     "calculated"
+    ],
+    "energy_kcal": [
+     "calculated"
+    ],
+    "fat_g": [
+     "measured"
+    ],
+    "fiber_g": [
+     "measured"
+    ],
+    "protein_g": [
+     "calculated"
+    ]
+   }
+  }
+ ]
+}

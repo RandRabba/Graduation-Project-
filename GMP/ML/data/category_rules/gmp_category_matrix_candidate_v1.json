@@ -1,0 +1,262 @@
+{
+ "approval": null,
+ "data_use": "production",
+ "entries": [
+  {
+   "decision": "same_category",
+   "meal_category": "breakfast",
+   "reason": null,
+   "review_priority": "normal",
+   "slot_category": "breakfast"
+  },
+  {
+   "decision": "undecided",
+   "meal_category": "morning_snack",
+   "reason": null,
+   "review_priority": "normal",
+   "slot_category": "breakfast"
+  },
+  {
+   "decision": "undecided",
+   "meal_category": "lunch",
+   "reason": null,
+   "review_priority": "normal",
+   "slot_category": "breakfast"
+  },
+  {
+   "decision": "undecided",
+   "meal_category": "afternoon_snack",
+   "reason": null,
+   "review_priority": "normal",
+   "slot_category": "breakfast"
+  },
+  {
+   "decision": "undecided",
+   "meal_category": "dinner",
+   "reason": null,
+   "review_priority": "normal",
+   "slot_category": "breakfast"
+  },
+  {
+   "decision": "undecided",
+   "meal_category": "evening_snack",
+   "reason": null,
+   "review_priority": "normal",
+   "slot_category": "breakfast"
+  },
+  {
+   "decision": "undecided",
+   "meal_category": "breakfast",
+   "reason": null,
+   "review_priority": "normal",
+   "slot_category": "morning_snack"
+  },
+  {
+   "decision": "same_category",
+   "meal_category": "morning_snack",
+   "reason": null,
+   "review_priority": "normal",
+   "slot_category": "morning_snack"
+  },
+  {
+   "decision": "undecided",
+   "meal_category": "lunch",
+   "reason": null,
+   "review_priority": "normal",
+   "slot_category": "morning_snack"
+  },
+  {
+   "decision": "undecided",
+   "meal_category": "afternoon_snack",
+   "reason": null,
+   "review_priority": "high",
+   "slot_category": "morning_snack"
+  },
+  {
+   "decision": "undecided",
+   "meal_category": "dinner",
+   "reason": null,
+   "review_priority": "normal",
+   "slot_category": "morning_snack"
+  },
+  {
+   "decision": "undecided",
+   "meal_category": "evening_snack",
+   "reason": null,
+   "review_priority": "high",
+   "slot_category": "morning_snack"
+  },
+  {
+   "decision": "undecided",
+   "meal_category": "breakfast",
+   "reason": null,
+   "review_priority": "normal",
+   "slot_category": "lunch"
+  },
+  {
+   "decision": "undecided",
+   "meal_category": "morning_snack",
+   "reason": null,
+   "review_priority": "normal",
+   "slot_category": "lunch"
+  },
+  {
+   "decision": "same_category",
+   "meal_category": "lunch",
+   "reason": null,
+   "review_priority": "normal",
+   "slot_category": "lunch"
+  },
+  {
+   "decision": "undecided",
+   "meal_category": "afternoon_snack",
+   "reason": null,
+   "review_priority": "normal",
+   "slot_category": "lunch"
+  },
+  {
+   "decision": "undecided",
+   "meal_category": "dinner",
+   "reason": null,
+   "review_priority": "normal",
+   "slot_category": "lunch"
+  },
+  {
+   "decision": "undecided",
+   "meal_category": "evening_snack",
+   "reason": null,
+   "review_priority": "normal",
+   "slot_category": "lunch"
+  },
+  {
+   "decision": "undecided",
+   "meal_category": "breakfast",
+   "reason": null,
+   "review_priority": "normal",
+   "slot_category": "afternoon_snack"
+  },
+  {
+   "decision": "undecided",
+   "meal_category": "morning_snack",
+   "reason": null,
+   "review_priority": "high",
+   "slot_category": "afternoon_snack"
+  },
+  {
+   "decision": "undecided",
+   "meal_category": "lunch",
+   "reason": null,
+   "review_priority": "normal",
+   "slot_category": "afternoon_snack"
+  },
+  {
+   "decision": "same_category",
+   "meal_category": "afternoon_snack",
+   "reason": null,
+   "review_priority": "normal",
+   "slot_category": "afternoon_snack"
+  },
+  {
+   "decision": "undecided",
+   "meal_category": "dinner",
+   "reason": null,
+   "review_priority": "normal",
+   "slot_category": "afternoon_snack"
+  },
+  {
+   "decision": "undecided",
+   "meal_category": "evening_snack",
+   "reason": null,
+   "review_priority": "high",
+   "slot_category": "afternoon_snack"
+  },
+  {
+   "decision": "undecided",
+   "meal_category": "breakfast",
+   "reason": null,
+   "review_priority": "normal",
+   "slot_category": "dinner"
+  },
+  {
+   "decision": "undecided",
+   "meal_category": "morning_snack",
+   "reason": null,
+   "review_priority": "normal",
+   "slot_category": "dinner"
+  },
+  {
+   "decision": "undecided",
+   "meal_category": "lunch",
+   "reason": null,
+   "review_priority": "normal",
+   "slot_category": "dinner"
+  },
+  {
+   "decision": "undecided",
+   "meal_category": "afternoon_snack",
+   "reason": null,
+   "review_priority": "normal",
+   "slot_category": "dinner"
+  },
+  {
+   "decision": "same_category",
+   "meal_category": "dinner",
+   "reason": null,
+   "review_priority": "normal",
+   "slot_category": "dinner"
+  },
+  {
+   "decision": "undecided",
+   "meal_category": "evening_snack",
+   "reason": null,
+   "review_priority": "normal",
+   "slot_category": "dinner"
+  },
+  {
+   "decision": "undecided",
+   "meal_category": "breakfast",
+   "reason": null,
+   "review_priority": "normal",
+   "slot_category": "evening_snack"
+  },
+  {
+   "decision": "undecided",
+   "meal_category": "morning_snack",
+   "reason": null,
+   "review_priority": "high",
+   "slot_category": "evening_snack"
+  },
+  {
+   "decision": "undecided",
+   "meal_category": "lunch",
+   "reason": null,
+   "review_priority": "normal",
+   "slot_category": "evening_snack"
+  },
+  {
+   "decision": "undecided",
+   "meal_category": "afternoon_snack",
+   "reason": null,
+   "review_priority": "high",
+   "slot_category": "evening_snack"
+  },
+  {
+   "decision": "undecided",
+   "meal_category": "dinner",
+   "reason": null,
+   "review_priority": "normal",
+   "slot_category": "evening_snack"
+  },
+  {
+   "decision": "same_category",
+   "meal_category": "evening_snack",
+   "reason": null,
+   "review_priority": "normal",
+   "slot_category": "evening_snack"
+  }
+ ],
+ "matrix_id": "gmp-category-matrix",
+ "schema_version": "1.0.0",
+ "status": "candidate",
+ "version": "1.0.0"
+}

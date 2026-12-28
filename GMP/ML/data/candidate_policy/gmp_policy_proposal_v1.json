@@ -1,0 +1,232 @@
+{
+ "approval_reference": null,
+ "approved_at": null,
+ "approved_by": null,
+ "data_use": "production",
+ "items": [
+  {
+   "decided_at": null,
+   "decided_by": null,
+   "item_id": "P01",
+   "kind": "clinical",
+   "note": "smallest portion of a new meal (fraction of the reference amounts)",
+   "setting": "portion.min_scale",
+   "status": "awaiting_decision",
+   "value": null
+  },
+  {
+   "decided_at": null,
+   "decided_by": null,
+   "item_id": "P02",
+   "kind": "clinical",
+   "note": "largest portion of a new meal (multiple of the reference amounts)",
+   "setting": "portion.max_scale",
+   "status": "awaiting_decision",
+   "value": null
+  },
+  {
+   "decided_at": null,
+   "decided_by": null,
+   "item_id": "P03",
+   "kind": "clinical",
+   "note": "step between permitted portion sizes",
+   "setting": "portion.scale_step",
+   "status": "awaiting_decision",
+   "value": null
+  },
+  {
+   "decided_at": null,
+   "decided_by": null,
+   "item_id": "P04",
+   "kind": "clinical",
+   "note": "rounding of every amount (g / ml)",
+   "setting": "portion.amount_step",
+   "status": "awaiting_decision",
+   "value": null
+  },
+  {
+   "decided_at": null,
+   "decided_by": null,
+   "item_id": "P05",
+   "kind": "clinical",
+   "note": "smallest change to one item of a patient's own meal",
+   "setting": "portion.min_adjustment",
+   "status": "awaiting_decision",
+   "value": null
+  },
+  {
+   "decided_at": null,
+   "decided_by": null,
+   "item_id": "P06",
+   "kind": "clinical",
+   "note": "largest change to one item of a patient's own meal",
+   "setting": "portion.max_adjustment",
+   "status": "awaiting_decision",
+   "value": null
+  },
+  {
+   "decided_at": null,
+   "decided_by": null,
+   "item_id": "P07",
+   "kind": "product",
+   "note": "window in which repeats are counted",
+   "setting": "variety.window_days",
+   "status": "awaiting_decision",
+   "value": null
+  },
+  {
+   "decided_at": null,
+   "decided_by": null,
+   "item_id": "P08",
+   "kind": "product",
+   "note": "how often one meal may appear in the window",
+   "setting": "variety.max_uses_in_window",
+   "status": "awaiting_decision",
+   "value": null
+  },
+  {
+   "decided_at": null,
+   "decided_by": null,
+   "item_id": "P09",
+   "kind": "product",
+   "note": "keep the patient's own confirmed meals when they fit",
+   "setting": "preservation.enabled",
+   "status": "awaiting_decision",
+   "value": null
+  },
+  {
+   "decided_at": null,
+   "decided_by": null,
+   "item_id": "P10",
+   "kind": "clinical",
+   "note": "may photo-estimated / typed portions be kept",
+   "setting": "preservation.accept_estimated_portions",
+   "status": "awaiting_decision",
+   "value": null
+  },
+  {
+   "decided_at": null,
+   "decided_by": null,
+   "item_id": "P11",
+   "kind": "product",
+   "note": "recent meals considered per meal type",
+   "setting": "preservation.max_history_meals_per_type",
+   "status": "awaiting_decision",
+   "value": null
+  },
+  {
+   "decided_at": null,
+   "decided_by": null,
+   "item_id": "P12",
+   "kind": "clinical",
+   "note": "which diabetes types may receive a plan",
+   "setting": "eligible_diabetes_types",
+   "status": "awaiting_decision",
+   "value": null
+  },
+  {
+   "decided_at": null,
+   "decided_by": null,
+   "item_id": "P13",
+   "kind": "clinical",
+   "note": "patient data required before a plan",
+   "setting": "required_patient_fields",
+   "status": "awaiting_decision",
+   "value": null
+  },
+  {
+   "decided_at": null,
+   "decided_by": null,
+   "item_id": "P14",
+   "kind": "clinical",
+   "note": "must medical conditions be known",
+   "setting": "require_known_conditions",
+   "status": "awaiting_decision",
+   "value": null
+  },
+  {
+   "decided_at": null,
+   "decided_by": null,
+   "item_id": "P15",
+   "kind": "clinical",
+   "note": "per condition: plan normally or block",
+   "setting": "condition_rules",
+   "status": "awaiting_decision",
+   "value": null
+  },
+  {
+   "decided_at": null,
+   "decided_by": null,
+   "item_id": "P16",
+   "kind": "clinical",
+   "note": "must medications be known",
+   "setting": "require_known_medications",
+   "status": "awaiting_decision",
+   "value": null
+  },
+  {
+   "decided_at": null,
+   "decided_by": null,
+   "item_id": "P17",
+   "kind": "clinical",
+   "note": "what to do with active medications",
+   "setting": "medication_rule",
+   "status": "awaiting_decision",
+   "value": null
+  },
+  {
+   "decided_at": null,
+   "decided_by": null,
+   "item_id": "P18",
+   "kind": "clinical",
+   "note": "must dietary restrictions be known",
+   "setting": "require_known_restrictions",
+   "status": "awaiting_decision",
+   "value": null
+  },
+  {
+   "decided_at": null,
+   "decided_by": null,
+   "item_id": "P19",
+   "kind": "clinical",
+   "note": "may foods with an ambiguous measurement basis be used",
+   "setting": "allow_ambiguous_basis",
+   "status": "awaiting_decision",
+   "value": null
+  },
+  {
+   "decided_at": null,
+   "decided_by": null,
+   "item_id": "P20",
+   "kind": "technical",
+   "note": "portion variants tried per template (search breadth) - engineering proposal, to confirm",
+   "setting": "max_candidates_per_slot",
+   "status": "proposed_technical",
+   "value": 8
+  },
+  {
+   "decided_at": null,
+   "decided_by": null,
+   "item_id": "P21",
+   "kind": "technical",
+   "note": "upper limit of the plan search - engineering proposal, to confirm",
+   "setting": "max_search_steps",
+   "status": "proposed_technical",
+   "value": 200000
+  },
+  {
+   "decided_at": null,
+   "decided_by": null,
+   "item_id": "P22",
+   "kind": "text",
+   "note": "text shown with every plan (screened)",
+   "setting": "disclaimers",
+   "status": "awaiting_decision",
+   "value": null
+  }
+ ],
+ "policy_id": "gmp-generation-policy",
+ "schema_version": "1.0.0",
+ "status": "candidate",
+ "version": "1.0.0"
+}

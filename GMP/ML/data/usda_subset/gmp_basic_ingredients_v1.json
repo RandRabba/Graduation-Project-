@@ -1,0 +1,3236 @@
+{
+ "schema_version": "1.0.0",
+ "subset_id": "gmp-basic-ingredients",
+ "version": "1.0.0",
+ "fdc_release": "SR Legacy 2018-04 (zip sha256 b8081729)",
+ "data_use": "synthetic_test",
+ "review_status": "synthetic_test",
+ "reviewed_by": null,
+ "foods": [
+  {
+   "fdc_id": 169756,
+   "description": "Rice, white, long-grain, regular, raw, unenriched",
+   "data_type": "SR Legacy",
+   "publication_date": "2019-04-01",
+   "basis_amount": 100,
+   "basis_unit": "g",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 365.0,
+     "nutrient_number": "208",
+     "unit": "KCAL",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 79.95,
+     "nutrient_number": "205",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 7.13,
+     "nutrient_number": "203",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 0.66,
+     "nutrient_number": "204",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 1.3,
+     "nutrient_number": "291",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    }
+   },
+   "allergen_review": "unreviewed",
+   "contains_allergens": [],
+   "extra_nutrients": {
+    "sugars_g": {
+     "state": "reported",
+     "value": 0.12,
+     "nutrient_number": "269",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "BFZN",
+      "description": "Based on another form of the food or similar food; Concentration adjustment; No adjustment; Retention factors not used"
+     }
+    },
+    "sodium_mg": {
+     "state": "reported",
+     "value": 5.0,
+     "nutrient_number": "307",
+     "unit": "MG",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    }
+   },
+   "portions": [
+    {
+     "portion_id": 85461,
+     "seq_num": 1,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "cup",
+     "portion_description": "",
+     "gram_weight": 185.0
+    }
+   ]
+  },
+  {
+   "fdc_id": 169757,
+   "description": "Rice, white, long-grain, regular, unenriched, cooked without salt",
+   "data_type": "SR Legacy",
+   "publication_date": "2019-04-01",
+   "basis_amount": 100,
+   "basis_unit": "g",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 130.0,
+     "nutrient_number": "208",
+     "unit": "KCAL",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 28.17,
+     "nutrient_number": "205",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 2.69,
+     "nutrient_number": "203",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 0.28,
+     "nutrient_number": "204",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 0.4,
+     "nutrient_number": "291",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    }
+   },
+   "allergen_review": "unreviewed",
+   "contains_allergens": [],
+   "extra_nutrients": {
+    "sugars_g": {
+     "state": "reported",
+     "value": 0.05,
+     "nutrient_number": "269",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "BFZN",
+      "description": "Based on another form of the food or similar food; Concentration adjustment; No adjustment; Retention factors not used"
+     }
+    },
+    "sodium_mg": {
+     "state": "reported",
+     "value": 1.0,
+     "nutrient_number": "307",
+     "unit": "MG",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    }
+   },
+   "portions": [
+    {
+     "portion_id": 85462,
+     "seq_num": 1,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "cup",
+     "portion_description": "",
+     "gram_weight": 158.0
+    }
+   ]
+  },
+  {
+   "fdc_id": 171077,
+   "description": "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw",
+   "data_type": "SR Legacy",
+   "publication_date": "2019-04-01",
+   "basis_amount": 100,
+   "basis_unit": "g",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 120.0,
+     "nutrient_number": "208",
+     "unit": "KCAL",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 0.0,
+     "nutrient_number": "205",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "Z",
+      "description": "Assumed zero (Insignificant amount or not naturally occurring in a food, such as fiber in meat)"
+     }
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 22.5,
+     "nutrient_number": "203",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "A",
+      "description": "Analytical"
+     }
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 2.62,
+     "nutrient_number": "204",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "A",
+      "description": "Analytical"
+     }
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 0.0,
+     "nutrient_number": "291",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "Z",
+      "description": "Assumed zero (Insignificant amount or not naturally occurring in a food, such as fiber in meat)"
+     }
+    }
+   },
+   "allergen_review": "unreviewed",
+   "contains_allergens": [],
+   "extra_nutrients": {
+    "sugars_g": {
+     "state": "reported",
+     "value": 0.0,
+     "nutrient_number": "269",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "Z",
+      "description": "Assumed zero (Insignificant amount or not naturally occurring in a food, such as fiber in meat)"
+     }
+    },
+    "sodium_mg": {
+     "state": "reported",
+     "value": 45.0,
+     "nutrient_number": "307",
+     "unit": "MG",
+     "derivation": {
+      "stated": true,
+      "code": "A",
+      "description": "Analytical"
+     }
+    }
+   },
+   "portions": [
+    {
+     "portion_id": 87919,
+     "seq_num": 1,
+     "amount": 4.0,
+     "measure_unit": "undetermined",
+     "modifier": "oz",
+     "portion_description": "",
+     "gram_weight": 113.0
+    },
+    {
+     "portion_id": 87920,
+     "seq_num": 2,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "piece",
+     "portion_description": "",
+     "gram_weight": 272.0
+    },
+    {
+     "portion_id": 87921,
+     "seq_num": 3,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "package",
+     "portion_description": "",
+     "gram_weight": 926.0
+    }
+   ]
+  },
+  {
+   "fdc_id": 171477,
+   "description": "Chicken, broilers or fryers, breast, meat only, cooked, roasted",
+   "data_type": "SR Legacy",
+   "publication_date": "2019-04-01",
+   "basis_amount": 100,
+   "basis_unit": "g",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 165.0,
+     "nutrient_number": "208",
+     "unit": "KCAL",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 0.0,
+     "nutrient_number": "205",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "Z",
+      "description": "Assumed zero (Insignificant amount or not naturally occurring in a food, such as fiber in meat)"
+     }
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 31.02,
+     "nutrient_number": "203",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 3.57,
+     "nutrient_number": "204",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 0.0,
+     "nutrient_number": "291",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "Z",
+      "description": "Assumed zero (Insignificant amount or not naturally occurring in a food, such as fiber in meat)"
+     }
+    }
+   },
+   "allergen_review": "unreviewed",
+   "contains_allergens": [],
+   "extra_nutrients": {
+    "sugars_g": {
+     "state": "reported",
+     "value": 0.0,
+     "nutrient_number": "269",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "Z",
+      "description": "Assumed zero (Insignificant amount or not naturally occurring in a food, such as fiber in meat)"
+     }
+    },
+    "sodium_mg": {
+     "state": "reported",
+     "value": 74.0,
+     "nutrient_number": "307",
+     "unit": "MG",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    }
+   },
+   "portions": [
+    {
+     "portion_id": 88817,
+     "seq_num": 1,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "cup, chopped or diced",
+     "portion_description": "",
+     "gram_weight": 140.0
+    },
+    {
+     "portion_id": 88818,
+     "seq_num": 2,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "unit (yield from 1 lb ready-to-cook chicken)",
+     "portion_description": "",
+     "gram_weight": 52.0
+    },
+    {
+     "portion_id": 88819,
+     "seq_num": 3,
+     "amount": 0.5,
+     "measure_unit": "undetermined",
+     "modifier": "breast, bone and skin removed",
+     "portion_description": "",
+     "gram_weight": 86.0
+    }
+   ]
+  },
+  {
+   "fdc_id": 171287,
+   "description": "Egg, whole, raw, fresh",
+   "data_type": "SR Legacy",
+   "publication_date": "2019-04-01",
+   "basis_amount": 100,
+   "basis_unit": "g",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 143.0,
+     "nutrient_number": "208",
+     "unit": "KCAL",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 0.72,
+     "nutrient_number": "205",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 12.56,
+     "nutrient_number": "203",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "A",
+      "description": "Analytical"
+     }
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 9.51,
+     "nutrient_number": "204",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "A",
+      "description": "Analytical"
+     }
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 0.0,
+     "nutrient_number": "291",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "A",
+      "description": "Analytical"
+     }
+    }
+   },
+   "allergen_review": "unreviewed",
+   "contains_allergens": [],
+   "extra_nutrients": {
+    "sugars_g": {
+     "state": "reported",
+     "value": 0.37,
+     "nutrient_number": "269",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "A",
+      "description": "Analytical"
+     }
+    },
+    "sodium_mg": {
+     "state": "reported",
+     "value": 142.0,
+     "nutrient_number": "307",
+     "unit": "MG",
+     "derivation": {
+      "stated": true,
+      "code": "A",
+      "description": "Analytical"
+     }
+    }
+   },
+   "portions": [
+    {
+     "portion_id": 88374,
+     "seq_num": 1,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "large",
+     "portion_description": "",
+     "gram_weight": 50.0
+    },
+    {
+     "portion_id": 88375,
+     "seq_num": 2,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "extra large",
+     "portion_description": "",
+     "gram_weight": 56.0
+    },
+    {
+     "portion_id": 88376,
+     "seq_num": 3,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "jumbo",
+     "portion_description": "",
+     "gram_weight": 63.0
+    },
+    {
+     "portion_id": 88377,
+     "seq_num": 5,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "cup (4.86 large eggs)",
+     "portion_description": "",
+     "gram_weight": 243.0
+    },
+    {
+     "portion_id": 88378,
+     "seq_num": 6,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "medium",
+     "portion_description": "",
+     "gram_weight": 44.0
+    },
+    {
+     "portion_id": 88379,
+     "seq_num": 7,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "small",
+     "portion_description": "",
+     "gram_weight": 38.0
+    }
+   ]
+  },
+  {
+   "fdc_id": 173424,
+   "description": "Egg, whole, cooked, hard-boiled",
+   "data_type": "SR Legacy",
+   "publication_date": "2019-04-01",
+   "basis_amount": 100,
+   "basis_unit": "g",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 155.0,
+     "nutrient_number": "208",
+     "unit": "KCAL",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 1.12,
+     "nutrient_number": "205",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 12.58,
+     "nutrient_number": "203",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 10.61,
+     "nutrient_number": "204",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 0.0,
+     "nutrient_number": "291",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "Z",
+      "description": "Assumed zero (Insignificant amount or not naturally occurring in a food, such as fiber in meat)"
+     }
+    }
+   },
+   "allergen_review": "unreviewed",
+   "contains_allergens": [],
+   "extra_nutrients": {
+    "sugars_g": {
+     "state": "reported",
+     "value": 1.12,
+     "nutrient_number": "269",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "NR",
+      "description": "Nutrient that is based on other nutrient/s; value used directly, ex. Nut.#204 from Nut.#298"
+     }
+    },
+    "sodium_mg": {
+     "state": "reported",
+     "value": 124.0,
+     "nutrient_number": "307",
+     "unit": "MG",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    }
+   },
+   "portions": [
+    {
+     "portion_id": 92498,
+     "seq_num": 1,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "cup, chopped",
+     "portion_description": "",
+     "gram_weight": 136.0
+    },
+    {
+     "portion_id": 92499,
+     "seq_num": 2,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "tbsp",
+     "portion_description": "",
+     "gram_weight": 8.5
+    },
+    {
+     "portion_id": 92500,
+     "seq_num": 3,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "large",
+     "portion_description": "",
+     "gram_weight": 50.0
+    }
+   ]
+  },
+  {
+   "fdc_id": 172420,
+   "description": "Lentils, raw",
+   "data_type": "SR Legacy",
+   "publication_date": "2019-04-01",
+   "basis_amount": 100,
+   "basis_unit": "g",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 352.0,
+     "nutrient_number": "208",
+     "unit": "KCAL",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 63.35,
+     "nutrient_number": "205",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 24.63,
+     "nutrient_number": "203",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "A",
+      "description": "Analytical"
+     }
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 1.06,
+     "nutrient_number": "204",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "A",
+      "description": "Analytical"
+     }
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 10.7,
+     "nutrient_number": "291",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "BFSN",
+      "description": "Based on another form of the food or similar food; Concentration adjustment; Solids; Retention factors not used"
+     }
+    }
+   },
+   "allergen_review": "unreviewed",
+   "contains_allergens": [],
+   "extra_nutrients": {
+    "sugars_g": {
+     "state": "reported",
+     "value": 2.03,
+     "nutrient_number": "269",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "sodium_mg": {
+     "state": "reported",
+     "value": 6.0,
+     "nutrient_number": "307",
+     "unit": "MG",
+     "derivation": {
+      "stated": true,
+      "code": "A",
+      "description": "Analytical"
+     }
+    }
+   },
+   "portions": [
+    {
+     "portion_id": 90594,
+     "seq_num": 1,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "cup",
+     "portion_description": "",
+     "gram_weight": 192.0
+    },
+    {
+     "portion_id": 90595,
+     "seq_num": 2,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "tablespoon",
+     "portion_description": "",
+     "gram_weight": 12.0
+    }
+   ]
+  },
+  {
+   "fdc_id": 172421,
+   "description": "Lentils, mature seeds, cooked, boiled, without salt",
+   "data_type": "SR Legacy",
+   "publication_date": "2019-04-01",
+   "basis_amount": 100,
+   "basis_unit": "g",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 116.0,
+     "nutrient_number": "208",
+     "unit": "KCAL",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 20.13,
+     "nutrient_number": "205",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 9.02,
+     "nutrient_number": "203",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 0.38,
+     "nutrient_number": "204",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 7.9,
+     "nutrient_number": "291",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    }
+   },
+   "allergen_review": "unreviewed",
+   "contains_allergens": [],
+   "extra_nutrients": {
+    "sugars_g": {
+     "state": "reported",
+     "value": 1.8,
+     "nutrient_number": "269",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "T",
+      "description": "Taken from another source--other tables of food composition"
+     }
+    },
+    "sodium_mg": {
+     "state": "reported",
+     "value": 2.0,
+     "nutrient_number": "307",
+     "unit": "MG",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    }
+   },
+   "portions": [
+    {
+     "portion_id": 90596,
+     "seq_num": 1,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "cup",
+     "portion_description": "",
+     "gram_weight": 198.0
+    },
+    {
+     "portion_id": 90597,
+     "seq_num": 2,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "tbsp",
+     "portion_description": "",
+     "gram_weight": 12.3
+    }
+   ]
+  },
+  {
+   "fdc_id": 173756,
+   "description": "Chickpeas (garbanzo beans, bengal gram), mature seeds, raw",
+   "data_type": "SR Legacy",
+   "publication_date": "2019-04-01",
+   "basis_amount": 100,
+   "basis_unit": "g",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 378.0,
+     "nutrient_number": "208",
+     "unit": "KCAL",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 62.95,
+     "nutrient_number": "205",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 20.47,
+     "nutrient_number": "203",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "A",
+      "description": "Analytical"
+     }
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 6.04,
+     "nutrient_number": "204",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 12.2,
+     "nutrient_number": "291",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "T",
+      "description": "Taken from another source--other tables of food composition"
+     }
+    }
+   },
+   "allergen_review": "unreviewed",
+   "contains_allergens": [],
+   "extra_nutrients": {
+    "sugars_g": {
+     "state": "reported",
+     "value": 10.7,
+     "nutrient_number": "269",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "T",
+      "description": "Taken from another source--other tables of food composition"
+     }
+    },
+    "sodium_mg": {
+     "state": "reported",
+     "value": 24.0,
+     "nutrient_number": "307",
+     "unit": "MG",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    }
+   },
+   "portions": [
+    {
+     "portion_id": 93224,
+     "seq_num": 1,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "cup",
+     "portion_description": "",
+     "gram_weight": 200.0
+    },
+    {
+     "portion_id": 93225,
+     "seq_num": 2,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "tbsp",
+     "portion_description": "",
+     "gram_weight": 12.5
+    }
+   ]
+  },
+  {
+   "fdc_id": 173757,
+   "description": "Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt",
+   "data_type": "SR Legacy",
+   "publication_date": "2019-04-01",
+   "basis_amount": 100,
+   "basis_unit": "g",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 164.0,
+     "nutrient_number": "208",
+     "unit": "KCAL",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 27.42,
+     "nutrient_number": "205",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 8.86,
+     "nutrient_number": "203",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 2.59,
+     "nutrient_number": "204",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 7.6,
+     "nutrient_number": "291",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    }
+   },
+   "allergen_review": "unreviewed",
+   "contains_allergens": [],
+   "extra_nutrients": {
+    "sugars_g": {
+     "state": "reported",
+     "value": 4.8,
+     "nutrient_number": "269",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "T",
+      "description": "Taken from another source--other tables of food composition"
+     }
+    },
+    "sodium_mg": {
+     "state": "reported",
+     "value": 7.0,
+     "nutrient_number": "307",
+     "unit": "MG",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    }
+   },
+   "portions": [
+    {
+     "portion_id": 93226,
+     "seq_num": 1,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "cup",
+     "portion_description": "",
+     "gram_weight": 164.0
+    }
+   ]
+  },
+  {
+   "fdc_id": 171265,
+   "description": "Milk, whole, 3.25% milkfat, with added vitamin D",
+   "data_type": "SR Legacy",
+   "publication_date": "2019-04-01",
+   "basis_amount": 100,
+   "basis_unit": "g",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 61.0,
+     "nutrient_number": "208",
+     "unit": "KCAL",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 4.8,
+     "nutrient_number": "205",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 3.15,
+     "nutrient_number": "203",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "A",
+      "description": "Analytical"
+     }
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 3.25,
+     "nutrient_number": "204",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "S",
+      "description": "Product standard, such as enrichment level specified in CFR or AMS commodity standard"
+     }
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 0.0,
+     "nutrient_number": "291",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    }
+   },
+   "allergen_review": "unreviewed",
+   "contains_allergens": [],
+   "extra_nutrients": {
+    "sugars_g": {
+     "state": "reported",
+     "value": 5.05,
+     "nutrient_number": "269",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    },
+    "sodium_mg": {
+     "state": "reported",
+     "value": 43.0,
+     "nutrient_number": "307",
+     "unit": "MG",
+     "derivation": {
+      "stated": true,
+      "code": "A",
+      "description": "Analytical"
+     }
+    }
+   },
+   "portions": [
+    {
+     "portion_id": 88314,
+     "seq_num": 1,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "cup",
+     "portion_description": "",
+     "gram_weight": 244.0
+    },
+    {
+     "portion_id": 88315,
+     "seq_num": 2,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "fl oz",
+     "portion_description": "",
+     "gram_weight": 30.5
+    },
+    {
+     "portion_id": 88316,
+     "seq_num": 3,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "tbsp",
+     "portion_description": "",
+     "gram_weight": 15.0
+    },
+    {
+     "portion_id": 88317,
+     "seq_num": 4,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "quart",
+     "portion_description": "",
+     "gram_weight": 976.0
+    }
+   ]
+  },
+  {
+   "fdc_id": 171284,
+   "description": "Yogurt, plain, whole milk",
+   "data_type": "SR Legacy",
+   "publication_date": "2019-04-01",
+   "basis_amount": 100,
+   "basis_unit": "g",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 61.0,
+     "nutrient_number": "208",
+     "unit": "KCAL",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 4.66,
+     "nutrient_number": "205",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 3.47,
+     "nutrient_number": "203",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 3.25,
+     "nutrient_number": "204",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 0.0,
+     "nutrient_number": "291",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    }
+   },
+   "allergen_review": "unreviewed",
+   "contains_allergens": [],
+   "extra_nutrients": {
+    "sugars_g": {
+     "state": "reported",
+     "value": 4.66,
+     "nutrient_number": "269",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "NR",
+      "description": "Nutrient that is based on other nutrient/s; value used directly, ex. Nut.#204 from Nut.#298"
+     }
+    },
+    "sodium_mg": {
+     "state": "reported",
+     "value": 46.0,
+     "nutrient_number": "307",
+     "unit": "MG",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    }
+   },
+   "portions": [
+    {
+     "portion_id": 88362,
+     "seq_num": 1,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "container (6 oz)",
+     "portion_description": "",
+     "gram_weight": 170.0
+    },
+    {
+     "portion_id": 88363,
+     "seq_num": 2,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "container (8 oz)",
+     "portion_description": "",
+     "gram_weight": 227.0
+    },
+    {
+     "portion_id": 88364,
+     "seq_num": 3,
+     "amount": 0.5,
+     "measure_unit": "undetermined",
+     "modifier": "container (4 oz)",
+     "portion_description": "",
+     "gram_weight": 113.0
+    },
+    {
+     "portion_id": 88365,
+     "seq_num": 4,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "cup (8 fl oz)",
+     "portion_description": "",
+     "gram_weight": 245.0
+    }
+   ]
+  },
+  {
+   "fdc_id": 170886,
+   "description": "Yogurt, plain, low fat",
+   "data_type": "SR Legacy",
+   "publication_date": "2019-04-01",
+   "basis_amount": 100,
+   "basis_unit": "g",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 63.0,
+     "nutrient_number": "208",
+     "unit": "KCAL",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 7.04,
+     "nutrient_number": "205",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 5.25,
+     "nutrient_number": "203",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 1.55,
+     "nutrient_number": "204",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 0.0,
+     "nutrient_number": "291",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    }
+   },
+   "allergen_review": "unreviewed",
+   "contains_allergens": [],
+   "extra_nutrients": {
+    "sugars_g": {
+     "state": "reported",
+     "value": 7.04,
+     "nutrient_number": "269",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "NR",
+      "description": "Nutrient that is based on other nutrient/s; value used directly, ex. Nut.#204 from Nut.#298"
+     }
+    },
+    "sodium_mg": {
+     "state": "reported",
+     "value": 70.0,
+     "nutrient_number": "307",
+     "unit": "MG",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    }
+   },
+   "portions": [
+    {
+     "portion_id": 87494,
+     "seq_num": 1,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "container (6 oz)",
+     "portion_description": "",
+     "gram_weight": 170.0
+    },
+    {
+     "portion_id": 87495,
+     "seq_num": 2,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "container (8 oz)",
+     "portion_description": "",
+     "gram_weight": 227.0
+    },
+    {
+     "portion_id": 87496,
+     "seq_num": 3,
+     "amount": 0.5,
+     "measure_unit": "undetermined",
+     "modifier": "container (4 oz)",
+     "portion_description": "",
+     "gram_weight": 113.0
+    },
+    {
+     "portion_id": 87497,
+     "seq_num": 4,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "cup (8 fl oz)",
+     "portion_description": "",
+     "gram_weight": 245.0
+    }
+   ]
+  },
+  {
+   "fdc_id": 174915,
+   "description": "Bread, pita, white, enriched",
+   "data_type": "SR Legacy",
+   "publication_date": "2019-04-01",
+   "basis_amount": 100,
+   "basis_unit": "g",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 275.0,
+     "nutrient_number": "208",
+     "unit": "KCAL",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 55.7,
+     "nutrient_number": "205",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 9.1,
+     "nutrient_number": "203",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 1.2,
+     "nutrient_number": "204",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 2.2,
+     "nutrient_number": "291",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    }
+   },
+   "allergen_review": "unreviewed",
+   "contains_allergens": [],
+   "extra_nutrients": {
+    "sugars_g": {
+     "state": "reported",
+     "value": 1.3,
+     "nutrient_number": "269",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "FLA",
+      "description": "Estimated formulation based on ingredient list; Linear program used to estimate ingredients; Analytical data"
+     }
+    },
+    "sodium_mg": {
+     "state": "reported",
+     "value": 536.0,
+     "nutrient_number": "307",
+     "unit": "MG",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    }
+   },
+   "portions": [
+    {
+     "portion_id": 95146,
+     "seq_num": 1,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "pita, large (6-1/2\" dia)",
+     "portion_description": "",
+     "gram_weight": 60.0
+    },
+    {
+     "portion_id": 95147,
+     "seq_num": 2,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "pita, small  (4\" dia)",
+     "portion_description": "",
+     "gram_weight": 28.0
+    }
+   ]
+  },
+  {
+   "fdc_id": 174916,
+   "description": "Bread, pita, whole-wheat",
+   "data_type": "SR Legacy",
+   "publication_date": "2019-04-01",
+   "basis_amount": 100,
+   "basis_unit": "g",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 262.0,
+     "nutrient_number": "208",
+     "unit": "KCAL",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 55.89,
+     "nutrient_number": "205",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 9.8,
+     "nutrient_number": "203",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 1.71,
+     "nutrient_number": "204",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "NR",
+      "description": "Nutrient that is based on other nutrient/s; value used directly, ex. Nut.#204 from Nut.#298"
+     }
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 6.1,
+     "nutrient_number": "291",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "NR",
+      "description": "Nutrient that is based on other nutrient/s; value used directly, ex. Nut.#204 from Nut.#298"
+     }
+    }
+   },
+   "allergen_review": "unreviewed",
+   "contains_allergens": [],
+   "extra_nutrients": {
+    "sugars_g": {
+     "state": "reported",
+     "value": 2.87,
+     "nutrient_number": "269",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "NR",
+      "description": "Nutrient that is based on other nutrient/s; value used directly, ex. Nut.#204 from Nut.#298"
+     }
+    },
+    "sodium_mg": {
+     "state": "reported",
+     "value": 421.0,
+     "nutrient_number": "307",
+     "unit": "MG",
+     "derivation": {
+      "stated": true,
+      "code": "NR",
+      "description": "Nutrient that is based on other nutrient/s; value used directly, ex. Nut.#204 from Nut.#298"
+     }
+    }
+   },
+   "portions": [
+    {
+     "portion_id": 95148,
+     "seq_num": 1,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "pita, large (6-1/2\" dia)",
+     "portion_description": "",
+     "gram_weight": 64.0
+    },
+    {
+     "portion_id": 95149,
+     "seq_num": 2,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "pita, small  (4\" dia)",
+     "portion_description": "",
+     "gram_weight": 28.0
+    }
+   ]
+  },
+  {
+   "fdc_id": 170440,
+   "description": "Potatoes, boiled, cooked without skin, flesh, without salt",
+   "data_type": "SR Legacy",
+   "publication_date": "2019-04-01",
+   "basis_amount": 100,
+   "basis_unit": "g",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 86.0,
+     "nutrient_number": "208",
+     "unit": "KCAL",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 20.01,
+     "nutrient_number": "205",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 1.71,
+     "nutrient_number": "203",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 0.1,
+     "nutrient_number": "204",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 1.8,
+     "nutrient_number": "291",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    }
+   },
+   "allergen_review": "unreviewed",
+   "contains_allergens": [],
+   "extra_nutrients": {
+    "sugars_g": {
+     "state": "reported",
+     "value": 0.89,
+     "nutrient_number": "269",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "BFSN",
+      "description": "Based on another form of the food or similar food; Concentration adjustment; Solids; Retention factors not used"
+     }
+    },
+    "sodium_mg": {
+     "state": "reported",
+     "value": 5.0,
+     "nutrient_number": "307",
+     "unit": "MG",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    }
+   },
+   "portions": [
+    {
+     "portion_id": 86651,
+     "seq_num": 1,
+     "amount": 0.5,
+     "measure_unit": "undetermined",
+     "modifier": "cup",
+     "portion_description": "",
+     "gram_weight": 78.0
+    },
+    {
+     "portion_id": 86652,
+     "seq_num": 2,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "large (3\" to 4-1/4\" dia.)",
+     "portion_description": "",
+     "gram_weight": 300.0
+    },
+    {
+     "portion_id": 86653,
+     "seq_num": 3,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "medium (2-1/4\" to 3-1/4\" dia.)",
+     "portion_description": "",
+     "gram_weight": 167.0
+    },
+    {
+     "portion_id": 86654,
+     "seq_num": 4,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "small (1-3/4\" to 2-1/2\" dia.)",
+     "portion_description": "",
+     "gram_weight": 125.0
+    }
+   ]
+  },
+  {
+   "fdc_id": 170026,
+   "description": "Potatoes, flesh and skin, raw",
+   "data_type": "SR Legacy",
+   "publication_date": "2019-04-01",
+   "basis_amount": 100,
+   "basis_unit": "g",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 77.0,
+     "nutrient_number": "208",
+     "unit": "KCAL",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 17.49,
+     "nutrient_number": "205",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 2.05,
+     "nutrient_number": "203",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "A",
+      "description": "Analytical"
+     }
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 0.09,
+     "nutrient_number": "204",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "A",
+      "description": "Analytical"
+     }
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 2.1,
+     "nutrient_number": "291",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "A",
+      "description": "Analytical"
+     }
+    }
+   },
+   "allergen_review": "unreviewed",
+   "contains_allergens": [],
+   "extra_nutrients": {
+    "sugars_g": {
+     "state": "reported",
+     "value": 0.82,
+     "nutrient_number": "269",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "A",
+      "description": "Analytical"
+     }
+    },
+    "sodium_mg": {
+     "state": "reported",
+     "value": 6.0,
+     "nutrient_number": "307",
+     "unit": "MG",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    }
+   },
+   "portions": [
+    {
+     "portion_id": 85917,
+     "seq_num": 1,
+     "amount": 0.5,
+     "measure_unit": "undetermined",
+     "modifier": "cup, diced",
+     "portion_description": "",
+     "gram_weight": 75.0
+    },
+    {
+     "portion_id": 85918,
+     "seq_num": 2,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "Potato large (3\" to 4-1/4\" dia)",
+     "portion_description": "",
+     "gram_weight": 369.0
+    },
+    {
+     "portion_id": 85919,
+     "seq_num": 3,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "Potato medium (2-1/4\" to 3-1/4\" dia)",
+     "portion_description": "",
+     "gram_weight": 213.0
+    },
+    {
+     "portion_id": 85920,
+     "seq_num": 4,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "Potato small (1-3/4\" to 2-1/2\" dia)",
+     "portion_description": "",
+     "gram_weight": 170.0
+    }
+   ]
+  },
+  {
+   "fdc_id": 170457,
+   "description": "Tomatoes, red, ripe, raw, year round average",
+   "data_type": "SR Legacy",
+   "publication_date": "2019-04-01",
+   "basis_amount": 100,
+   "basis_unit": "g",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 18.0,
+     "nutrient_number": "208",
+     "unit": "KCAL",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 3.89,
+     "nutrient_number": "205",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 0.88,
+     "nutrient_number": "203",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "JO",
+      "description": "Aggregated data involving combinations of data with different source codes when at least one code is not 1, 6, 12, or 13"
+     }
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 0.2,
+     "nutrient_number": "204",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "JO",
+      "description": "Aggregated data involving combinations of data with different source codes when at least one code is not 1, 6, 12, or 13"
+     }
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 1.2,
+     "nutrient_number": "291",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "JA",
+      "description": "Aggregated data involving combinations of data with only source codes 1 and 12 and/or 13"
+     }
+    }
+   },
+   "allergen_review": "unreviewed",
+   "contains_allergens": [],
+   "extra_nutrients": {
+    "sugars_g": {
+     "state": "reported",
+     "value": 2.63,
+     "nutrient_number": "269",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "sodium_mg": {
+     "state": "reported",
+     "value": 5.0,
+     "nutrient_number": "307",
+     "unit": "MG",
+     "derivation": {
+      "stated": true,
+      "code": "JA",
+      "description": "Aggregated data involving combinations of data with only source codes 1 and 12 and/or 13"
+     }
+    }
+   },
+   "portions": [
+    {
+     "portion_id": 86681,
+     "seq_num": 1,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "cup cherry tomatoes",
+     "portion_description": "",
+     "gram_weight": 149.0
+    },
+    {
+     "portion_id": 86682,
+     "seq_num": 2,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "cup, chopped or sliced",
+     "portion_description": "",
+     "gram_weight": 180.0
+    },
+    {
+     "portion_id": 86683,
+     "seq_num": 3,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "Italian tomato",
+     "portion_description": "",
+     "gram_weight": 62.0
+    },
+    {
+     "portion_id": 86684,
+     "seq_num": 4,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "cherry",
+     "portion_description": "",
+     "gram_weight": 17.0
+    },
+    {
+     "portion_id": 86685,
+     "seq_num": 5,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "large whole (3\" dia)",
+     "portion_description": "",
+     "gram_weight": 182.0
+    },
+    {
+     "portion_id": 86686,
+     "seq_num": 6,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "medium whole (2-3/5\" dia)",
+     "portion_description": "",
+     "gram_weight": 123.0
+    },
+    {
+     "portion_id": 86687,
+     "seq_num": 7,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "slice, medium (1/4\" thick)",
+     "portion_description": "",
+     "gram_weight": 20.0
+    },
+    {
+     "portion_id": 86688,
+     "seq_num": 8,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "plum tomato",
+     "portion_description": "",
+     "gram_weight": 62.0
+    },
+    {
+     "portion_id": 86689,
+     "seq_num": 9,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "small whole (2-2/5\" dia)",
+     "portion_description": "",
+     "gram_weight": 91.0
+    },
+    {
+     "portion_id": 86690,
+     "seq_num": 10,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "slice, thick/large (1/2\" thick)",
+     "portion_description": "",
+     "gram_weight": 27.0
+    },
+    {
+     "portion_id": 86691,
+     "seq_num": 11,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "wedge (1/4 of medium tomato)",
+     "portion_description": "",
+     "gram_weight": 31.0
+    },
+    {
+     "portion_id": 86692,
+     "seq_num": 12,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "slice, thin/small",
+     "portion_description": "",
+     "gram_weight": 15.0
+    },
+    {
+     "portion_id": 86693,
+     "seq_num": 13,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "NLEA serving",
+     "portion_description": "",
+     "gram_weight": 148.0
+    }
+   ]
+  },
+  {
+   "fdc_id": 168409,
+   "description": "Cucumber, with peel, raw",
+   "data_type": "SR Legacy",
+   "publication_date": "2019-04-01",
+   "basis_amount": 100,
+   "basis_unit": "g",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 15.0,
+     "nutrient_number": "208",
+     "unit": "KCAL",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 3.63,
+     "nutrient_number": "205",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 0.65,
+     "nutrient_number": "203",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "A",
+      "description": "Analytical"
+     }
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 0.11,
+     "nutrient_number": "204",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "JO",
+      "description": "Aggregated data involving combinations of data with different source codes when at least one code is not 1, 6, 12, or 13"
+     }
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 0.5,
+     "nutrient_number": "291",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    }
+   },
+   "allergen_review": "unreviewed",
+   "contains_allergens": [],
+   "extra_nutrients": {
+    "sugars_g": {
+     "state": "reported",
+     "value": 1.67,
+     "nutrient_number": "269",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "sodium_mg": {
+     "state": "reported",
+     "value": 2.0,
+     "nutrient_number": "307",
+     "unit": "MG",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    }
+   },
+   "portions": [
+    {
+     "portion_id": 83049,
+     "seq_num": 1,
+     "amount": 0.5,
+     "measure_unit": "undetermined",
+     "modifier": "cup slices",
+     "portion_description": "",
+     "gram_weight": 52.0
+    },
+    {
+     "portion_id": 83050,
+     "seq_num": 2,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "cucumber (8-1/4\")",
+     "portion_description": "",
+     "gram_weight": 301.0
+    }
+   ]
+  },
+  {
+   "fdc_id": 169247,
+   "description": "Lettuce, cos or romaine, raw",
+   "data_type": "SR Legacy",
+   "publication_date": "2019-04-01",
+   "basis_amount": 100,
+   "basis_unit": "g",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 17.0,
+     "nutrient_number": "208",
+     "unit": "KCAL",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 3.29,
+     "nutrient_number": "205",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 1.23,
+     "nutrient_number": "203",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "JO",
+      "description": "Aggregated data involving combinations of data with different source codes when at least one code is not 1, 6, 12, or 13"
+     }
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 0.3,
+     "nutrient_number": "204",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "JA",
+      "description": "Aggregated data involving combinations of data with only source codes 1 and 12 and/or 13"
+     }
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 2.1,
+     "nutrient_number": "291",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "JA",
+      "description": "Aggregated data involving combinations of data with only source codes 1 and 12 and/or 13"
+     }
+    }
+   },
+   "allergen_review": "unreviewed",
+   "contains_allergens": [],
+   "extra_nutrients": {
+    "sugars_g": {
+     "state": "reported",
+     "value": 1.19,
+     "nutrient_number": "269",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "A",
+      "description": "Analytical"
+     }
+    },
+    "sodium_mg": {
+     "state": "reported",
+     "value": 8.0,
+     "nutrient_number": "307",
+     "unit": "MG",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    }
+   },
+   "portions": [
+    {
+     "portion_id": 84506,
+     "seq_num": 1,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "cup shredded",
+     "portion_description": "",
+     "gram_weight": 47.0
+    },
+    {
+     "portion_id": 84507,
+     "seq_num": 2,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "leaf inner",
+     "portion_description": "",
+     "gram_weight": 6.0
+    },
+    {
+     "portion_id": 84508,
+     "seq_num": 3,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "leaf outer",
+     "portion_description": "",
+     "gram_weight": 28.0
+    },
+    {
+     "portion_id": 84509,
+     "seq_num": 4,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "head",
+     "portion_description": "",
+     "gram_weight": 626.0
+    },
+    {
+     "portion_id": 84510,
+     "seq_num": 5,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "NLEA serving",
+     "portion_description": "",
+     "gram_weight": 85.0
+    }
+   ]
+  },
+  {
+   "fdc_id": 170000,
+   "description": "Onions, raw",
+   "data_type": "SR Legacy",
+   "publication_date": "2019-04-01",
+   "basis_amount": 100,
+   "basis_unit": "g",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 40.0,
+     "nutrient_number": "208",
+     "unit": "KCAL",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 9.34,
+     "nutrient_number": "205",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 1.1,
+     "nutrient_number": "203",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "JO",
+      "description": "Aggregated data involving combinations of data with different source codes when at least one code is not 1, 6, 12, or 13"
+     }
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 0.1,
+     "nutrient_number": "204",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "JO",
+      "description": "Aggregated data involving combinations of data with different source codes when at least one code is not 1, 6, 12, or 13"
+     }
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 1.7,
+     "nutrient_number": "291",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    }
+   },
+   "allergen_review": "unreviewed",
+   "contains_allergens": [],
+   "extra_nutrients": {
+    "sugars_g": {
+     "state": "reported",
+     "value": 4.24,
+     "nutrient_number": "269",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "sodium_mg": {
+     "state": "reported",
+     "value": 4.0,
+     "nutrient_number": "307",
+     "unit": "MG",
+     "derivation": {
+      "stated": true,
+      "code": "JA",
+      "description": "Aggregated data involving combinations of data with only source codes 1 and 12 and/or 13"
+     }
+    }
+   },
+   "portions": [
+    {
+     "portion_id": 85855,
+     "seq_num": 1,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "cup, chopped",
+     "portion_description": "",
+     "gram_weight": 160.0
+    },
+    {
+     "portion_id": 85856,
+     "seq_num": 2,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "cup, sliced",
+     "portion_description": "",
+     "gram_weight": 115.0
+    },
+    {
+     "portion_id": 85857,
+     "seq_num": 3,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "tbsp chopped",
+     "portion_description": "",
+     "gram_weight": 10.0
+    },
+    {
+     "portion_id": 85858,
+     "seq_num": 4,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "large",
+     "portion_description": "",
+     "gram_weight": 150.0
+    },
+    {
+     "portion_id": 85859,
+     "seq_num": 5,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "slice, large (1/4\" thick)",
+     "portion_description": "",
+     "gram_weight": 38.0
+    },
+    {
+     "portion_id": 85860,
+     "seq_num": 6,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "medium (2-1/2\" dia)",
+     "portion_description": "",
+     "gram_weight": 110.0
+    },
+    {
+     "portion_id": 85861,
+     "seq_num": 7,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "slice, medium (1/8\" thick)",
+     "portion_description": "",
+     "gram_weight": 14.0
+    },
+    {
+     "portion_id": 85862,
+     "seq_num": 8,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "small",
+     "portion_description": "",
+     "gram_weight": 70.0
+    },
+    {
+     "portion_id": 85863,
+     "seq_num": 9,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "slice, thin",
+     "portion_description": "",
+     "gram_weight": 9.0
+    },
+    {
+     "portion_id": 85864,
+     "seq_num": 10,
+     "amount": 10.0,
+     "measure_unit": "undetermined",
+     "modifier": "rings",
+     "portion_description": "",
+     "gram_weight": 60.0
+    }
+   ]
+  },
+  {
+   "fdc_id": 171688,
+   "description": "Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)",
+   "data_type": "SR Legacy",
+   "publication_date": "2019-04-01",
+   "basis_amount": 100,
+   "basis_unit": "g",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 52.0,
+     "nutrient_number": "208",
+     "unit": "KCAL",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 13.81,
+     "nutrient_number": "205",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 0.26,
+     "nutrient_number": "203",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "A",
+      "description": "Analytical"
+     }
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 0.17,
+     "nutrient_number": "204",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "A",
+      "description": "Analytical"
+     }
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 2.4,
+     "nutrient_number": "291",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "A",
+      "description": "Analytical"
+     }
+    }
+   },
+   "allergen_review": "unreviewed",
+   "contains_allergens": [],
+   "extra_nutrients": {
+    "sugars_g": {
+     "state": "reported",
+     "value": 10.39,
+     "nutrient_number": "269",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "A",
+      "description": "Analytical"
+     }
+    },
+    "sodium_mg": {
+     "state": "reported",
+     "value": 1.0,
+     "nutrient_number": "307",
+     "unit": "MG",
+     "derivation": {
+      "stated": true,
+      "code": "A",
+      "description": "Analytical"
+     }
+    }
+   },
+   "portions": [
+    {
+     "portion_id": 89190,
+     "seq_num": 1,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "cup, quartered or chopped",
+     "portion_description": "",
+     "gram_weight": 125.0
+    },
+    {
+     "portion_id": 89191,
+     "seq_num": 2,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "cup slices",
+     "portion_description": "",
+     "gram_weight": 109.0
+    },
+    {
+     "portion_id": 89192,
+     "seq_num": 3,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "large (3-1/4\" dia)",
+     "portion_description": "",
+     "gram_weight": 223.0
+    },
+    {
+     "portion_id": 89193,
+     "seq_num": 4,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "medium (3\" dia)",
+     "portion_description": "",
+     "gram_weight": 182.0
+    },
+    {
+     "portion_id": 89194,
+     "seq_num": 5,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "small (2-3/4\" dia)",
+     "portion_description": "",
+     "gram_weight": 149.0
+    },
+    {
+     "portion_id": 89195,
+     "seq_num": 6,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "extra small (2-1/2\" dia)",
+     "portion_description": "",
+     "gram_weight": 101.0
+    },
+    {
+     "portion_id": 89196,
+     "seq_num": 7,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "NLEA serving",
+     "portion_description": "",
+     "gram_weight": 242.0
+    }
+   ]
+  },
+  {
+   "fdc_id": 173944,
+   "description": "Bananas, raw",
+   "data_type": "SR Legacy",
+   "publication_date": "2019-04-01",
+   "basis_amount": 100,
+   "basis_unit": "g",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 89.0,
+     "nutrient_number": "208",
+     "unit": "KCAL",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 22.84,
+     "nutrient_number": "205",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 1.09,
+     "nutrient_number": "203",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "A",
+      "description": "Analytical"
+     }
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 0.33,
+     "nutrient_number": "204",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "A",
+      "description": "Analytical"
+     }
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 2.6,
+     "nutrient_number": "291",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "A",
+      "description": "Analytical"
+     }
+    }
+   },
+   "allergen_review": "unreviewed",
+   "contains_allergens": [],
+   "extra_nutrients": {
+    "sugars_g": {
+     "state": "reported",
+     "value": 12.23,
+     "nutrient_number": "269",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "A",
+      "description": "Analytical"
+     }
+    },
+    "sodium_mg": {
+     "state": "reported",
+     "value": 1.0,
+     "nutrient_number": "307",
+     "unit": "MG",
+     "derivation": {
+      "stated": true,
+      "code": "A",
+      "description": "Analytical"
+     }
+    }
+   },
+   "portions": [
+    {
+     "portion_id": 93511,
+     "seq_num": 1,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "cup, mashed",
+     "portion_description": "",
+     "gram_weight": 225.0
+    },
+    {
+     "portion_id": 93512,
+     "seq_num": 2,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "cup, sliced",
+     "portion_description": "",
+     "gram_weight": 150.0
+    },
+    {
+     "portion_id": 93513,
+     "seq_num": 3,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "extra small (less than 6\" long)",
+     "portion_description": "",
+     "gram_weight": 81.0
+    },
+    {
+     "portion_id": 93514,
+     "seq_num": 4,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "small (6\" to 6-7/8\" long)",
+     "portion_description": "",
+     "gram_weight": 101.0
+    },
+    {
+     "portion_id": 93515,
+     "seq_num": 5,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "medium (7\" to 7-7/8\" long)",
+     "portion_description": "",
+     "gram_weight": 118.0
+    },
+    {
+     "portion_id": 93516,
+     "seq_num": 6,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "large (8\" to 8-7/8\" long)",
+     "portion_description": "",
+     "gram_weight": 136.0
+    },
+    {
+     "portion_id": 93517,
+     "seq_num": 7,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "extra large (9\" or longer)",
+     "portion_description": "",
+     "gram_weight": 152.0
+    },
+    {
+     "portion_id": 93518,
+     "seq_num": 8,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "NLEA serving",
+     "portion_description": "",
+     "gram_weight": 126.0
+    }
+   ]
+  },
+  {
+   "fdc_id": 169097,
+   "description": "Oranges, raw, all commercial varieties",
+   "data_type": "SR Legacy",
+   "publication_date": "2019-04-01",
+   "basis_amount": 100,
+   "basis_unit": "g",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 47.0,
+     "nutrient_number": "208",
+     "unit": "KCAL",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 11.75,
+     "nutrient_number": "205",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 0.94,
+     "nutrient_number": "203",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 0.12,
+     "nutrient_number": "204",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 2.4,
+     "nutrient_number": "291",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    }
+   },
+   "allergen_review": "unreviewed",
+   "contains_allergens": [],
+   "extra_nutrients": {
+    "sugars_g": {
+     "state": "reported",
+     "value": 9.35,
+     "nutrient_number": "269",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "O",
+      "description": "Other procedure used from imputing"
+     }
+    },
+    "sodium_mg": {
+     "state": "reported",
+     "value": 0.0,
+     "nutrient_number": "307",
+     "unit": "MG",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    }
+   },
+   "portions": [
+    {
+     "portion_id": 84227,
+     "seq_num": 1,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "cup, sections",
+     "portion_description": "",
+     "gram_weight": 180.0
+    },
+    {
+     "portion_id": 84228,
+     "seq_num": 2,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "large (3-1/16\" dia)",
+     "portion_description": "",
+     "gram_weight": 184.0
+    },
+    {
+     "portion_id": 84229,
+     "seq_num": 3,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "small (2-3/8\" dia)",
+     "portion_description": "",
+     "gram_weight": 96.0
+    },
+    {
+     "portion_id": 84230,
+     "seq_num": 4,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "fruit (2-5/8\" dia)",
+     "portion_description": "",
+     "gram_weight": 131.0
+    }
+   ]
+  },
+  {
+   "fdc_id": 171413,
+   "description": "Oil, olive, salad or cooking",
+   "data_type": "SR Legacy",
+   "publication_date": "2019-04-01",
+   "basis_amount": 100,
+   "basis_unit": "g",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 884.0,
+     "nutrient_number": "208",
+     "unit": "KCAL",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 0.0,
+     "nutrient_number": "205",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "NC",
+      "description": "Calculated"
+     }
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 0.0,
+     "nutrient_number": "203",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "A",
+      "description": "Analytical"
+     }
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 100.0,
+     "nutrient_number": "204",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "O",
+      "description": "Other procedure used from imputing"
+     }
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 0.0,
+     "nutrient_number": "291",
+     "unit": "G",
+     "derivation": {
+      "stated": false,
+      "code": null,
+      "description": null
+     }
+    }
+   },
+   "allergen_review": "unreviewed",
+   "contains_allergens": [],
+   "extra_nutrients": {
+    "sugars_g": {
+     "state": "reported",
+     "value": 0.0,
+     "nutrient_number": "269",
+     "unit": "G",
+     "derivation": {
+      "stated": true,
+      "code": "Z",
+      "description": "Assumed zero (Insignificant amount or not naturally occurring in a food, such as fiber in meat)"
+     }
+    },
+    "sodium_mg": {
+     "state": "reported",
+     "value": 2.0,
+     "nutrient_number": "307",
+     "unit": "MG",
+     "derivation": {
+      "stated": true,
+      "code": "A",
+      "description": "Analytical"
+     }
+    }
+   },
+   "portions": [
+    {
+     "portion_id": 88667,
+     "seq_num": 1,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "tablespoon",
+     "portion_description": "",
+     "gram_weight": 13.5
+    },
+    {
+     "portion_id": 88668,
+     "seq_num": 2,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "cup",
+     "portion_description": "",
+     "gram_weight": 216.0
+    },
+    {
+     "portion_id": 88669,
+     "seq_num": 3,
+     "amount": 1.0,
+     "measure_unit": "undetermined",
+     "modifier": "tsp",
+     "portion_description": "",
+     "gram_weight": 4.5
+    }
+   ]
+  }
+ ]
+}

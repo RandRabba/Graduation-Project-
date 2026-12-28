@@ -1,0 +1,343 @@
+{
+ "$defs": {
+  "Comparison": {
+   "enum": [
+    "below",
+    "above"
+   ],
+   "title": "Comparison",
+   "type": "string"
+  },
+  "ConfiguredValue": {
+   "additionalProperties": false,
+   "properties": {
+    "value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Value"
+    },
+    "unit": {
+     "title": "Unit",
+     "type": "string"
+    },
+    "status": {
+     "$ref": "#/$defs/ValidationStatus"
+    },
+    "source": {
+     "description": "Where the value comes from (file / guideline / clinician)",
+     "title": "Source",
+     "type": "string"
+    },
+    "approved_by": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Approved By"
+    },
+    "approved_on": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Approved On"
+    },
+    "note": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Note"
+    }
+   },
+   "required": [
+    "value",
+    "unit",
+    "status",
+    "source"
+   ],
+   "title": "ConfiguredValue",
+   "type": "object"
+  },
+  "DeliveryChannel": {
+   "enum": [
+    "existing_alert_service",
+    "plan_escalation"
+   ],
+   "title": "DeliveryChannel",
+   "type": "string"
+  },
+  "PlanDuration": {
+   "enum": [
+    "7_days",
+    "1_month",
+    "3_months"
+   ],
+   "title": "PlanDuration",
+   "type": "string"
+  },
+  "Recipient": {
+   "enum": [
+    "patient",
+    "doctor",
+    "caregiver"
+   ],
+   "title": "Recipient",
+   "type": "string"
+  },
+  "RuleAction": {
+   "enum": [
+    "escalate_immediately",
+    "record_and_monitor"
+   ],
+   "title": "RuleAction",
+   "type": "string"
+  },
+  "RuleKind": {
+   "enum": [
+    "critical_glucose_event",
+    "abnormal_glucose_event"
+   ],
+   "title": "RuleKind",
+   "type": "string"
+  },
+  "SafetyRule": {
+   "additionalProperties": false,
+   "properties": {
+    "rule_id": {
+     "title": "Rule Id",
+     "type": "string"
+    },
+    "description": {
+     "title": "Description",
+     "type": "string"
+    },
+    "kind": {
+     "$ref": "#/$defs/RuleKind"
+    },
+    "action": {
+     "$ref": "#/$defs/RuleAction"
+    },
+    "metric": {
+     "description": "glucose_reading_mg_dl",
+     "title": "Metric",
+     "type": "string"
+    },
+    "comparison": {
+     "$ref": "#/$defs/Comparison"
+    },
+    "threshold_ref": {
+     "description": "key in `thresholds`",
+     "title": "Threshold Ref",
+     "type": "string"
+    },
+    "min_occurrences_ref": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "key in `thresholds`; null = a single reading is enough",
+     "title": "Min Occurrences Ref"
+    },
+    "within_minutes_ref": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "window for min_occurrences (required together)",
+     "title": "Within Minutes Ref"
+    },
+    "max_reading_age_ref": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "only readings this recent trigger notifications",
+     "title": "Max Reading Age Ref"
+    },
+    "priority": {
+     "description": "1 is checked first; critical rules must outrank abnormal rules",
+     "minimum": 1,
+     "title": "Priority",
+     "type": "integer"
+    },
+    "severity": {
+     "pattern": "^(critical|warning)$",
+     "title": "Severity",
+     "type": "string"
+    },
+    "notify": {
+     "items": {
+      "$ref": "#/$defs/Recipient"
+     },
+     "title": "Notify",
+     "type": "array"
+    },
+    "notify_status": {
+     "additionalProperties": {
+      "$ref": "#/$defs/ValidationStatus"
+     },
+     "description": "whether notifying each recipient is existing app behaviour, an approved business rule, ...",
+     "propertyNames": {
+      "$ref": "#/$defs/Recipient"
+     },
+     "title": "Notify Status",
+     "type": "object"
+    },
+    "delivery_channels": {
+     "additionalProperties": {
+      "$ref": "#/$defs/DeliveryChannel"
+     },
+     "propertyNames": {
+      "$ref": "#/$defs/Recipient"
+     },
+     "title": "Delivery Channels",
+     "type": "object"
+    },
+    "source": {
+     "title": "Source",
+     "type": "string"
+    }
+   },
+   "required": [
+    "rule_id",
+    "description",
+    "kind",
+    "action",
+    "metric",
+    "comparison",
+    "threshold_ref",
+    "priority",
+    "severity",
+    "notify",
+    "notify_status",
+    "delivery_channels",
+    "source"
+   ],
+   "title": "SafetyRule",
+   "type": "object"
+  },
+  "ValidationStatus": {
+   "enum": [
+    "existing_app_value_requires_clinical_validation",
+    "clinically_approved",
+    "not_configured",
+    "business_rule"
+   ],
+   "title": "ValidationStatus",
+   "type": "string"
+  }
+ },
+ "additionalProperties": false,
+ "properties": {
+  "config_version": {
+   "title": "Config Version",
+   "type": "string"
+  },
+  "description": {
+   "title": "Description",
+   "type": "string"
+  },
+  "thresholds": {
+   "additionalProperties": {
+    "$ref": "#/$defs/ConfiguredValue"
+   },
+   "title": "Thresholds",
+   "type": "object"
+  },
+  "safety_rules": {
+   "items": {
+    "$ref": "#/$defs/SafetyRule"
+   },
+   "title": "Safety Rules",
+   "type": "array"
+  },
+  "data_sufficiency": {
+   "additionalProperties": {
+    "$ref": "#/$defs/ConfiguredValue"
+   },
+   "title": "Data Sufficiency",
+   "type": "object"
+  },
+  "expected_outcome_rules": {
+   "additionalProperties": {
+    "$ref": "#/$defs/ConfiguredValue"
+   },
+   "title": "Expected Outcome Rules",
+   "type": "object"
+  },
+  "hba1c": {
+   "additionalProperties": {
+    "$ref": "#/$defs/ConfiguredValue"
+   },
+   "title": "Hba1C",
+   "type": "object"
+  },
+  "plan_cycle": {
+   "additionalProperties": {
+    "$ref": "#/$defs/ConfiguredValue"
+   },
+   "title": "Plan Cycle",
+   "type": "object"
+  },
+  "plan_durations_days": {
+   "additionalProperties": {
+    "type": "integer"
+   },
+   "propertyNames": {
+    "$ref": "#/$defs/PlanDuration"
+   },
+   "title": "Plan Durations Days",
+   "type": "object"
+  }
+ },
+ "required": [
+  "config_version",
+  "description",
+  "thresholds",
+  "safety_rules",
+  "data_sufficiency",
+  "expected_outcome_rules",
+  "hba1c",
+  "plan_cycle",
+  "plan_durations_days"
+ ],
+ "title": "ClinicalSafetyConfig",
+ "type": "object"
+}

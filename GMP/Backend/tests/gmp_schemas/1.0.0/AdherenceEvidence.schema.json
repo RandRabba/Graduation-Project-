@@ -1,0 +1,59 @@
+{
+ "$defs": {
+  "TaskCompletionState": {
+   "enum": [
+    "confirmed_completion",
+    "partial_completion",
+    "no_completion_evidence",
+    "unknown_insufficient_data"
+   ],
+   "title": "TaskCompletionState",
+   "type": "string"
+  }
+ },
+ "additionalProperties": false,
+ "description": "One piece of evidence about the ACTIVE plan's tasks (check-ins or records that verify a task).",
+ "properties": {
+  "evidence_id": {
+   "title": "Evidence Id",
+   "type": "string"
+  },
+  "plan_id": {
+   "title": "Plan Id",
+   "type": "string"
+  },
+  "task_id": {
+   "title": "Task Id",
+   "type": "string"
+  },
+  "due_date": {
+   "format": "date",
+   "title": "Due Date",
+   "type": "string"
+  },
+  "state": {
+   "$ref": "#/$defs/TaskCompletionState"
+  },
+  "source": {
+   "pattern": "^(patient_checkin|derived_from_meal_records|derived_from_glucose_records|derived_from_activity_records)$",
+   "title": "Source",
+   "type": "string"
+  },
+  "recorded_at": {
+   "format": "date-time",
+   "title": "Recorded At",
+   "type": "string"
+  }
+ },
+ "required": [
+  "evidence_id",
+  "plan_id",
+  "task_id",
+  "due_date",
+  "state",
+  "source",
+  "recorded_at"
+ ],
+ "title": "AdherenceEvidence",
+ "type": "object"
+}

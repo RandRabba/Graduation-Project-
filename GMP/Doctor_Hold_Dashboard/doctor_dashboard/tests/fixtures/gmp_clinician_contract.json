@@ -1,0 +1,201 @@
+{
+ "clear_empty_reference": {
+  "status": 422
+ },
+ "clear_ok": {
+  "body": {
+   "holds": [
+    {
+     "cleared_at": "2027-01-03T09:02:00Z",
+     "cleared_by": "doctor1",
+     "critical_event_id": "e2",
+     "decision_reference": "SYNTH-REF-1",
+     "episode_id": "ep-e1",
+     "hold_id": "hold-e2",
+     "reason": "critical_after_regeneration",
+     "set_at": "2027-01-03T09:02:00Z",
+     "status": "cleared"
+    }
+   ],
+   "status": "cleared"
+  },
+  "status": 200
+ },
+ "history": {
+  "active_plan_id": "mp-rep-000001-4baaf11871",
+  "versions": [
+   {
+    "replacement": {
+     "category_basis": "same_category",
+     "day_index": 2,
+     "new_template": {
+      "template_id": "MT-T-B3",
+      "version": "1.0.0"
+     },
+     "previous_meal": {
+      "items": [
+       {
+        "amount": 150.0,
+        "food_ref": "synthetic_test:YOGURT",
+        "unit": "g"
+       },
+       {
+        "amount": 30.0,
+        "food_ref": "synthetic_test:DATES",
+        "unit": "g"
+       },
+       {
+        "amount": 50.0,
+        "food_ref": "synthetic_test:APPLE",
+        "unit": "g"
+       }
+      ],
+      "origin": "new",
+      "source_meal": null,
+      "template": {
+       "template_id": "MT-T-B2",
+       "version": "1.0.0"
+      },
+      "totals": {
+       "carbohydrate_g": {
+        "exact": true,
+        "lower": 37.0,
+        "upper": 37.0
+       },
+       "energy_kcal": {
+        "exact": true,
+        "lower": 200.0,
+        "upper": 200.0
+       },
+       "fat_g": {
+        "exact": false,
+        "lower": 0.0,
+        "upper": null
+       },
+       "fiber_g": {
+        "exact": true,
+        "lower": 3.6,
+        "upper": 3.6
+       },
+       "protein_g": {
+        "exact": false,
+        "lower": 0.0,
+        "upper": null
+       }
+      }
+     },
+     "replaced_at": "2027-01-03T09:00:00+00:00",
+     "requested_kind": "chosen_meal",
+     "slot_id": "breakfast"
+    },
+    "version": {
+     "activated_at": "2027-01-03T09:00:00Z",
+     "content_sha256": "e567b51e1439f4a0b1e6026adf5017106a0e7b959382b6beeb37df1838e497ff",
+     "duration_days": 7,
+     "end_date": "2027-01-10",
+     "plan_id": "mp-rep-000001-4baaf11871",
+     "request_id": "rep-000001",
+     "start_date": "2027-01-04",
+     "status": "active",
+     "superseded_at": null,
+     "superseded_by": null,
+     "trigger": "patient_meal_replacement",
+     "trigger_event_id": null,
+     "version_number": 2
+    }
+   },
+   {
+    "replacement": null,
+    "version": {
+     "activated_at": "2027-01-03T09:00:00Z",
+     "content_sha256": "56e8a11113ea3b5afc671e1194464a10baffcb426fe797c799ada348be91ec38",
+     "duration_days": 7,
+     "end_date": "2027-01-10",
+     "plan_id": "mp-req-000001-ebb9439cc1",
+     "request_id": "req-000001",
+     "start_date": "2027-01-04",
+     "status": "superseded",
+     "superseded_at": "2027-01-03T09:00:00Z",
+     "superseded_by": "mp-rep-000001-4baaf11871",
+     "trigger": "patient_request",
+     "trigger_event_id": null,
+     "version_number": 1
+    }
+   }
+  ]
+ },
+ "hold_active": {
+  "active_hold": {
+   "cleared_at": null,
+   "cleared_by": null,
+   "critical_event_id": "e2",
+   "decision_reference": null,
+   "episode_id": "ep-e1",
+   "hold_id": "hold-e2",
+   "reason": "critical_after_regeneration",
+   "set_at": "2027-01-03T09:02:00Z",
+   "status": "active"
+  },
+  "doctor_evaluation_required": true,
+  "holds": [
+   {
+    "cleared_at": null,
+    "cleared_by": null,
+    "critical_event_id": "e2",
+    "decision_reference": null,
+    "episode_id": "ep-e1",
+    "hold_id": "hold-e2",
+    "reason": "critical_after_regeneration",
+    "set_at": "2027-01-03T09:02:00Z",
+    "status": "active"
+   }
+  ],
+  "open_episode": {
+   "claim_id": null,
+   "claimed_until": null,
+   "closed_at": null,
+   "completed_at": "2027-01-03T09:01:00Z",
+   "episode_id": "ep-e1",
+   "last_technical_error": null,
+   "opened_at": "2027-01-03T09:01:00Z",
+   "opened_by_event": "e1",
+   "regeneration": "refused",
+   "regeneration_detail": "refused: allergy_information_missing",
+   "regeneration_plan_id": null,
+   "regeneration_request_id": "crit-7d808ce98fc6b12673559d5f",
+   "status": "on_hold",
+   "technical_failures": 0
+  }
+ },
+ "hold_after_clear": {
+  "active_hold": null,
+  "doctor_evaluation_required": false,
+  "holds": [
+   {
+    "cleared_at": "2027-01-03T09:02:00Z",
+    "cleared_by": "doctor1",
+    "critical_event_id": "e2",
+    "decision_reference": "SYNTH-REF-1",
+    "episode_id": "ep-e1",
+    "hold_id": "hold-e2",
+    "reason": "critical_after_regeneration",
+    "set_at": "2027-01-03T09:02:00Z",
+    "status": "cleared"
+   }
+  ],
+  "open_episode": null
+ },
+ "hold_none": {
+  "active_hold": null,
+  "doctor_evaluation_required": false,
+  "holds": [],
+  "open_episode": null
+ },
+ "not_linked": {
+  "body": {
+   "detail": "Only the patient's linked doctor can view this"
+  },
+  "status": 403
+ },
+ "patient_uid": "patientA"
+}

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DMS Care Portal</title>
+<style>
+  :root { --bg:#EFF8FC; --surface:#fff; --alt:#E7F5FA; --border:#D2EAF3; --primary:#087F9E; --ink:#0B2545; --muted:#55708A; --critical:#D12F3A; --normal:#13824F; --caution:#9A7300; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#121316; --surface:#1B1D22; --alt:#23262C; --border:#30343B; --primary:#A9B4FF; --ink:#E6E7EA; --muted:#A0A4AD; --critical:#EF7B7B; --normal:#6FCF97; --caution:#E6C36A; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui, sans-serif; background:var(--bg); color:var(--ink); }
+  header { display:flex; align-items:center; gap:12px; padding:14px 16px; background:var(--surface); border-bottom:1px solid var(--border); }
+  header h1 { font-size:18px; margin:0; flex:1; }
+  main { max-width:960px; margin:0 auto; padding:16px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:16px; margin-bottom:16px; }
+  h2 { font-size:16px; margin:0 0 12px; }
+  input, textarea, select { width:100%; padding:10px 12px; border-radius:12px; border:1px solid var(--border); background:var(--alt); color:var(--ink); font:inherit; }
+  label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
+  button { border:0; border-radius:999px; padding:10px 18px; font:600 14px system-ui; cursor:pointer; background:var(--primary); color:#fff; }
+  button.soft { background:var(--alt); color:var(--primary); }
+  button.danger { background:transparent; color:var(--critical); }
+  .muted { color:var(--muted); font-size:13px; }
+  .err { color:var(--critical); font-size:13px; min-height:18px; margin-top:8px; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .grid { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,2fr); gap:16px; }
+  @media (max-width:700px) { .grid { grid-template-columns:1fr; } }
+  .item { padding:10px 12px; border-radius:12px; cursor:pointer; border:1px solid transparent; }
+  .item:hover, .item.sel { background:var(--alt); border-color:var(--border); }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--primary); margin-inline-start:6px; }
+  #msgs { height:52vh; overflow-y:auto; display:flex; flex-direction:column; gap:6px; padding:4px; }
+  .bubble { max-width:78%; padding:8px 12px; border-radius:16px; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .mine { align-self:flex-end; background:var(--primary); color:#fff; }
+  .theirs { align-self:flex-start; background:var(--alt); }
+  .bubble small { display:block; opacity:.75; font-size:11px; margin-top:2px; }
+  .pill { font-size:12px; font-weight:600; padding:2px 8px; border-radius:999px; background:var(--alt); }
+  .pill.critical { color:var(--critical); } .pill.active { color:var(--normal); } .pill.pending { color:var(--caution); }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<header><h1>DMS Care Portal</h1><span id="who" class="muted"></span><button id="logout" class="soft hidden">Sign out</button></header>
+<main>
+  <section id="auth" class="card" style="max-width:420px;margin:24px auto">
+    <h2 id="authTitle">Sign in</h2>
+    <p class="muted">For doctors and caregivers. Patients use the DMS mobile app.</p>
+    <form id="authForm">
+      <div id="nameRow" class="hidden"><label for="name">Full name</label><input id="name" autocomplete="name"></div>
+      <label for="email">Email</label><input id="email" type="email" autocomplete="email" required>
+      <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+      <div class="err" id="authErr" role="alert"></div>
+      <div class="row"><button type="submit" id="authBtn">Sign in</button><button type="button" class="soft" id="toggle">Create a caregiver account</button></div>
+    </form>
+  </section>
+
+  <section id="doctor" class="hidden grid">
+    <div class="card"><h2>Patients</h2><div id="convs"></div></div>
+    <div class="card"><h2 id="convTitle">Select a conversation</h2>
+      <div id="msgs"></div>
+      <form id="send" class="row hidden" style="margin-top:8px"><textarea id="text" rows="2" maxlength="2000" style="flex:1" placeholder="Reply to the patient…"></textarea><button>Send</button></form>
+      <div class="err" id="chatErr" role="alert"></div>
+    </div>
+  </section>
+
+  <section id="caregiver" class="hidden">
+    <div class="card"><h2>Patients</h2><div id="links"></div></div>
+    <div class="card"><h2>Alerts</h2><div id="alerts"></div></div>
+    <div class="card hidden" id="glucoseCard"><h2 id="glucoseTitle"></h2><div id="glucose"></div></div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const when = (iso) => iso ? new Date(iso).toLocaleString() : '';
+let token = sessionStorage.getItem('dms_token'), me = null, signup = false, conv = null, lastAt = null, timer = null;
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, { ...opts, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) } });
+  if (res.status === 401 && token) { signOut(); throw new Error('Session expired. Sign in again.'); }
+  const body = res.status === 204 ? null : await res.json().catch(() => null);
+  if (!res.ok) throw new Error(Array.isArray(body?.detail) ? body.detail.map((d) => d.msg.replace(/^Value error, /, '')).join(' ') : body?.detail || 'Request failed');
+  return body;
+}
+
+$('toggle').onclick = () => { signup = !signup; $('nameRow').classList.toggle('hidden', !signup); $('authTitle').textContent = $('authBtn').textContent = signup ? 'Create caregiver account' : 'Sign in'; $('toggle').textContent = signup ? 'I already have an account' : 'Create a caregiver account'; };
+$('authForm').onsubmit = async (e) => {
+  e.preventDefault(); $('authErr').textContent = '';
+  try {
+    const body = { email: $('email').value, password: $('password').value };
+    const r = signup ? await api('/auth/register', { method: 'POST', body: JSON.stringify({ ...body, full_name: $('name').value, role: 'caregiver' }) })
+                     : await api('/auth/login', { method: 'POST', body: JSON.stringify(body) });
+    token = r.token; sessionStorage.setItem('dms_token', token); start(r.user);
+  } catch (err) { $('authErr').textContent = err.message; }
+};
+$('logout').onclick = signOut;
+function signOut() { token = null; me = null; conv = null; clearInterval(timer); sessionStorage.removeItem('dms_token'); for (const s of ['doctor', 'caregiver']) $(s).classList.add('hidden'); $('auth').classList.remove('hidden'); $('logout').classList.add('hidden'); $('who').textContent = ''; }
+
+function start(user) {
+  if (user.role === 'patient') { signOut(); $('authErr').textContent = 'Patients use the DMS mobile app.'; return; }
+  me = user; $('auth').classList.add('hidden'); $('logout').classList.remove('hidden'); $('who').textContent = `${user.full_name} · ${user.role}`;
+  $(user.role).classList.remove('hidden');
+  const tick = user.role === 'doctor' ? doctorTick : caregiverTick;
+  tick(); clearInterval(timer); timer = setInterval(tick, 5000);
+}
+
+// ---------- doctor ----------
+async function doctorTick() {
+  try {
+    const list = await api('/conversations');
+    $('convs').innerHTML = list.length ? list.map((c) => `<div class="item ${conv?.id === c.id ? 'sel' : ''}" data-id="${esc(c.id)}"><b>${esc(c.patient_name)}</b>${c.unread ? '<span class="dot" title="Unread"></span>' : ''}<div class="muted">${esc(c.last_message || 'No messages yet')}</div></div>`).join('') : '<p class="muted">No patients have messaged you yet.</p>';
+    for (const el of $('convs').querySelectorAll('.item')) el.onclick = () => openConv(list.find((c) => c.id === el.dataset.id));
+    if (conv) await loadMessages();
+  } catch (err) { $('chatErr').textContent = err.message; }
+}
+async function openConv(c) { conv = c; lastAt = null; $('msgs').innerHTML = ''; $('convTitle').textContent = c.patient_name; $('send').classList.remove('hidden'); await loadMessages(); }
+async function loadMessages() {
+  const q = lastAt ? `?after=${encodeURIComponent(lastAt)}` : '';
+  const { items } = await api(`/conversations/${conv.id}/messages${q}`);
+  if (!lastAt && !items.length) $('msgs').innerHTML = '<p class="muted">No messages yet.</p>';
+  if (items.length) {
+    if (!lastAt) $('msgs').innerHTML = '';
+    for (const m of items) $('msgs').insertAdjacentHTML('beforeend', `<div class="bubble ${m.sender_id === me.id ? 'mine' : 'theirs'}">${esc(m.text)}<small>${esc(when(m.created_at))}</small></div>`);
+    lastAt = items[items.length - 1].created_at; $('msgs').scrollTop = $('msgs').scrollHeight;
+    await api(`/conversations/${conv.id}/read`, { method: 'POST' });
+  }
+  $('chatErr').textContent = '';
+}
+$('send').onsubmit = async (e) => {
+  e.preventDefault(); const text = $('text').value.trim(); if (!text) return;
+  try { await api(`/conversations/${conv.id}/messages`, { method: 'POST', body: JSON.stringify({ text }) }); $('text').value = ''; await loadMessages(); }
+  catch (err) { $('chatErr').textContent = err.message; }
+};
+
+// ---------- caregiver ----------
+async function caregiverTick() {
+  const [links, alerts] = await Promise.all([api('/caregiver/patients'), api('/alerts?limit=30')]);
+  $('links').innerHTML = links.length ? links.map((l) => `<div class="row item" style="cursor:default"><b style="flex:1">${esc(l.patient_name)}</b><span class="pill ${esc(l.status)}">${esc(l.status)}</span>
+      ${l.status === 'pending' ? `<button data-a="accept" data-p="${esc(l.patient_id)}">Accept</button><button class="soft" data-a="decline" data-p="${esc(l.patient_id)}">Decline</button>` : ''}
+      ${l.status === 'active' && l.share_glucose ? `<button class="soft" data-a="glucose" data-p="${esc(l.patient_id)}" data-n="${esc(l.patient_name)}">Glucose</button>` : ''}
+      ${l.status === 'active' ? `<button class="danger" data-a="leave" data-p="${esc(l.patient_id)}">Stop caring</button>` : ''}</div>`).join('') : '<p class="muted">No invitations yet. Ask the patient to invite you from the DMS app using your email.</p>';
+  for (const b of $('links').querySelectorAll('button')) b.onclick = () => caregiverAction(b.dataset);
+  $('alerts').innerHTML = alerts.items.length ? alerts.items.map((a) => `<div class="item" style="cursor:default"><span class="pill critical">${esc(a.type.replace('_', ' '))}</span> <b>${esc(a.patient_name)}</b> <span class="muted">${esc(when(a.created_at))}</span><div>${esc(a.message)}${a.glucose ? ` · ${esc(a.glucose)} mg/dL` : ''}</div></div>`).join('') : '<p class="muted">No alerts.</p>';
+}
+async function caregiverAction({ a, p, n }) {
+  try {
+    if (a === 'accept' || a === 'decline') await api(`/caregiver/patients/${p}/respond`, { method: 'POST', body: JSON.stringify({ accept: a === 'accept' }) });
+    if (a === 'leave' && confirm('Stop receiving this patient’s alerts?')) await api(`/caregiver/patients/${p}`, { method: 'DELETE' });
+    if (a === 'glucose') {
+      const { items } = await api(`/caregiver/patients/${p}/glucose?limit=50`);
+      $('glucoseCard').classList.remove('hidden'); $('glucoseTitle').textContent = `${n} · recent glucose`;
+      $('glucose').innerHTML = items.length ? items.map((r) => `<div class="row"><b style="width:90px">${esc(r.value)} mg/dL</b><span class="muted">${esc(when(r.timestamp))} · ${esc(r.source)}</span></div>`).join('') : '<p class="muted">No readings.</p>';
+    }
+    await caregiverTick();
+  } catch (err) { alert(err.message); }
+}
+
+if (token) api('/auth/me').then(start).catch(signOut);
+</script>
+</body>
+</html>

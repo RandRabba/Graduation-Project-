@@ -1,0 +1,225 @@
+{
+ "$defs": {
+  "MealItem": {
+   "additionalProperties": false,
+   "properties": {
+    "item_id": {
+     "maxLength": 64,
+     "minLength": 1,
+     "title": "Item Id",
+     "type": "string"
+    },
+    "name": {
+     "maxLength": 120,
+     "minLength": 1,
+     "title": "Name",
+     "type": "string"
+    },
+    "food_id": {
+     "anyOf": [
+      {
+       "maxLength": 64,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "ID in the Meal Analysis food database. Optional, but needed for ingredient swaps; include the mapping to the DMS food catalog (e.g. 'ING002') when available",
+     "title": "Food Id"
+    },
+    "quantity_g": {
+     "description": "Edible amount in grams (ml for drinks)",
+     "exclusiveMinimum": 0,
+     "maximum": 3000,
+     "title": "Quantity G",
+     "type": "number"
+    },
+    "nutrients": {
+     "$ref": "#/$defs/Nutrients"
+    },
+    "glycemic_index": {
+     "anyOf": [
+      {
+       "maximum": 110,
+       "minimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Null when unknown or carbohydrate is negligible",
+     "title": "Glycemic Index"
+    },
+    "confidence": {
+     "anyOf": [
+      {
+       "maximum": 1,
+       "minimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Analyser confidence for this item, 0-1",
+     "title": "Confidence"
+    },
+    "user_edited": {
+     "default": false,
+     "title": "User Edited",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "item_id",
+    "name",
+    "quantity_g",
+    "nutrients"
+   ],
+   "title": "MealItem",
+   "type": "object"
+  },
+  "MealSource": {
+   "enum": [
+    "photo_analysis",
+    "photo_analysis_edited",
+    "manual_entry"
+   ],
+   "title": "MealSource",
+   "type": "string"
+  },
+  "MealType": {
+   "enum": [
+    "breakfast",
+    "lunch",
+    "dinner",
+    "snack"
+   ],
+   "title": "MealType",
+   "type": "string"
+  },
+  "Nutrients": {
+   "additionalProperties": false,
+   "properties": {
+    "carbohydrates_g": {
+     "description": "Total carbohydrate, including fibre and sugars",
+     "maximum": 1000,
+     "minimum": 0,
+     "title": "Carbohydrates G",
+     "type": "number"
+    },
+    "protein_g": {
+     "maximum": 1000,
+     "minimum": 0,
+     "title": "Protein G",
+     "type": "number"
+    },
+    "fat_g": {
+     "maximum": 1000,
+     "minimum": 0,
+     "title": "Fat G",
+     "type": "number"
+    },
+    "fiber_g": {
+     "maximum": 500,
+     "minimum": 0,
+     "title": "Fiber G",
+     "type": "number"
+    },
+    "sugar_g": {
+     "anyOf": [
+      {
+       "maximum": 1000,
+       "minimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Optional; null when the analyser cannot estimate it",
+     "title": "Sugar G"
+    },
+    "calories_kcal": {
+     "maximum": 10000,
+     "minimum": 0,
+     "title": "Calories Kcal",
+     "type": "number"
+    }
+   },
+   "required": [
+    "carbohydrates_g",
+    "protein_g",
+    "fat_g",
+    "fiber_g",
+    "calories_kcal"
+   ],
+   "title": "Nutrients",
+   "type": "object"
+  }
+ },
+ "additionalProperties": false,
+ "description": "POST /meals body. patient_id comes from the session token, never from the body.",
+ "properties": {
+  "eaten_at": {
+   "format": "date-time",
+   "title": "Eaten At",
+   "type": "string"
+  },
+  "meal_type": {
+   "$ref": "#/$defs/MealType"
+  },
+  "source": {
+   "$ref": "#/$defs/MealSource"
+  },
+  "items": {
+   "items": {
+    "$ref": "#/$defs/MealItem"
+   },
+   "maxItems": 50,
+   "minItems": 1,
+   "title": "Items",
+   "type": "array"
+  },
+  "analysis_id": {
+   "anyOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null,
+   "description": "Links to the draft from /meals/analyze; required unless manual_entry",
+   "title": "Analysis Id"
+  },
+  "notes": {
+   "anyOf": [
+    {
+     "maxLength": 300,
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null,
+   "title": "Notes"
+  }
+ },
+ "required": [
+  "eaten_at",
+  "meal_type",
+  "source",
+  "items"
+ ],
+ "title": "MealCreate",
+ "type": "object"
+}

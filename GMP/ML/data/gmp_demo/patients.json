@@ -1,0 +1,588 @@
+{
+ "demo-a-standard": {
+  "schema_version": "1.0.0",
+  "patient_id": "demo-a-standard",
+  "generated_at": "2026-12-18T09:00:00Z",
+  "source": "synthetic-test-system-backend",
+  "date_of_birth": {
+   "status": "provided",
+   "source": "test",
+   "value": "1970-05-01"
+  },
+  "sex": {
+   "status": "not_collected",
+   "source": null,
+   "value": null
+  },
+  "diabetes_type": {
+   "status": "provided",
+   "source": "test",
+   "value": "type2",
+   "patient_reported": true
+  },
+  "height": {
+   "status": "not_collected",
+   "source": null,
+   "value": null,
+   "unit": "cm",
+   "measured_on": null
+  },
+  "weight": {
+   "status": "not_collected",
+   "source": null,
+   "value": null,
+   "unit": "kg",
+   "measured_on": null
+  },
+  "allergies": {
+   "status": "provided",
+   "source": "test",
+   "confirmed_none": true,
+   "allergens": []
+  },
+  "conditions": {
+   "status": "provided",
+   "source": null,
+   "items": []
+  },
+  "medications": {
+   "status": "provided",
+   "source": null,
+   "items": []
+  },
+  "dietary_restrictions": {
+   "status": "provided",
+   "source": null,
+   "items": []
+  },
+  "glucose_readings": {
+   "status": "provided",
+   "source": null,
+   "window_days": 90,
+   "items": []
+  },
+  "confirmed_meals": {
+   "status": "provided",
+   "source": null,
+   "items": []
+  },
+  "nutrition_targets": {
+   "status": "provided",
+   "source": null,
+   "target_set": {
+    "schema_version": "1.0.0",
+    "target_set_id": "test-demo-standard",
+    "version": "1.0.0",
+    "patient_id": "demo-a-standard",
+    "data_use": "synthetic_test",
+    "effective_from": "2026-12-01",
+    "effective_until": null,
+    "daily": {
+     "energy_kcal": {
+      "minimum": 1100.0,
+      "maximum": 1750.0
+     },
+     "carbohydrate_g": {
+      "minimum": 120.0,
+      "maximum": 240.0
+     }
+    },
+    "per_slot": {
+     "breakfast": {
+      "energy_kcal": {
+       "minimum": 170.0,
+       "maximum": 350.0
+      },
+      "carbohydrate_g": {
+       "minimum": 18.0,
+       "maximum": 45.0
+      }
+     },
+     "lunch": {
+      "energy_kcal": {
+       "minimum": 320.0,
+       "maximum": 560.0
+      },
+      "carbohydrate_g": {
+       "minimum": 30.0,
+       "maximum": 80.0
+      }
+     },
+     "dinner": {
+      "energy_kcal": {
+       "minimum": 260.0,
+       "maximum": 520.0
+      },
+      "carbohydrate_g": {
+       "minimum": 25.0,
+       "maximum": 75.0
+      }
+     },
+     "snack_1": {
+      "energy_kcal": {
+       "minimum": 55.0,
+       "maximum": 160.0
+      },
+      "carbohydrate_g": {
+       "minimum": 4.0,
+       "maximum": 30.0
+      }
+     }
+    },
+    "provenance": {
+     "kind": "synthetic_test",
+     "supplied_by": "test-dietitian",
+     "supplier_role": "test",
+     "source": "SYNTHETIC test targets",
+     "source_reference": null,
+     "recorded_at": "2026-12-18T09:00:00Z",
+     "approval_status": "synthetic_test",
+     "approved_by": null,
+     "approved_at": null,
+     "method_id": null,
+     "method_version": null
+    }
+   }
+  }
+ },
+ "demo-b-lower-carb": {
+  "schema_version": "1.0.0",
+  "patient_id": "demo-b-lower-carb",
+  "generated_at": "2026-12-18T09:00:00Z",
+  "source": "synthetic-test-system-backend",
+  "date_of_birth": {
+   "status": "provided",
+   "source": "test",
+   "value": "1970-05-01"
+  },
+  "sex": {
+   "status": "not_collected",
+   "source": null,
+   "value": null
+  },
+  "diabetes_type": {
+   "status": "provided",
+   "source": "test",
+   "value": "type2",
+   "patient_reported": true
+  },
+  "height": {
+   "status": "not_collected",
+   "source": null,
+   "value": null,
+   "unit": "cm",
+   "measured_on": null
+  },
+  "weight": {
+   "status": "not_collected",
+   "source": null,
+   "value": null,
+   "unit": "kg",
+   "measured_on": null
+  },
+  "allergies": {
+   "status": "provided",
+   "source": "test",
+   "confirmed_none": true,
+   "allergens": []
+  },
+  "conditions": {
+   "status": "provided",
+   "source": null,
+   "items": []
+  },
+  "medications": {
+   "status": "provided",
+   "source": null,
+   "items": []
+  },
+  "dietary_restrictions": {
+   "status": "provided",
+   "source": null,
+   "items": []
+  },
+  "glucose_readings": {
+   "status": "provided",
+   "source": null,
+   "window_days": 90,
+   "items": []
+  },
+  "confirmed_meals": {
+   "status": "provided",
+   "source": null,
+   "items": []
+  },
+  "nutrition_targets": {
+   "status": "provided",
+   "source": null,
+   "target_set": {
+    "schema_version": "1.0.0",
+    "target_set_id": "test-demo-lowcarb",
+    "version": "1.0.0",
+    "patient_id": "demo-b-lower-carb",
+    "data_use": "synthetic_test",
+    "effective_from": "2026-12-01",
+    "effective_until": null,
+    "daily": {
+     "energy_kcal": {
+      "minimum": 1000.0,
+      "maximum": 1650.0
+     },
+     "carbohydrate_g": {
+      "minimum": 90.0,
+      "maximum": 175.0
+     }
+    },
+    "per_slot": {
+     "breakfast": {
+      "energy_kcal": {
+       "minimum": 170.0,
+       "maximum": 350.0
+      },
+      "carbohydrate_g": {
+       "minimum": 15.0,
+       "maximum": 35.0
+      }
+     },
+     "lunch": {
+      "energy_kcal": {
+       "minimum": 300.0,
+       "maximum": 560.0
+      },
+      "carbohydrate_g": {
+       "minimum": 25.0,
+       "maximum": 55.0
+      }
+     },
+     "dinner": {
+      "energy_kcal": {
+       "minimum": 250.0,
+       "maximum": 520.0
+      },
+      "carbohydrate_g": {
+       "minimum": 20.0,
+       "maximum": 50.0
+      }
+     },
+     "snack_1": {
+      "energy_kcal": {
+       "minimum": 50.0,
+       "maximum": 160.0
+      },
+      "carbohydrate_g": {
+       "minimum": 3.0,
+       "maximum": 16.0
+      }
+     }
+    },
+    "provenance": {
+     "kind": "synthetic_test",
+     "supplied_by": "test-dietitian",
+     "supplier_role": "test",
+     "source": "SYNTHETIC test targets",
+     "source_reference": null,
+     "recorded_at": "2026-12-18T09:00:00Z",
+     "approval_status": "synthetic_test",
+     "approved_by": null,
+     "approved_at": null,
+     "method_id": null,
+     "method_version": null
+    }
+   }
+  }
+ },
+ "demo-c-higher-energy": {
+  "schema_version": "1.0.0",
+  "patient_id": "demo-c-higher-energy",
+  "generated_at": "2026-12-18T09:00:00Z",
+  "source": "synthetic-test-system-backend",
+  "date_of_birth": {
+   "status": "provided",
+   "source": "test",
+   "value": "1970-05-01"
+  },
+  "sex": {
+   "status": "not_collected",
+   "source": null,
+   "value": null
+  },
+  "diabetes_type": {
+   "status": "provided",
+   "source": "test",
+   "value": "type2",
+   "patient_reported": true
+  },
+  "height": {
+   "status": "not_collected",
+   "source": null,
+   "value": null,
+   "unit": "cm",
+   "measured_on": null
+  },
+  "weight": {
+   "status": "not_collected",
+   "source": null,
+   "value": null,
+   "unit": "kg",
+   "measured_on": null
+  },
+  "allergies": {
+   "status": "provided",
+   "source": "test",
+   "confirmed_none": true,
+   "allergens": []
+  },
+  "conditions": {
+   "status": "provided",
+   "source": null,
+   "items": []
+  },
+  "medications": {
+   "status": "provided",
+   "source": null,
+   "items": []
+  },
+  "dietary_restrictions": {
+   "status": "provided",
+   "source": null,
+   "items": []
+  },
+  "glucose_readings": {
+   "status": "provided",
+   "source": null,
+   "window_days": 90,
+   "items": []
+  },
+  "confirmed_meals": {
+   "status": "provided",
+   "source": null,
+   "items": []
+  },
+  "nutrition_targets": {
+   "status": "provided",
+   "source": null,
+   "target_set": {
+    "schema_version": "1.0.0",
+    "target_set_id": "test-demo-higher",
+    "version": "1.0.0",
+    "patient_id": "demo-c-higher-energy",
+    "data_use": "synthetic_test",
+    "effective_from": "2026-12-01",
+    "effective_until": null,
+    "daily": {
+     "energy_kcal": {
+      "minimum": 1500.0,
+      "maximum": 2300.0
+     },
+     "carbohydrate_g": {
+      "minimum": 150.0,
+      "maximum": 300.0
+     }
+    },
+    "per_slot": {
+     "breakfast": {
+      "energy_kcal": {
+       "minimum": 260.0,
+       "maximum": 480.0
+      },
+      "carbohydrate_g": {
+       "minimum": 25.0,
+       "maximum": 65.0
+      }
+     },
+     "lunch": {
+      "energy_kcal": {
+       "minimum": 420.0,
+       "maximum": 720.0
+      },
+      "carbohydrate_g": {
+       "minimum": 40.0,
+       "maximum": 100.0
+      }
+     },
+     "dinner": {
+      "energy_kcal": {
+       "minimum": 380.0,
+       "maximum": 680.0
+      },
+      "carbohydrate_g": {
+       "minimum": 35.0,
+       "maximum": 95.0
+      }
+     },
+     "snack_1": {
+      "energy_kcal": {
+       "minimum": 90.0,
+       "maximum": 250.0
+      },
+      "carbohydrate_g": {
+       "minimum": 8.0,
+       "maximum": 40.0
+      }
+     }
+    },
+    "provenance": {
+     "kind": "synthetic_test",
+     "supplied_by": "test-dietitian",
+     "supplier_role": "test",
+     "source": "SYNTHETIC test targets",
+     "source_reference": null,
+     "recorded_at": "2026-12-18T09:00:00Z",
+     "approval_status": "synthetic_test",
+     "approved_by": null,
+     "approved_at": null,
+     "method_id": null,
+     "method_version": null
+    }
+   }
+  }
+ },
+ "demo-f-milk-allergy": {
+  "schema_version": "1.0.0",
+  "patient_id": "demo-f-milk-allergy",
+  "generated_at": "2026-12-18T09:00:00Z",
+  "source": "synthetic-test-system-backend",
+  "date_of_birth": {
+   "status": "provided",
+   "source": "test",
+   "value": "1970-05-01"
+  },
+  "sex": {
+   "status": "not_collected",
+   "source": null,
+   "value": null
+  },
+  "diabetes_type": {
+   "status": "provided",
+   "source": "test",
+   "value": "type2",
+   "patient_reported": true
+  },
+  "height": {
+   "status": "not_collected",
+   "source": null,
+   "value": null,
+   "unit": "cm",
+   "measured_on": null
+  },
+  "weight": {
+   "status": "not_collected",
+   "source": null,
+   "value": null,
+   "unit": "kg",
+   "measured_on": null
+  },
+  "allergies": {
+   "status": "provided",
+   "source": "test",
+   "confirmed_none": false,
+   "allergens": [
+    "milk"
+   ]
+  },
+  "conditions": {
+   "status": "provided",
+   "source": null,
+   "items": []
+  },
+  "medications": {
+   "status": "provided",
+   "source": null,
+   "items": []
+  },
+  "dietary_restrictions": {
+   "status": "provided",
+   "source": null,
+   "items": []
+  },
+  "glucose_readings": {
+   "status": "provided",
+   "source": null,
+   "window_days": 90,
+   "items": []
+  },
+  "confirmed_meals": {
+   "status": "provided",
+   "source": null,
+   "items": []
+  },
+  "nutrition_targets": {
+   "status": "provided",
+   "source": null,
+   "target_set": {
+    "schema_version": "1.0.0",
+    "target_set_id": "test-demo-standard",
+    "version": "1.0.0",
+    "patient_id": "demo-f-milk-allergy",
+    "data_use": "synthetic_test",
+    "effective_from": "2026-12-01",
+    "effective_until": null,
+    "daily": {
+     "energy_kcal": {
+      "minimum": 1100.0,
+      "maximum": 1750.0
+     },
+     "carbohydrate_g": {
+      "minimum": 120.0,
+      "maximum": 240.0
+     }
+    },
+    "per_slot": {
+     "breakfast": {
+      "energy_kcal": {
+       "minimum": 170.0,
+       "maximum": 350.0
+      },
+      "carbohydrate_g": {
+       "minimum": 18.0,
+       "maximum": 45.0
+      }
+     },
+     "lunch": {
+      "energy_kcal": {
+       "minimum": 320.0,
+       "maximum": 560.0
+      },
+      "carbohydrate_g": {
+       "minimum": 30.0,
+       "maximum": 80.0
+      }
+     },
+     "dinner": {
+      "energy_kcal": {
+       "minimum": 260.0,
+       "maximum": 520.0
+      },
+      "carbohydrate_g": {
+       "minimum": 25.0,
+       "maximum": 75.0
+      }
+     },
+     "snack_1": {
+      "energy_kcal": {
+       "minimum": 55.0,
+       "maximum": 160.0
+      },
+      "carbohydrate_g": {
+       "minimum": 4.0,
+       "maximum": 30.0
+      }
+     }
+    },
+    "provenance": {
+     "kind": "synthetic_test",
+     "supplied_by": "test-dietitian",
+     "supplier_role": "test",
+     "source": "SYNTHETIC test targets",
+     "source_reference": null,
+     "recorded_at": "2026-12-18T09:00:00Z",
+     "approval_status": "synthetic_test",
+     "approved_by": null,
+     "approved_at": null,
+     "method_id": null,
+     "method_version": null
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,78 @@
+{
+ "$defs": {
+  "DoctorLinkOrigin": {
+   "enum": [
+    "patient_selection",
+    "legacy_selection"
+   ],
+   "title": "DoctorLinkOrigin",
+   "type": "string"
+  },
+  "DoctorLinkStatus": {
+   "enum": [
+    "pending",
+    "active",
+    "declined",
+    "ended"
+   ],
+   "title": "DoctorLinkStatus",
+   "type": "string"
+  }
+ },
+ "additionalProperties": false,
+ "properties": {
+  "contract_version": {
+   "default": "1.0.0",
+   "title": "Contract Version",
+   "type": "string"
+  },
+  "patient_id": {
+   "title": "Patient Id",
+   "type": "string"
+  },
+  "doctor_id": {
+   "title": "Doctor Id",
+   "type": "string"
+  },
+  "revision": {
+   "minimum": 0,
+   "title": "Revision",
+   "type": "integer"
+  },
+  "status": {
+   "$ref": "#/$defs/DoctorLinkStatus"
+  },
+  "origin": {
+   "$ref": "#/$defs/DoctorLinkOrigin"
+  },
+  "changed_by_role": {
+   "enum": [
+    "patient",
+    "doctor"
+   ],
+   "title": "Changed By Role",
+   "type": "string"
+  },
+  "changed_by_id": {
+   "title": "Changed By Id",
+   "type": "string"
+  },
+  "changed_at": {
+   "format": "date-time",
+   "title": "Changed At",
+   "type": "string"
+  }
+ },
+ "required": [
+  "patient_id",
+  "doctor_id",
+  "revision",
+  "status",
+  "origin",
+  "changed_by_role",
+  "changed_by_id",
+  "changed_at"
+ ],
+ "title": "DoctorPatientLinkRevision",
+ "type": "object"
+}
