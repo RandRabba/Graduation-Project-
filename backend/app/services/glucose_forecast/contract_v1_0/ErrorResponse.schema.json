@@ -1,0 +1,114 @@
+{
+ "$defs": {
+  "ErrorBody": {
+   "additionalProperties": false,
+   "properties": {
+    "code": {
+     "enum": [
+      "invalid_input",
+      "unauthorized",
+      "payload_too_large",
+      "model_unavailable",
+      "internal_error"
+     ],
+     "title": "Code",
+     "type": "string"
+    },
+    "message": {
+     "maxLength": 300,
+     "title": "Message",
+     "type": "string"
+    },
+    "issues": {
+     "items": {
+      "$ref": "#/$defs/InputIssue"
+     },
+     "title": "Issues",
+     "type": "array"
+    }
+   },
+   "required": [
+    "code",
+    "message"
+   ],
+   "title": "ErrorBody",
+   "type": "object"
+  },
+  "InputIssue": {
+   "additionalProperties": false,
+   "properties": {
+    "field": {
+     "anyOf": [
+      {
+       "maxLength": 120,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "e.g. readings[3].value; None = whole request",
+     "title": "Field"
+    },
+    "code": {
+     "enum": [
+      "contract_violation",
+      "data_use_not_allowed",
+      "invalid_time_zone",
+      "value_out_of_range",
+      "readings_not_in_time_order",
+      "duplicate_timestamp",
+      "ambiguous_fasting_day",
+      "reading_after_request",
+      "too_many_readings",
+      "duplicate_horizon"
+     ],
+     "title": "Code",
+     "type": "string"
+    },
+    "message": {
+     "maxLength": 300,
+     "title": "Message",
+     "type": "string"
+    }
+   },
+   "required": [
+    "code",
+    "message"
+   ],
+   "title": "InputIssue",
+   "type": "object"
+  }
+ },
+ "additionalProperties": false,
+ "properties": {
+  "contract_version": {
+   "const": "1.0",
+   "default": "1.0",
+   "title": "Contract Version",
+   "type": "string"
+  },
+  "request_id": {
+   "anyOf": [
+    {
+     "maxLength": 128,
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null,
+   "title": "Request Id"
+  },
+  "error": {
+   "$ref": "#/$defs/ErrorBody"
+  }
+ },
+ "required": [
+  "error"
+ ],
+ "title": "ErrorResponse",
+ "type": "object"
+}

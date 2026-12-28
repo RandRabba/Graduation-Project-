@@ -61,6 +61,13 @@ service cloud.firestore {
         && get(linkPath(myEmail())).data.shareGlucose == true;
     }
 
+    // Profile fields only the backend writes (Admin SDK, which these rules do not
+    // apply to): the patient's IANA time zone, saved through PUT /api/v1/me/time-zone
+    // after the backend checked it. No app may set, change or remove them.
+    function backendOnlyProfileFields() {
+      return ['timeZone', 'timeZoneUpdatedAt'];
+    }
+
     // ------------------------------------------------------------------
     // /users/{uid}  - profile of every account (patient, caregiver, doctor)
     // ------------------------------------------------------------------
@@ -77,12 +84,16 @@ service cloud.firestore {
         && request.resource.data.email == myEmail()
         && request.resource.data.role in ['patient', 'caregiver']
         && (request.resource.data.role == 'patient'
-            || exists(linkPath(myEmail())));
+            || exists(linkPath(myEmail())))
+        && !request.resource.data.keys().hasAny(backendOnlyProfileFields());
 
-      // The role and the email can never change.
+      // The role and the email can never change, and the backend-only fields
+      // are never touched (set, changed or removed).
       allow update: if isOwner(uid)
         && request.resource.data.role == resource.data.role
-        && request.resource.data.email == resource.data.email;
+        && request.resource.data.email == resource.data.email
+        && !request.resource.data.diff(resource.data).affectedKeys()
+              .hasAny(backendOnlyProfileFields());
     }
 
     // ------------------------------------------------------------------

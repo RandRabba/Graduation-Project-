@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'common.dart';
+import 'gmp_meal_plan_screen.dart';
 import 'l10n.dart';
 import 'theme.dart';
 
@@ -77,7 +78,9 @@ class NextPlanCard extends StatelessWidget {
                   context.tr('plan_generate'),
                   icon: Icons.auto_awesome_rounded,
                   onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const NextPlanScreen()),
+                    // Generate My Plan: the real GMP meal-plan screen (GMP Backend). The old sample screen below
+                    // (NextPlanScreen, a UI demo that calls no backend) is kept but no longer opened from here.
+                    MaterialPageRoute(builder: (_) => GmpMealPlanScreen.forSession(context)),
                   ),
                 ),
               ],

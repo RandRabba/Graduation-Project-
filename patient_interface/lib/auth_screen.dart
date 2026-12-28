@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'app_state.dart';
 import 'auth.dart';
 import 'common.dart';
+import 'gmp_demo.dart';
 import 'l10n.dart';
 import 'theme.dart';
 
@@ -229,6 +230,14 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ],
         ),
+        // DEBUG-ONLY (kGmpDemoEnabled is a compile-time constant: false in every release build)
+        if (kGmpDemoEnabled)
+          TextButton.icon(
+            key: const Key('gmp_demo_entry'),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const GmpDemoScreen())),
+            icon: const Icon(Icons.science_rounded),
+            label: const Text('GMP demo (debug only)'),
+          ),
       ],
     );
   }

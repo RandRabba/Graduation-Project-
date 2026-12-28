@@ -35,11 +35,12 @@ Field names are camelCase. Times are Firestore timestamps.
 
 | Path | Written by | Fields |
 |---|---|---|
-| `users/{uid}` | the account owner | `role` (`patient` or `caregiver`; `doctor` is created with `backend/scripts/make_doctor.py`), `email` (lower case), `fullName`, `phone`, `dateOfBirth`, `diabetesType`, `doctorId`, `createdAt` |
+| `users/{uid}` | the account owner | `role` (`patient` or `caregiver`; `doctor` is created with `backend/scripts/make_doctor.py`), `email` (lower case), `fullName`, `phone`, `dateOfBirth`, `diabetesType`, `doctorId`, `createdAt`; `timeZone` (IANA name) and `timeZoneUpdatedAt` are written **by the backend only** (`PUT /api/v1/me/time-zone`), the rules refuse them from any app |
 | `links/{caregiverEmail}` | the patient | `patientUid`, `caregiverEmail`, `status` (`pending` until the caregiver registers, then `active`), `shareGlucose`, `createdAt`, `caregiverUid`, `claimedAt` |
 | `patients/{uid}/readings/{id}` | the patient | `value` (mg/dL), `at` (timestamp of the measurement), `source` (`manual`, `dexcom`, ...), `sensor`, `note`, `timing` (`fasting`, `before_meal`, `after_meal`, `random`), `createdAt`. The id is `<source>-<unix seconds>`, so the same reading cannot be stored twice |
 | `patients/{uid}/reminders/{id}` | the patient | as the patient app's `Reminder` (`assignedBy` marks doctor reminders) |
 | `patients/{uid}/alerts/{id}` | the patient | the patient's own alert history: `type` (`critical_low`, `low`, `high`, `critical_high`, or `emergency` for an SOS), `message`, `at`, `read`, `glucose`, `readingAt`, `caregiverNotified`, `createdAt`. The id is the id of the reading that raised it, or `sos-<unix ms>` for an SOS |
+| `patients/{uid}/glucoseForecasts/{recordId}` | the backend only (Admin SDK; `POST /api/v1/me/glucose-forecast/fasting`) | stored A1 glucose forecasts of VERIFIED SYNTHETIC test accounts (Phase 5.5): `ready` results and ML-decided `not_available` results only. Fields: `backend/app/services/glucose_forecast/records.py` (reading ids and an input fingerprint, never reading values). Created once, never updated or deleted; the id is `a1-<sha256>` of the input fingerprint and method version, so an identical request finds the same record. **No rule matches it**, so no app (patient, caregiver, doctor) can read or write it; history will be served by an API route |
 | `caregiverNotifications/{id}` | the patient app, one per caregiver | `patientUid`, `caregiverEmail`, `kind` (`critical_low`, `critical_high`, `sos`), `readingId`, `readingAt`, `glucose` (only when the patient shares glucose), `message`, `createdAt`, `read` (the caregiver can only change `read`). The id is `<patientUid>_<id of the patient's alert>`: `<patientUid>_<readingId>` for a glucose notification, `<patientUid>_sos-<unix ms>` for an SOS. That is how the patient app finds the notification to see whether the caregiver has opened it |
 | `doctors/{doctorUid}/patients/{patientUid}` | the backend only (redeeming a link code; `scripts/link_patient`) | `patientUid`, `patientEmail`, `linkedAt`, `seq` (the patient's number for this doctor, the id the dashboard uses). "This doctor follows this patient." `doctors/{doctorUid}.lastSeq` is the last number given out. The rules never match `doctors/...`, so no app can read or write it |
 | `conversations/{doctorUid}_{patientUid}` | the backend (made when the patient is linked); the patient only sets `patientReadAt` | `doctorUid`, `patientUid`, `doctorName` (shown in the Patient App), `createdAt`, `patientReadAt` (when the patient last opened the chat). The Patient App finds its conversation with `where('patientUid', '==', uid)` |
@@ -66,6 +67,19 @@ The id of a `links` document is the caregiver's **lower-case email**.
 What a linked caregiver can read: the patient's profile, reminders, and, only
 when `shareGlucose` is true, readings. They get their own notifications from
 `caregiverNotifications`. They can write nothing but `read` on those.
+
+## Testing the rules
+
+`tests/users_profile.rules.test.js` checks `users/{uid}` on the Firestore emulator (nothing is deployed and no real
+project is used). It needs Node, Java 21 or newer (firebase-tools 16 and later need Java 25; older ones accept 21; Android Studio's `jbr` is one)
+and, installed anywhere outside the repository, `firebase-tools`, `@firebase/rules-unit-testing` and `firebase`:
+
+```
+firebase emulators:exec --only firestore --project demo-dms "node --test firebase/tests/users_profile.rules.test.js"
+```
+
+Set `NODE_PATH` to that `node_modules` folder when it is outside the repository. `RULES_FILE=<path>` tests another
+rules file.
 
 ## Patient app (real flow)
 

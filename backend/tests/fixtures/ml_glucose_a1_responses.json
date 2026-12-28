@@ -1,0 +1,343 @@
+{
+ "_note": "SYNTHETIC DATA ONLY - recorded in-process from ml_service (contract 1.0) for the backend ML client tests; placeholder key; no real patient data.",
+ "internal_error": {
+  "body": "{\"contract_version\":\"1.0\",\"request_id\":\"synthetic-req-0001\",\"error\":{\"code\":\"internal_error\",\"message\":\"The forecast could not be computed.\",\"issues\":[]}}",
+  "headers": {
+   "content-type": "application/json"
+  },
+  "rendered_by": "ml_service.errors.internal_error() (not an HTTP exchange)",
+  "request": null,
+  "status": 500
+ },
+ "invalid_ambiguous_day": {
+  "body": "{\"contract_version\":\"1.0\",\"request_id\":\"synthetic-req-0003\",\"error\":{\"code\":\"invalid_input\",\"message\":\"The request is not valid; see issues.\",\"issues\":[{\"field\":\"readings[5].at\",\"code\":\"ambiguous_fasting_day\",\"message\":\"Second fasting reading on local day 2026-03-05 (first: readings[4]); the main backend must choose one.\"}]}}",
+  "headers": {
+   "content-type": "application/json"
+  },
+  "request": {
+   "contract_version": "1.0",
+   "data_use": "synthetic_test",
+   "readings": [
+    {
+     "at": "2026-03-01T06:30:00Z",
+     "value": 100.0
+    },
+    {
+     "at": "2026-03-02T06:30:00Z",
+     "value": 101.0
+    },
+    {
+     "at": "2026-03-03T06:30:00Z",
+     "value": 102.0
+    },
+    {
+     "at": "2026-03-04T06:30:00Z",
+     "value": 103.0
+    },
+    {
+     "at": "2026-03-05T06:30:00Z",
+     "value": 104.0
+    },
+    {
+     "at": "2026-03-05T07:45:00Z",
+     "value": 105.0
+    },
+    {
+     "at": "2026-03-07T06:30:00Z",
+     "value": 106.0
+    },
+    {
+     "at": "2026-03-08T06:30:00Z",
+     "value": 107.0
+    },
+    {
+     "at": "2026-03-09T06:30:00Z",
+     "value": 108.0
+    },
+    {
+     "at": "2026-03-10T06:30:00Z",
+     "value": 109.0
+    },
+    {
+     "at": "2026-03-11T06:30:00Z",
+     "value": 110.0
+    },
+    {
+     "at": "2026-03-12T06:30:00Z",
+     "value": 111.0
+    },
+    {
+     "at": "2026-03-13T06:30:00Z",
+     "value": 112.0
+    },
+    {
+     "at": "2026-03-14T06:30:00Z",
+     "value": 113.0
+    }
+   ],
+   "request_id": "synthetic-req-0003",
+   "requested_at": "2026-03-14T08:30:00Z",
+   "time_zone": "UTC",
+   "unit": "mg/dL"
+  },
+  "status": 422
+ },
+ "invalid_out_of_range": {
+  "body": "{\"contract_version\":\"1.0\",\"request_id\":\"synthetic-req-0004\",\"error\":{\"code\":\"invalid_input\",\"message\":\"The request is not valid; see issues.\",\"issues\":[{\"field\":\"readings[2].value\",\"code\":\"value_out_of_range\",\"message\":\"Outside the technical range 40-400 mg/dL (synthetic-data boundary, not a clinical threshold).\"}]}}",
+  "headers": {
+   "content-type": "application/json"
+  },
+  "request": {
+   "contract_version": "1.0",
+   "data_use": "synthetic_test",
+   "readings": [
+    {
+     "at": "2026-03-01T06:30:00Z",
+     "value": 100.0
+    },
+    {
+     "at": "2026-03-02T06:30:00Z",
+     "value": 101.0
+    },
+    {
+     "at": "2026-03-03T06:30:00Z",
+     "value": 25.0
+    },
+    {
+     "at": "2026-03-04T06:30:00Z",
+     "value": 103.0
+    },
+    {
+     "at": "2026-03-05T06:30:00Z",
+     "value": 104.0
+    },
+    {
+     "at": "2026-03-06T06:30:00Z",
+     "value": 105.0
+    },
+    {
+     "at": "2026-03-07T06:30:00Z",
+     "value": 106.0
+    },
+    {
+     "at": "2026-03-08T06:30:00Z",
+     "value": 107.0
+    },
+    {
+     "at": "2026-03-09T06:30:00Z",
+     "value": 108.0
+    },
+    {
+     "at": "2026-03-10T06:30:00Z",
+     "value": 109.0
+    },
+    {
+     "at": "2026-03-11T06:30:00Z",
+     "value": 110.0
+    },
+    {
+     "at": "2026-03-12T06:30:00Z",
+     "value": 111.0
+    },
+    {
+     "at": "2026-03-13T06:30:00Z",
+     "value": 112.0
+    },
+    {
+     "at": "2026-03-14T06:30:00Z",
+     "value": 113.0
+    }
+   ],
+   "request_id": "synthetic-req-0004",
+   "requested_at": "2026-03-14T08:30:00Z",
+   "time_zone": "UTC",
+   "unit": "mg/dL"
+  },
+  "status": 422
+ },
+ "method_not_allowed": {
+  "body": "{\"contract_version\":\"1.0\",\"request_id\":null,\"error\":{\"code\":\"method_not_allowed\",\"message\":\"This method is not supported on this endpoint.\",\"issues\":[]}}",
+  "headers": {
+   "allow": "POST",
+   "content-type": "application/json"
+  },
+  "request": null,
+  "status": 405
+ },
+ "model_unavailable": {
+  "body": "{\"contract_version\":\"1.0\",\"request_id\":null,\"error\":{\"code\":\"model_unavailable\",\"message\":\"The forecasting engine is not ready; no model is loaded.\",\"issues\":[]}}",
+  "headers": {
+   "content-type": "application/json"
+  },
+  "request": null,
+  "status": 503
+ },
+ "not_available": {
+  "body": "{\"contract_version\":\"1.0\",\"request_id\":\"synthetic-req-0002\",\"prediction_id\":\"pred_3b306bab723d4ef48f0f04a0f333ef90\",\"generated_at\":\"2026-12-16T20:44:48.325323Z\",\"status\":\"not_available\",\"method\":{\"id\":\"a1_fasting_mean_last_7\",\"version\":\"1.0.0\",\"kind\":\"statistical_rule\"},\"result\":null,\"reasons\":[{\"code\":\"insufficient_history\",\"message\":\"At least 14 fasting readings are needed; 5 were sent.\",\"required\":14,\"provided\":5,\"missing_at\":[]}],\"evaluation_reference\":{\"basis\":\"synthetic_test_set\",\"source\":\"dms_ml/experiments/glucose/results_phase3/results_phase3.json A1 held_out_patients_test_period mean_last_7\",\"horizon_min\":null,\"window_hours\":null,\"test_patients\":139,\"test_forecasts\":2740,\"pooled_mae_mg_dl\":15.50453597497393,\"pooled_rmse_mg_dl\":20.44593445314124,\"per_patient_mae_median_mg_dl\":14.557142857142859,\"note\":\"Average error on generated data; it does not describe the uncertainty of this prediction.\"},\"labels\":{\"synthetic_basis\":true,\"clinical_use\":false,\"note\":\"SYNTHETIC DATA ONLY - NOT CLINICAL EVIDENCE. Development method evaluated on generated data; not a validated prediction and not for diagnosis or insulin / medication / dosage decisions.\"}}",
+  "headers": {
+   "content-type": "application/json"
+  },
+  "request": {
+   "contract_version": "1.0",
+   "data_use": "synthetic_test",
+   "readings": [
+    {
+     "at": "2026-03-01T06:30:00Z",
+     "value": 101.0
+    },
+    {
+     "at": "2026-03-02T06:30:00Z",
+     "value": 102.0
+    },
+    {
+     "at": "2026-03-03T06:30:00Z",
+     "value": 103.0
+    },
+    {
+     "at": "2026-03-04T06:30:00Z",
+     "value": 104.0
+    },
+    {
+     "at": "2026-03-05T06:30:00Z",
+     "value": 105.0
+    }
+   ],
+   "request_id": "synthetic-req-0002",
+   "requested_at": "2026-03-05T08:30:00Z",
+   "time_zone": "UTC",
+   "unit": "mg/dL"
+  },
+  "status": 200
+ },
+ "not_found": {
+  "body": "{\"contract_version\":\"1.0\",\"request_id\":null,\"error\":{\"code\":\"not_found\",\"message\":\"No such endpoint.\",\"issues\":[]}}",
+  "headers": {
+   "content-type": "application/json"
+  },
+  "request": null,
+  "status": 404
+ },
+ "ok": {
+  "body": "{\"contract_version\":\"1.0\",\"request_id\":\"synthetic-req-0001\",\"prediction_id\":\"pred_15f90c17160549b59e564e653d2c1db2\",\"generated_at\":\"2026-12-16T20:44:48.319431Z\",\"status\":\"ok\",\"method\":{\"id\":\"a1_fasting_mean_last_7\",\"version\":\"1.0.0\",\"kind\":\"statistical_rule\"},\"result\":{\"value_mg_dl\":102.0,\"readings_used\":7,\"history_readings\":16,\"latest_reading_at\":\"2026-03-16T06:30:00Z\",\"latest_reading_age_hours\":2.0,\"span_of_readings_used_days\":6.0},\"reasons\":[],\"evaluation_reference\":{\"basis\":\"synthetic_test_set\",\"source\":\"dms_ml/experiments/glucose/results_phase3/results_phase3.json A1 held_out_patients_test_period mean_last_7\",\"horizon_min\":null,\"window_hours\":null,\"test_patients\":139,\"test_forecasts\":2740,\"pooled_mae_mg_dl\":15.50453597497393,\"pooled_rmse_mg_dl\":20.44593445314124,\"per_patient_mae_median_mg_dl\":14.557142857142859,\"note\":\"Average error on generated data; it does not describe the uncertainty of this prediction.\"},\"labels\":{\"synthetic_basis\":true,\"clinical_use\":false,\"note\":\"SYNTHETIC DATA ONLY - NOT CLINICAL EVIDENCE. Development method evaluated on generated data; not a validated prediction and not for diagnosis or insulin / medication / dosage decisions.\"}}",
+  "headers": {
+   "content-type": "application/json"
+  },
+  "request": {
+   "contract_version": "1.0",
+   "data_use": "synthetic_test",
+   "readings": [
+    {
+     "at": "2026-03-01T06:30:00Z",
+     "value": 100.0
+    },
+    {
+     "at": "2026-03-02T06:30:00Z",
+     "value": 101.0
+    },
+    {
+     "at": "2026-03-03T06:30:00Z",
+     "value": 102.0
+    },
+    {
+     "at": "2026-03-04T06:30:00Z",
+     "value": 103.0
+    },
+    {
+     "at": "2026-03-05T06:30:00Z",
+     "value": 104.0
+    },
+    {
+     "at": "2026-03-06T06:30:00Z",
+     "value": 100.0
+    },
+    {
+     "at": "2026-03-07T06:30:00Z",
+     "value": 101.0
+    },
+    {
+     "at": "2026-03-08T06:30:00Z",
+     "value": 102.0
+    },
+    {
+     "at": "2026-03-09T06:30:00Z",
+     "value": 103.0
+    },
+    {
+     "at": "2026-03-10T06:30:00Z",
+     "value": 104.0
+    },
+    {
+     "at": "2026-03-11T06:30:00Z",
+     "value": 100.0
+    },
+    {
+     "at": "2026-03-12T06:30:00Z",
+     "value": 101.0
+    },
+    {
+     "at": "2026-03-13T06:30:00Z",
+     "value": 102.0
+    },
+    {
+     "at": "2026-03-14T06:30:00Z",
+     "value": 103.0
+    },
+    {
+     "at": "2026-03-15T06:30:00Z",
+     "value": 104.0
+    },
+    {
+     "at": "2026-03-16T06:30:00Z",
+     "value": 100.0
+    }
+   ],
+   "request_id": "synthetic-req-0001",
+   "requested_at": "2026-03-16T08:30:00Z",
+   "time_zone": "UTC",
+   "unit": "mg/dL"
+  },
+  "status": 200
+ },
+ "payload_too_large": {
+  "body": "{\"contract_version\":\"1.0\",\"request_id\":null,\"error\":{\"code\":\"payload_too_large\",\"message\":\"The request body exceeds 1024 bytes.\",\"issues\":[]}}",
+  "headers": {
+   "content-type": "application/json"
+  },
+  "request": null,
+  "status": 413
+ },
+ "rate_limited": {
+  "body": "{\"contract_version\":\"1.0\",\"request_id\":null,\"error\":{\"code\":\"rate_limited\",\"message\":\"Too many requests; retry after the time given in Retry-After.\",\"issues\":[]}}",
+  "headers": {
+   "content-type": "application/json",
+   "retry-after": "60"
+  },
+  "request": null,
+  "status": 429
+ },
+ "request_timeout": {
+  "body": "{\"contract_version\":\"1.0\",\"request_id\":null,\"error\":{\"code\":\"request_timeout\",\"message\":\"The request body was not received within 10 seconds.\",\"issues\":[]}}",
+  "headers": {
+   "content-type": "application/json"
+  },
+  "rendered_by": "ml_service.errors.request_timeout() (not an HTTP exchange)",
+  "request": null,
+  "status": 408
+ },
+ "unauthorized": {
+  "body": "{\"contract_version\":\"1.0\",\"request_id\":null,\"error\":{\"code\":\"unauthorized\",\"message\":\"Authentication required: send a valid X-API-Key header.\",\"issues\":[]}}",
+  "headers": {
+   "content-type": "application/json"
+  },
+  "request": null,
+  "status": 401
+ },
+ "unsupported_media_type": {
+  "body": "{\"contract_version\":\"1.0\",\"request_id\":null,\"error\":{\"code\":\"invalid_input\",\"message\":\"Content-Type must be application/json (UTF-8).\",\"issues\":[{\"field\":null,\"code\":\"contract_violation\",\"message\":\"Content-Type must be application/json (UTF-8).\"}]}}",
+  "headers": {
+   "content-type": "application/json"
+  },
+  "request": null,
+  "status": 415
+ }
+}

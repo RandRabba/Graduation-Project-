@@ -87,7 +87,7 @@ class FakeQuery:
     def limit(self, size):
         return FakeQuery(self._store, self._path, self._filters, self._order, size)
 
-    def stream(self):
+    def stream(self, transaction=None):  # the transaction is ignored: the fake runs everything in order
         n = len(self._path)
         rows = [
             (path[-1], data)

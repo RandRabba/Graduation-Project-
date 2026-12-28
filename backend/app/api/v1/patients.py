@@ -71,9 +71,10 @@ def patient_sos(
 # The dashboard asks for all of these for every patient when it loads
 # (doctor_dashboard/js/data/http.js, loadFromApi), and one failing request
 # stops the whole page. They answer with an empty list until the data exists.
+# (``meals`` is served by app/api/v1/meal_analyses.py: the patient's confirmed meals.)
 # ---------------------------------------------------------------------------
 
-_NOT_STORED_YET = ("meals", "requests")
+_NOT_STORED_YET = ("requests",)
 
 
 def _empty_list_route(name: str) -> None:

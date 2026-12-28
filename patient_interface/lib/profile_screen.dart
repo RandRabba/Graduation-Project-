@@ -9,6 +9,7 @@ import 'doctor_instructions_screen.dart';
 import 'doctor_link_screen.dart';
 import 'email_change.dart' show kEmailPattern;
 import 'glucose_history_screen.dart';
+import 'gmp_patient_info_screen.dart';
 import 'l10n.dart';
 import 'models.dart';
 import 'my_medications_screen.dart';
@@ -53,6 +54,12 @@ class ProfileScreen extends StatelessWidget {
               Icons.badge_outlined,
               context.tr('personal_info'),
               onTap: () => _open(context, const _PersonalInfoPage()),
+            ),
+            SettingsTile(
+              Icons.restaurant_menu_rounded,
+              context.tr('pi_tile'),
+              onTap: () =>
+                  _open(context, GmpPatientInfoScreen.forSession(context)),
             ),
             SettingsTile(
               Icons.monitor_heart_outlined,

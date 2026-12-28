@@ -1,0 +1,87 @@
+{
+ "$defs": {
+  "Reading": {
+   "additionalProperties": false,
+   "properties": {
+    "at": {
+     "description": "Measurement time, ISO-8601 with offset; normalised to UTC",
+     "format": "date-time",
+     "title": "At",
+     "type": "string"
+    },
+    "value": {
+     "description": "Glucose in mg/dL",
+     "title": "Value",
+     "type": "number"
+    }
+   },
+   "required": [
+    "at",
+    "value"
+   ],
+   "title": "Reading",
+   "type": "object"
+  }
+ },
+ "additionalProperties": false,
+ "description": "A1: the patient's fasting (FBS) readings, oldest first. The main backend selects FBS readings only.",
+ "properties": {
+  "contract_version": {
+   "const": "1.0",
+   "title": "Contract Version",
+   "type": "string"
+  },
+  "request_id": {
+   "description": "Set by the main backend; echoed in the response",
+   "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+   "title": "Request Id",
+   "type": "string"
+  },
+  "data_use": {
+   "description": "Only 'synthetic_test' is served; 'clinical' is refused (D8)",
+   "enum": [
+    "synthetic_test",
+    "clinical"
+   ],
+   "title": "Data Use",
+   "type": "string"
+  },
+  "unit": {
+   "const": "mg/dL",
+   "title": "Unit",
+   "type": "string"
+  },
+  "time_zone": {
+   "description": "The patient's IANA time zone; required, never guessed",
+   "maxLength": 64,
+   "pattern": "^(UTC|[A-Za-z][A-Za-z_\\-]*(/[A-Za-z0-9_+\\-]+)+)$",
+   "title": "Time Zone",
+   "type": "string"
+  },
+  "requested_at": {
+   "description": "When the main backend asked; no reading may be later",
+   "format": "date-time",
+   "title": "Requested At",
+   "type": "string"
+  },
+  "readings": {
+   "items": {
+    "$ref": "#/$defs/Reading"
+   },
+   "maxItems": 400,
+   "title": "Readings",
+   "type": "array"
+  }
+ },
+ "required": [
+  "contract_version",
+  "request_id",
+  "data_use",
+  "unit",
+  "time_zone",
+  "requested_at",
+  "readings"
+ ],
+ "title": "FastingForecastRequest",
+ "type": "object"
+}

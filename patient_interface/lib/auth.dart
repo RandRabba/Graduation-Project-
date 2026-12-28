@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'app_error.dart';
 import 'email_change.dart';
 import 'models.dart';
+import 'time_zone_sync.dart';
 
 enum AuthStatus { unknown, signedOut, signedIn }
 
@@ -16,15 +17,31 @@ enum AuthStatus { unknown, signedOut, signedIn }
 /// Data layout and permissions: see `firebase/README.md` and
 /// `firebase/firestore.rules` at the root of the repository.
 class AuthSession extends ChangeNotifier {
-  AuthSession({FirebaseAuth? auth, FirebaseFirestore? firestore})
-    : _authOverride = auth,
-      _dbOverride = firestore;
+  AuthSession({
+    FirebaseAuth? auth,
+    FirebaseFirestore? firestore,
+    TimeZoneSync? timeZoneSync,
+  }) : _authOverride = auth,
+       _dbOverride = firestore,
+       _timeZoneSyncOverride = timeZoneSync;
 
   // Resolved on first use so tests can build the session without Firebase.
   final FirebaseAuth? _authOverride;
   final FirebaseFirestore? _dbOverride;
   FirebaseAuth get _auth => _authOverride ?? FirebaseAuth.instance;
   FirebaseFirestore get _db => _dbOverride ?? FirebaseFirestore.instance;
+  final TimeZoneSync? _timeZoneSyncOverride;
+  late final TimeZoneSync _timeZoneSync =
+      _timeZoneSyncOverride ?? TimeZoneSync.device(idToken);
+
+  /// The IANA time zone saved in the profile (`users/{uid}.timeZone`), null when none is saved yet
+  /// (the backend then uses its `Asia/Hebron` fallback). Kept equal to the phone's zone by
+  /// [TimeZoneSync] after each sign-in.
+  String? timeZone;
+
+  /// The background time zone save of the last sign-in (tests wait for it).
+  @visibleForTesting
+  Future<void>? timeZoneSaved;
 
   AuthStatus status = AuthStatus.unknown;
   AppUser? user;
@@ -146,8 +163,22 @@ class AuthSession extends ChangeNotifier {
       throw const AppException('err_not_patient');
     }
     user = AppUser.fromDoc(u.uid, data);
+    final saved = data['timeZone'];
+    timeZone = saved is String && saved.isNotEmpty ? saved : null;
     expired = false;
     _set(AuthStatus.signedIn);
+    timeZoneSaved = _saveTimeZone(u.uid);
+  }
+
+  /// Saves the phone's time zone when it differs from the profile's. In the background: the
+  /// sign-in never waits for it or fails because of it.
+  Future<void> _saveTimeZone(String uid) async {
+    try {
+      final now = await _timeZoneSync.sync(timeZone);
+      if (user?.id == uid) timeZone = now; // still the same patient
+    } catch (e) {
+      debugPrint('Could not save the time zone: $e');
+    }
   }
 
   /// A valid Firebase ID token for calling the DMS backend (Firebase renews it when it is about
@@ -218,6 +249,7 @@ class AuthSession extends ChangeNotifier {
   Future<void> signOut({bool expired = false}) async {
     this.expired = expired;
     user = null;
+    timeZone = null;
     showTour = false;
     restoreError = null;
     _set(AuthStatus.signedOut);

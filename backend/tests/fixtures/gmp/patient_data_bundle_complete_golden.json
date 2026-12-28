@@ -1,0 +1,160 @@
+{
+  "allergies": {
+    "allergens": [
+      "milk",
+      "peanuts"
+    ],
+    "confirmed_none": false,
+    "source": "clinician_entered",
+    "status": "provided"
+  },
+  "conditions": {
+    "items": [],
+    "source": null,
+    "status": "not_collected"
+  },
+  "confirmed_meals": {
+    "items": [],
+    "source": null,
+    "status": "not_collected"
+  },
+  "date_of_birth": {
+    "source": "patient_app_registration",
+    "status": "provided",
+    "value": "1990-06-15"
+  },
+  "diabetes_type": {
+    "patient_reported": true,
+    "source": "patient_app_registration",
+    "status": "provided",
+    "value": "type1"
+  },
+  "dietary_restrictions": {
+    "items": [
+      "vegetarian"
+    ],
+    "source": "clinician_entered",
+    "status": "provided"
+  },
+  "generated_at": "2026-12-23T09:00:00Z",
+  "glucose_readings": {
+    "items": [
+      {
+        "classification": "unclassified",
+        "classification_source": "no authoritative classifier in the System Backend",
+        "context": "fasting",
+        "measured_at": "2026-11-27T15:30:00Z",
+        "reading_id": "manual-1",
+        "value_mg_dl": 105.0
+      },
+      {
+        "classification": "unclassified",
+        "classification_source": "no authoritative classifier in the System Backend",
+        "context": "unknown",
+        "measured_at": "2026-11-27T16:25:00Z",
+        "reading_id": "dexcom-2",
+        "value_mg_dl": 260.0
+      }
+    ],
+    "source": "patient_readings",
+    "status": "provided",
+    "window_days": 90
+  },
+  "height": {
+    "measured_on": "2026-12-10",
+    "source": "patient_reported",
+    "status": "provided",
+    "unit": "cm",
+    "value": 175.0
+  },
+  "medications": {
+    "items": [],
+    "source": null,
+    "status": "not_collected"
+  },
+  "nutrition_targets": {
+    "source": "clinician_entered",
+    "status": "provided",
+    "target_set": {
+      "daily": {
+        "carbohydrate_g": {
+          "maximum": 220.0,
+          "minimum": 150.0
+        },
+        "energy_kcal": {
+          "maximum": 1900.0,
+          "minimum": 1500.0
+        }
+      },
+      "data_use": "production",
+      "effective_from": "2026-12-20",
+      "effective_until": null,
+      "patient_id": "p1",
+      "per_slot": {
+        "breakfast": {
+          "energy_kcal": {
+            "maximum": 500.0,
+            "minimum": 300.0
+          }
+        },
+        "dinner": {
+          "energy_kcal": {
+            "maximum": 650.0,
+            "minimum": 400.0
+          },
+          "fiber_g": {
+            "maximum": null,
+            "minimum": 5.0
+          }
+        },
+        "lunch": {
+          "carbohydrate_g": {
+            "maximum": 80.0,
+            "minimum": null
+          },
+          "energy_kcal": {
+            "maximum": 700.0,
+            "minimum": 450.0
+          }
+        },
+        "snack_1": {
+          "energy_kcal": {
+            "maximum": 250.0,
+            "minimum": null
+          }
+        }
+      },
+      "provenance": {
+        "approval_status": "approved",
+        "approved_at": "2026-12-23T09:00:00Z",
+        "approved_by": "doc2",
+        "kind": "clinician_entered",
+        "method_id": null,
+        "method_version": null,
+        "recorded_at": "2026-12-23T09:00:00Z",
+        "source": "dms_doctor_dashboard",
+        "source_reference": "TARGET_ID",
+        "supplied_by": "doc1",
+        "supplier_role": "clinician"
+      },
+      "schema_version": "1.0.0",
+      "target_set_id": "nt-TARGET_ID",
+      "version": "1.0.0"
+    }
+  },
+  "patient_id": "p1",
+  "schema_version": "1.0.0",
+  "sex": {
+    "source": "patient_reported",
+    "status": "provided",
+    "value": "male"
+  },
+  "source": "dms-system-backend",
+  "weight": {
+    "measured_on": "2026-12-21",
+    "source": "clinician_recorded",
+    "status": "provided",
+    "unit": "kg",
+    "value": 78.4
+  }
+}

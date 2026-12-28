@@ -49,6 +49,8 @@ It needs the service-account key at `backend/secrets/firebase-service-account.js
 |---|---|
 | `GET /me` (any signed-in account) | `{uid, email, role, name}` |
 | `GET /doctor` | `{id, name, email}` |
+| `GET /me/time-zone` (**patient** token) | `{timeZone, source: saved\|fallback, fallbackReason: not_set\|invalid_saved\|null}`: the zone used for this patient's local dates (see Patient time zone) |
+| `PUT /me/time-zone` body `{timeZone}` (**patient** token) | the same answer: saves the patient's own IANA time zone in `users/{uid}.timeZone`; a name that is not in the IANA database is `422` and nothing changes |
 | `GET /patients` | `{"1": {name, age, sex, reportedType, linkedAt}, "2": ...}` keyed by the patient's number |
 | `GET /patients/{id}/readings?limit=500&since=<unix s>` | `[{id, v, at, src: cgm\|manual, type: FBS\|RBS\|PPBS}]`, newest first |
 | `GET /patients/{id}/sos?limit=50` | `[{id, at, note, notified, seen}]` newest first: the SOS calls the patient sent (the `emergency` alerts of `patients/{uid}/alerts`). `id` is `sos-<unix ms>`, `at` is Unix seconds, `note` is what the patient wrote (may be empty), `notified` is whether a caregiver was told, and `seen` whether that caregiver has opened it (read from `caregiverNotifications/{uid}_{id}`) |
@@ -83,6 +85,91 @@ route: 403. Patient type codes from the app (`type1`, `type2`...) are sent as
 `Type 1`, `Type 2`... as the dashboard names them.
 
 Shapes follow `doctor_dashboard/js/data/http.js`. Times are Unix seconds.
+
+## Patient time zone
+
+Every moment stays stored in UTC. A patient's **local date** (for example, which day a meal belongs to) is worked out
+with the patient's IANA time zone, in `app/services/patient_time_zone.py`:
+
+- The Patient App reads the phone's zone (`flutter_timezone`) after sign-in and, when it differs from the saved one,
+  sends it to `PUT /me/time-zone` (`patient_interface/lib/time_zone_sync.dart`). Only the signed-in patient's own
+  `users/{uid}.timeZone` (and `timeZoneUpdatedAt`) is written; there is no patient id in the request.
+- A name is valid when it is a key of the IANA time zone database this server has (`tzdata`), spelled exactly:
+  `Asia/Hebron` yes, `asia/hebron`, `+03:00` or `GMT+3` no (`Etc/GMT+3` is the IANA name).
+- No saved zone (every profile made before this), or a saved value that is not valid (the app can also write
+  `users/{uid}` straight to Firestore, so the stored value is checked again when read): the backend uses the temporary
+  fallback **`Asia/Hebron`** and says so: `source: "fallback"` with `fallbackReason` `not_set` or `invalid_saved`.
+  This fallback is fixed in the code and separate from `CLINIC_TIMEZONE`, which the dose schedule keeps using.
+- `local_date(moment, zone)` converts a UTC moment to the local day with the zone's daylight-saving rules (00:30 in
+  Hebron in July is 21:30 UTC the day before). `local_day_bounds(day, zone)` gives the UTC start and end of a local
+  day, 23 or 25 hours long on the days the clocks change. A time without a time zone is refused, never guessed.
+- Accepted names are `Area/Location` keys (`Asia/Hebron`, `Etc/GMT+3`) and `UTC`. The database's old one-word aliases
+  (`EST`, `EET`, `CET`, `GMT`, `Zulu`...) are refused: they read as abbreviations, not as a place's zone.
+
+### Meal time zone snapshot
+
+Every confirmed meal keeps the zone it was confirmed in, so a later change of the patient's zone (travel) never moves
+an older meal to another local day. `PUT /meals/analyses/{id}/confirmation` takes an optional `device_time_zone` (the
+phone's IANA zone); the backend decides and stores `confirmation.time_zone` and `confirmation.time_zone_source`:
+
+1. `device`: the phone's zone, when it is a valid IANA name;
+2. `profile`: otherwise the patient's own saved `users/{uid}.timeZone`, when valid;
+3. `fallback`: otherwise `Asia/Hebron`.
+
+An invalid or missing phone zone is not an error (the next source is used). The client cannot send `time_zone` or
+`time_zone_source` (422). Confirming again with the same `eaten_at` (the same moment) keeps the earlier snapshot;
+another `eaten_at` gets a new one. `eaten_at` and `confirmedEatenAt` are unchanged (UTC moment).
+
+Meals confirmed before snapshots existed are not rewritten: they read as `time_zone: null`,
+`time_zone_source: "zone_unknown"`, and keep it when re-confirmed with the same `eaten_at`. Each record answer also
+has `eaten_local_date` and `eaten_local_date_basis`: `time_zone` (from the snapshot), `original_offset` (an old meal
+whose `eaten_at` was sent with a non-UTC offset: its own date, no zone is made up), `unknown` (never guessed with
+the current or the fallback zone) or `not_confirmed`.
+
+## Meal history (D1)
+
+`GET /meals/history?since=<unix s>&limit=500` (**patient** token, own records only, read only) lists the patient's
+**confirmed** meals by local day (`app/services/meal_analysis/history.py`, shape in `app/schemas/meal_history.py`):
+
+- Only `confirmed` records; pending, processing and discarded analyses are not eaten meals. A document with a
+  confirmed time that is not confirmed, not the patient's, or cannot be read is listed in `excluded_records` with
+  the reason, never dropped silently.
+- Each meal is put on the local day of **its own** time zone snapshot; the patient's current zone is never used. A
+  meal from before snapshots uses the non-UTC offset it was sent with, otherwise it is in `undated_meals`.
+- One record is one meal: a re-confirmed record appears once, with its latest `revision`.
+- Possible duplicates (same set of foods within 60 minutes) are only flagged (`possible_duplicates`,
+  `possible_duplicate_of`); nothing is removed or merged.
+- Each meal carries its confirmation exactly as stored (missing nutrition stays null, partial totals stay partial).
+  No day totals (that is D2). A day without any recorded meal is not listed: unknown, not a skipped meal.
+- `all_records_retrieved` on a day: every record that could belong to it (in any zone, UTC-12 to UTC+14) is inside
+  `since`, the `limit` and the current time. False for days at the edges of the answer.
+  This is **technical retrieval completeness only**: it never means the patient recorded every meal they ate.
+- Each meal also lists `unidentified_items` from the AI result (food seen but not identified, so not in the totals).
+
+## Daily nutrition (D2)
+
+`GET /meals/daily-nutrition?date=YYYY-MM-DD` (**patient** token, own records only, read only) sums the D1 history
+for one local day (`app/services/meal_analysis/daily_nutrition.py`, shape in `app/schemas/daily_nutrition.py`).
+`scope` is always `recorded_confirmed_meals_only`: meals the patient did not record are unknown.
+
+- Same meals as D1: confirmed only, each on the day of its own snapshot, a re-confirmed meal once.
+- `energy_kcal`, `carbohydrate_g`, `protein_g`, `fat_g` and `fiber_g` are kept separate. For each, `known_amount`
+  adds the **known** values only; a missing value is never counted as 0 (the meal is listed in
+  `meals_without_value`), and values in another unit are never added. `status` is `complete` only when every meal
+  has a complete value and the day's records are complete, `partial` when some value is known, otherwise `unknown`.
+  Unidentified items make a meal's values partial.
+- `records_status` is `incomplete` with `records_uncertainties` for: no recorded meals, records not fully
+  retrieved (including a day still going on in some zone), undated old meals near the day, excluded records in the
+  day's time span, possible duplicates (counted, never removed) and meal data issues.
+- Portions: `portion_sources` counts `ai_visual_estimate` and `user_entered`; `measured` is always 0 and every
+  amount from them is an estimate (`from_estimated_portions`).
+- Targets come only from an approved, patient-specific source (`DailyTargetSource`). **No approved source exists
+  yet**, so production answers `targets_status: not_available`, reason `no_approved_daily_target_source`, and every
+  `remaining` value is `not_computed`. No default targets, and nothing is inferred from sex, age or weight. Targets
+  for another patient, or a failing source, are never used.
+- When targets exist (tests use `synthetic_test` targets only), `remaining` is computed only when the consumed
+  value is `complete`: `minimum_minus_consumed` / `maximum_minus_consumed`, always marked `is_estimate`.
+  Information only: not a recommendation, meal plan, glucose prediction or medication advice.
 
 ## Link codes
 

@@ -1,0 +1,321 @@
+{
+ "$defs": {
+  "EvaluationReference": {
+   "additionalProperties": false,
+   "description": "Aggregate error of the method on the SYNTHETIC held-out test set (D5). Not a per-prediction interval.",
+   "properties": {
+    "basis": {
+     "const": "synthetic_test_set",
+     "default": "synthetic_test_set",
+     "title": "Basis",
+     "type": "string"
+    },
+    "source": {
+     "description": "Result file the numbers come from",
+     "maxLength": 200,
+     "title": "Source",
+     "type": "string"
+    },
+    "horizon_min": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Horizon Min"
+    },
+    "window_hours": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Window Hours"
+    },
+    "test_patients": {
+     "minimum": 1,
+     "title": "Test Patients",
+     "type": "integer"
+    },
+    "test_forecasts": {
+     "minimum": 1,
+     "title": "Test Forecasts",
+     "type": "integer"
+    },
+    "pooled_mae_mg_dl": {
+     "minimum": 0,
+     "title": "Pooled Mae Mg Dl",
+     "type": "number"
+    },
+    "pooled_rmse_mg_dl": {
+     "minimum": 0,
+     "title": "Pooled Rmse Mg Dl",
+     "type": "number"
+    },
+    "per_patient_mae_median_mg_dl": {
+     "minimum": 0,
+     "title": "Per Patient Mae Median Mg Dl",
+     "type": "number"
+    },
+    "note": {
+     "default": "Average error on generated data; it does not describe the uncertainty of this prediction.",
+     "maxLength": 300,
+     "title": "Note",
+     "type": "string"
+    }
+   },
+   "required": [
+    "source",
+    "test_patients",
+    "test_forecasts",
+    "pooled_mae_mg_dl",
+    "pooled_rmse_mg_dl",
+    "per_patient_mae_median_mg_dl"
+   ],
+   "title": "EvaluationReference",
+   "type": "object"
+  },
+  "FastingForecastResult": {
+   "additionalProperties": false,
+   "properties": {
+    "value_mg_dl": {
+     "title": "Value Mg Dl",
+     "type": "number"
+    },
+    "readings_used": {
+     "minimum": 1,
+     "title": "Readings Used",
+     "type": "integer"
+    },
+    "history_readings": {
+     "minimum": 1,
+     "title": "History Readings",
+     "type": "integer"
+    },
+    "latest_reading_at": {
+     "format": "date-time",
+     "title": "Latest Reading At",
+     "type": "string"
+    },
+    "latest_reading_age_hours": {
+     "description": "requested_at - latest reading (D2: reported, no limit)",
+     "minimum": 0,
+     "title": "Latest Reading Age Hours",
+     "type": "number"
+    },
+    "span_of_readings_used_days": {
+     "description": "Oldest to newest of the readings averaged (D2)",
+     "minimum": 0,
+     "title": "Span Of Readings Used Days",
+     "type": "number"
+    }
+   },
+   "required": [
+    "value_mg_dl",
+    "readings_used",
+    "history_readings",
+    "latest_reading_at",
+    "latest_reading_age_hours",
+    "span_of_readings_used_days"
+   ],
+   "title": "FastingForecastResult",
+   "type": "object"
+  },
+  "Labels": {
+   "additionalProperties": false,
+   "properties": {
+    "synthetic_basis": {
+     "const": true,
+     "default": true,
+     "title": "Synthetic Basis",
+     "type": "boolean"
+    },
+    "clinical_use": {
+     "const": false,
+     "default": false,
+     "title": "Clinical Use",
+     "type": "boolean"
+    },
+    "note": {
+     "default": "SYNTHETIC DATA ONLY - NOT CLINICAL EVIDENCE. Development method evaluated on generated data; not a validated prediction and not for diagnosis or insulin / medication / dosage decisions.",
+     "title": "Note",
+     "type": "string"
+    }
+   },
+   "title": "Labels",
+   "type": "object"
+  },
+  "MethodInfo": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "pattern": "^[a-z][a-z0-9_]{2,63}$",
+     "title": "Id",
+     "type": "string"
+    },
+    "version": {
+     "pattern": "^\\d+\\.\\d+\\.\\d+$",
+     "title": "Version",
+     "type": "string"
+    },
+    "kind": {
+     "enum": [
+      "statistical_rule",
+      "trained_model"
+     ],
+     "title": "Kind",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "version",
+    "kind"
+   ],
+   "title": "MethodInfo",
+   "type": "object"
+  },
+  "NotAvailableReason": {
+   "additionalProperties": false,
+   "properties": {
+    "code": {
+     "enum": [
+      "insufficient_history",
+      "off_grid_timestamps",
+      "incomplete_window",
+      "prediction_out_of_supported_range"
+     ],
+     "title": "Code",
+     "type": "string"
+    },
+    "message": {
+     "maxLength": 300,
+     "title": "Message",
+     "type": "string"
+    },
+    "required": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Required"
+    },
+    "provided": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Provided"
+    },
+    "missing_at": {
+     "description": "incomplete_window: the missing 15-minute sample times",
+     "items": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "maxItems": 49,
+     "title": "Missing At",
+     "type": "array"
+    }
+   },
+   "required": [
+    "code",
+    "message"
+   ],
+   "title": "NotAvailableReason",
+   "type": "object"
+  }
+ },
+ "additionalProperties": false,
+ "properties": {
+  "contract_version": {
+   "const": "1.0",
+   "default": "1.0",
+   "title": "Contract Version",
+   "type": "string"
+  },
+  "request_id": {
+   "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+   "title": "Request Id",
+   "type": "string"
+  },
+  "prediction_id": {
+   "pattern": "^pred_[0-9a-f]{32}$",
+   "title": "Prediction Id",
+   "type": "string"
+  },
+  "generated_at": {
+   "format": "date-time",
+   "title": "Generated At",
+   "type": "string"
+  },
+  "status": {
+   "enum": [
+    "ok",
+    "not_available"
+   ],
+   "title": "Status",
+   "type": "string"
+  },
+  "method": {
+   "$ref": "#/$defs/MethodInfo"
+  },
+  "result": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/FastingForecastResult"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null
+  },
+  "reasons": {
+   "items": {
+    "$ref": "#/$defs/NotAvailableReason"
+   },
+   "title": "Reasons",
+   "type": "array"
+  },
+  "evaluation_reference": {
+   "$ref": "#/$defs/EvaluationReference"
+  },
+  "labels": {
+   "$ref": "#/$defs/Labels",
+   "default": {
+    "synthetic_basis": true,
+    "clinical_use": false,
+    "note": "SYNTHETIC DATA ONLY - NOT CLINICAL EVIDENCE. Development method evaluated on generated data; not a validated prediction and not for diagnosis or insulin / medication / dosage decisions."
+   }
+  }
+ },
+ "required": [
+  "request_id",
+  "prediction_id",
+  "generated_at",
+  "status",
+  "method",
+  "evaluation_reference"
+ ],
+ "title": "FastingForecastResponse",
+ "type": "object"
+}

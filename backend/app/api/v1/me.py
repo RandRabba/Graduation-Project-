@@ -9,6 +9,8 @@ from app.core.firebase import get_db
 from app.repositories.account_repository import AccountRepository
 from app.schemas.account import EmailChangeIn, EmailChangeOut
 from app.schemas.doctor import DoctorOut, MeOut
+from app.schemas.time_zone import TimeZoneIn, TimeZoneOut
+from app.services.patient_time_zone import PROFILE_FIELD, ResolvedTimeZone, resolve_time_zone
 
 logger = logging.getLogger(__name__)
 
@@ -32,6 +34,42 @@ def me(user: CurrentUser = Depends(get_current_user)):
 @router.get("/doctor", response_model=DoctorOut)
 def doctor_profile(doctor: CurrentUser = Depends(require_doctor)):
     return DoctorOut(id=doctor.uid, name=doctor.name or doctor.email, email=doctor.email)
+
+
+def _time_zone_out(resolved: ResolvedTimeZone) -> TimeZoneOut:
+    return TimeZoneOut(
+        timeZone=resolved.name, source=resolved.source, fallbackReason=resolved.fallback_reason
+    )
+
+
+@router.get("/me/time-zone", response_model=TimeZoneOut)
+def get_time_zone(
+    patient: CurrentUser = Depends(require_patient),
+    repo: AccountRepository = Depends(get_account_repository),
+):
+    """The time zone the backend uses for the signed-in patient's local dates: the saved one, or the
+    ``Asia/Hebron`` fallback with ``source: "fallback"`` and the reason (``not_set`` / ``invalid_saved``)."""
+    return _time_zone_out(resolve_time_zone(repo.profile(patient.uid)))
+
+
+@router.put("/me/time-zone", response_model=TimeZoneOut)
+def set_time_zone(
+    body: TimeZoneIn,
+    patient: CurrentUser = Depends(require_patient),
+    repo: AccountRepository = Depends(get_account_repository),
+):
+    """Saves the signed-in patient's own IANA time zone (``users/{uid}.timeZone``), as the Patient App
+    detected it on the phone. Only the caller's own profile: there is no patient id in the path. A name
+    that is not in the IANA time zone database is 422 and nothing is stored."""
+    try:
+        repo.set_time_zone(patient.uid, body.timeZone)
+    except Exception:
+        logger.exception("Could not save the patient's time zone")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Could not save the time zone",
+        )
+    return _time_zone_out(resolve_time_zone({PROFILE_FIELD: body.timeZone}))
 
 
 def _conflict(code: str) -> HTTPException:

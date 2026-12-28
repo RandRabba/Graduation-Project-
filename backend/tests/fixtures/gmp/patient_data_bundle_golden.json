@@ -1,0 +1,125 @@
+{
+ "schema_version": "1.0.0",
+ "patient_id": "p1",
+ "generated_at": "2026-12-18T09:00:00Z",
+ "source": "dms-system-backend",
+ "date_of_birth": {
+  "status": "provided",
+  "source": "patient_app_registration",
+  "value": "1990-06-15"
+ },
+ "sex": {
+  "status": "not_collected",
+  "source": null,
+  "value": null
+ },
+ "diabetes_type": {
+  "status": "provided",
+  "source": "patient_app_registration",
+  "value": "type1",
+  "patient_reported": true
+ },
+ "height": {
+  "status": "not_collected",
+  "source": null,
+  "value": null,
+  "unit": "cm",
+  "measured_on": null
+ },
+ "weight": {
+  "status": "not_collected",
+  "source": null,
+  "value": null,
+  "unit": "kg",
+  "measured_on": null
+ },
+ "allergies": {
+  "status": "not_collected",
+  "source": null,
+  "confirmed_none": false,
+  "allergens": []
+ },
+ "conditions": {
+  "status": "provided",
+  "source": "doctor_consultation",
+  "items": [
+   {
+    "code": "ckd",
+    "recorded_on": "2025-10-09"
+   },
+   {
+    "code": "hypertension",
+    "recorded_on": "2025-10-09"
+   }
+  ]
+ },
+ "medications": {
+  "status": "provided",
+  "source": "doctor_prescriptions",
+  "items": [
+   {
+    "name": "Synthetic drug A",
+    "status": "active"
+   }
+  ]
+ },
+ "dietary_restrictions": {
+  "status": "not_collected",
+  "source": null,
+  "items": []
+ },
+ "glucose_readings": {
+  "status": "provided",
+  "source": "patient_readings",
+  "window_days": 90,
+  "items": [
+   {
+    "reading_id": "r1",
+    "measured_at": "2026-12-17T07:00:00Z",
+    "value_mg_dl": 105.0,
+    "context": "fasting",
+    "classification": "unclassified",
+    "classification_source": "no authoritative classifier in the System Backend"
+   },
+   {
+    "reading_id": "r2",
+    "measured_at": "2026-12-17T13:00:00Z",
+    "value_mg_dl": 250.0,
+    "context": "unknown",
+    "classification": "unclassified",
+    "classification_source": "no authoritative classifier in the System Backend"
+   }
+  ]
+ },
+ "confirmed_meals": {
+  "status": "provided",
+  "source": "confirmed_meal_analyses",
+  "items": [
+   {
+    "meal_record_id": "m1",
+    "revision": 2,
+    "meal_type": "lunch",
+    "eaten_at": "2026-12-17T12:30:00+03:00",
+    "items": [
+     {
+      "food_ref": "bahrain_fct:FOOD_0008",
+      "amount": 300.0,
+      "unit": "g",
+      "portion_source": "ai_visual_estimate"
+     },
+     {
+      "food_ref": "usda_fdc:9000001",
+      "amount": 80.0,
+      "unit": "g",
+      "portion_source": "ai_visual_estimate"
+     }
+    ]
+   }
+  ]
+ },
+ "nutrition_targets": {
+  "status": "not_collected",
+  "source": null,
+  "target_set": null
+ }
+}
