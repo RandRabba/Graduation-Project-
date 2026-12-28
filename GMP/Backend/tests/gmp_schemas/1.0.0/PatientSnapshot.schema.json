@@ -1,0 +1,1680 @@
+{
+ "$defs": {
+  "ActivityLevel": {
+   "enum": [
+    "sedentary",
+    "light",
+    "moderate",
+    "active"
+   ],
+   "title": "ActivityLevel",
+   "type": "string"
+  },
+  "ActivityRecord": {
+   "additionalProperties": false,
+   "properties": {
+    "record_id": {
+     "title": "Record Id",
+     "type": "string"
+    },
+    "day": {
+     "format": "date",
+     "title": "Day",
+     "type": "string"
+    },
+    "activity_type": {
+     "maxLength": 60,
+     "title": "Activity Type",
+     "type": "string"
+    },
+    "duration_minutes": {
+     "maximum": 1440,
+     "minimum": 0,
+     "title": "Duration Minutes",
+     "type": "integer"
+    },
+    "source": {
+     "pattern": "^(patient_reported|device)$",
+     "title": "Source",
+     "type": "string"
+    }
+   },
+   "required": [
+    "record_id",
+    "day",
+    "activity_type",
+    "duration_minutes",
+    "source"
+   ],
+   "title": "ActivityRecord",
+   "type": "object"
+  },
+  "AdherenceEvidence": {
+   "additionalProperties": false,
+   "description": "One piece of evidence about the ACTIVE plan's tasks (check-ins or records that verify a task).",
+   "properties": {
+    "evidence_id": {
+     "title": "Evidence Id",
+     "type": "string"
+    },
+    "plan_id": {
+     "title": "Plan Id",
+     "type": "string"
+    },
+    "task_id": {
+     "title": "Task Id",
+     "type": "string"
+    },
+    "due_date": {
+     "format": "date",
+     "title": "Due Date",
+     "type": "string"
+    },
+    "state": {
+     "$ref": "#/$defs/TaskCompletionState"
+    },
+    "source": {
+     "pattern": "^(patient_checkin|derived_from_meal_records|derived_from_glucose_records|derived_from_activity_records)$",
+     "title": "Source",
+     "type": "string"
+    },
+    "recorded_at": {
+     "format": "date-time",
+     "title": "Recorded At",
+     "type": "string"
+    }
+   },
+   "required": [
+    "evidence_id",
+    "plan_id",
+    "task_id",
+    "due_date",
+    "state",
+    "source",
+    "recorded_at"
+   ],
+   "title": "AdherenceEvidence",
+   "type": "object"
+  },
+  "AdherenceLevel": {
+   "enum": [
+    "confirmed",
+    "partial",
+    "no_evidence",
+    "unknown"
+   ],
+   "title": "AdherenceLevel",
+   "type": "string"
+  },
+  "AlertDelivery": {
+   "additionalProperties": false,
+   "properties": {
+    "recipient": {
+     "$ref": "#/$defs/Recipient"
+    },
+    "channel": {
+     "$ref": "#/$defs/DeliveryChannel",
+     "description": "existing_alert_service = link the alert alerts_service.py already created (never send a second one); plan_escalation = new notification"
+    },
+    "status": {
+     "$ref": "#/$defs/DeliveryStatus"
+    },
+    "dedupe_key": {
+     "title": "Dedupe Key",
+     "type": "string"
+    },
+    "external_alert_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "id of the alert in the backend `alerts` collection",
+     "title": "External Alert Id"
+    },
+    "attempts": {
+     "default": 0,
+     "minimum": 0,
+     "title": "Attempts",
+     "type": "integer"
+    },
+    "last_attempt_at": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Last Attempt At"
+    },
+    "sent_at": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sent At"
+    },
+    "detail": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Detail"
+    }
+   },
+   "required": [
+    "recipient",
+    "channel",
+    "status",
+    "dedupe_key"
+   ],
+   "title": "AlertDelivery",
+   "type": "object"
+  },
+  "CareTeam": {
+   "additionalProperties": false,
+   "properties": {
+    "doctor_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Doctor Id"
+    },
+    "caregiver_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Caregiver Id"
+    },
+    "caregiver_link_active": {
+     "default": false,
+     "title": "Caregiver Link Active",
+     "type": "boolean"
+    }
+   },
+   "title": "CareTeam",
+   "type": "object"
+  },
+  "CycleStatus": {
+   "enum": [
+    "ready_for_initial_plan",
+    "plan_active",
+    "adapted_plan_eligible",
+    "data_collection_required",
+    "escalation_required",
+    "awaiting_medical_follow_up"
+   ],
+   "title": "CycleStatus",
+   "type": "string"
+  },
+  "DataDomain": {
+   "enum": [
+    "glucose",
+    "meals",
+    "hba1c",
+    "profile",
+    "lifestyle",
+    "adherence"
+   ],
+   "title": "DataDomain",
+   "type": "string"
+  },
+  "DataStatus": {
+   "enum": [
+    "sufficient",
+    "limited",
+    "insufficient",
+    "not_available",
+    "unassessed"
+   ],
+   "title": "DataStatus",
+   "type": "string"
+  },
+  "DeliveryChannel": {
+   "enum": [
+    "existing_alert_service",
+    "plan_escalation"
+   ],
+   "title": "DeliveryChannel",
+   "type": "string"
+  },
+  "DeliveryStatus": {
+   "enum": [
+    "pending",
+    "sent",
+    "failed",
+    "not_applicable"
+   ],
+   "title": "DeliveryStatus",
+   "type": "string"
+  },
+  "DiabetesType": {
+   "enum": [
+    "type1",
+    "type2",
+    "gestational",
+    "prediabetes",
+    "other"
+   ],
+   "title": "DiabetesType",
+   "type": "string"
+  },
+  "DietaryPreference": {
+   "enum": [
+    "vegetarian",
+    "vegan",
+    "gluten_free",
+    "lactose_free",
+    "other"
+   ],
+   "title": "DietaryPreference",
+   "type": "string"
+  },
+  "DomainSufficiency": {
+   "additionalProperties": false,
+   "properties": {
+    "domain": {
+     "$ref": "#/$defs/DataDomain"
+    },
+    "status": {
+     "$ref": "#/$defs/DataStatus"
+    },
+    "observed": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "description": "e.g. {'days_with_readings': 9}",
+     "title": "Observed",
+     "type": "object"
+    },
+    "required": {
+     "additionalProperties": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "description": "from the config; null = not configured",
+     "title": "Required",
+     "type": "object"
+    },
+    "reasons": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Reasons",
+     "type": "array"
+    }
+   },
+   "required": [
+    "domain",
+    "status"
+   ],
+   "title": "DomainSufficiency",
+   "type": "object"
+  },
+  "Escalation": {
+   "additionalProperties": false,
+   "properties": {
+    "escalation_id": {
+     "title": "Escalation Id",
+     "type": "string"
+    },
+    "reason": {
+     "$ref": "#/$defs/EscalationReason"
+    },
+    "rule_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Rule Id"
+    },
+    "episode_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "critical events: the glucose episode this escalation covers",
+     "title": "Episode Id"
+    },
+    "triggered_at": {
+     "format": "date-time",
+     "title": "Triggered At",
+     "type": "string"
+    },
+    "dedupe_key": {
+     "title": "Dedupe Key",
+     "type": "string"
+    },
+    "evidence": {
+     "$ref": "#/$defs/EscalationEvidence"
+    },
+    "deliveries": {
+     "items": {
+      "$ref": "#/$defs/AlertDelivery"
+     },
+     "title": "Deliveries",
+     "type": "array"
+    },
+    "acknowledged_by": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Acknowledged By"
+    },
+    "acknowledged_at": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Acknowledged At"
+    }
+   },
+   "required": [
+    "escalation_id",
+    "reason",
+    "triggered_at",
+    "dedupe_key",
+    "evidence",
+    "deliveries"
+   ],
+   "title": "Escalation",
+   "type": "object"
+  },
+  "EscalationEvidence": {
+   "additionalProperties": false,
+   "description": "What the doctor receives: why, which plans, which readings / flags, which data snapshot.",
+   "properties": {
+    "summary": {
+     "title": "Summary",
+     "type": "string"
+    },
+    "plan_ids": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Plan Ids",
+     "type": "array"
+    },
+    "safety_flag_ids": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Safety Flag Ids",
+     "type": "array"
+    },
+    "reading_ids": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Reading Ids",
+     "type": "array"
+    },
+    "snapshot_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Snapshot Id"
+    }
+   },
+   "required": [
+    "summary"
+   ],
+   "title": "EscalationEvidence",
+   "type": "object"
+  },
+  "EscalationReason": {
+   "enum": [
+    "consecutive_unsuccessful_plans",
+    "critical_glucose_event"
+   ],
+   "title": "EscalationReason",
+   "type": "string"
+  },
+  "GlucoseReading": {
+   "additionalProperties": false,
+   "properties": {
+    "reading_id": {
+     "title": "Reading Id",
+     "type": "string"
+    },
+    "timestamp": {
+     "format": "date-time",
+     "title": "Timestamp",
+     "type": "string"
+    },
+    "value_mg_dl": {
+     "maximum": 600,
+     "minimum": 20,
+     "title": "Value Mg Dl",
+     "type": "number"
+    },
+    "source": {
+     "$ref": "#/$defs/GlucoseSource"
+    },
+    "context": {
+     "$ref": "#/$defs/ReadingContext",
+     "default": "unknown"
+    },
+    "linked_meal_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Linked Meal Id"
+    }
+   },
+   "required": [
+    "reading_id",
+    "timestamp",
+    "value_mg_dl",
+    "source"
+   ],
+   "title": "GlucoseReading",
+   "type": "object"
+  },
+  "GlucoseSource": {
+   "enum": [
+    "manual",
+    "dexcom",
+    "meter"
+   ],
+   "title": "GlucoseSource",
+   "type": "string"
+  },
+  "HbA1cRecord": {
+   "additionalProperties": false,
+   "properties": {
+    "record_id": {
+     "title": "Record Id",
+     "type": "string"
+    },
+    "measured_on": {
+     "format": "date",
+     "title": "Measured On",
+     "type": "string"
+    },
+    "value_percent": {
+     "description": "plausibility bounds for data entry, not clinical targets",
+     "maximum": 20,
+     "minimum": 3,
+     "title": "Value Percent",
+     "type": "number"
+    },
+    "source": {
+     "$ref": "#/$defs/HbA1cSource"
+    },
+    "entered_by_role": {
+     "pattern": "^(patient|doctor|system)$",
+     "title": "Entered By Role",
+     "type": "string"
+    }
+   },
+   "required": [
+    "record_id",
+    "measured_on",
+    "value_percent",
+    "source",
+    "entered_by_role"
+   ],
+   "title": "HbA1cRecord",
+   "type": "object"
+  },
+  "HbA1cSource": {
+   "enum": [
+    "lab",
+    "point_of_care",
+    "patient_reported"
+   ],
+   "title": "HbA1cSource",
+   "type": "string"
+  },
+  "Lifestyle": {
+   "additionalProperties": false,
+   "properties": {
+    "activity_records": {
+     "items": {
+      "$ref": "#/$defs/ActivityRecord"
+     },
+     "title": "Activity Records",
+     "type": "array"
+    },
+    "weight_records": {
+     "items": {
+      "$ref": "#/$defs/WeightRecord"
+     },
+     "title": "Weight Records",
+     "type": "array"
+    }
+   },
+   "title": "Lifestyle",
+   "type": "object"
+  },
+  "MealAnalysisInfo": {
+   "additionalProperties": false,
+   "properties": {
+    "analysis_id": {
+     "maxLength": 64,
+     "minLength": 1,
+     "title": "Analysis Id",
+     "type": "string"
+    },
+    "model_name": {
+     "maxLength": 80,
+     "minLength": 1,
+     "title": "Model Name",
+     "type": "string"
+    },
+    "model_version": {
+     "maxLength": 40,
+     "minLength": 1,
+     "title": "Model Version",
+     "type": "string"
+    },
+    "analyzed_at": {
+     "format": "date-time",
+     "title": "Analyzed At",
+     "type": "string"
+    },
+    "overall_confidence": {
+     "anyOf": [
+      {
+       "maximum": 1,
+       "minimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Overall Confidence"
+    },
+    "is_demo": {
+     "description": "True for placeholder results. Demo meals are never used by Generate My Plan",
+     "title": "Is Demo",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "analysis_id",
+    "model_name",
+    "model_version",
+    "analyzed_at",
+    "is_demo"
+   ],
+   "title": "MealAnalysisInfo",
+   "type": "object"
+  },
+  "MealItem": {
+   "additionalProperties": false,
+   "properties": {
+    "item_id": {
+     "maxLength": 64,
+     "minLength": 1,
+     "title": "Item Id",
+     "type": "string"
+    },
+    "name": {
+     "maxLength": 120,
+     "minLength": 1,
+     "title": "Name",
+     "type": "string"
+    },
+    "food_id": {
+     "anyOf": [
+      {
+       "maxLength": 64,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "ID in the Meal Analysis food database. Optional, but needed for ingredient swaps; include the mapping to the DMS food catalog (e.g. 'ING002') when available",
+     "title": "Food Id"
+    },
+    "quantity_g": {
+     "description": "Edible amount in grams (ml for drinks)",
+     "exclusiveMinimum": 0,
+     "maximum": 3000,
+     "title": "Quantity G",
+     "type": "number"
+    },
+    "nutrients": {
+     "$ref": "#/$defs/Nutrients"
+    },
+    "glycemic_index": {
+     "anyOf": [
+      {
+       "maximum": 110,
+       "minimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Null when unknown or carbohydrate is negligible",
+     "title": "Glycemic Index"
+    },
+    "confidence": {
+     "anyOf": [
+      {
+       "maximum": 1,
+       "minimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Analyser confidence for this item, 0-1",
+     "title": "Confidence"
+    },
+    "user_edited": {
+     "default": false,
+     "title": "User Edited",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "item_id",
+    "name",
+    "quantity_g",
+    "nutrients"
+   ],
+   "title": "MealItem",
+   "type": "object"
+  },
+  "MealRecord": {
+   "additionalProperties": false,
+   "description": "One saved meal - the unit Generate My Plan reads.",
+   "properties": {
+    "meal_id": {
+     "maxLength": 64,
+     "minLength": 1,
+     "title": "Meal Id",
+     "type": "string"
+    },
+    "patient_id": {
+     "maxLength": 64,
+     "minLength": 1,
+     "title": "Patient Id",
+     "type": "string"
+    },
+    "eaten_at": {
+     "description": "When the meal STARTED (not when it was logged)",
+     "format": "date-time",
+     "title": "Eaten At",
+     "type": "string"
+    },
+    "logged_at": {
+     "format": "date-time",
+     "title": "Logged At",
+     "type": "string"
+    },
+    "meal_type": {
+     "$ref": "#/$defs/MealType"
+    },
+    "source": {
+     "$ref": "#/$defs/MealSource"
+    },
+    "items": {
+     "items": {
+      "$ref": "#/$defs/MealItem"
+     },
+     "maxItems": 50,
+     "minItems": 1,
+     "title": "Items",
+     "type": "array"
+    },
+    "totals": {
+     "$ref": "#/$defs/Nutrients",
+     "description": "Must equal the sum of items (tolerance 0.5 g / 2 kcal)"
+    },
+    "total_weight_g": {
+     "exclusiveMinimum": 0,
+     "maximum": 10000,
+     "title": "Total Weight G",
+     "type": "number"
+    },
+    "glycemic_load": {
+     "anyOf": [
+      {
+       "maximum": 500,
+       "minimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "sum((carbs - fibre) x GI / 100); null if any GI unknown for a carb item",
+     "title": "Glycemic Load"
+    },
+    "user_confirmed": {
+     "description": "The patient reviewed and saved this meal",
+     "title": "User Confirmed",
+     "type": "boolean"
+    },
+    "analysis": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/MealAnalysisInfo"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "notes": {
+     "anyOf": [
+      {
+       "maxLength": 300,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Notes"
+    }
+   },
+   "required": [
+    "meal_id",
+    "patient_id",
+    "eaten_at",
+    "logged_at",
+    "meal_type",
+    "source",
+    "items",
+    "totals",
+    "total_weight_g",
+    "user_confirmed"
+   ],
+   "title": "MealRecord",
+   "type": "object"
+  },
+  "MealSource": {
+   "enum": [
+    "photo_analysis",
+    "photo_analysis_edited",
+    "manual_entry"
+   ],
+   "title": "MealSource",
+   "type": "string"
+  },
+  "MealType": {
+   "enum": [
+    "breakfast",
+    "lunch",
+    "dinner",
+    "snack"
+   ],
+   "title": "MealType",
+   "type": "string"
+  },
+  "MissingItem": {
+   "additionalProperties": false,
+   "properties": {
+    "field": {
+     "title": "Field",
+     "type": "string"
+    },
+    "domain": {
+     "$ref": "#/$defs/DataDomain"
+    },
+    "why_needed": {
+     "title": "Why Needed",
+     "type": "string"
+    },
+    "blocks": {
+     "description": "features that cannot run without it",
+     "items": {
+      "type": "string"
+     },
+     "title": "Blocks",
+     "type": "array"
+    }
+   },
+   "required": [
+    "field",
+    "domain",
+    "why_needed"
+   ],
+   "title": "MissingItem",
+   "type": "object"
+  },
+  "MonitoringMethod": {
+   "enum": [
+    "cgm",
+    "meter",
+    "mixed"
+   ],
+   "title": "MonitoringMethod",
+   "type": "string"
+  },
+  "Nutrients": {
+   "additionalProperties": false,
+   "properties": {
+    "carbohydrates_g": {
+     "description": "Total carbohydrate, including fibre and sugars",
+     "maximum": 1000,
+     "minimum": 0,
+     "title": "Carbohydrates G",
+     "type": "number"
+    },
+    "protein_g": {
+     "maximum": 1000,
+     "minimum": 0,
+     "title": "Protein G",
+     "type": "number"
+    },
+    "fat_g": {
+     "maximum": 1000,
+     "minimum": 0,
+     "title": "Fat G",
+     "type": "number"
+    },
+    "fiber_g": {
+     "maximum": 500,
+     "minimum": 0,
+     "title": "Fiber G",
+     "type": "number"
+    },
+    "sugar_g": {
+     "anyOf": [
+      {
+       "maximum": 1000,
+       "minimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Optional; null when the analyser cannot estimate it",
+     "title": "Sugar G"
+    },
+    "calories_kcal": {
+     "maximum": 10000,
+     "minimum": 0,
+     "title": "Calories Kcal",
+     "type": "number"
+    }
+   },
+   "required": [
+    "carbohydrates_g",
+    "protein_g",
+    "fat_g",
+    "fiber_g",
+    "calories_kcal"
+   ],
+   "title": "Nutrients",
+   "type": "object"
+  },
+  "OutcomeResult": {
+   "enum": [
+    "met",
+    "not_met",
+    "insufficient_data",
+    "not_evaluated"
+   ],
+   "title": "OutcomeResult",
+   "type": "string"
+  },
+  "PatientProfile": {
+   "additionalProperties": false,
+   "properties": {
+    "patient_id": {
+     "title": "Patient Id",
+     "type": "string"
+    },
+    "diabetes_type": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/DiabetesType"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "date_of_birth": {
+     "anyOf": [
+      {
+       "format": "date",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Date Of Birth"
+    },
+    "sex": {
+     "anyOf": [
+      {
+       "pattern": "^(female|male)$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sex"
+    },
+    "treatment_type": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/TreatmentType"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "uses_insulin": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "NEW; derived from treatment_type when known",
+     "title": "Uses Insulin"
+    },
+    "monitoring_method": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/MonitoringMethod"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "height_cm": {
+     "anyOf": [
+      {
+       "maximum": 250,
+       "minimum": 50,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Height Cm"
+    },
+    "activity_level": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ActivityLevel"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "dietary_preferences": {
+     "items": {
+      "$ref": "#/$defs/DietaryPreference"
+     },
+     "title": "Dietary Preferences",
+     "type": "array"
+    },
+    "care_team": {
+     "$ref": "#/$defs/CareTeam"
+    }
+   },
+   "required": [
+    "patient_id",
+    "care_team"
+   ],
+   "title": "PatientProfile",
+   "type": "object"
+  },
+  "PlanCycleState": {
+   "additionalProperties": false,
+   "properties": {
+    "schema_version": {
+     "default": "1.0.0",
+     "title": "Schema Version",
+     "type": "string"
+    },
+    "patient_id": {
+     "title": "Patient Id",
+     "type": "string"
+    },
+    "cycle_id": {
+     "title": "Cycle Id",
+     "type": "string"
+    },
+    "cycle_number": {
+     "default": 1,
+     "minimum": 1,
+     "title": "Cycle Number",
+     "type": "integer"
+    },
+    "status": {
+     "$ref": "#/$defs/CycleStatus",
+     "default": "ready_for_initial_plan"
+    },
+    "active_plan_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Active Plan Id"
+    },
+    "active_plan_kind": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/PlanKind"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "active_plan_duration": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/PlanDuration"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "consecutive_unsuccessful_plans": {
+     "default": 0,
+     "maximum": 2,
+     "minimum": 0,
+     "title": "Consecutive Unsuccessful Plans",
+     "type": "integer"
+    },
+    "adapted_second_plan_available": {
+     "default": false,
+     "title": "Adapted Second Plan Available",
+     "type": "boolean"
+    },
+    "data_collection_focus": {
+     "default": false,
+     "title": "Data Collection Focus",
+     "type": "boolean"
+    },
+    "open_escalations": {
+     "items": {
+      "$ref": "#/$defs/Escalation"
+     },
+     "title": "Open Escalations",
+     "type": "array"
+    },
+    "escalation_history": {
+     "items": {
+      "$ref": "#/$defs/Escalation"
+     },
+     "title": "Escalation History",
+     "type": "array"
+    },
+    "plan_history": {
+     "description": "all plans, all cycles",
+     "items": {
+      "$ref": "#/$defs/PlanOutcomeRecord"
+     },
+     "title": "Plan History",
+     "type": "array"
+    },
+    "processed_request_ids": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "description": "request_id -> plan_id",
+     "title": "Processed Request Ids",
+     "type": "object"
+    },
+    "evaluated_plan_ids": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Evaluated Plan Ids",
+     "type": "array"
+    },
+    "revision": {
+     "default": 0,
+     "description": "incremented on every change; storage compares-and-sets it",
+     "minimum": 0,
+     "title": "Revision",
+     "type": "integer"
+    },
+    "updated_at": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Updated At"
+    }
+   },
+   "required": [
+    "patient_id",
+    "cycle_id"
+   ],
+   "title": "PlanCycleState",
+   "type": "object"
+  },
+  "PlanDuration": {
+   "enum": [
+    "7_days",
+    "1_month",
+    "3_months"
+   ],
+   "title": "PlanDuration",
+   "type": "string"
+  },
+  "PlanHistoryEntry": {
+   "additionalProperties": false,
+   "properties": {
+    "plan_id": {
+     "title": "Plan Id",
+     "type": "string"
+    },
+    "kind": {
+     "$ref": "#/$defs/PlanKind"
+    },
+    "duration": {
+     "$ref": "#/$defs/PlanDuration"
+    },
+    "status": {
+     "$ref": "#/$defs/PlanStatus"
+    },
+    "start_date": {
+     "format": "date",
+     "title": "Start Date",
+     "type": "string"
+    },
+    "end_date": {
+     "format": "date",
+     "title": "End Date",
+     "type": "string"
+    },
+    "outcome_result": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/OutcomeResult"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "adherence_level": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/AdherenceLevel"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "plan_id",
+    "kind",
+    "duration",
+    "status",
+    "start_date",
+    "end_date",
+    "outcome_result",
+    "adherence_level"
+   ],
+   "title": "PlanHistoryEntry",
+   "type": "object"
+  },
+  "PlanKind": {
+   "enum": [
+    "initial",
+    "adapted_second"
+   ],
+   "title": "PlanKind",
+   "type": "string"
+  },
+  "PlanOutcomeRecord": {
+   "additionalProperties": false,
+   "properties": {
+    "plan_id": {
+     "title": "Plan Id",
+     "type": "string"
+    },
+    "kind": {
+     "$ref": "#/$defs/PlanKind"
+    },
+    "sequence_in_cycle": {
+     "title": "Sequence In Cycle",
+     "type": "integer"
+    },
+    "duration": {
+     "$ref": "#/$defs/PlanDuration"
+    },
+    "outcome_result": {
+     "$ref": "#/$defs/OutcomeResult"
+    },
+    "adherence_level": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/AdherenceLevel"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "counted_as_unsuccessful": {
+     "title": "Counted As Unsuccessful",
+     "type": "boolean"
+    },
+    "recorded_at": {
+     "format": "date-time",
+     "title": "Recorded At",
+     "type": "string"
+    },
+    "note": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Note"
+    }
+   },
+   "required": [
+    "plan_id",
+    "kind",
+    "sequence_in_cycle",
+    "duration",
+    "outcome_result",
+    "adherence_level",
+    "counted_as_unsuccessful",
+    "recorded_at"
+   ],
+   "title": "PlanOutcomeRecord",
+   "type": "object"
+  },
+  "PlanStatus": {
+   "enum": [
+    "active",
+    "completed",
+    "interrupted_critical",
+    "cancelled"
+   ],
+   "title": "PlanStatus",
+   "type": "string"
+  },
+  "ReadingContext": {
+   "enum": [
+    "fasting",
+    "pre_meal",
+    "post_meal",
+    "bedtime",
+    "random",
+    "unknown"
+   ],
+   "title": "ReadingContext",
+   "type": "string"
+  },
+  "Recipient": {
+   "enum": [
+    "patient",
+    "doctor",
+    "caregiver"
+   ],
+   "title": "Recipient",
+   "type": "string"
+  },
+  "SafetyFlag": {
+   "additionalProperties": false,
+   "properties": {
+    "flag_id": {
+     "title": "Flag Id",
+     "type": "string"
+    },
+    "rule_id": {
+     "title": "Rule Id",
+     "type": "string"
+    },
+    "severity": {
+     "pattern": "^(critical|warning)$",
+     "title": "Severity",
+     "type": "string"
+    },
+    "detected_at": {
+     "format": "date-time",
+     "title": "Detected At",
+     "type": "string"
+    },
+    "episode_id": {
+     "description": "one episode = consecutive readings inside the same band",
+     "title": "Episode Id",
+     "type": "string"
+    },
+    "reading_ids": {
+     "items": {
+      "type": "string"
+     },
+     "minItems": 1,
+     "title": "Reading Ids",
+     "type": "array"
+    },
+    "values_mg_dl": {
+     "items": {
+      "type": "number"
+     },
+     "minItems": 1,
+     "title": "Values Mg Dl",
+     "type": "array"
+    },
+    "status": {
+     "default": "open",
+     "description": "monitoring = abnormal, recorded only; recorded_late = too old to notify anyone",
+     "pattern": "^(open|monitoring|escalated|recorded_late|resolved)$",
+     "title": "Status",
+     "type": "string"
+    }
+   },
+   "required": [
+    "flag_id",
+    "rule_id",
+    "severity",
+    "detected_at",
+    "episode_id",
+    "reading_ids",
+    "values_mg_dl"
+   ],
+   "title": "SafetyFlag",
+   "type": "object"
+  },
+  "TaskCompletionState": {
+   "enum": [
+    "confirmed_completion",
+    "partial_completion",
+    "no_completion_evidence",
+    "unknown_insufficient_data"
+   ],
+   "title": "TaskCompletionState",
+   "type": "string"
+  },
+  "TreatmentType": {
+   "description": "Context for SAFETY only (e.g. hypo awareness for insulin users). The system never changes treatment.",
+   "enum": [
+    "diet_only",
+    "oral_medication",
+    "non_insulin_injectable",
+    "basal_insulin",
+    "multiple_daily_injections",
+    "insulin_pump",
+    "other"
+   ],
+   "title": "TreatmentType",
+   "type": "string"
+  },
+  "WeightRecord": {
+   "additionalProperties": false,
+   "properties": {
+    "record_id": {
+     "title": "Record Id",
+     "type": "string"
+    },
+    "measured_on": {
+     "format": "date",
+     "title": "Measured On",
+     "type": "string"
+    },
+    "weight_kg": {
+     "maximum": 400,
+     "minimum": 20,
+     "title": "Weight Kg",
+     "type": "number"
+    },
+    "source": {
+     "pattern": "^(patient_reported|device|clinic)$",
+     "title": "Source",
+     "type": "string"
+    }
+   },
+   "required": [
+    "record_id",
+    "measured_on",
+    "weight_kg",
+    "source"
+   ],
+   "title": "WeightRecord",
+   "type": "object"
+  }
+ },
+ "additionalProperties": false,
+ "properties": {
+  "schema_version": {
+   "default": "1.0.0",
+   "title": "Schema Version",
+   "type": "string"
+  },
+  "snapshot_id": {
+   "title": "Snapshot Id",
+   "type": "string"
+  },
+  "patient_id": {
+   "title": "Patient Id",
+   "type": "string"
+  },
+  "generated_at": {
+   "format": "date-time",
+   "title": "Generated At",
+   "type": "string"
+  },
+  "window_start": {
+   "format": "date",
+   "title": "Window Start",
+   "type": "string"
+  },
+  "window_end": {
+   "format": "date",
+   "title": "Window End",
+   "type": "string"
+  },
+  "profile": {
+   "$ref": "#/$defs/PatientProfile"
+  },
+  "glucose_readings": {
+   "items": {
+    "$ref": "#/$defs/GlucoseReading"
+   },
+   "title": "Glucose Readings",
+   "type": "array"
+  },
+  "meals": {
+   "items": {
+    "$ref": "#/$defs/MealRecord"
+   },
+   "title": "Meals",
+   "type": "array"
+  },
+  "hba1c_records": {
+   "items": {
+    "$ref": "#/$defs/HbA1cRecord"
+   },
+   "title": "Hba1C Records",
+   "type": "array"
+  },
+  "lifestyle": {
+   "$ref": "#/$defs/Lifestyle"
+  },
+  "plan_history": {
+   "items": {
+    "$ref": "#/$defs/PlanHistoryEntry"
+   },
+   "title": "Plan History",
+   "type": "array"
+  },
+  "active_plan_id": {
+   "anyOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null,
+   "title": "Active Plan Id"
+  },
+  "adherence_evidence": {
+   "items": {
+    "$ref": "#/$defs/AdherenceEvidence"
+   },
+   "title": "Adherence Evidence",
+   "type": "array"
+  },
+  "cycle_state": {
+   "$ref": "#/$defs/PlanCycleState"
+  },
+  "data_sufficiency": {
+   "items": {
+    "$ref": "#/$defs/DomainSufficiency"
+   },
+   "title": "Data Sufficiency",
+   "type": "array"
+  },
+  "safety_flags": {
+   "items": {
+    "$ref": "#/$defs/SafetyFlag"
+   },
+   "title": "Safety Flags",
+   "type": "array"
+  },
+  "missing_information": {
+   "items": {
+    "$ref": "#/$defs/MissingItem"
+   },
+   "title": "Missing Information",
+   "type": "array"
+  }
+ },
+ "required": [
+  "snapshot_id",
+  "patient_id",
+  "generated_at",
+  "window_start",
+  "window_end",
+  "profile",
+  "cycle_state",
+  "data_sufficiency"
+ ],
+ "title": "PatientSnapshot",
+ "type": "object"
+}

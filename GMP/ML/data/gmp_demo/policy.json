@@ -1,0 +1,47 @@
+{
+ "schema_version": "1.0.0",
+ "policy_id": "test-policy",
+ "version": "1.0.0",
+ "data_use": "synthetic_test",
+ "approval": {
+  "status": "synthetic_test",
+  "approved_by": "test-approver",
+  "approved_at": "2026-12-18T09:00:00Z",
+  "reference": "SYNTHETIC test policy - not a clinical policy"
+ },
+ "portion": {
+  "min_scale": 0.5,
+  "max_scale": 1.5,
+  "scale_step": 0.1,
+  "amount_step": 5.0,
+  "min_adjustment": 0.5,
+  "max_adjustment": 1.5
+ },
+ "variety": {
+  "window_days": 7,
+  "max_uses_in_window": 3
+ },
+ "preservation": {
+  "enabled": true,
+  "accept_estimated_portions": false,
+  "max_history_meals_per_type": 5
+ },
+ "eligible_diabetes_types": [
+  "type1",
+  "type2"
+ ],
+ "required_patient_fields": [],
+ "require_known_conditions": true,
+ "condition_rules": {
+  "hypertension": "no_dietary_rule_needed"
+ },
+ "require_known_medications": true,
+ "medication_rule": "approved_no_rule_needed",
+ "require_known_restrictions": true,
+ "allow_ambiguous_basis": false,
+ "max_candidates_per_slot": 8,
+ "max_search_steps": 200000,
+ "disclaimers": [
+  "SYNTHETIC TEST PLAN. This meal plan supports self-management and does not replace advice from your care team."
+ ]
+}

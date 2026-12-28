@@ -1,0 +1,43 @@
+{
+  "_readme": "GMP release settings (project owner). Every null value is NOT decided yet; build_release refuses while any remains. Values filled here come from the project's stated requirements (see _basis). Fill the rest, then run: python scripts/build_release.py data/release/gmp_release_settings_v1.json <new output folder>",
+  "_basis": {
+    "preservation.enabled": "requirement: an existing confirmed meal that meets the patient's targets and restrictions is kept unchanged",
+    "preservation.accept_estimated_portions": "requirement: estimated portions are not used without explicit acceptance (kept false)",
+    "require_known_restrictions": "requirement: missing information is never treated as compatible / allergen-free",
+    "allow_ambiguous_basis": "engineering: only foods with a confirmed measurement basis (all released USDA foods have one)",
+    "max_candidates_per_slot": "engineering: search breadth (proposal P20)",
+    "max_search_steps": "engineering: search limit (proposal P21)"
+  },
+  "release_id": "gmp-release-1",
+  "version": "1.0.0",
+  "released_by": null,
+  "released_at": null,
+  "alternative_energy": null,
+  "allergen_absence_basis": null,
+  "include_draft_template_amounts": null,
+  "dietary_attributes": {},
+  "policy": {
+    "portion.min_scale": null,
+    "portion.max_scale": null,
+    "portion.scale_step": null,
+    "portion.amount_step": null,
+    "portion.min_adjustment": null,
+    "portion.max_adjustment": null,
+    "variety.window_days": null,
+    "variety.max_uses_in_window": null,
+    "preservation.enabled": true,
+    "preservation.accept_estimated_portions": false,
+    "preservation.max_history_meals_per_type": null,
+    "eligible_diabetes_types": null,
+    "required_patient_fields": null,
+    "require_known_conditions": null,
+    "condition_rules": null,
+    "require_known_medications": null,
+    "medication_rule": null,
+    "require_known_restrictions": true,
+    "allow_ambiguous_basis": false,
+    "max_candidates_per_slot": 8,
+    "max_search_steps": 200000,
+    "disclaimers": null
+  }
+}

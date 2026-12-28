@@ -1,0 +1,192 @@
+diff --git a/doctor_dashboard/package.json b/doctor_dashboard/package.json
+index c7a85c9..b1cf12b 100644
+--- a/doctor_dashboard/package.json
++++ b/doctor_dashboard/package.json
+@@ -1 +1 @@
+-{ "name": "doctor-dashboard", "private": true, "type": "module", "description": "DMS Doctor Dashboard — static HTML/CSS/JS frontend", "scripts": { "test": "node --test tests/clinical.test.js tests/auth.test.js tests/linkcodes-api.test.js tests/datasource.test.js tests/chat-api.test.js tests/consultations-api.test.js tests/sos-api.test.js tests/health-trends.test.js tests/readings-api.test.js tests/glucose-tab.test.js tests/overview.test.js tests/patient-card.test.js tests/palette.test.js tests/calm.test.js tests/identity.test.js tests/identity-mock.test.js tests/cache.test.js tests/rows.test.js tests/actions.test.js tests/reminders-api.test.js tests/weights.test.js tests/weights-api.test.js tests/health-reports.test.js tests/ux-api.test.js tests/ux-pure.test.js tests/ux-account.test.js tests/nav.test.js tests/stats.test.js tests/chat-live.test.js tests/inbox.test.js tests/simulator-readings.test.js tests/clinical-review.test.js tests/clinical-review-ar.test.js tests/clinical-review-mock.test.js" } }
++{ "name": "doctor-dashboard", "private": true, "type": "module", "description": "DMS Doctor Dashboard — static HTML/CSS/JS frontend", "scripts": { "test": "node --test tests/clinical.test.js tests/auth.test.js tests/linkcodes-api.test.js tests/datasource.test.js tests/chat-api.test.js tests/consultations-api.test.js tests/sos-api.test.js tests/health-trends.test.js tests/readings-api.test.js tests/glucose-tab.test.js tests/overview.test.js tests/patient-card.test.js tests/palette.test.js tests/calm.test.js tests/identity.test.js tests/identity-mock.test.js tests/cache.test.js tests/rows.test.js tests/actions.test.js tests/reminders-api.test.js tests/weights.test.js tests/weights-api.test.js tests/health-reports.test.js tests/ux-api.test.js tests/ux-pure.test.js tests/ux-account.test.js tests/nav.test.js tests/stats.test.js tests/chat-live.test.js tests/inbox.test.js tests/simulator-readings.test.js tests/clinical-review.test.js tests/clinical-review-ar.test.js tests/clinical-review-mock.test.js tests/gmp-hold.test.js tests/gmp-hold-contract.test.js" } }
+diff --git a/doctor_dashboard/js/i18n/ar.js b/doctor_dashboard/js/i18n/ar.js
+index 86a9f93..8bc2069 100644
+--- a/doctor_dashboard/js/i18n/ar.js
++++ b/doctor_dashboard/js/i18n/ar.js
+@@ -1573,5 +1573,71 @@ export default {
+     "cr.alg.sesame": "السمسم",
+     "cr.alg.sulphites": "الكبريتيت",
+     "cr.alg.lupin": "الترمس",
+-    "cr.alg.molluscs": "الرخويات"
++    "cr.alg.molluscs": "الرخويات",
++    "gh.not_configured": "خادم GMP غير مُعدّ",
++    "gh.not_configured_why": "اضبط gmpBaseUrl في js/config.js على عنوان خادم GMP واسمح بمصدر هذه اللوحة هناك. حتى ذلك الحين لا يمكن عرض الإيقاف وسجل الخطط.",
++    "gh.active": "إنشاء الخطط متوقف لهذا المريض",
++    "gh.reason.critical_after_regeneration": "وردت قراءة غلوكوز حرجة مرة أخرى بعد التحديث التلقائي الوحيد للخطة.",
++    "gh.reason.unknown": "السبب غير مذكور.",
++    "gh.set_at": "متوقف منذ",
++    "gh.none": "لا يوجد إيقاف فعّال.",
++    "gh.episode": "نوبة الغلوكوز",
++    "gh.regeneration": "التحديث التلقائي",
++    "gh.ep.open": "مفتوحة",
++    "gh.ep.on_hold": "موقوفة",
++    "gh.ep.resolved": "انتهت",
++    "gh.ep.cleared": "رُفعت",
++    "gh.rg.pending": "قيد الانتظار",
++    "gh.rg.in_progress": "جارٍ",
++    "gh.rg.succeeded": "تم",
++    "gh.rg.refused": "رُفض",
++    "gh.rg.not_applicable": "لا ينطبق",
++    "gh.rg.technical_failure_exhausted": "فشل (تقني)",
++    "gh.reference": "مرجع القرار",
++    "gh.reference_hint": "مطلوب: مكان توثيق تقييمك (3-200 حرف). الرفع يسمح لـ GMP بإنشاء الخطط مجددًا ولا يغيّر أي خطة.",
++    "gh.clear": "رفع الإيقاف",
++    "gh.clear_q": "رفع إيقاف إنشاء الخطط لهذا المريض؟ يسجّل هذا تقييمك الموثّق ولا يمكن التراجع عنه من هنا.",
++    "gh.cleared": "تم رفع الإيقاف.",
++    "gh.past": "إيقافات سابقة",
++    "gh.plans_h": "سجل الخطط والاستبدالات",
++    "gh.plans_none": "لا توجد خطط وجبات بعد.",
++    "gh.col.version": "الإصدار",
++    "gh.col.status": "الحالة",
++    "gh.col.trigger": "أُنشئت بواسطة",
++    "gh.col.dates": "التواريخ",
++    "gh.col.change": "الوجبة المستبدلة",
++    "gh.vs.active": "فعّالة",
++    "gh.vs.superseded": "مستبدلة",
++    "gh.vs.withdrawn": "مسحوبة",
++    "gh.tr.patient_request": "طلب المريض",
++    "gh.tr.patient_meal_replacement": "استبدال وجبة بطلب المريض",
++    "gh.tr.critical_glucose_regeneration": "تحديث بسبب الغلوكوز",
++    "gh.tr.controlled_glucose_update": "تحديث بسبب الغلوكوز",
++    "gh.replaced": "اليوم {day}، {slot}",
++    "gh.unreadable": "التفاصيل غير متاحة",
++    "gh.err.not_configured": "خادم GMP غير مُعدّ.",
++    "gh.err.no_uid": "معرّف حساب المريض غير متاح، لذا لا يمكن طلب معلومات GMP.",
++    "gh.err.forbidden": "لست الطبيب المرتبط بهذا المريض في GMP.",
++    "gh.err.session": "يرجى تسجيل الدخول مجددًا.",
++    "gh.err.not_found": "غير موجود في GMP.",
++    "gh.err.conflict": "لا يوجد إيقاف فعّال لرفعه (ربما رُفع بالفعل).",
++    "gh.err.invalid": "رُفض الطلب لعدم صحته.",
++    "gh.err.rate_limited": "طلبات كثيرة جدًا؛ يرجى الانتظار قليلًا.",
++    "gh.err.unavailable": "GMP غير متاح مؤقتًا.",
++    "gh.err.server": "خطأ في خادم GMP.",
++    "gh.err.network": "تعذّر الوصول إلى GMP.",
++    "gh.err.reference_required": "أدخل مرجع القرار (3-200 حرف).",
++    "gh.err.invalid_patient": "معرّف مريض غير صالح.",
++    "nav.gmphold": "إيقاف الغلوكوز",
++    "gh.title": "إيقاف الغلوكوز الحرج",
++    "gh.sub": "يوقف GMP إنشاء خطط وجبات جديدة عندما تبقى قراءات الغلوكوز حرجة بعد التحديث التلقائي الوحيد. قيّم المريض ثم ارفع الإيقاف مع مرجعك الموثّق.",
++    "gh.scope_note": "تعرض هذه الصفحة إيقاف الغلوكوز الحرج في GMP فقط. لا تتضمن أي اعتماد لخطط الوجبات أو استبدالها أو الأهداف الغذائية أو الحساسية أو القيود الغذائية.",
++    "gh.open": "فتح",
++    "gh.patient_n": "المريض {n}",
++    "gh.no_patients": "لا يوجد مرضى مرتبطون",
++    "gh.no_patients_sub": "يظهر هنا المرضى الذين تتابعهم.",
++    "gh.not_recorded": "غير مسجّل",
++    "gh.evaluated": "قيّمت حالة هذا المريض.",
++    "gh.err.evaluation_required": "أكّد أنك قيّمت المريض قبل رفع الإيقاف.",
++    "gh.err.patients": "تعذّر تحميل قائمة مرضاك."
+ };
+diff --git a/doctor_dashboard/js/i18n/en.js b/doctor_dashboard/js/i18n/en.js
+index 1693c3b..0a9e8ce 100644
+--- a/doctor_dashboard/js/i18n/en.js
++++ b/doctor_dashboard/js/i18n/en.js
+@@ -1565,5 +1565,71 @@ export default {
+     "cr.alg.sesame": "Sesame",
+     "cr.alg.sulphites": "Sulphites",
+     "cr.alg.lupin": "Lupin",
+-    "cr.alg.molluscs": "Molluscs"
++    "cr.alg.molluscs": "Molluscs",
++    "gh.not_configured": "GMP Backend not configured",
++    "gh.not_configured_why": "Set gmpBaseUrl in js/config.js to the GMP Backend address and allow this dashboard's origin there. Until then, holds and plan history cannot be shown.",
++    "gh.active": "Plan generation is paused for this patient",
++    "gh.reason.critical_after_regeneration": "A critical glucose reading was reported again after the one automatic plan update.",
++    "gh.reason.unknown": "Reason not reported.",
++    "gh.set_at": "Paused since",
++    "gh.none": "No active hold.",
++    "gh.episode": "Glucose episode",
++    "gh.regeneration": "automatic update",
++    "gh.ep.open": "open",
++    "gh.ep.on_hold": "on hold",
++    "gh.ep.resolved": "resolved",
++    "gh.ep.cleared": "cleared",
++    "gh.rg.pending": "pending",
++    "gh.rg.in_progress": "in progress",
++    "gh.rg.succeeded": "done",
++    "gh.rg.refused": "refused",
++    "gh.rg.not_applicable": "not applicable",
++    "gh.rg.technical_failure_exhausted": "failed (technical)",
++    "gh.reference": "Decision reference",
++    "gh.reference_hint": "Required: where your evaluation is documented (3-200 characters). Clearing lets GMP generate plans again; it changes no plan.",
++    "gh.clear": "Clear the hold",
++    "gh.clear_q": "Clear this patient's generation hold? This records your documented evaluation; it is not reversible from here.",
++    "gh.cleared": "The hold was cleared.",
++    "gh.past": "Earlier holds",
++    "gh.plans_h": "Plan and replacement history",
++    "gh.plans_none": "No meal plans yet.",
++    "gh.col.version": "Version",
++    "gh.col.status": "Status",
++    "gh.col.trigger": "Created by",
++    "gh.col.dates": "Dates",
++    "gh.col.change": "Meal replaced",
++    "gh.vs.active": "active",
++    "gh.vs.superseded": "replaced",
++    "gh.vs.withdrawn": "withdrawn",
++    "gh.tr.patient_request": "patient request",
++    "gh.tr.patient_meal_replacement": "patient meal replacement",
++    "gh.tr.critical_glucose_regeneration": "glucose update",
++    "gh.tr.controlled_glucose_update": "glucose update",
++    "gh.replaced": "Day {day}, {slot}",
++    "gh.unreadable": "details unavailable",
++    "gh.err.not_configured": "GMP Backend not configured.",
++    "gh.err.no_uid": "The patient's account id is not available, so GMP information cannot be requested.",
++    "gh.err.forbidden": "You are not this patient's linked doctor in GMP.",
++    "gh.err.session": "Please sign in again.",
++    "gh.err.not_found": "Not found in GMP.",
++    "gh.err.conflict": "There is no active hold to clear (it may have been cleared already).",
++    "gh.err.invalid": "The request was refused as invalid.",
++    "gh.err.rate_limited": "Too many requests; please wait a moment.",
++    "gh.err.unavailable": "GMP is temporarily unavailable.",
++    "gh.err.server": "GMP server error.",
++    "gh.err.network": "GMP could not be reached.",
++    "gh.err.reference_required": "Enter the decision reference (3-200 characters).",
++    "gh.err.invalid_patient": "Invalid patient id.",
++    "nav.gmphold": "Glucose hold",
++    "gh.title": "Critical glucose hold",
++    "gh.sub": "GMP pauses new meal plans when glucose stays critical after its one automatic update. Evaluate the patient, then clear the hold with your documented reference.",
++    "gh.scope_note": "This page only shows the GMP critical glucose hold. It contains no approval of meal plans, meal replacements, nutrition targets, allergies or dietary restrictions.",
++    "gh.open": "Open",
++    "gh.patient_n": "Patient {n}",
++    "gh.no_patients": "No linked patients",
++    "gh.no_patients_sub": "Patients you follow appear here.",
++    "gh.not_recorded": "not recorded",
++    "gh.evaluated": "I have evaluated this patient.",
++    "gh.err.evaluation_required": "Confirm that you have evaluated the patient before clearing the hold.",
++    "gh.err.patients": "Your patient list could not be loaded."
+ };
+diff --git a/doctor_dashboard/js/ui/layout.js b/doctor_dashboard/js/ui/layout.js
+index eed2117..db761ae 100644
+--- a/doctor_dashboard/js/ui/layout.js
++++ b/doctor_dashboard/js/ui/layout.js
+@@ -21,7 +21,7 @@ import { installErrorBanner } from './actions.js';
+ 
+ // Sidebar groups: [group, [[page key, icon, href, counter?], ...]]. Nutrition and Glucose Monitoring are patient tabs, not here
+ const NAV = [
+-  ['main', [['dashboard', 'home', 'index.html'], ['patients', 'users', 'patients.html'], ['review', 'shield', 'review.html'], ['stats', 'trend', 'statistics.html']]],
++  ['main', [['dashboard', 'home', 'index.html'], ['patients', 'users', 'patients.html'], ['review', 'shield', 'review.html'], ['gmphold', 'alert', 'gmp-hold.html'], ['stats', 'trend', 'statistics.html']]],
+   ['manage', [['reports', 'report', 'reports.html', 'reports'], ['chat', 'chat', 'chat.html', 'chat'], ['reminders', 'clock', 'reminders.html', 'missed'],
+     ['notifications', 'bell', 'notifications.html', 'open']]],
+   // Log out: last item of the sidebar; signs out (mock: data/api.js signOut, backend: data/auth.js signOut) and opens the login page
+@@ -30,7 +30,7 @@ const NAV = [
+ // The page key and top-bar title of each file, used for the shell drawn before the page's own data arrives
+ const FILE_PAGE = { 'index.html': 'dashboard', '': 'dashboard', 'patients.html': 'patients', 'patient.html': 'patients', 'consultation.html': 'patients',
+   'glucose.html': 'patients', 'meals.html': 'patients', 'alerts.html': 'notifications', 'statistics.html': 'stats', 'reports.html': 'reports',
+-  'chat.html': 'chat', 'reminders.html': 'reminders', 'notifications.html': 'notifications', 'profile.html': 'profile', 'review.html': 'review' };
++  'chat.html': 'chat', 'reminders.html': 'reminders', 'notifications.html': 'notifications', 'profile.html': 'profile', 'review.html': 'review', 'gmp-hold.html': 'gmphold' };
+ const FILE_TITLE = { 'patient.html': 'file.sub', 'consultation.html': 'cons.form_title', 'patients.html': 'pats.heading' };
+ const fileName = () => (globalThis.location?.pathname ?? '').split('/').pop();
+ export const pageOfFile = f => FILE_PAGE[f] ?? 'dashboard';
+@@ -245,7 +245,7 @@ export function wireSegFilter(listSel, onCount) {
+ // part of the dashboard (login), or a script that cannot be loaded.
+ const PAGES = { 'index.html': 'home', '': 'home', 'patients.html': 'patients', 'patient.html': 'patient', 'consultation.html': 'consultation',
+   'statistics.html': 'statistics', 'reports.html': 'reports', 'chat.html': 'chat', 'reminders.html': 'reminders',
+-  'notifications.html': 'notifications', 'profile.html': 'profile', 'review.html': 'review' };
++  'notifications.html': 'notifications', 'profile.html': 'profile', 'review.html': 'review', 'gmp-hold.html': 'gmp-hold' };
+ let navSeq = 0, navigating = false, scrollTop = false, here = typeof location !== 'undefined' ? location.href : '';
+ const dir = u => u.pathname.slice(0, u.pathname.lastIndexOf('/') + 1);
+ export function dashboardPage(href) {

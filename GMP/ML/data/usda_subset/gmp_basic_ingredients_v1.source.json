@@ -1,0 +1,63 @@
+{
+ "subset_id": "gmp-basic-ingredients",
+ "version": "1.0.0",
+ "subset_sha256": "3994a2d992c4395cc57b32a52aebdbcf9508fb56ee3078e87792f9173f9457f3",
+ "label": "ENGINEERING DEMO ONLY (decision D1, 2026-12-23) - not reviewed for patients: allergen and dietary reviews not done; household measures are measures, not recommended servings",
+ "source": {
+  "url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip",
+  "zip_sha256": "b80817294b8850530aaedf2e515c02593b1824f763a0ff356e5c2081643e6fd0",
+  "folder": "FoodData_Central_sr_legacy_food_csv_2018-04/",
+  "files": [
+   "food.csv",
+   "nutrient.csv",
+   "food_nutrient.csv",
+   "food_nutrient_derivation.csv",
+   "food_portion.csv",
+   "measure_unit.csv"
+  ],
+  "release": "SR Legacy, final release April 2018 (not updated)",
+  "licence": "CC0 1.0 / public domain",
+  "citation": "U.S. Department of Agriculture, Agricultural Research Service. FoodData Central (SR Legacy, April 2018). fdc.nal.usda.gov. Public domain (CC0 1.0)."
+ },
+ "nutrient_numbers": {
+  "engine": {
+   "208": "energy_kcal",
+   "205": "carbohydrate_g",
+   "203": "protein_g",
+   "204": "fat_g",
+   "291": "fiber_g"
+  },
+  "extra": {
+   "269": "sugars_g",
+   "307": "sodium_mg"
+  }
+ },
+ "records": {
+  "rice_white_raw": 169756,
+  "rice_white_cooked": 169757,
+  "chicken_breast_raw": 171077,
+  "chicken_breast_roasted": 171477,
+  "egg_raw": 171287,
+  "egg_hard_boiled": 173424,
+  "lentils_raw": 172420,
+  "lentils_boiled": 172421,
+  "chickpeas_raw": 173756,
+  "chickpeas_boiled": 173757,
+  "milk_whole": 171265,
+  "yogurt_plain_whole": 171284,
+  "yogurt_plain_low_fat": 170886,
+  "pita_white": 174915,
+  "pita_whole_wheat": 174916,
+  "potato_boiled": 170440,
+  "potato_raw": 170026,
+  "tomato": 170457,
+  "cucumber": 168409,
+  "lettuce_romaine": 169247,
+  "onion": 170000,
+  "apple": 171688,
+  "banana": 173944,
+  "orange": 169097,
+  "olive_oil": 171413
+ },
+ "builder": "scripts/build_usda_subset.py"
+}

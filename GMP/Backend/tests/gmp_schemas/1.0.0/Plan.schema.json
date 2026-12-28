@@ -1,0 +1,1307 @@
+{
+ "$defs": {
+  "AdherenceEvaluation": {
+   "additionalProperties": false,
+   "description": "How much EVIDENCE there is that the plan's tasks happened. Never inferred from glucose values.",
+   "properties": {
+    "evaluated_at": {
+     "format": "date-time",
+     "title": "Evaluated At",
+     "type": "string"
+    },
+    "level": {
+     "$ref": "#/$defs/AdherenceLevel"
+    },
+    "tasks_due": {
+     "minimum": 0,
+     "title": "Tasks Due",
+     "type": "integer"
+    },
+    "confirmed": {
+     "minimum": 0,
+     "title": "Confirmed",
+     "type": "integer"
+    },
+    "partial": {
+     "minimum": 0,
+     "title": "Partial",
+     "type": "integer"
+    },
+    "no_evidence": {
+     "minimum": 0,
+     "title": "No Evidence",
+     "type": "integer"
+    },
+    "unknown": {
+     "minimum": 0,
+     "title": "Unknown",
+     "type": "integer"
+    },
+    "note": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Note"
+    }
+   },
+   "required": [
+    "evaluated_at",
+    "level",
+    "tasks_due",
+    "confirmed",
+    "partial",
+    "no_evidence",
+    "unknown"
+   ],
+   "title": "AdherenceEvaluation",
+   "type": "object"
+  },
+  "AdherenceLevel": {
+   "enum": [
+    "confirmed",
+    "partial",
+    "no_evidence",
+    "unknown"
+   ],
+   "title": "AdherenceLevel",
+   "type": "string"
+  },
+  "Baseline": {
+   "additionalProperties": false,
+   "properties": {
+    "computed_at": {
+     "format": "date-time",
+     "title": "Computed At",
+     "type": "string"
+    },
+    "window_start": {
+     "format": "date",
+     "title": "Window Start",
+     "type": "string"
+    },
+    "window_end": {
+     "format": "date",
+     "title": "Window End",
+     "type": "string"
+    },
+    "metrics": {
+     "items": {
+      "$ref": "#/$defs/MetricValue"
+     },
+     "title": "Metrics",
+     "type": "array"
+    },
+    "snapshot_id": {
+     "title": "Snapshot Id",
+     "type": "string"
+    }
+   },
+   "required": [
+    "computed_at",
+    "window_start",
+    "window_end",
+    "metrics",
+    "snapshot_id"
+   ],
+   "title": "Baseline",
+   "type": "object"
+  },
+  "DataStatus": {
+   "enum": [
+    "sufficient",
+    "limited",
+    "insufficient",
+    "not_available",
+    "unassessed"
+   ],
+   "title": "DataStatus",
+   "type": "string"
+  },
+  "Direction": {
+   "enum": [
+    "increase",
+    "decrease",
+    "maintain",
+    "not_applicable"
+   ],
+   "title": "Direction",
+   "type": "string"
+  },
+  "EvidenceSource": {
+   "enum": [
+    "patient_checkin",
+    "derived_from_meal_records",
+    "derived_from_glucose_records",
+    "derived_from_activity_records",
+    "none"
+   ],
+   "title": "EvidenceSource",
+   "type": "string"
+  },
+  "ExpectedOutcome": {
+   "additionalProperties": false,
+   "properties": {
+    "outcome_id": {
+     "title": "Outcome Id",
+     "type": "string"
+    },
+    "metric": {
+     "$ref": "#/$defs/GlucoseMetric"
+    },
+    "kind": {
+     "$ref": "#/$defs/TargetKind"
+    },
+    "direction": {
+     "$ref": "#/$defs/Direction"
+    },
+    "baseline_value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Baseline Value"
+    },
+    "target_value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Target Value"
+    },
+    "target_range": {
+     "anyOf": [
+      {
+       "maxItems": 2,
+       "minItems": 2,
+       "prefixItems": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        }
+       ],
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Target Range"
+    },
+    "unit": {
+     "title": "Unit",
+     "type": "string"
+    },
+    "measurement_window_days": {
+     "description": "how many days of data the evaluation uses",
+     "minimum": 1,
+     "title": "Measurement Window Days",
+     "type": "integer"
+    },
+    "evaluate_on": {
+     "anyOf": [
+      {
+       "format": "date",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "null for result-triggered items such as HbA1c review",
+     "title": "Evaluate On"
+    },
+    "basis": {
+     "$ref": "#/$defs/TargetBasis"
+    },
+    "uncertainty": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Uncertainty"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "used_for_success_evaluation": {
+     "title": "Used For Success Evaluation",
+     "type": "boolean"
+    },
+    "review_only": {
+     "default": false,
+     "description": "shown and discussed, never scored (e.g. HbA1c)",
+     "title": "Review Only",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "outcome_id",
+    "metric",
+    "kind",
+    "direction",
+    "baseline_value",
+    "unit",
+    "measurement_window_days",
+    "basis",
+    "used_for_success_evaluation"
+   ],
+   "title": "ExpectedOutcome",
+   "type": "object"
+  },
+  "FocusArea": {
+   "additionalProperties": false,
+   "properties": {
+    "focus_area_id": {
+     "title": "Focus Area Id",
+     "type": "string"
+    },
+    "category": {
+     "$ref": "#/$defs/TaskCategory"
+    },
+    "title": {
+     "maxLength": 120,
+     "title": "Title",
+     "type": "string"
+    },
+    "evidence": {
+     "description": "patient-data facts that triggered this area",
+     "items": {
+      "type": "string"
+     },
+     "title": "Evidence",
+     "type": "array"
+    },
+    "rule_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "focus-area rule that fired (Phase 3)",
+     "title": "Rule Id"
+    },
+    "priority": {
+     "description": "1 = highest",
+     "maximum": 5,
+     "minimum": 1,
+     "title": "Priority",
+     "type": "integer"
+    },
+    "data_status": {
+     "$ref": "#/$defs/DataStatus"
+    }
+   },
+   "required": [
+    "focus_area_id",
+    "category",
+    "title",
+    "evidence",
+    "priority",
+    "data_status"
+   ],
+   "title": "FocusArea",
+   "type": "object"
+  },
+  "Frequency": {
+   "enum": [
+    "once",
+    "daily",
+    "days_of_week",
+    "times_per_week"
+   ],
+   "title": "Frequency",
+   "type": "string"
+  },
+  "GenerationInfo": {
+   "additionalProperties": false,
+   "properties": {
+    "engine_version": {
+     "title": "Engine Version",
+     "type": "string"
+    },
+    "snapshot_id": {
+     "title": "Snapshot Id",
+     "type": "string"
+    },
+    "request_id": {
+     "description": "idempotency key from the client; same key -> same plan, never a duplicate",
+     "title": "Request Id",
+     "type": "string"
+    },
+    "narration": {
+     "default": "template",
+     "description": "template | groq (Phase 8)",
+     "title": "Narration",
+     "type": "string"
+    },
+    "config_version": {
+     "title": "Config Version",
+     "type": "string"
+    }
+   },
+   "required": [
+    "engine_version",
+    "snapshot_id",
+    "request_id",
+    "config_version"
+   ],
+   "title": "GenerationInfo",
+   "type": "object"
+  },
+  "GlucoseMetric": {
+   "description": "Measurable quantities used for baselines, progress and expected outcomes.",
+   "enum": [
+    "mean_glucose_mg_dl",
+    "time_in_range_pct",
+    "time_below_range_pct",
+    "time_above_range_pct",
+    "glucose_cv_pct",
+    "mean_fasting_glucose_mg_dl",
+    "mean_post_meal_rise_mg_dl",
+    "readings_per_day",
+    "days_with_readings",
+    "meals_logged_per_day",
+    "hba1c_percent"
+   ],
+   "title": "GlucoseMetric",
+   "type": "string"
+  },
+  "MetricValue": {
+   "additionalProperties": false,
+   "properties": {
+    "metric": {
+     "$ref": "#/$defs/GlucoseMetric"
+    },
+    "value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Value"
+    },
+    "unit": {
+     "title": "Unit",
+     "type": "string"
+    },
+    "n_observations": {
+     "minimum": 0,
+     "title": "N Observations",
+     "type": "integer"
+    },
+    "data_status": {
+     "$ref": "#/$defs/DataStatus"
+    }
+   },
+   "required": [
+    "metric",
+    "value",
+    "unit",
+    "n_observations",
+    "data_status"
+   ],
+   "title": "MetricValue",
+   "type": "object"
+  },
+  "OutcomeCheck": {
+   "additionalProperties": false,
+   "properties": {
+    "outcome_id": {
+     "title": "Outcome Id",
+     "type": "string"
+    },
+    "observed_value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Observed Value"
+    },
+    "expected_met": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "null when data was insufficient",
+     "title": "Expected Met"
+    },
+    "data_status": {
+     "$ref": "#/$defs/DataStatus"
+    }
+   },
+   "required": [
+    "outcome_id",
+    "observed_value",
+    "expected_met",
+    "data_status"
+   ],
+   "title": "OutcomeCheck",
+   "type": "object"
+  },
+  "OutcomeEvaluation": {
+   "additionalProperties": false,
+   "description": "Did glucose change as expected? Uses only glucose data and the plan's success criteria - never adherence.",
+   "properties": {
+    "evaluated_at": {
+     "format": "date-time",
+     "title": "Evaluated At",
+     "type": "string"
+    },
+    "result": {
+     "$ref": "#/$defs/OutcomeResult"
+    },
+    "checks": {
+     "items": {
+      "$ref": "#/$defs/OutcomeCheck"
+     },
+     "title": "Checks",
+     "type": "array"
+    },
+    "reason_codes": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Reason Codes",
+     "type": "array"
+    }
+   },
+   "required": [
+    "evaluated_at",
+    "result"
+   ],
+   "title": "OutcomeEvaluation",
+   "type": "object"
+  },
+  "OutcomeResult": {
+   "enum": [
+    "met",
+    "not_met",
+    "insufficient_data",
+    "not_evaluated"
+   ],
+   "title": "OutcomeResult",
+   "type": "string"
+  },
+  "PlanDuration": {
+   "enum": [
+    "7_days",
+    "1_month",
+    "3_months"
+   ],
+   "title": "PlanDuration",
+   "type": "string"
+  },
+  "PlanKind": {
+   "enum": [
+    "initial",
+    "adapted_second"
+   ],
+   "title": "PlanKind",
+   "type": "string"
+  },
+  "PlanPhase": {
+   "additionalProperties": false,
+   "properties": {
+    "index": {
+     "minimum": 1,
+     "title": "Index",
+     "type": "integer"
+    },
+    "unit": {
+     "description": "day_block (7 days), week (1 month) or month (3 months)",
+     "title": "Unit",
+     "type": "string"
+    },
+    "start_date": {
+     "format": "date",
+     "title": "Start Date",
+     "type": "string"
+    },
+    "end_date": {
+     "format": "date",
+     "title": "End Date",
+     "type": "string"
+    },
+    "goal": {
+     "maxLength": 300,
+     "title": "Goal",
+     "type": "string"
+    }
+   },
+   "required": [
+    "index",
+    "unit",
+    "start_date",
+    "end_date",
+    "goal"
+   ],
+   "title": "PlanPhase",
+   "type": "object"
+  },
+  "PlanStatus": {
+   "enum": [
+    "active",
+    "completed",
+    "interrupted_critical",
+    "cancelled"
+   ],
+   "title": "PlanStatus",
+   "type": "string"
+  },
+  "ProgressMeasurement": {
+   "additionalProperties": false,
+   "properties": {
+    "measured_at": {
+     "format": "date-time",
+     "title": "Measured At",
+     "type": "string"
+    },
+    "period_start": {
+     "format": "date",
+     "title": "Period Start",
+     "type": "string"
+    },
+    "period_end": {
+     "format": "date",
+     "title": "Period End",
+     "type": "string"
+    },
+    "metrics": {
+     "items": {
+      "$ref": "#/$defs/MetricValue"
+     },
+     "title": "Metrics",
+     "type": "array"
+    },
+    "data_status": {
+     "$ref": "#/$defs/DataStatus"
+    }
+   },
+   "required": [
+    "measured_at",
+    "period_start",
+    "period_end",
+    "metrics",
+    "data_status"
+   ],
+   "title": "ProgressMeasurement",
+   "type": "object"
+  },
+  "Review": {
+   "additionalProperties": false,
+   "properties": {
+    "review_id": {
+     "title": "Review Id",
+     "type": "string"
+    },
+    "kind": {
+     "$ref": "#/$defs/ReviewKind"
+    },
+    "scheduled_for": {
+     "anyOf": [
+      {
+       "format": "date",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "null for result-triggered reviews (HbA1c)",
+     "title": "Scheduled For"
+    },
+    "trigger": {
+     "default": "date",
+     "description": "'date' or 'new_hba1c_result'",
+     "title": "Trigger",
+     "type": "string"
+    },
+    "status": {
+     "$ref": "#/$defs/ReviewStatus",
+     "default": "pending"
+    },
+    "completed_at": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Completed At"
+    },
+    "summary": {
+     "anyOf": [
+      {
+       "maxLength": 1000,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Summary"
+    }
+   },
+   "required": [
+    "review_id",
+    "kind"
+   ],
+   "title": "Review",
+   "type": "object"
+  },
+  "ReviewKind": {
+   "enum": [
+    "end_of_week",
+    "weekly",
+    "monthly",
+    "end_of_plan",
+    "hba1c_review"
+   ],
+   "title": "ReviewKind",
+   "type": "string"
+  },
+  "ReviewStatus": {
+   "enum": [
+    "pending",
+    "completed",
+    "insufficient_data",
+    "cancelled"
+   ],
+   "title": "ReviewStatus",
+   "type": "string"
+  },
+  "StatusChange": {
+   "additionalProperties": false,
+   "properties": {
+    "status": {
+     "$ref": "#/$defs/PlanStatus"
+    },
+    "at": {
+     "format": "date-time",
+     "title": "At",
+     "type": "string"
+    },
+    "reason": {
+     "title": "Reason",
+     "type": "string"
+    }
+   },
+   "required": [
+    "status",
+    "at",
+    "reason"
+   ],
+   "title": "StatusChange",
+   "type": "object"
+  },
+  "TargetBasis": {
+   "additionalProperties": false,
+   "properties": {
+    "derived_from": {
+     "description": "plain-language explanation of where the value comes from",
+     "title": "Derived From",
+     "type": "string"
+    },
+    "rule_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "documented rule that produced an expected_trend",
+     "title": "Rule Id"
+    },
+    "clinical_source": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "guideline / clinician order for a clinical_target",
+     "title": "Clinical Source"
+    },
+    "approval_status": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "e.g. clinically_approved, existing_app_value_requires_clinical_validation",
+     "title": "Approval Status"
+    },
+    "set_by": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "clinician id for patient-specific clinical targets",
+     "title": "Set By"
+    },
+    "model_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Model Id"
+    },
+    "model_validation_status": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "e.g. 'synthetic data only - not clinically validated'",
+     "title": "Model Validation Status"
+    }
+   },
+   "required": [
+    "derived_from"
+   ],
+   "title": "TargetBasis",
+   "type": "object"
+  },
+  "TargetKind": {
+   "enum": [
+    "clinical_target",
+    "expected_trend",
+    "model_prediction"
+   ],
+   "title": "TargetKind",
+   "type": "string"
+  },
+  "Task": {
+   "additionalProperties": false,
+   "properties": {
+    "task_id": {
+     "title": "Task Id",
+     "type": "string"
+    },
+    "focus_area_id": {
+     "title": "Focus Area Id",
+     "type": "string"
+    },
+    "phase_index": {
+     "minimum": 1,
+     "title": "Phase Index",
+     "type": "integer"
+    },
+    "category": {
+     "$ref": "#/$defs/TaskCategory"
+    },
+    "title": {
+     "maxLength": 120,
+     "title": "Title",
+     "type": "string"
+    },
+    "details": {
+     "anyOf": [
+      {
+       "maxLength": 500,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Details"
+    },
+    "schedule": {
+     "$ref": "#/$defs/TaskSchedule"
+    },
+    "verification": {
+     "items": {
+      "$ref": "#/$defs/VerificationMethod"
+     },
+     "minItems": 1,
+     "title": "Verification",
+     "type": "array"
+    },
+    "difficulty_level": {
+     "maximum": 3,
+     "minimum": 1,
+     "title": "Difficulty Level",
+     "type": "integer"
+    },
+    "action_library_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "approved action this task came from (Phase 4)",
+     "title": "Action Library Id"
+    },
+    "safety_notes": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Safety Notes",
+     "type": "array"
+    }
+   },
+   "required": [
+    "task_id",
+    "focus_area_id",
+    "phase_index",
+    "category",
+    "title",
+    "schedule",
+    "verification",
+    "difficulty_level"
+   ],
+   "title": "Task",
+   "type": "object"
+  },
+  "TaskCategory": {
+   "enum": [
+    "nutrition",
+    "carbohydrate_awareness",
+    "fiber",
+    "physical_activity",
+    "glucose_monitoring",
+    "meal_logging",
+    "data_collection",
+    "safety_awareness",
+    "follow_up",
+    "progress_review"
+   ],
+   "title": "TaskCategory",
+   "type": "string"
+  },
+  "TaskCompletion": {
+   "additionalProperties": false,
+   "properties": {
+    "task_id": {
+     "title": "Task Id",
+     "type": "string"
+    },
+    "due_date": {
+     "format": "date",
+     "title": "Due Date",
+     "type": "string"
+    },
+    "state": {
+     "$ref": "#/$defs/TaskCompletionState"
+    },
+    "source": {
+     "$ref": "#/$defs/EvidenceSource"
+    },
+    "recorded_at": {
+     "format": "date-time",
+     "title": "Recorded At",
+     "type": "string"
+    },
+    "evidence_ids": {
+     "description": "meal / reading / activity / check-in ids",
+     "items": {
+      "type": "string"
+     },
+     "title": "Evidence Ids",
+     "type": "array"
+    }
+   },
+   "required": [
+    "task_id",
+    "due_date",
+    "state",
+    "source",
+    "recorded_at"
+   ],
+   "title": "TaskCompletion",
+   "type": "object"
+  },
+  "TaskCompletionState": {
+   "enum": [
+    "confirmed_completion",
+    "partial_completion",
+    "no_completion_evidence",
+    "unknown_insufficient_data"
+   ],
+   "title": "TaskCompletionState",
+   "type": "string"
+  },
+  "TaskSchedule": {
+   "additionalProperties": false,
+   "properties": {
+    "frequency": {
+     "$ref": "#/$defs/Frequency"
+    },
+    "start_date": {
+     "format": "date",
+     "title": "Start Date",
+     "type": "string"
+    },
+    "end_date": {
+     "format": "date",
+     "title": "End Date",
+     "type": "string"
+    },
+    "days_of_week": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "integer"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "1 = Monday ... 7 = Sunday",
+     "title": "Days Of Week"
+    },
+    "times_per_week": {
+     "anyOf": [
+      {
+       "maximum": 7,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Times Per Week"
+    },
+    "time_hint": {
+     "anyOf": [
+      {
+       "maxLength": 60,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "e.g. 'before breakfast'",
+     "title": "Time Hint"
+    }
+   },
+   "required": [
+    "frequency",
+    "start_date",
+    "end_date"
+   ],
+   "title": "TaskSchedule",
+   "type": "object"
+  },
+  "Uncertainty": {
+   "additionalProperties": false,
+   "properties": {
+    "low": {
+     "title": "Low",
+     "type": "number"
+    },
+    "high": {
+     "title": "High",
+     "type": "number"
+    },
+    "level_pct": {
+     "description": "e.g. 80 for an 80 % interval",
+     "exclusiveMaximum": 100,
+     "exclusiveMinimum": 0,
+     "title": "Level Pct",
+     "type": "number"
+    },
+    "note": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Note"
+    }
+   },
+   "required": [
+    "low",
+    "high",
+    "level_pct"
+   ],
+   "title": "Uncertainty",
+   "type": "object"
+  },
+  "VerificationMethod": {
+   "enum": [
+    "patient_checkin",
+    "meal_records",
+    "glucose_records",
+    "activity_records"
+   ],
+   "title": "VerificationMethod",
+   "type": "string"
+  }
+ },
+ "additionalProperties": false,
+ "properties": {
+  "schema_version": {
+   "default": "1.0.0",
+   "title": "Schema Version",
+   "type": "string"
+  },
+  "plan_id": {
+   "title": "Plan Id",
+   "type": "string"
+  },
+  "patient_id": {
+   "title": "Patient Id",
+   "type": "string"
+  },
+  "cycle_id": {
+   "title": "Cycle Id",
+   "type": "string"
+  },
+  "kind": {
+   "$ref": "#/$defs/PlanKind"
+  },
+  "sequence_in_cycle": {
+   "maximum": 2,
+   "minimum": 1,
+   "title": "Sequence In Cycle",
+   "type": "integer"
+  },
+  "previous_plan_id": {
+   "anyOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null,
+   "title": "Previous Plan Id"
+  },
+  "duration": {
+   "$ref": "#/$defs/PlanDuration"
+  },
+  "start_date": {
+   "format": "date",
+   "title": "Start Date",
+   "type": "string"
+  },
+  "end_date": {
+   "format": "date",
+   "title": "End Date",
+   "type": "string"
+  },
+  "created_at": {
+   "format": "date-time",
+   "title": "Created At",
+   "type": "string"
+  },
+  "status": {
+   "$ref": "#/$defs/PlanStatus"
+  },
+  "status_history": {
+   "items": {
+    "$ref": "#/$defs/StatusChange"
+   },
+   "minItems": 1,
+   "title": "Status History",
+   "type": "array"
+  },
+  "generation": {
+   "$ref": "#/$defs/GenerationInfo"
+  },
+  "baseline": {
+   "$ref": "#/$defs/Baseline"
+  },
+  "phases": {
+   "items": {
+    "$ref": "#/$defs/PlanPhase"
+   },
+   "title": "Phases",
+   "type": "array"
+  },
+  "focus_areas": {
+   "items": {
+    "$ref": "#/$defs/FocusArea"
+   },
+   "title": "Focus Areas",
+   "type": "array"
+  },
+  "tasks": {
+   "items": {
+    "$ref": "#/$defs/Task"
+   },
+   "title": "Tasks",
+   "type": "array"
+  },
+  "expected_outcomes": {
+   "items": {
+    "$ref": "#/$defs/ExpectedOutcome"
+   },
+   "title": "Expected Outcomes",
+   "type": "array"
+  },
+  "reviews": {
+   "items": {
+    "$ref": "#/$defs/Review"
+   },
+   "title": "Reviews",
+   "type": "array"
+  },
+  "completion_records": {
+   "items": {
+    "$ref": "#/$defs/TaskCompletion"
+   },
+   "title": "Completion Records",
+   "type": "array"
+  },
+  "progress": {
+   "items": {
+    "$ref": "#/$defs/ProgressMeasurement"
+   },
+   "title": "Progress",
+   "type": "array"
+  },
+  "adherence_evaluation": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/AdherenceEvaluation"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null
+  },
+  "outcome_evaluation": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/OutcomeEvaluation"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null
+  },
+  "adaptation_notes": {
+   "description": "what changed vs the previous plan and why",
+   "items": {
+    "type": "string"
+   },
+   "title": "Adaptation Notes",
+   "type": "array"
+  },
+  "missing_information": {
+   "items": {
+    "type": "string"
+   },
+   "title": "Missing Information",
+   "type": "array"
+  },
+  "disclaimers": {
+   "items": {
+    "type": "string"
+   },
+   "minItems": 1,
+   "title": "Disclaimers",
+   "type": "array"
+  }
+ },
+ "required": [
+  "plan_id",
+  "patient_id",
+  "cycle_id",
+  "kind",
+  "sequence_in_cycle",
+  "duration",
+  "start_date",
+  "end_date",
+  "created_at",
+  "status",
+  "status_history",
+  "generation",
+  "baseline",
+  "phases",
+  "focus_areas",
+  "tasks",
+  "expected_outcomes",
+  "reviews",
+  "disclaimers"
+ ],
+ "title": "Plan",
+ "type": "object"
+}

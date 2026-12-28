@@ -1,0 +1,1367 @@
+[
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:1105314",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "05dd05e7b2a6a623ef2874366ddf44de4f949eee12e4b402e1dbfd9d4bfda72b",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:1750341",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "37c3ed0a308aae09b71b66cfa5796a649046691469559527602b3ecedb029e00",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:1999632",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "40c89757dbe99252e0ebca885a27fa5fbe0a267f0cb133aceac551f59b03449c",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:2258587",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "e6b83a2a4d866209db9365e5c6cee407eb284c17e85900aeb04314e94036c9ab",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:2262072",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "e4e0873e6b0e4a0ef8ad5c04de393e283dbf8bc35e689cc7d89b7297ab0d813c",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:2346394",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "f052a3912ca7014b2a4d99fd54ca3b820bea47e747bd5d9782b1383b523967e2",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:2346396",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "cd030d478ee8bb95cd7285e7debf538f980b74f40dbe3a6fc0c2d9f87584f34a",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:2346403",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "928ac703aad8bb60d8535f2a1cbadb73ad44293995cdef03528b3451d0a4fdbf",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:2346404",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "62774b2ad318ce363824a1f7732a60c03f224e357bbf0a516ee340dcb39455b9",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:2346406",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "c4f6ed1b4b08aad0d09f980fe2a53fa1eeb7a40650c617355315057de842c37a",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:2346409",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "3f5408960ba0f126b25ef0378af9c6df69599325c82c80b52a805350eaa364a1",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:2512380",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "beef63c4441f7def8e3e42972882ad99052ff3c56ffc41944169b88beeaa3a33",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:2512381",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "faf512d1959bf44b7c7e9bb71fa8fb011759298895ad11a4b70ef67a84908626",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:2644283",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "f4add128e2746355fd1652f4d62eadf1cba0b93a705d016c1cc0f22fe8c4b7d6",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:2644288",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "88ad0b7823f9edbb51298990ee89c05a3dd3aa7cc6fb67efb4f37d593b56c375",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:2684440",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "d030d9c93e555d2f7c09e281c81b6ccde3f7df2950671faa41be5be2c4c2bf3c",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:2685568",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "7ecc3c821899f80154b9ece6669139838f984f59c63e817716b673e9c9286e8d",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:2758994",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "4a94361a35d2a79599af4c62f00a7b320b2873438f9a7d714215e4c6a185304f",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:2759000",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "995be0ccf7a52adf5f6955c1c38f85627a69c1f126530f7e368f9ce03966344e",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:321360",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "0bf1dda3822159c2b5185e4418e6bebeb033279b89dd8fdcda1bfe0457419d28",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:321611",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "accd143ed73345242350f679aab5c125bc0410aa5b33d33318e335d18d0fd579",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:323294",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "fa202e8010effcf603b14edfb549d33744d24393f99ee222ecfcc47b4a0c1e0a",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:325430",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "8c26af5beca8b8c07424b82dae3017104ecea33a554a07d624e34eee079da1fc",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:328637",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "e3b44994b6260d87fcc2d63a5e3267104e1ee217524f43b421060d653a39f190",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:328841",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "0b52a7bd21621a68080f009031880252a14b23bc01cbf06ad1c070ec17e029bf",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:329370",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "923f27ec1434859536d0da521a8d26f24140ef6219964f628146710097884e94",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:330137",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "462906a0e5542c41f770b7cafe1fabf1d993d95caf2bbaccd3656342c8625ab3",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:331960",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "aa532346e527be054a74ba45a5b379c27097e66654dc75cf0faf3cf2ca689f57",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:332282",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "e68bbda4db0f01dd52093a7a5406b2abef0fe5ffdeaf45bd3b729c935861da93",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:333374",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "1b5d300daceb827e7f31838429e6f78736ca387e4d2174792c28822eb2acdc0a",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:334194",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "af2ad743292c4e3f09fe0312f9766c6e0900291132298c5aab1f250be420b7e9",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:746769",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "9cd2f438bfe46ace2df2f23d82a4e18c9e6a6fd716399839ace28d85a6b781a2",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:746770",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "54870cdc9327a9ef4ce4893743c8836eb890474cec58483aced42dcb51e58106",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:746772",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "63c93ea64a34b51c93733521c1e355f554a7f64ec52f3ac68770ed3a7a6548a5",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:746773",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "0af079928949a5d91a9f7d83516bcdc5641e5f45914dc912b11a7bae5c54b4ab",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:746785",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "7033007bff57f55f814025ccec6677aa9524c484b44aeafcfbf88ed0f81be6bb",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:747447",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "3fee7f6b0b53f4399a2ff92a81f351c51c952da35ef0f4a2883ba536a19cf402",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:748967",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "7aa2b4c698400cdc832f6fc057ab53d1af762024537ccb64c17ae44fd0cdfa75",
+  "status": "imported",
+  "version": 1
+ },
+ {
+  "aliases": [],
+  "allergens": {
+   "record": null,
+   "status": "unreviewed",
+   "values": {}
+  },
+  "approved": null,
+  "basis": {
+   "decision": "unresolved",
+   "record": null
+  },
+  "data_use": "production",
+  "dietary": {
+   "attributes": {},
+   "record": null,
+   "status": "unreviewed"
+  },
+  "display_name_ar": null,
+  "display_name_en": null,
+  "food_ref": "usda_fdc:790646",
+  "history": [],
+  "nutrition": {
+   "accept_review_status": false,
+   "accepted_flags": [],
+   "record": null,
+   "status": "unreviewed"
+  },
+  "rejection": null,
+  "reviewed": null,
+  "servings": [],
+  "source_record_sha256": "2e64e4e0b93c2ca507b8616ca09af5926564abbbb4813ab547e2bcfbd04a7ef8",
+  "status": "imported",
+  "version": 1
+ }
+]

@@ -1,0 +1,24 @@
+{
+ "1.0.0": {
+  "AdherenceEvidence.schema.json": "5925bc8181685d31640b6c8f91a4ee3224a3d11caf8ead83404aadd2532ba1c8",
+  "ClinicalSafetyConfig.schema.json": "4268db66417e9aced3305aa8db6bdf2e16ec91363372d7b04c66eb857c7ad2b5",
+  "MealAnalyzeResponse.schema.json": "523ae16debaa04fdd9afb97be6054a5ce3cf0d8ec19398eadb816ea4e13bfbea",
+  "MealCreate.schema.json": "08b9f993fdc223a0aa6f96400cedebbdc317e71a69b01dc91df8246b641d1846",
+  "MealPage.schema.json": "3f8bec1340b78ac02b251a4969e63039458833db93da107503129a4782b0f27e",
+  "MealRecord.schema.json": "809a71509e9a49e2db9541615ae9614fbc70e72e7a3f9b137df933099a92d73e",
+  "PatientSnapshot.schema.json": "86f768f1ba83b2bb501120f01089497f2ab2b3f83591505a8d50808a0edc4dd9",
+  "Plan.schema.json": "75a117a14c1b0a68bdb0209c748412c79c691e24a3c9576d478e6625134fdf00",
+  "PlanCycleState.schema.json": "e97b068fc2525107a260ba13b0896e15af4aa76d1a76923ba28c0a8634c0b8bb"
+ },
+ "2.0.0": {
+  "AdherenceEvidence.schema.json": "5925bc8181685d31640b6c8f91a4ee3224a3d11caf8ead83404aadd2532ba1c8",
+  "ClinicalSafetyConfig.schema.json": "4268db66417e9aced3305aa8db6bdf2e16ec91363372d7b04c66eb857c7ad2b5",
+  "MealAnalyzeResponse.schema.json": "523ae16debaa04fdd9afb97be6054a5ce3cf0d8ec19398eadb816ea4e13bfbea",
+  "MealCreate.schema.json": "08b9f993fdc223a0aa6f96400cedebbdc317e71a69b01dc91df8246b641d1846",
+  "MealPage.schema.json": "3f8bec1340b78ac02b251a4969e63039458833db93da107503129a4782b0f27e",
+  "MealRecord.schema.json": "809a71509e9a49e2db9541615ae9614fbc70e72e7a3f9b137df933099a92d73e",
+  "PatientSnapshot.schema.json": "3eba944241ff8287a94592a18ef269571bccce23901a358450f9d696d52e3295",
+  "Plan.schema.json": "c98a09e5dd576869e6887e468cbae837356aada4ca9dcce71167edc10ef1c064",
+  "PlanCycleState.schema.json": "663b0d091e4b429fcd5c6d294f2acd79f1d6e3c8989f4d95c2cec906909b8452"
+ }
+}

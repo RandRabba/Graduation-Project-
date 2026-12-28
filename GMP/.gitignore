@@ -1,0 +1,40 @@
+# GMP folder: secrets and generated files are never committed.
+.env
+.env.*
+!.env.example
+*service-account*.json
+*service_account*.json
+*serviceAccount*.json
+*firebase-adminsdk*.json
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+build/
+dist/
+
+# Local databases and logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# Node / Flutter
+node_modules/
+.dart_tool/
+.flutter-plugins*
+
+# Restricted data: the Bahrain Food Composition Table is not distributed without written permission
+**/bahrain_fct_raw/
+**/*bahrain*.xlsx
+**/*bahrain*.csv

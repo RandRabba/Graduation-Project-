@@ -1,0 +1,573 @@
+{
+ "$defs": {
+  "AdherenceClass": {
+   "description": "2.0.0: recorded with every evaluation, separately from the glucose outcome. Never inferred from missing data.",
+   "enum": [
+    "adherent",
+    "low_adherence",
+    "unknown"
+   ],
+   "title": "AdherenceClass",
+   "type": "string"
+  },
+  "AdherenceLevel": {
+   "enum": [
+    "confirmed",
+    "partial",
+    "no_evidence",
+    "unknown"
+   ],
+   "title": "AdherenceLevel",
+   "type": "string"
+  },
+  "AlertDelivery": {
+   "additionalProperties": false,
+   "properties": {
+    "recipient": {
+     "$ref": "#/$defs/Recipient"
+    },
+    "channel": {
+     "$ref": "#/$defs/DeliveryChannel",
+     "description": "existing_alert_service = link the alert alerts_service.py already created (never send a second one); plan_escalation = new notification"
+    },
+    "status": {
+     "$ref": "#/$defs/DeliveryStatus"
+    },
+    "dedupe_key": {
+     "title": "Dedupe Key",
+     "type": "string"
+    },
+    "external_alert_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "id of the alert in the backend `alerts` collection",
+     "title": "External Alert Id"
+    },
+    "attempts": {
+     "default": 0,
+     "minimum": 0,
+     "title": "Attempts",
+     "type": "integer"
+    },
+    "last_attempt_at": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Last Attempt At"
+    },
+    "sent_at": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sent At"
+    },
+    "detail": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Detail"
+    }
+   },
+   "required": [
+    "recipient",
+    "channel",
+    "status",
+    "dedupe_key"
+   ],
+   "title": "AlertDelivery",
+   "type": "object"
+  },
+  "CycleStatus": {
+   "enum": [
+    "ready_for_initial_plan",
+    "plan_active",
+    "adapted_plan_eligible",
+    "data_collection_required",
+    "escalation_required",
+    "awaiting_medical_follow_up"
+   ],
+   "title": "CycleStatus",
+   "type": "string"
+  },
+  "DeliveryChannel": {
+   "enum": [
+    "existing_alert_service",
+    "plan_escalation"
+   ],
+   "title": "DeliveryChannel",
+   "type": "string"
+  },
+  "DeliveryStatus": {
+   "enum": [
+    "pending",
+    "sent",
+    "failed",
+    "not_applicable"
+   ],
+   "title": "DeliveryStatus",
+   "type": "string"
+  },
+  "Escalation": {
+   "additionalProperties": false,
+   "properties": {
+    "escalation_id": {
+     "title": "Escalation Id",
+     "type": "string"
+    },
+    "reason": {
+     "$ref": "#/$defs/EscalationReason"
+    },
+    "rule_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Rule Id"
+    },
+    "episode_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "critical events: the glucose episode this escalation covers",
+     "title": "Episode Id"
+    },
+    "triggered_at": {
+     "format": "date-time",
+     "title": "Triggered At",
+     "type": "string"
+    },
+    "dedupe_key": {
+     "title": "Dedupe Key",
+     "type": "string"
+    },
+    "evidence": {
+     "$ref": "#/$defs/EscalationEvidence"
+    },
+    "deliveries": {
+     "items": {
+      "$ref": "#/$defs/AlertDelivery"
+     },
+     "title": "Deliveries",
+     "type": "array"
+    },
+    "acknowledged_by": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Acknowledged By"
+    },
+    "acknowledged_at": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Acknowledged At"
+    }
+   },
+   "required": [
+    "escalation_id",
+    "reason",
+    "triggered_at",
+    "dedupe_key",
+    "evidence",
+    "deliveries"
+   ],
+   "title": "Escalation",
+   "type": "object"
+  },
+  "EscalationEvidence": {
+   "additionalProperties": false,
+   "description": "What the doctor receives: why, which plans, which readings / flags, which data snapshot.",
+   "properties": {
+    "summary": {
+     "title": "Summary",
+     "type": "string"
+    },
+    "plan_ids": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Plan Ids",
+     "type": "array"
+    },
+    "safety_flag_ids": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Safety Flag Ids",
+     "type": "array"
+    },
+    "reading_ids": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Reading Ids",
+     "type": "array"
+    },
+    "snapshot_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Snapshot Id"
+    }
+   },
+   "required": [
+    "summary"
+   ],
+   "title": "EscalationEvidence",
+   "type": "object"
+  },
+  "EscalationReason": {
+   "enum": [
+    "consecutive_unsuccessful_plans",
+    "critical_glucose_event",
+    "cycle_plan_limit"
+   ],
+   "title": "EscalationReason",
+   "type": "string"
+  },
+  "OutcomeResult": {
+   "enum": [
+    "met",
+    "not_met",
+    "insufficient_data",
+    "not_evaluated"
+   ],
+   "title": "OutcomeResult",
+   "type": "string"
+  },
+  "PlanDuration": {
+   "enum": [
+    "7_days",
+    "1_month",
+    "3_months"
+   ],
+   "title": "PlanDuration",
+   "type": "string"
+  },
+  "PlanKind": {
+   "enum": [
+    "initial",
+    "adapted_second"
+   ],
+   "title": "PlanKind",
+   "type": "string"
+  },
+  "PlanOutcomeRecord": {
+   "additionalProperties": false,
+   "properties": {
+    "plan_id": {
+     "title": "Plan Id",
+     "type": "string"
+    },
+    "kind": {
+     "$ref": "#/$defs/PlanKind"
+    },
+    "sequence_in_cycle": {
+     "title": "Sequence In Cycle",
+     "type": "integer"
+    },
+    "duration": {
+     "$ref": "#/$defs/PlanDuration"
+    },
+    "outcome_result": {
+     "$ref": "#/$defs/OutcomeResult"
+    },
+    "adherence_level": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/AdherenceLevel"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "counted_as_unsuccessful": {
+     "title": "Counted As Unsuccessful",
+     "type": "boolean"
+    },
+    "recorded_at": {
+     "format": "date-time",
+     "title": "Recorded At",
+     "type": "string"
+    },
+    "note": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Note"
+    },
+    "adherence_class": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/AdherenceClass"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "2.0.0: set by an evaluation (classify_adherence); null for a critical-event interruption (not an evaluation)"
+    },
+    "cycle_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "2.0.0 (D-c): the cycle the plan belonged to (= its plan document's cycle_id). Set for every record written under 2.0.0; null only for a legacy (1.0.0) record whose cycle cannot be established from the stored history",
+     "title": "Cycle Id"
+    }
+   },
+   "required": [
+    "plan_id",
+    "kind",
+    "sequence_in_cycle",
+    "duration",
+    "outcome_result",
+    "adherence_level",
+    "counted_as_unsuccessful",
+    "recorded_at"
+   ],
+   "title": "PlanOutcomeRecord",
+   "type": "object"
+  },
+  "Recipient": {
+   "enum": [
+    "patient",
+    "doctor",
+    "caregiver"
+   ],
+   "title": "Recipient",
+   "type": "string"
+  }
+ },
+ "additionalProperties": false,
+ "properties": {
+  "schema_version": {
+   "default": "2.0.0",
+   "title": "Schema Version",
+   "type": "string"
+  },
+  "patient_id": {
+   "title": "Patient Id",
+   "type": "string"
+  },
+  "cycle_id": {
+   "title": "Cycle Id",
+   "type": "string"
+  },
+  "cycle_number": {
+   "default": 1,
+   "minimum": 1,
+   "title": "Cycle Number",
+   "type": "integer"
+  },
+  "status": {
+   "$ref": "#/$defs/CycleStatus",
+   "default": "ready_for_initial_plan"
+  },
+  "active_plan_id": {
+   "anyOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null,
+   "title": "Active Plan Id"
+  },
+  "active_plan_kind": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/PlanKind"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null
+  },
+  "active_plan_duration": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/PlanDuration"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null
+  },
+  "consecutive_unsuccessful_plans": {
+   "default": 0,
+   "maximum": 2,
+   "minimum": 0,
+   "title": "Consecutive Unsuccessful Plans",
+   "type": "integer"
+  },
+  "plans_in_cycle": {
+   "default": 0,
+   "description": "2.0.0: plans STARTED in this cycle (P1 = 1, P2 = 2); an interrupted plan keeps its slot; reset only when a new cycle starts",
+   "maximum": 2,
+   "minimum": 0,
+   "title": "Plans In Cycle",
+   "type": "integer"
+  },
+  "adapted_second_plan_available": {
+   "default": false,
+   "title": "Adapted Second Plan Available",
+   "type": "boolean"
+  },
+  "data_collection_focus": {
+   "default": false,
+   "title": "Data Collection Focus",
+   "type": "boolean"
+  },
+  "open_escalations": {
+   "items": {
+    "$ref": "#/$defs/Escalation"
+   },
+   "title": "Open Escalations",
+   "type": "array"
+  },
+  "escalation_history": {
+   "items": {
+    "$ref": "#/$defs/Escalation"
+   },
+   "title": "Escalation History",
+   "type": "array"
+  },
+  "plan_history": {
+   "description": "all plans, all cycles",
+   "items": {
+    "$ref": "#/$defs/PlanOutcomeRecord"
+   },
+   "title": "Plan History",
+   "type": "array"
+  },
+  "processed_request_ids": {
+   "additionalProperties": {
+    "type": "string"
+   },
+   "description": "request_id -> plan_id",
+   "title": "Processed Request Ids",
+   "type": "object"
+  },
+  "evaluated_plan_ids": {
+   "items": {
+    "type": "string"
+   },
+   "title": "Evaluated Plan Ids",
+   "type": "array"
+  },
+  "revision": {
+   "default": 0,
+   "description": "incremented on every change; storage compares-and-sets it",
+   "minimum": 0,
+   "title": "Revision",
+   "type": "integer"
+  },
+  "updated_at": {
+   "anyOf": [
+    {
+     "format": "date-time",
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null,
+   "title": "Updated At"
+  },
+  "migrated_from": {
+   "anyOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null,
+   "description": "2.0.0 (D-b): set only when this state's lineage was read from an older stored version (e.g. '1.0.0'); never changed afterwards. It permits exactly the legacy shapes 2.0.0 transitions never produce: an initial plan occupying a later slot, legacy records without a cycle, and a fail-closed exhausted cycle",
+   "title": "Migrated From"
+  }
+ },
+ "required": [
+  "patient_id",
+  "cycle_id"
+ ],
+ "title": "PlanCycleState",
+ "type": "object"
+}

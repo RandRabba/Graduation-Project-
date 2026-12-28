@@ -1,0 +1,17 @@
+[
+ {
+  "_note": "TEMPLATE ONLY - not data. Copy one entry per captured product label; every value must be copied from the actual pack. Placeholders fail validation on purpose.",
+  "capture_id": "LBL-0000",
+  "food_ref": "<catalogue food_ref, e.g. usda_fdc:...>",
+  "product": "<product name exactly as printed>",
+  "brand": "<brand>",
+  "label_version": "<pack size / batch / best-before as printed>",
+  "captured_by": "<name of the person who read the label>",
+  "captured_at": "YYYY-MM-DD",
+  "photo_reference": "<where the label photo is stored>",
+  "contains": [],
+  "may_contain": [],
+  "free_from": [],
+  "ingredients_text": "<ingredient list copied verbatim>"
+ }
+]

@@ -1,0 +1,1698 @@
+{
+ "schema_version": "1.0.0",
+ "registry_id": "test-usda-demo-templates",
+ "version": "1.0.0",
+ "data_use": "synthetic_test",
+ "templates": [
+  {
+   "template_id": "MT-T-USDA-BRK-EGGPITA",
+   "version": "1.0.0",
+   "name_en": "Hard-boiled eggs with white pita, tomato and cucumber",
+   "name_ar": "بيض مسلوق مع خبز بيتا أبيض وطماطم وخيار",
+   "meal_types": [
+    "breakfast"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:173424",
+     "reference_amount": 100.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c2",
+     "food_ref": "usda_fdc:174915",
+     "reference_amount": 28.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c3",
+     "food_ref": "usda_fdc:170457",
+     "reference_amount": 123.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c4",
+     "food_ref": "usda_fdc:168409",
+     "reference_amount": 52.0,
+     "unit": "g",
+     "scalable": true
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-BRK-YOGBANANA",
+   "version": "1.0.0",
+   "name_en": "Plain whole-milk yogurt with banana",
+   "name_ar": "لبن زبادي كامل الدسم مع موز",
+   "meal_types": [
+    "breakfast"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:171284",
+     "reference_amount": 170.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c2",
+     "food_ref": "usda_fdc:173944",
+     "reference_amount": 101.0,
+     "unit": "g",
+     "scalable": true
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-BRK-EGGWWPITA",
+   "version": "1.0.0",
+   "name_en": "Hard-boiled egg with whole-wheat pita, tomato and olive oil",
+   "name_ar": "بيضة مسلوقة مع خبز بيتا أسمر وطماطم وزيت زيتون",
+   "meal_types": [
+    "breakfast"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:173424",
+     "reference_amount": 50.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c2",
+     "food_ref": "usda_fdc:174916",
+     "reference_amount": 64.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c3",
+     "food_ref": "usda_fdc:170457",
+     "reference_amount": 62.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c4",
+     "food_ref": "usda_fdc:171413",
+     "reference_amount": 4.5,
+     "unit": "g",
+     "scalable": false
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-BRK-MILKPITA",
+   "version": "1.0.0",
+   "name_en": "Whole milk with whole-wheat pita and cucumber",
+   "name_ar": "حليب كامل مع خبز بيتا أسمر وخيار",
+   "meal_types": [
+    "breakfast"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:171265",
+     "reference_amount": 244.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c2",
+     "food_ref": "usda_fdc:174916",
+     "reference_amount": 28.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c3",
+     "food_ref": "usda_fdc:168409",
+     "reference_amount": 52.0,
+     "unit": "g",
+     "scalable": true
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-BRK-LFYOGAPPLE",
+   "version": "1.0.0",
+   "name_en": "Low-fat plain yogurt with apple",
+   "name_ar": "لبن زبادي قليل الدسم مع تفاح",
+   "meal_types": [
+    "breakfast"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:170886",
+     "reference_amount": 170.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c2",
+     "food_ref": "usda_fdc:171688",
+     "reference_amount": 149.0,
+     "unit": "g",
+     "scalable": true
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-MAIN-CHKRICE",
+   "version": "1.1.0",
+   "name_en": "Roasted chicken breast with rice, lettuce and tomato",
+   "name_ar": "صدر دجاج مشوي مع أرز وخس وطماطم",
+   "meal_types": [
+    "lunch"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:171477",
+     "reference_amount": 86.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c2",
+     "food_ref": "usda_fdc:169757",
+     "reference_amount": 158.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c3",
+     "food_ref": "usda_fdc:169247",
+     "reference_amount": 47.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c4",
+     "food_ref": "usda_fdc:170457",
+     "reference_amount": 62.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c5",
+     "food_ref": "usda_fdc:171413",
+     "reference_amount": 4.5,
+     "unit": "g",
+     "scalable": false
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-MAIN-LENTILONION",
+   "version": "1.1.0",
+   "name_en": "Boiled lentils with onion and olive oil",
+   "name_ar": "عدس مسلوق مع بصل وزيت زيتون",
+   "meal_types": [
+    "lunch"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:172421",
+     "reference_amount": 198.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c2",
+     "food_ref": "usda_fdc:170000",
+     "reference_amount": 110.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c3",
+     "food_ref": "usda_fdc:171413",
+     "reference_amount": 13.5,
+     "unit": "g",
+     "scalable": false
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-MAIN-CHICKPEAPOTATO",
+   "version": "1.1.0",
+   "name_en": "Boiled chickpeas with boiled potato, cucumber and lettuce",
+   "name_ar": "حمص مسلوق مع بطاطا مسلوقة وخيار وخس",
+   "meal_types": [
+    "dinner"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:173757",
+     "reference_amount": 164.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c2",
+     "food_ref": "usda_fdc:170440",
+     "reference_amount": 125.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c3",
+     "food_ref": "usda_fdc:168409",
+     "reference_amount": 52.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c4",
+     "food_ref": "usda_fdc:169247",
+     "reference_amount": 47.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c5",
+     "food_ref": "usda_fdc:171413",
+     "reference_amount": 4.5,
+     "unit": "g",
+     "scalable": false
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-LUN-CHKPOTATO",
+   "version": "1.0.0",
+   "name_en": "Roasted chicken breast with boiled potato and cucumber",
+   "name_ar": "صدر دجاج مشوي مع بطاطا مسلوقة وخيار",
+   "meal_types": [
+    "lunch"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:171477",
+     "reference_amount": 140.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c2",
+     "food_ref": "usda_fdc:170440",
+     "reference_amount": 167.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c3",
+     "food_ref": "usda_fdc:168409",
+     "reference_amount": 52.0,
+     "unit": "g",
+     "scalable": true
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-MAIN-CHICKPEASALAD",
+   "version": "1.1.0",
+   "name_en": "Chickpea salad with tomato, cucumber, onion, olive oil and pita",
+   "name_ar": "سلطة حمص مع طماطم وخيار وبصل وزيت زيتون وخبز بيتا",
+   "meal_types": [
+    "lunch"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:173757",
+     "reference_amount": 164.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c2",
+     "food_ref": "usda_fdc:170457",
+     "reference_amount": 123.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c3",
+     "food_ref": "usda_fdc:168409",
+     "reference_amount": 52.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c4",
+     "food_ref": "usda_fdc:170000",
+     "reference_amount": 14.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c5",
+     "food_ref": "usda_fdc:171413",
+     "reference_amount": 13.5,
+     "unit": "g",
+     "scalable": false
+    },
+    {
+     "component_id": "c6",
+     "food_ref": "usda_fdc:174916",
+     "reference_amount": 28.0,
+     "unit": "g",
+     "scalable": true
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-DIN-EGGPOTATO",
+   "version": "1.0.0",
+   "name_en": "Hard-boiled eggs with boiled potato, lettuce and tomato",
+   "name_ar": "بيض مسلوق مع بطاطا مسلوقة وخس وطماطم",
+   "meal_types": [
+    "dinner"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:173424",
+     "reference_amount": 100.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c2",
+     "food_ref": "usda_fdc:170440",
+     "reference_amount": 125.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c3",
+     "food_ref": "usda_fdc:169247",
+     "reference_amount": 47.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c4",
+     "food_ref": "usda_fdc:170457",
+     "reference_amount": 62.0,
+     "unit": "g",
+     "scalable": true
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-MAIN-LENTILPITA",
+   "version": "1.1.0",
+   "name_en": "Boiled lentils with whole-wheat pita, tomato and lettuce",
+   "name_ar": "عدس مسلوق مع خبز بيتا أسمر وطماطم وخس",
+   "meal_types": [
+    "dinner"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:172421",
+     "reference_amount": 198.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c2",
+     "food_ref": "usda_fdc:174916",
+     "reference_amount": 28.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c3",
+     "food_ref": "usda_fdc:170457",
+     "reference_amount": 123.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c4",
+     "food_ref": "usda_fdc:169247",
+     "reference_amount": 47.0,
+     "unit": "g",
+     "scalable": true
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-SNK-APPLE",
+   "version": "1.0.0",
+   "name_en": "Apple",
+   "name_ar": "تفاحة",
+   "meal_types": [
+    "snack"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:171688",
+     "reference_amount": 182.0,
+     "unit": "g",
+     "scalable": true
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-SNK-BANANA",
+   "version": "1.0.0",
+   "name_en": "Banana",
+   "name_ar": "موزة",
+   "meal_types": [
+    "snack"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:173944",
+     "reference_amount": 118.0,
+     "unit": "g",
+     "scalable": true
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-SNK-ORANGE",
+   "version": "1.0.0",
+   "name_en": "Orange",
+   "name_ar": "برتقالة",
+   "meal_types": [
+    "snack"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:169097",
+     "reference_amount": 131.0,
+     "unit": "g",
+     "scalable": true
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-SNK-YOGURT",
+   "version": "1.0.0",
+   "name_en": "Plain whole-milk yogurt",
+   "name_ar": "لبن زبادي كامل الدسم",
+   "meal_types": [
+    "snack"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:171284",
+     "reference_amount": 113.0,
+     "unit": "g",
+     "scalable": true
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-SNK-MILK",
+   "version": "1.0.0",
+   "name_en": "Whole milk",
+   "name_ar": "حليب كامل الدسم",
+   "meal_types": [
+    "snack"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:171265",
+     "reference_amount": 244.0,
+     "unit": "g",
+     "scalable": true
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-SNK-LFYOGURT",
+   "version": "1.0.0",
+   "name_en": "Plain low-fat yogurt",
+   "name_ar": "لبن زبادي قليل الدسم",
+   "meal_types": [
+    "snack"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:170886",
+     "reference_amount": 170.0,
+     "unit": "g",
+     "scalable": true
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-BRK-EGGLETTUCEPITA",
+   "version": "1.0.0",
+   "name_en": "Hard-boiled eggs with white pita, lettuce and cucumber",
+   "name_ar": "بيض مسلوق مع خبز بيتا أبيض وخس وخيار",
+   "meal_types": [
+    "breakfast"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:173424",
+     "reference_amount": 100.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c2",
+     "food_ref": "usda_fdc:174915",
+     "reference_amount": 60.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c3",
+     "food_ref": "usda_fdc:169247",
+     "reference_amount": 12.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c4",
+     "food_ref": "usda_fdc:168409",
+     "reference_amount": 52.0,
+     "unit": "g",
+     "scalable": true
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-BRK-YOGORANGE",
+   "version": "1.0.0",
+   "name_en": "Plain whole-milk yogurt with orange",
+   "name_ar": "لبن زبادي كامل الدسم مع برتقال",
+   "meal_types": [
+    "breakfast"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:171284",
+     "reference_amount": 170.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c2",
+     "food_ref": "usda_fdc:169097",
+     "reference_amount": 131.0,
+     "unit": "g",
+     "scalable": true
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-BRK-MILKBANANAPITA",
+   "version": "1.0.0",
+   "name_en": "Whole milk with banana and whole-wheat pita",
+   "name_ar": "حليب كامل مع موز وخبز بيتا أسمر",
+   "meal_types": [
+    "breakfast"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:171265",
+     "reference_amount": 244.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c2",
+     "food_ref": "usda_fdc:173944",
+     "reference_amount": 101.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c3",
+     "food_ref": "usda_fdc:174916",
+     "reference_amount": 28.0,
+     "unit": "g",
+     "scalable": true
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-BRK-CHICKPEAPITA",
+   "version": "1.0.0",
+   "name_en": "Boiled chickpeas with whole-wheat pita, tomato and olive oil",
+   "name_ar": "حمص مسلوق مع خبز بيتا أسمر وطماطم وزيت زيتون",
+   "meal_types": [
+    "breakfast"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:173757",
+     "reference_amount": 164.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c2",
+     "food_ref": "usda_fdc:174916",
+     "reference_amount": 28.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c3",
+     "food_ref": "usda_fdc:170457",
+     "reference_amount": 62.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c4",
+     "food_ref": "usda_fdc:171413",
+     "reference_amount": 4.5,
+     "unit": "g",
+     "scalable": false
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-LUN-LENTILRICE",
+   "version": "1.0.0",
+   "name_en": "Boiled lentils with rice and onion",
+   "name_ar": "عدس مسلوق مع أرز وبصل",
+   "meal_types": [
+    "lunch"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:172421",
+     "reference_amount": 198.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c2",
+     "food_ref": "usda_fdc:169757",
+     "reference_amount": 158.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c3",
+     "food_ref": "usda_fdc:170000",
+     "reference_amount": 70.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c4",
+     "food_ref": "usda_fdc:171413",
+     "reference_amount": 4.5,
+     "unit": "g",
+     "scalable": false
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-LUN-CHKCHICKPEA",
+   "version": "1.0.0",
+   "name_en": "Roasted chicken breast with chickpeas, lettuce and tomato",
+   "name_ar": "صدر دجاج مشوي مع حمص وخس وطماطم",
+   "meal_types": [
+    "lunch"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:171477",
+     "reference_amount": 86.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c2",
+     "food_ref": "usda_fdc:173757",
+     "reference_amount": 164.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c3",
+     "food_ref": "usda_fdc:169247",
+     "reference_amount": 47.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c4",
+     "food_ref": "usda_fdc:170457",
+     "reference_amount": 62.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c5",
+     "food_ref": "usda_fdc:171413",
+     "reference_amount": 4.5,
+     "unit": "g",
+     "scalable": false
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-LUN-CHKPITASALAD",
+   "version": "1.0.0",
+   "name_en": "Roasted chicken breast with whole-wheat pita, lettuce, tomato and cucumber",
+   "name_ar": "صدر دجاج مشوي مع خبز بيتا أسمر وخس وطماطم وخيار",
+   "meal_types": [
+    "lunch"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:171477",
+     "reference_amount": 140.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c2",
+     "food_ref": "usda_fdc:174916",
+     "reference_amount": 64.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c3",
+     "food_ref": "usda_fdc:169247",
+     "reference_amount": 47.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c4",
+     "food_ref": "usda_fdc:170457",
+     "reference_amount": 123.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c5",
+     "food_ref": "usda_fdc:168409",
+     "reference_amount": 52.0,
+     "unit": "g",
+     "scalable": true
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-LUN-EGGRICE",
+   "version": "1.0.0",
+   "name_en": "Hard-boiled eggs with rice and cucumber",
+   "name_ar": "بيض مسلوق مع أرز وخيار",
+   "meal_types": [
+    "lunch"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:173424",
+     "reference_amount": 100.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c2",
+     "food_ref": "usda_fdc:169757",
+     "reference_amount": 158.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c3",
+     "food_ref": "usda_fdc:168409",
+     "reference_amount": 52.0,
+     "unit": "g",
+     "scalable": true
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-DIN-CHKLENTIL",
+   "version": "1.0.0",
+   "name_en": "Roasted chicken breast with boiled lentils and tomato",
+   "name_ar": "صدر دجاج مشوي مع عدس مسلوق وطماطم",
+   "meal_types": [
+    "dinner"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:171477",
+     "reference_amount": 86.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c2",
+     "food_ref": "usda_fdc:172421",
+     "reference_amount": 198.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c3",
+     "food_ref": "usda_fdc:170457",
+     "reference_amount": 123.0,
+     "unit": "g",
+     "scalable": true
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-DIN-YOGPITASALAD",
+   "version": "1.0.0",
+   "name_en": "Whole-milk yogurt with whole-wheat pita, cucumber, tomato and lettuce",
+   "name_ar": "لبن زبادي كامل مع خبز بيتا أسمر وخيار وطماطم وخس",
+   "meal_types": [
+    "dinner"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:171284",
+     "reference_amount": 170.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c2",
+     "food_ref": "usda_fdc:174916",
+     "reference_amount": 64.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c3",
+     "food_ref": "usda_fdc:168409",
+     "reference_amount": 52.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c4",
+     "food_ref": "usda_fdc:170457",
+     "reference_amount": 62.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c5",
+     "food_ref": "usda_fdc:169247",
+     "reference_amount": 47.0,
+     "unit": "g",
+     "scalable": true
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-DIN-CHICKPEARICE",
+   "version": "1.0.0",
+   "name_en": "Boiled chickpeas with rice and onion",
+   "name_ar": "حمص مسلوق مع أرز وبصل",
+   "meal_types": [
+    "dinner"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:173757",
+     "reference_amount": 164.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c2",
+     "food_ref": "usda_fdc:169757",
+     "reference_amount": 158.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c3",
+     "food_ref": "usda_fdc:170000",
+     "reference_amount": 70.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c4",
+     "food_ref": "usda_fdc:171413",
+     "reference_amount": 4.5,
+     "unit": "g",
+     "scalable": false
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-DIN-CHKPOTATOSALAD",
+   "version": "1.0.0",
+   "name_en": "Roasted chicken breast with boiled potato, lettuce and tomato",
+   "name_ar": "صدر دجاج مشوي مع بطاطا مسلوقة وخس وطماطم",
+   "meal_types": [
+    "dinner"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:171477",
+     "reference_amount": 86.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c2",
+     "food_ref": "usda_fdc:170440",
+     "reference_amount": 167.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c3",
+     "food_ref": "usda_fdc:169247",
+     "reference_amount": 47.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c4",
+     "food_ref": "usda_fdc:170457",
+     "reference_amount": 62.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c5",
+     "food_ref": "usda_fdc:171413",
+     "reference_amount": 4.5,
+     "unit": "g",
+     "scalable": false
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-DIN-EGGPITASALAD",
+   "version": "1.0.0",
+   "name_en": "Hard-boiled eggs with white pita, tomato, cucumber and lettuce",
+   "name_ar": "بيض مسلوق مع خبز بيتا أبيض وطماطم وخيار وخس",
+   "meal_types": [
+    "dinner"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:173424",
+     "reference_amount": 100.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c2",
+     "food_ref": "usda_fdc:174915",
+     "reference_amount": 60.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c3",
+     "food_ref": "usda_fdc:170457",
+     "reference_amount": 123.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c4",
+     "food_ref": "usda_fdc:168409",
+     "reference_amount": 52.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c5",
+     "food_ref": "usda_fdc:169247",
+     "reference_amount": 47.0,
+     "unit": "g",
+     "scalable": true
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-SNK-LFYOGBANANA",
+   "version": "1.0.0",
+   "name_en": "Plain low-fat yogurt with banana",
+   "name_ar": "لبن زبادي قليل الدسم مع موز",
+   "meal_types": [
+    "snack"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:170886",
+     "reference_amount": 113.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c2",
+     "food_ref": "usda_fdc:173944",
+     "reference_amount": 81.0,
+     "unit": "g",
+     "scalable": true
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-SNK-YOGORANGE",
+   "version": "1.0.0",
+   "name_en": "Plain whole-milk yogurt with orange",
+   "name_ar": "لبن زبادي كامل الدسم مع برتقال",
+   "meal_types": [
+    "snack"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:171284",
+     "reference_amount": 113.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c2",
+     "food_ref": "usda_fdc:169097",
+     "reference_amount": 96.0,
+     "unit": "g",
+     "scalable": true
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-SNK-PITAYOGURT",
+   "version": "1.0.0",
+   "name_en": "Whole-wheat pita with plain whole-milk yogurt",
+   "name_ar": "خبز بيتا أسمر مع لبن زبادي كامل الدسم",
+   "meal_types": [
+    "snack"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:174916",
+     "reference_amount": 28.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c2",
+     "food_ref": "usda_fdc:171284",
+     "reference_amount": 113.0,
+     "unit": "g",
+     "scalable": true
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-SNK-YOGCUCUMBER",
+   "version": "1.0.0",
+   "name_en": "Plain whole-milk yogurt with cucumber",
+   "name_ar": "لبن زبادي كامل الدسم مع خيار",
+   "meal_types": [
+    "snack"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:171284",
+     "reference_amount": 113.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c2",
+     "food_ref": "usda_fdc:168409",
+     "reference_amount": 52.0,
+     "unit": "g",
+     "scalable": true
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-SNK-APPLEMILK",
+   "version": "1.0.0",
+   "name_en": "Apple with whole milk",
+   "name_ar": "تفاحة مع حليب كامل الدسم",
+   "meal_types": [
+    "snack"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:171688",
+     "reference_amount": 101.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c2",
+     "food_ref": "usda_fdc:171265",
+     "reference_amount": 244.0,
+     "unit": "g",
+     "scalable": true
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-DIN-CHKRICECUCUMBER",
+   "version": "1.0.0",
+   "name_en": "Roasted chicken breast with rice, cucumber and olive oil",
+   "name_ar": "صدر دجاج مشوي مع أرز وخيار وزيت زيتون",
+   "meal_types": [
+    "dinner"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:171477",
+     "reference_amount": 140.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c2",
+     "food_ref": "usda_fdc:169757",
+     "reference_amount": 158.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c3",
+     "food_ref": "usda_fdc:168409",
+     "reference_amount": 52.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c4",
+     "food_ref": "usda_fdc:171413",
+     "reference_amount": 4.5,
+     "unit": "g",
+     "scalable": false
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-DIN-LENTILPITAOIL",
+   "version": "1.0.0",
+   "name_en": "Boiled lentils with whole-wheat pita and olive oil",
+   "name_ar": "عدس مسلوق مع خبز بيتا أسمر وزيت زيتون",
+   "meal_types": [
+    "dinner"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:172421",
+     "reference_amount": 198.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c2",
+     "food_ref": "usda_fdc:174916",
+     "reference_amount": 64.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c3",
+     "food_ref": "usda_fdc:171413",
+     "reference_amount": 13.5,
+     "unit": "g",
+     "scalable": false
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-DIN-CHICKPEACHK",
+   "version": "1.0.0",
+   "name_en": "Boiled chickpeas with roasted chicken breast and tomato",
+   "name_ar": "حمص مسلوق مع صدر دجاج مشوي وطماطم",
+   "meal_types": [
+    "dinner"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:173757",
+     "reference_amount": 164.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c2",
+     "food_ref": "usda_fdc:171477",
+     "reference_amount": 86.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c3",
+     "food_ref": "usda_fdc:170457",
+     "reference_amount": 123.0,
+     "unit": "g",
+     "scalable": true
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-DIN-EGGPOTATOOIL",
+   "version": "1.0.0",
+   "name_en": "Hard-boiled eggs with boiled potato, lettuce and olive oil",
+   "name_ar": "بيض مسلوق مع بطاطا مسلوقة وخس وزيت زيتون",
+   "meal_types": [
+    "dinner"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:173424",
+     "reference_amount": 100.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c2",
+     "food_ref": "usda_fdc:170440",
+     "reference_amount": 167.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c3",
+     "food_ref": "usda_fdc:169247",
+     "reference_amount": 47.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c4",
+     "food_ref": "usda_fdc:171413",
+     "reference_amount": 13.5,
+     "unit": "g",
+     "scalable": false
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  },
+  {
+   "template_id": "MT-T-USDA-LUN-CHKLENTILPITA",
+   "version": "1.0.0",
+   "name_en": "Roasted chicken breast with boiled lentils and whole-wheat pita",
+   "name_ar": "صدر دجاج مشوي مع عدس مسلوق وخبز بيتا أسمر",
+   "meal_types": [
+    "lunch"
+   ],
+   "components": [
+    {
+     "component_id": "c1",
+     "food_ref": "usda_fdc:171477",
+     "reference_amount": 86.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c2",
+     "food_ref": "usda_fdc:172421",
+     "reference_amount": 198.0,
+     "unit": "g",
+     "scalable": true
+    },
+    {
+     "component_id": "c3",
+     "food_ref": "usda_fdc:174916",
+     "reference_amount": 28.0,
+     "unit": "g",
+     "scalable": true
+    }
+   ],
+   "review": {
+    "status": "synthetic_test",
+    "reviewed_by": "test-gmp-demo-team",
+    "reviewed_at": null
+   },
+   "approval": "test_only",
+   "source": "TEST-ONLY demo template; amounts = USDA SR Legacy household measures (FoodData Central, CC0)",
+   "data_use": "synthetic_test"
+  }
+ ],
+ "substitutions": []
+}

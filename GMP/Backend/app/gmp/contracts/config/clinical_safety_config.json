@@ -1,0 +1,79 @@
+{
+ "config_version": "0.2.0-unvalidated",
+ "description": "Generate My Plan safety configuration. Threshold values reuse existing DMS app settings only and still require validation by the supervising clinician. Null = not configured: features depending on it stay disabled. Episodes: an escalation/alert is raised when glucose ENTERS a band (same behaviour as backend/app/alerts_service.py); further readings in the same band belong to the same episode.",
+ "thresholds": {
+  "glucose_critical_low_mg_dl": {"value": 54, "unit": "mg/dL", "status": "existing_app_value_requires_clinical_validation", "source": "patient_interface/backend/app/config.py GLUCOSE_CRITICAL_LOW (mirrors lib/common.dart)"},
+  "glucose_low_mg_dl": {"value": 70, "unit": "mg/dL", "status": "existing_app_value_requires_clinical_validation", "source": "patient_interface/backend/app/config.py GLUCOSE_LOW"},
+  "glucose_high_mg_dl": {"value": 180, "unit": "mg/dL", "status": "existing_app_value_requires_clinical_validation", "source": "patient_interface/backend/app/config.py GLUCOSE_HIGH"},
+  "glucose_critical_high_mg_dl": {"value": 250, "unit": "mg/dL", "status": "existing_app_value_requires_clinical_validation", "source": "patient_interface/backend/app/config.py GLUCOSE_CRITICAL_HIGH"},
+  "critical_alert_max_reading_age_minutes": {"value": 60, "unit": "minutes", "status": "existing_app_value_requires_clinical_validation", "source": "patient_interface/backend/app/config.py CAREGIVER_FORWARD_MAX_AGE_MINUTES"},
+  "persistent_high_min_occurrences": {"value": null, "unit": "readings", "status": "not_configured", "source": "none - needs clinician", "note": "available for a clinician-defined multi-reading condition; no rule uses it yet"},
+  "persistent_high_window_minutes": {"value": null, "unit": "minutes", "status": "not_configured", "source": "none - needs clinician"}
+ },
+ "safety_rules": [
+  {
+   "rule_id": "critical_low_reading",
+   "description": "Critical low: reading below the critical-low threshold (app band 'veryLow').",
+   "kind": "critical_glucose_event", "action": "escalate_immediately", "priority": 1, "severity": "critical",
+   "metric": "glucose_reading_mg_dl", "comparison": "below", "threshold_ref": "glucose_critical_low_mg_dl",
+   "min_occurrences_ref": null, "within_minutes_ref": null, "max_reading_age_ref": "critical_alert_max_reading_age_minutes",
+   "notify": ["patient", "caregiver", "doctor"],
+   "notify_status": {"patient": "existing_app_value_requires_clinical_validation", "caregiver": "business_rule", "doctor": "business_rule"},
+   "delivery_channels": {"patient": "existing_alert_service", "caregiver": "existing_alert_service", "doctor": "plan_escalation"},
+   "source": "threshold: backend/app/config.py; notification of doctor AND caregiver: approved Generate My Plan behaviour"
+  },
+  {
+   "rule_id": "critical_high_reading",
+   "description": "Critical high: reading above the critical-high threshold (app band 'veryHigh').",
+   "kind": "critical_glucose_event", "action": "escalate_immediately", "priority": 2, "severity": "critical",
+   "metric": "glucose_reading_mg_dl", "comparison": "above", "threshold_ref": "glucose_critical_high_mg_dl",
+   "min_occurrences_ref": null, "within_minutes_ref": null, "max_reading_age_ref": "critical_alert_max_reading_age_minutes",
+   "notify": ["patient", "caregiver", "doctor"],
+   "notify_status": {"patient": "existing_app_value_requires_clinical_validation", "caregiver": "business_rule", "doctor": "business_rule"},
+   "delivery_channels": {"patient": "existing_alert_service", "caregiver": "existing_alert_service", "doctor": "plan_escalation"},
+   "source": "threshold: backend/app/config.py; notification of doctor AND caregiver: approved Generate My Plan behaviour"
+  },
+  {
+   "rule_id": "abnormal_low_reading",
+   "description": "Low but not critical (app band 'low'): record and keep monitoring.",
+   "kind": "abnormal_glucose_event", "action": "record_and_monitor", "priority": 10, "severity": "warning",
+   "metric": "glucose_reading_mg_dl", "comparison": "below", "threshold_ref": "glucose_low_mg_dl",
+   "min_occurrences_ref": null, "within_minutes_ref": null, "max_reading_age_ref": null,
+   "notify": ["patient"],
+   "notify_status": {"patient": "existing_app_value_requires_clinical_validation"},
+   "delivery_channels": {"patient": "existing_alert_service"},
+   "source": "backend/app/alerts_service.py (patient alert on entering the 'low' band; not forwarded to the caregiver)"
+  },
+  {
+   "rule_id": "abnormal_high_reading",
+   "description": "High but not critical (app band 'high'): record and keep monitoring.",
+   "kind": "abnormal_glucose_event", "action": "record_and_monitor", "priority": 11, "severity": "warning",
+   "metric": "glucose_reading_mg_dl", "comparison": "above", "threshold_ref": "glucose_high_mg_dl",
+   "min_occurrences_ref": null, "within_minutes_ref": null, "max_reading_age_ref": null,
+   "notify": ["patient"],
+   "notify_status": {"patient": "existing_app_value_requires_clinical_validation"},
+   "delivery_channels": {"patient": "existing_alert_service"},
+   "source": "backend/app/alerts_service.py (patient alert on entering the 'high' band; not forwarded to the caregiver)"
+  }
+ ],
+ "data_sufficiency": {
+  "min_days_with_glucose_readings": {"value": null, "unit": "days", "status": "not_configured", "source": "none - needs decision"},
+  "min_glucose_readings_per_day_meter": {"value": null, "unit": "readings/day", "status": "not_configured", "source": "none - needs decision"},
+  "min_cgm_data_coverage_pct": {"value": null, "unit": "%", "status": "not_configured", "source": "none - needs decision"},
+  "min_days_with_logged_meals": {"value": null, "unit": "days", "status": "not_configured", "source": "none - needs decision"},
+  "min_task_checkin_coverage_pct": {"value": null, "unit": "%", "status": "not_configured", "source": "none - needs decision"}
+ },
+ "expected_outcome_rules": {
+  "min_meaningful_change_time_in_range_pct_points": {"value": null, "unit": "percentage points", "status": "not_configured", "source": "none - needs clinician"},
+  "min_meaningful_change_mean_glucose_mg_dl": {"value": null, "unit": "mg/dL", "status": "not_configured", "source": "none - needs clinician"},
+  "min_meaningful_change_post_meal_rise_mg_dl": {"value": null, "unit": "mg/dL", "status": "not_configured", "source": "none - needs clinician"}
+ },
+ "hba1c": {
+  "min_days_between_results_for_trend": {"value": null, "unit": "days", "status": "not_configured", "source": "none - needs clinician", "note": "HbA1c reflects roughly the previous 2-3 months; the exact minimum interval must come from the clinician"},
+  "result_overdue_after_days": {"value": null, "unit": "days", "status": "not_configured", "source": "none - needs clinician"}
+ },
+ "plan_cycle": {
+  "max_consecutive_unsuccessful_plans": {"value": 2, "unit": "plans", "status": "business_rule", "source": "Generate My Plan requirements: first unsuccessful plan -> one adapted plan; second -> medical escalation"}
+ },
+ "plan_durations_days": {"7_days": 7, "1_month": 28, "3_months": 84}
+}

@@ -1,0 +1,1236 @@
+[
+ {
+  "aliases": [],
+  "approved": null,
+  "categories": [
+   {
+    "category": "breakfast",
+    "reason": "Egg + bread + vegetable is a common first-meal composition; protein, starch and vegetable in one plate. Proposed for breakfast only (a lighter main meal than lunch / dinner).",
+    "reviewed_at": null,
+    "reviewed_by": null,
+    "status": "proposed"
+   }
+  ],
+  "components": [
+   {
+    "component_id": "c1",
+    "food_ref": "usda_fdc:748967",
+    "quantity": 100.6,
+    "quantity_source": "usda: 2 x 'egg, whole without shell' (50.3 g each) = 100.6 g",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   },
+   {
+    "component_id": "c2",
+    "food_ref": "usda_fdc:2758994",
+    "quantity": 56.0,
+    "quantity_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   },
+   {
+    "component_id": "c3",
+    "food_ref": "usda_fdc:321360",
+    "quantity": 99.4,
+    "quantity_source": "usda: 10 grape tomatoes (2 x '5 tomatoes' = 49.7 g)",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   }
+  ],
+  "composition_method": "calculated_from_ingredients",
+  "data_use": "production",
+  "kind": "recipe",
+  "meal_types": [
+   "breakfast"
+  ],
+  "method_text": "Eggs boiled in water; no added fat or salt.",
+  "name_ar": null,
+  "name_en": "Boiled eggs with whole-wheat bread and grape tomatoes",
+  "recipe_id": "RCP-0101",
+  "regions": [],
+  "rejection": null,
+  "reviewed": null,
+  "serving": null,
+  "sources": [
+   "USDA FoodData Central Foundation Foods 2026-10-29 (CC0 1.0): ingredient records as cited per component",
+   "Composition, amounts and categories: PROPOSED DRAFT by the GMP engineering team for the doctor's review - not clinically approved"
+  ],
+  "status": "needs_review",
+  "unlinked_ingredients": [],
+  "version": "0.1.0"
+ },
+ {
+  "aliases": [],
+  "approved": null,
+  "categories": [
+   {
+    "category": "breakfast",
+    "reason": "Cooked oats with milk and fruit is a typical breakfast cereal dish; not usually a lunch / dinner.",
+    "reviewed_at": null,
+    "reviewed_by": null,
+    "status": "proposed"
+   }
+  ],
+  "components": [
+   {
+    "component_id": "c1",
+    "food_ref": "usda_fdc:2346396",
+    "quantity": 40.0,
+    "quantity_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review (DRY weight)",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   },
+   {
+    "component_id": "c2",
+    "food_ref": "usda_fdc:746772",
+    "quantity": 246.0,
+    "quantity_source": "usda: 1 cup = 246 g",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   },
+   {
+    "component_id": "c3",
+    "food_ref": "usda_fdc:1105314",
+    "quantity": 115.0,
+    "quantity_source": "usda: 1 banana, peeled = 115 g",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   }
+  ],
+  "composition_method": "calculated_from_ingredients",
+  "data_use": "production",
+  "kind": "recipe",
+  "meal_types": [
+   "breakfast"
+  ],
+  "method_text": "Oats weighed DRY and cooked in the milk; banana sliced on top. No added sugar.",
+  "name_ar": null,
+  "name_en": "Rolled oats cooked in 1% milk with banana",
+  "recipe_id": "RCP-0102",
+  "regions": [],
+  "rejection": null,
+  "reviewed": null,
+  "serving": null,
+  "sources": [
+   "USDA FoodData Central Foundation Foods 2026-10-29 (CC0 1.0): ingredient records as cited per component",
+   "Composition, amounts and categories: PROPOSED DRAFT by the GMP engineering team for the doctor's review - not clinically approved"
+  ],
+  "status": "needs_review",
+  "unlinked_ingredients": [],
+  "version": "0.1.0"
+ },
+ {
+  "aliases": [],
+  "approved": null,
+  "categories": [
+   {
+    "category": "breakfast",
+    "reason": "Yogurt with fruit and nuts is a common light breakfast; the proposed amount is a meal, not a snack.",
+    "reviewed_at": null,
+    "reviewed_by": null,
+    "status": "proposed"
+   }
+  ],
+  "components": [
+   {
+    "component_id": "c1",
+    "food_ref": "usda_fdc:330137",
+    "quantity": 156.0,
+    "quantity_source": "usda: 1 container = 156 g",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   },
+   {
+    "component_id": "c2",
+    "food_ref": "usda_fdc:325430",
+    "quantity": 147.0,
+    "quantity_source": "usda: 1 small fruit = 147 g",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   },
+   {
+    "component_id": "c3",
+    "food_ref": "usda_fdc:323294",
+    "quantity": 13.5,
+    "quantity_source": "usda: 1/10 cup whole (1 cup = 135 g)",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   }
+  ],
+  "composition_method": "calculated_from_ingredients",
+  "data_use": "production",
+  "kind": "recipe",
+  "meal_types": [
+   "breakfast"
+  ],
+  "method_text": "Served cold; no added sugar.",
+  "name_ar": null,
+  "name_en": "Plain nonfat Greek yogurt with yellow peach and roasted almonds",
+  "recipe_id": "RCP-0103",
+  "regions": [],
+  "rejection": null,
+  "reviewed": null,
+  "serving": null,
+  "sources": [
+   "USDA FoodData Central Foundation Foods 2026-10-29 (CC0 1.0): ingredient records as cited per component",
+   "Composition, amounts and categories: PROPOSED DRAFT by the GMP engineering team for the doctor's review - not clinically approved"
+  ],
+  "status": "needs_review",
+  "unlinked_ingredients": [],
+  "version": "0.1.0"
+ },
+ {
+  "aliases": [],
+  "approved": null,
+  "categories": [
+   {
+    "category": "breakfast",
+    "reason": "Cheese + bread + vegetable is a common breakfast composition.",
+    "reviewed_at": null,
+    "reviewed_by": null,
+    "status": "proposed"
+   },
+   {
+    "category": "lunch",
+    "reason": "The same cold plate is a common light lunch; proposed for both, for the doctor to confirm or remove.",
+    "reviewed_at": null,
+    "reviewed_by": null,
+    "status": "proposed"
+   }
+  ],
+  "components": [
+   {
+    "component_id": "c1",
+    "food_ref": "usda_fdc:328841",
+    "quantity": 110.0,
+    "quantity_source": "usda: 1/2 cup (1 cup = 220 g)",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   },
+   {
+    "component_id": "c2",
+    "food_ref": "usda_fdc:2758994",
+    "quantity": 56.0,
+    "quantity_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   },
+   {
+    "component_id": "c3",
+    "food_ref": "usda_fdc:2346406",
+    "quantity": 100.0,
+    "quantity_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   }
+  ],
+  "composition_method": "calculated_from_ingredients",
+  "data_use": "production",
+  "kind": "recipe",
+  "meal_types": [
+   "breakfast",
+   "lunch"
+  ],
+  "method_text": "Served cold.",
+  "name_ar": null,
+  "name_en": "Low-fat cottage cheese with whole-wheat bread and cucumber",
+  "recipe_id": "RCP-0104",
+  "regions": [],
+  "rejection": null,
+  "reviewed": null,
+  "serving": null,
+  "sources": [
+   "USDA FoodData Central Foundation Foods 2026-10-29 (CC0 1.0): ingredient records as cited per component",
+   "Composition, amounts and categories: PROPOSED DRAFT by the GMP engineering team for the doctor's review - not clinically approved"
+  ],
+  "status": "needs_review",
+  "unlinked_ingredients": [],
+  "version": "0.1.0"
+ },
+ {
+  "aliases": [],
+  "approved": null,
+  "categories": [
+   {
+    "category": "lunch",
+    "reason": "Lean protein + whole grain + vegetable is a complete main meal.",
+    "reviewed_at": null,
+    "reviewed_by": null,
+    "status": "proposed"
+   },
+   {
+    "category": "dinner",
+    "reason": "The same complete main meal composition is equally suitable for the evening main meal.",
+    "reviewed_at": null,
+    "reviewed_by": null,
+    "status": "proposed"
+   }
+  ],
+  "components": [
+   {
+    "component_id": "c1",
+    "food_ref": "usda_fdc:331960",
+    "quantity": 100.0,
+    "quantity_source": "PROPOSED DRAFT amount (not a USDA household measure; USDA lists: 1 piece = 174 g) - requires review (cooked weight)",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   },
+   {
+    "component_id": "c2",
+    "food_ref": "usda_fdc:2512380",
+    "quantity": 50.0,
+    "quantity_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review (DRY weight)",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   },
+   {
+    "component_id": "c3",
+    "food_ref": "usda_fdc:747447",
+    "quantity": 76.0,
+    "quantity_source": "usda: 1 cup chopped = 76 g",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   }
+  ],
+  "composition_method": "calculated_from_ingredients",
+  "data_use": "production",
+  "kind": "recipe",
+  "meal_types": [
+   "lunch",
+   "dinner"
+  ],
+  "method_text": "Chicken weighed COOKED (USDA record is cooked meat); rice weighed DRY and boiled in water; broccoli steamed. No added fat or salt.",
+  "name_ar": null,
+  "name_en": "Cooked chicken breast with brown rice and broccoli",
+  "recipe_id": "RCP-0201",
+  "regions": [],
+  "rejection": null,
+  "reviewed": null,
+  "serving": null,
+  "sources": [
+   "USDA FoodData Central Foundation Foods 2026-10-29 (CC0 1.0): ingredient records as cited per component",
+   "Composition, amounts and categories: PROPOSED DRAFT by the GMP engineering team for the doctor's review - not clinically approved"
+  ],
+  "status": "needs_review",
+  "unlinked_ingredients": [],
+  "version": "0.1.0"
+ },
+ {
+  "aliases": [],
+  "approved": null,
+  "categories": [
+   {
+    "category": "lunch",
+    "reason": "A sandwich with fish and vegetables is a common portable lunch.",
+    "reviewed_at": null,
+    "reviewed_by": null,
+    "status": "proposed"
+   }
+  ],
+  "components": [
+   {
+    "component_id": "c1",
+    "food_ref": "usda_fdc:334194",
+    "quantity": 107.0,
+    "quantity_source": "usda: 1 can, drained solids = 107 g",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   },
+   {
+    "component_id": "c2",
+    "food_ref": "usda_fdc:2758994",
+    "quantity": 56.0,
+    "quantity_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   },
+   {
+    "component_id": "c3",
+    "food_ref": "usda_fdc:746769",
+    "quantity": 30.0,
+    "quantity_source": "PROPOSED DRAFT amount (not a USDA household measure; USDA lists: 1 bunch = 581 g) - requires review",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   },
+   {
+    "component_id": "c4",
+    "food_ref": "usda_fdc:321360",
+    "quantity": 49.7,
+    "quantity_source": "usda: 5 grape tomatoes = 49.7 g",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   }
+  ],
+  "composition_method": "calculated_from_ingredients",
+  "data_use": "production",
+  "kind": "recipe",
+  "meal_types": [
+   "lunch"
+  ],
+  "method_text": "Tuna drained; no mayonnaise or added fat.",
+  "name_ar": null,
+  "name_en": "Tuna (canned in water) sandwich on whole-wheat bread with romaine and grape tomatoes",
+  "recipe_id": "RCP-0202",
+  "regions": [],
+  "rejection": null,
+  "reviewed": null,
+  "serving": null,
+  "sources": [
+   "USDA FoodData Central Foundation Foods 2026-10-29 (CC0 1.0): ingredient records as cited per component",
+   "Composition, amounts and categories: PROPOSED DRAFT by the GMP engineering team for the doctor's review - not clinically approved"
+  ],
+  "status": "needs_review",
+  "unlinked_ingredients": [],
+  "version": "0.1.0"
+ },
+ {
+  "aliases": [],
+  "approved": null,
+  "categories": [
+   {
+    "category": "lunch",
+    "reason": "Pulses + grain + vegetable is a complete main meal.",
+    "reviewed_at": null,
+    "reviewed_by": null,
+    "status": "proposed"
+   },
+   {
+    "category": "dinner",
+    "reason": "The same main-meal composition is suitable for the evening main meal.",
+    "reviewed_at": null,
+    "reviewed_by": null,
+    "status": "proposed"
+   }
+  ],
+  "components": [
+   {
+    "component_id": "c1",
+    "food_ref": "usda_fdc:2644283",
+    "quantity": 50.0,
+    "quantity_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review (DRY weight)",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   },
+   {
+    "component_id": "c2",
+    "food_ref": "usda_fdc:2512381",
+    "quantity": 40.0,
+    "quantity_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review (DRY weight)",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   },
+   {
+    "component_id": "c3",
+    "food_ref": "usda_fdc:790646",
+    "quantity": 71.5,
+    "quantity_source": "usda: 1/2 onion (143 g)",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   }
+  ],
+  "composition_method": "calculated_from_ingredients",
+  "data_use": "production",
+  "kind": "recipe",
+  "meal_types": [
+   "lunch",
+   "dinner"
+  ],
+  "method_text": "Lentils and rice weighed DRY and boiled in water; onion cooked with them. No added fat or salt. (Generic ingredients - this is not presented as any regional dish.)",
+  "name_ar": null,
+  "name_en": "Lentils with white rice and onion",
+  "recipe_id": "RCP-0203",
+  "regions": [],
+  "rejection": null,
+  "reviewed": null,
+  "serving": null,
+  "sources": [
+   "USDA FoodData Central Foundation Foods 2026-10-29 (CC0 1.0): ingredient records as cited per component",
+   "Composition, amounts and categories: PROPOSED DRAFT by the GMP engineering team for the doctor's review - not clinically approved"
+  ],
+  "status": "needs_review",
+  "unlinked_ingredients": [],
+  "version": "0.1.0"
+ },
+ {
+  "aliases": [],
+  "approved": null,
+  "categories": [
+   {
+    "category": "lunch",
+    "reason": "Protein + whole-grain pasta + tomato sauce is a complete main meal.",
+    "reviewed_at": null,
+    "reviewed_by": null,
+    "status": "proposed"
+   },
+   {
+    "category": "dinner",
+    "reason": "Equally suitable as the evening main meal.",
+    "reviewed_at": null,
+    "reviewed_by": null,
+    "status": "proposed"
+   }
+  ],
+  "components": [
+   {
+    "component_id": "c1",
+    "food_ref": "usda_fdc:746785",
+    "quantity": 85.0,
+    "quantity_source": "PROPOSED DRAFT amount (not a USDA household measure; USDA lists: 1 paired cooked w crumbles = 155 g) - requires review (cooked crumbles)",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   },
+   {
+    "component_id": "c2",
+    "food_ref": "usda_fdc:2759000",
+    "quantity": 60.0,
+    "quantity_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review (DRY weight)",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   },
+   {
+    "component_id": "c3",
+    "food_ref": "usda_fdc:332282",
+    "quantity": 135.0,
+    "quantity_source": "usda: 1 serving (1/2 cup) = 135 g",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   }
+  ],
+  "composition_method": "calculated_from_ingredients",
+  "data_use": "production",
+  "kind": "recipe",
+  "meal_types": [
+   "lunch",
+   "dinner"
+  ],
+  "method_text": "Turkey weighed as pan-broiled crumbles (USDA record); spaghetti weighed DRY and boiled in water.",
+  "name_ar": null,
+  "name_en": "Ground turkey with whole-grain spaghetti and marinara sauce",
+  "recipe_id": "RCP-0204",
+  "regions": [],
+  "rejection": null,
+  "reviewed": null,
+  "serving": null,
+  "sources": [
+   "USDA FoodData Central Foundation Foods 2026-10-29 (CC0 1.0): ingredient records as cited per component",
+   "Composition, amounts and categories: PROPOSED DRAFT by the GMP engineering team for the doctor's review - not clinically approved"
+  ],
+  "status": "needs_review",
+  "unlinked_ingredients": [],
+  "version": "0.1.0"
+ },
+ {
+  "aliases": [],
+  "approved": null,
+  "categories": [
+   {
+    "category": "dinner",
+    "reason": "Fish + potato + vegetable is a common evening main meal.",
+    "reviewed_at": null,
+    "reviewed_by": null,
+    "status": "proposed"
+   },
+   {
+    "category": "lunch",
+    "reason": "The same complete main meal is suitable at midday.",
+    "reviewed_at": null,
+    "reviewed_by": null,
+    "status": "proposed"
+   }
+  ],
+  "components": [
+   {
+    "component_id": "c1",
+    "food_ref": "usda_fdc:333374",
+    "quantity": 120.0,
+    "quantity_source": "PROPOSED DRAFT amount (not a USDA household measure; USDA lists: 1 fillet = 176 g) - requires review (RAW weight)",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   },
+   {
+    "component_id": "c2",
+    "food_ref": "usda_fdc:2346403",
+    "quantity": 150.0,
+    "quantity_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review (RAW weight)",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   },
+   {
+    "component_id": "c3",
+    "food_ref": "usda_fdc:321611",
+    "quantity": 129.0,
+    "quantity_source": "usda: 1 cup drained = 129 g",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   }
+  ],
+  "composition_method": "calculated_from_ingredients",
+  "data_use": "production",
+  "kind": "recipe",
+  "meal_types": [
+   "dinner",
+   "lunch"
+  ],
+  "method_text": "Haddock and potatoes weighed RAW (USDA records are raw) and baked / boiled without added fat or salt; green beans drained.",
+  "name_ar": null,
+  "name_en": "Haddock with gold potatoes and green beans",
+  "recipe_id": "RCP-0301",
+  "regions": [],
+  "rejection": null,
+  "reviewed": null,
+  "serving": null,
+  "sources": [
+   "USDA FoodData Central Foundation Foods 2026-10-29 (CC0 1.0): ingredient records as cited per component",
+   "Composition, amounts and categories: PROPOSED DRAFT by the GMP engineering team for the doctor's review - not clinically approved"
+  ],
+  "status": "needs_review",
+  "unlinked_ingredients": [],
+  "version": "0.1.0"
+ },
+ {
+  "aliases": [],
+  "approved": null,
+  "categories": [
+   {
+    "category": "dinner",
+    "reason": "An omelette with vegetables and cheese is a common light evening meal.",
+    "reviewed_at": null,
+    "reviewed_by": null,
+    "status": "proposed"
+   },
+   {
+    "category": "breakfast",
+    "reason": "Egg dishes are also typical at breakfast; proposed for both for the doctor to confirm.",
+    "reviewed_at": null,
+    "reviewed_by": null,
+    "status": "proposed"
+   }
+  ],
+  "components": [
+   {
+    "component_id": "c1",
+    "food_ref": "usda_fdc:748967",
+    "quantity": 100.6,
+    "quantity_source": "usda: 2 x 'egg, whole without shell' (50.3 g each)",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   },
+   {
+    "component_id": "c2",
+    "food_ref": "usda_fdc:1999632",
+    "quantity": 40.0,
+    "quantity_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   },
+   {
+    "component_id": "c3",
+    "food_ref": "usda_fdc:329370",
+    "quantity": 21.6,
+    "quantity_source": "usda: 1/4 cup (1 cup = 86.2 g)",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   }
+  ],
+  "composition_method": "calculated_from_ingredients",
+  "data_use": "production",
+  "kind": "recipe",
+  "meal_types": [
+   "dinner",
+   "breakfast"
+  ],
+  "method_text": "Cooked in a non-stick pan without added fat.",
+  "name_ar": null,
+  "name_en": "Egg and baby spinach omelette with part-skim mozzarella",
+  "recipe_id": "RCP-0302",
+  "regions": [],
+  "rejection": null,
+  "reviewed": null,
+  "serving": null,
+  "sources": [
+   "USDA FoodData Central Foundation Foods 2026-10-29 (CC0 1.0): ingredient records as cited per component",
+   "Composition, amounts and categories: PROPOSED DRAFT by the GMP engineering team for the doctor's review - not clinically approved"
+  ],
+  "status": "needs_review",
+  "unlinked_ingredients": [],
+  "version": "0.1.0"
+ },
+ {
+  "aliases": [],
+  "approved": null,
+  "categories": [
+   {
+    "category": "dinner",
+    "reason": "Pulses + vegetables + bread form a complete light main meal.",
+    "reviewed_at": null,
+    "reviewed_by": null,
+    "status": "proposed"
+   },
+   {
+    "category": "lunch",
+    "reason": "Equally suitable as a midday main meal.",
+    "reviewed_at": null,
+    "reviewed_by": null,
+    "status": "proposed"
+   }
+  ],
+  "components": [
+   {
+    "component_id": "c1",
+    "food_ref": "usda_fdc:2644288",
+    "quantity": 130.0,
+    "quantity_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review (drained)",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   },
+   {
+    "component_id": "c2",
+    "food_ref": "usda_fdc:321360",
+    "quantity": 99.4,
+    "quantity_source": "usda: 10 grape tomatoes",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   },
+   {
+    "component_id": "c3",
+    "food_ref": "usda_fdc:2346406",
+    "quantity": 100.0,
+    "quantity_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   },
+   {
+    "component_id": "c4",
+    "food_ref": "usda_fdc:2758994",
+    "quantity": 28.0,
+    "quantity_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   }
+  ],
+  "composition_method": "calculated_from_ingredients",
+  "data_use": "production",
+  "kind": "recipe",
+  "meal_types": [
+   "dinner",
+   "lunch"
+  ],
+  "method_text": "Chickpeas drained and rinsed (USDA record); vegetables raw; no dressing.",
+  "name_ar": null,
+  "name_en": "Chickpea salad with grape tomatoes, cucumber and whole-wheat bread",
+  "recipe_id": "RCP-0303",
+  "regions": [],
+  "rejection": null,
+  "reviewed": null,
+  "serving": null,
+  "sources": [
+   "USDA FoodData Central Foundation Foods 2026-10-29 (CC0 1.0): ingredient records as cited per component",
+   "Composition, amounts and categories: PROPOSED DRAFT by the GMP engineering team for the doctor's review - not clinically approved"
+  ],
+  "status": "needs_review",
+  "unlinked_ingredients": [],
+  "version": "0.1.0"
+ },
+ {
+  "aliases": [],
+  "approved": null,
+  "categories": [
+   {
+    "category": "dinner",
+    "reason": "Fish + starchy vegetable + vegetable is a common evening main meal.",
+    "reviewed_at": null,
+    "reviewed_by": null,
+    "status": "proposed"
+   }
+  ],
+  "components": [
+   {
+    "component_id": "c1",
+    "food_ref": "usda_fdc:2684440",
+    "quantity": 100.0,
+    "quantity_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review (RAW weight)",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   },
+   {
+    "component_id": "c2",
+    "food_ref": "usda_fdc:2346404",
+    "quantity": 150.0,
+    "quantity_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review (RAW weight)",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   },
+   {
+    "component_id": "c3",
+    "food_ref": "usda_fdc:2685568",
+    "quantity": 100.0,
+    "quantity_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review (RAW weight)",
+    "role": "ingredient",
+    "scalable": true,
+    "unit": "g"
+   }
+  ],
+  "composition_method": "calculated_from_ingredients",
+  "data_use": "production",
+  "kind": "recipe",
+  "meal_types": [
+   "dinner"
+  ],
+  "method_text": "Salmon, sweet potato and zucchini weighed RAW (USDA records are raw) and baked without added fat or salt.",
+  "name_ar": null,
+  "name_en": "Sockeye salmon with sweet potato and zucchini",
+  "recipe_id": "RCP-0304",
+  "regions": [],
+  "rejection": null,
+  "reviewed": null,
+  "serving": null,
+  "sources": [
+   "USDA FoodData Central Foundation Foods 2026-10-29 (CC0 1.0): ingredient records as cited per component",
+   "Composition, amounts and categories: PROPOSED DRAFT by the GMP engineering team for the doctor's review - not clinically approved"
+  ],
+  "status": "needs_review",
+  "unlinked_ingredients": [],
+  "version": "0.1.0"
+ },
+ {
+  "aliases": [],
+  "approved": null,
+  "categories": [
+   {
+    "category": "morning_snack",
+    "reason": "Fruit with a small portion of nuts is a common between-meal snack.",
+    "reviewed_at": null,
+    "reviewed_by": null,
+    "status": "proposed"
+   },
+   {
+    "category": "afternoon_snack",
+    "reason": "The same small snack suits the afternoon gap between lunch and dinner.",
+    "reviewed_at": null,
+    "reviewed_by": null,
+    "status": "proposed"
+   }
+  ],
+  "components": [
+   {
+    "component_id": "c1",
+    "food_ref": "usda_fdc:1750341",
+    "quantity": 150.0,
+    "quantity_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review",
+    "role": "food",
+    "scalable": true,
+    "unit": "g"
+   },
+   {
+    "component_id": "c2",
+    "food_ref": "usda_fdc:323294",
+    "quantity": 10.0,
+    "quantity_source": "PROPOSED DRAFT amount (not a USDA household measure; USDA lists: 1 cup whole = 135 g) - requires review",
+    "role": "food",
+    "scalable": true,
+    "unit": "g"
+   }
+  ],
+  "composition_method": "food_combination",
+  "data_use": "production",
+  "kind": "snack",
+  "meal_types": [
+   "snack"
+  ],
+  "method_text": null,
+  "name_ar": null,
+  "name_en": "Gala apple with roasted almonds",
+  "recipe_id": "SNK-0101",
+  "regions": [],
+  "rejection": null,
+  "reviewed": null,
+  "serving": null,
+  "sources": [
+   "USDA FoodData Central Foundation Foods 2026-10-29 (CC0 1.0): ingredient records as cited per component",
+   "Composition, amounts and categories: PROPOSED DRAFT by the GMP engineering team for the doctor's review - not clinically approved"
+  ],
+  "status": "needs_review",
+  "unlinked_ingredients": [],
+  "version": "0.1.0"
+ },
+ {
+  "aliases": [],
+  "approved": null,
+  "categories": [
+   {
+    "category": "morning_snack",
+    "reason": "A small yogurt with fruit is a common mid-morning snack.",
+    "reviewed_at": null,
+    "reviewed_by": null,
+    "status": "proposed"
+   },
+   {
+    "category": "afternoon_snack",
+    "reason": "Also a common afternoon snack.",
+    "reviewed_at": null,
+    "reviewed_by": null,
+    "status": "proposed"
+   }
+  ],
+  "components": [
+   {
+    "component_id": "c1",
+    "food_ref": "usda_fdc:330137",
+    "quantity": 120.0,
+    "quantity_source": "PROPOSED DRAFT amount (not a USDA household measure; USDA lists: 1 container = 156 g) - requires review",
+    "role": "food",
+    "scalable": true,
+    "unit": "g"
+   },
+   {
+    "component_id": "c2",
+    "food_ref": "usda_fdc:2346409",
+    "quantity": 80.0,
+    "quantity_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review",
+    "role": "food",
+    "scalable": true,
+    "unit": "g"
+   }
+  ],
+  "composition_method": "food_combination",
+  "data_use": "production",
+  "kind": "snack",
+  "meal_types": [
+   "snack"
+  ],
+  "method_text": null,
+  "name_ar": null,
+  "name_en": "Plain nonfat Greek yogurt with strawberries",
+  "recipe_id": "SNK-0102",
+  "regions": [],
+  "rejection": null,
+  "reviewed": null,
+  "serving": null,
+  "sources": [
+   "USDA FoodData Central Foundation Foods 2026-10-29 (CC0 1.0): ingredient records as cited per component",
+   "Composition, amounts and categories: PROPOSED DRAFT by the GMP engineering team for the doctor's review - not clinically approved"
+  ],
+  "status": "needs_review",
+  "unlinked_ingredients": [],
+  "version": "0.1.0"
+ },
+ {
+  "aliases": [],
+  "approved": null,
+  "categories": [
+   {
+    "category": "afternoon_snack",
+    "reason": "Vegetable sticks with a slice of cheese are a common savoury afternoon snack.",
+    "reviewed_at": null,
+    "reviewed_by": null,
+    "status": "proposed"
+   }
+  ],
+  "components": [
+   {
+    "component_id": "c1",
+    "food_ref": "usda_fdc:2258587",
+    "quantity": 100.0,
+    "quantity_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review",
+    "role": "food",
+    "scalable": true,
+    "unit": "g"
+   },
+   {
+    "component_id": "c2",
+    "food_ref": "usda_fdc:328637",
+    "quantity": 17.0,
+    "quantity_source": "usda: 1 slice = 17 g",
+    "role": "food",
+    "scalable": true,
+    "unit": "g"
+   }
+  ],
+  "composition_method": "food_combination",
+  "data_use": "production",
+  "kind": "snack",
+  "meal_types": [
+   "snack"
+  ],
+  "method_text": null,
+  "name_ar": null,
+  "name_en": "Baby carrots with cheddar cheese",
+  "recipe_id": "SNK-0103",
+  "regions": [],
+  "rejection": null,
+  "reviewed": null,
+  "serving": null,
+  "sources": [
+   "USDA FoodData Central Foundation Foods 2026-10-29 (CC0 1.0): ingredient records as cited per component",
+   "Composition, amounts and categories: PROPOSED DRAFT by the GMP engineering team for the doctor's review - not clinically approved"
+  ],
+  "status": "needs_review",
+  "unlinked_ingredients": [],
+  "version": "0.1.0"
+ },
+ {
+  "aliases": [],
+  "approved": null,
+  "categories": [
+   {
+    "category": "afternoon_snack",
+    "reason": "Fruit with a small portion of nuts suits the afternoon.",
+    "reviewed_at": null,
+    "reviewed_by": null,
+    "status": "proposed"
+   },
+   {
+    "category": "evening_snack",
+    "reason": "A small fruit-and-nut snack is also common in the evening; proposed for the doctor to confirm.",
+    "reviewed_at": null,
+    "reviewed_by": null,
+    "status": "proposed"
+   }
+  ],
+  "components": [
+   {
+    "component_id": "c1",
+    "food_ref": "usda_fdc:746773",
+    "quantity": 148.0,
+    "quantity_source": "usda: 1 small pear = 148 g",
+    "role": "food",
+    "scalable": true,
+    "unit": "g"
+   },
+   {
+    "component_id": "c2",
+    "food_ref": "usda_fdc:2346394",
+    "quantity": 10.0,
+    "quantity_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review",
+    "role": "food",
+    "scalable": true,
+    "unit": "g"
+   }
+  ],
+  "composition_method": "food_combination",
+  "data_use": "production",
+  "kind": "snack",
+  "meal_types": [
+   "snack"
+  ],
+  "method_text": null,
+  "name_ar": null,
+  "name_en": "Bartlett pear with walnuts",
+  "recipe_id": "SNK-0104",
+  "regions": [],
+  "rejection": null,
+  "reviewed": null,
+  "serving": null,
+  "sources": [
+   "USDA FoodData Central Foundation Foods 2026-10-29 (CC0 1.0): ingredient records as cited per component",
+   "Composition, amounts and categories: PROPOSED DRAFT by the GMP engineering team for the doctor's review - not clinically approved"
+  ],
+  "status": "needs_review",
+  "unlinked_ingredients": [],
+  "version": "0.1.0"
+ },
+ {
+  "aliases": [],
+  "approved": null,
+  "categories": [
+   {
+    "category": "evening_snack",
+    "reason": "A glass of milk is a common evening snack.",
+    "reviewed_at": null,
+    "reviewed_by": null,
+    "status": "proposed"
+   }
+  ],
+  "components": [
+   {
+    "component_id": "c1",
+    "food_ref": "usda_fdc:746772",
+    "quantity": 246.0,
+    "quantity_source": "usda: 1 cup = 246 g",
+    "role": "food",
+    "scalable": true,
+    "unit": "g"
+   }
+  ],
+  "composition_method": "single_food",
+  "data_use": "production",
+  "kind": "snack",
+  "meal_types": [
+   "snack"
+  ],
+  "method_text": null,
+  "name_ar": null,
+  "name_en": "Glass of 1% low-fat milk",
+  "recipe_id": "SNK-0105",
+  "regions": [],
+  "rejection": null,
+  "reviewed": null,
+  "serving": null,
+  "sources": [
+   "USDA FoodData Central Foundation Foods 2026-10-29 (CC0 1.0): ingredient records as cited per component",
+   "Composition, amounts and categories: PROPOSED DRAFT by the GMP engineering team for the doctor's review - not clinically approved"
+  ],
+  "status": "needs_review",
+  "unlinked_ingredients": [],
+  "version": "0.1.0"
+ },
+ {
+  "aliases": [],
+  "approved": null,
+  "categories": [
+   {
+    "category": "evening_snack",
+    "reason": "A small protein + fruit snack is common in the evening.",
+    "reviewed_at": null,
+    "reviewed_by": null,
+    "status": "proposed"
+   },
+   {
+    "category": "morning_snack",
+    "reason": "Also suitable mid-morning.",
+    "reviewed_at": null,
+    "reviewed_by": null,
+    "status": "proposed"
+   }
+  ],
+  "components": [
+   {
+    "component_id": "c1",
+    "food_ref": "usda_fdc:328841",
+    "quantity": 110.0,
+    "quantity_source": "usda: 1/2 cup (1 cup = 220 g)",
+    "role": "food",
+    "scalable": true,
+    "unit": "g"
+   },
+   {
+    "component_id": "c2",
+    "food_ref": "usda_fdc:746770",
+    "quantity": 102.0,
+    "quantity_source": "usda: 1 large wedge = 102 g",
+    "role": "food",
+    "scalable": true,
+    "unit": "g"
+   }
+  ],
+  "composition_method": "food_combination",
+  "data_use": "production",
+  "kind": "snack",
+  "meal_types": [
+   "snack"
+  ],
+  "method_text": null,
+  "name_ar": null,
+  "name_en": "Low-fat cottage cheese with cantaloupe",
+  "recipe_id": "SNK-0106",
+  "regions": [],
+  "rejection": null,
+  "reviewed": null,
+  "serving": null,
+  "sources": [
+   "USDA FoodData Central Foundation Foods 2026-10-29 (CC0 1.0): ingredient records as cited per component",
+   "Composition, amounts and categories: PROPOSED DRAFT by the GMP engineering team for the doctor's review - not clinically approved"
+  ],
+  "status": "needs_review",
+  "unlinked_ingredients": [],
+  "version": "0.1.0"
+ },
+ {
+  "aliases": [],
+  "approved": null,
+  "categories": [
+   {
+    "category": "evening_snack",
+    "reason": "A small bread-and-spread snack is common in the evening.",
+    "reviewed_at": null,
+    "reviewed_by": null,
+    "status": "proposed"
+   },
+   {
+    "category": "afternoon_snack",
+    "reason": "Also common in the afternoon.",
+    "reviewed_at": null,
+    "reviewed_by": null,
+    "status": "proposed"
+   }
+  ],
+  "components": [
+   {
+    "component_id": "c1",
+    "food_ref": "usda_fdc:2758994",
+    "quantity": 28.0,
+    "quantity_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review",
+    "role": "food",
+    "scalable": true,
+    "unit": "g"
+   },
+   {
+    "component_id": "c2",
+    "food_ref": "usda_fdc:2262072",
+    "quantity": 16.0,
+    "quantity_source": "PROPOSED DRAFT amount (USDA publishes no household measure for this record) - requires review",
+    "role": "food",
+    "scalable": true,
+    "unit": "g"
+   }
+  ],
+  "composition_method": "food_combination",
+  "data_use": "production",
+  "kind": "snack",
+  "meal_types": [
+   "snack"
+  ],
+  "method_text": null,
+  "name_ar": null,
+  "name_en": "Whole-wheat bread with creamy peanut butter",
+  "recipe_id": "SNK-0107",
+  "regions": [],
+  "rejection": null,
+  "reviewed": null,
+  "serving": null,
+  "sources": [
+   "USDA FoodData Central Foundation Foods 2026-10-29 (CC0 1.0): ingredient records as cited per component",
+   "Composition, amounts and categories: PROPOSED DRAFT by the GMP engineering team for the doctor's review - not clinically approved"
+  ],
+  "status": "needs_review",
+  "unlinked_ingredients": [],
+  "version": "0.1.0"
+ }
+]

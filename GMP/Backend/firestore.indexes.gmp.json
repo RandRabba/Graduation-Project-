@@ -1,0 +1,13 @@
+{
+  "indexes": [
+    {"collectionGroup": "gmp_mealplan_states", "queryScope": "COLLECTION",
+     "fields": [{"fieldPath": "patient_id", "order": "ASCENDING"}, {"fieldPath": "revision", "order": "ASCENDING"}]},
+    {"collectionGroup": "gmp_mealplan_states", "queryScope": "COLLECTION",
+     "fields": [{"fieldPath": "patient_id", "order": "ASCENDING"}, {"fieldPath": "revision", "order": "DESCENDING"}]},
+    {"collectionGroup": "gmp_mealplan_days", "queryScope": "COLLECTION",
+     "fields": [{"fieldPath": "plan_id", "order": "ASCENDING"}, {"fieldPath": "day_index", "order": "ASCENDING"}]},
+    {"collectionGroup": "gmp_mealplan_snapshots", "queryScope": "COLLECTION",
+     "fields": [{"fieldPath": "patient_id", "order": "ASCENDING"}, {"fieldPath": "created_at", "order": "DESCENDING"}]}
+  ],
+  "fieldOverrides": []
+}

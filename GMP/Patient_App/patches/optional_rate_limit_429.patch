@@ -1,0 +1,504 @@
+diff --git a/patient_interface/lib/gmp_errors.dart b/patient_interface/lib/gmp_errors.dart
+new file mode 100644
+index 0000000..2bbe7dc
+--- /dev/null
++++ b/patient_interface/lib/gmp_errors.dart
+@@ -0,0 +1,22 @@
++import 'package:flutter/widgets.dart';
++
++import 'app_error.dart';
++import 'gmp_meal_plan.dart';
++import 'l10n.dart';
++
++/// The patient-facing text of a GMP error. A rate limit says how long to wait when the server said so.
++String gmpErrorText(BuildContext context, AppException e) {
++  if (e is GmpRateLimited) {
++    final wait = e.retryAfter;
++    return wait == null
++        ? context.tr('gmp_rate_limited_wait')
++        : context.tr('gmp_rate_limited', {'s': wait.inSeconds});
++  }
++  return context.tr(e.key);
++}
++
++/// When a rate limit ends (null = not limited). Without a server value a short default pause prevents re-sending.
++DateTime? gmpBlockedUntil(AppException e, DateTime now) {
++  if (e is! GmpRateLimited) return null;
++  return now.add(e.retryAfter ?? const Duration(seconds: 10));
++}
+diff --git a/patient_interface/lib/gmp_meal_plan.dart b/patient_interface/lib/gmp_meal_plan.dart
+index c7e51f2..f286774 100644
+--- a/patient_interface/lib/gmp_meal_plan.dart
++++ b/patient_interface/lib/gmp_meal_plan.dart
+@@ -454,6 +454,20 @@ class GmpReplacementRetryLater extends GmpReplacementOutcome {
+   const GmpReplacementRetryLater();
+ }
+ 
++/// The GMP Backend temporarily limited this patient's requests (HTTP 429). [retryAfter] is the server's Retry-After
++/// value; null when it is missing or not a sensible number of seconds (the screen then asks to wait a moment).
++class GmpRateLimited extends AppException {
++  const GmpRateLimited(this.retryAfter) : super('gmp_rate_limited');
++  final Duration? retryAfter;
++
++  /// Retry-After as whole seconds (1..3600); anything else (missing, a date, negative, huge) -> null.
++  static Duration? parseRetryAfter(String? value) {
++    final s = int.tryParse((value ?? '').trim());
++    if (s == null || s < 1 || s > 3600) return null;
++    return Duration(seconds: s);
++  }
++}
++
+ /// A new idempotency key for one plan request (reuse it when retrying the SAME request).
+ String newGmpRequestId([Random? random]) {
+   final r = random ?? Random.secure();
+@@ -508,6 +522,7 @@ class GmpMealPlanService {
+ 
+   static Never _fail(http.Response res) {
+     if (res.statusCode == 401) throw const AppException('session_expired');
++    if (res.statusCode == 429) throw GmpRateLimited(GmpRateLimited.parseRetryAfter(res.headers['retry-after']));
+     throw AppException(res.statusCode >= 500 ? 'error_server' : 'error_generic');
+   }
+ 
+diff --git a/patient_interface/lib/gmp_meal_plan_screen.dart b/patient_interface/lib/gmp_meal_plan_screen.dart
+index 4411150..9ebab7e 100644
+--- a/patient_interface/lib/gmp_meal_plan_screen.dart
++++ b/patient_interface/lib/gmp_meal_plan_screen.dart
+@@ -1,9 +1,12 @@
++import 'dart:async';
++
+ import 'package:flutter/material.dart';
+ 
+ import 'app_error.dart';
+ import 'app_state.dart';
+ import 'auth.dart';
+ import 'common.dart';
++import 'gmp_errors.dart';
+ import 'gmp_meal_plan.dart';
+ import 'gmp_meal_replacement_screen.dart';
+ import 'l10n.dart';
+@@ -44,6 +47,9 @@ class GmpMealPlanScreen extends StatefulWidget {
+ class _GmpMealPlanScreenState extends State<GmpMealPlanScreen> {
+   bool _loading = true, _requesting = false, _retryLater = false, _replaced = false, _mealReplaced = false;
+   String? _error;
++  AppException? _errorEx; // the error behind [_error] (rate limits carry a wait time)
++  DateTime? _blockedUntil; // requests are paused until then after HTTP 429
++  Timer? _unblock;
+   int? _duration;
+   String? _pendingRequestId; // reused when retrying the same request
+   GmpPlan? _plan;
+@@ -66,6 +72,7 @@ class _GmpMealPlanScreenState extends State<GmpMealPlanScreen> {
+     setState(() {
+       _loading = true;
+       _error = null;
++      _errorEx = null;
+     });
+     try {
+       final status = await widget.service.status();
+@@ -79,7 +86,7 @@ class _GmpMealPlanScreenState extends State<GmpMealPlanScreen> {
+         _day = 0;
+       });
+     } on AppException catch (e) {
+-      if (mounted) setState(() => _error = e.key);
++      if (mounted) _showError(e);
+     } finally {
+       if (mounted) setState(() => _loading = false);
+     }
+@@ -96,6 +103,7 @@ class _GmpMealPlanScreenState extends State<GmpMealPlanScreen> {
+       _retryLater = false;
+       _replaced = false;
+       _error = null;
++      _errorEx = null;
+     });
+     try {
+       final zone = await widget.timeZone();
+@@ -130,7 +138,7 @@ class _GmpMealPlanScreenState extends State<GmpMealPlanScreen> {
+           setState(() => _retryLater = true); // same request id on retry
+       }
+     } on AppException catch (e) {
+-      if (mounted) setState(() => _error = e.key);
++      if (mounted) _showError(e);
+     } finally {
+       if (mounted) setState(() => _requesting = false);
+     }
+@@ -175,8 +183,27 @@ class _GmpMealPlanScreenState extends State<GmpMealPlanScreen> {
+     }
+   }
+ 
++  /// Shows [e]; after a rate limit the request buttons stay disabled until the server's wait time has passed.
++  void _showError(AppException e) {
++    final until = gmpBlockedUntil(e, DateTime.now());
++    setState(() {
++      _error = e.key;
++      _errorEx = e;
++      _blockedUntil = until;
++    });
++    _unblock?.cancel();
++    if (until != null) {
++      _unblock = Timer(until.difference(DateTime.now()), () {
++        if (mounted) setState(() => _blockedUntil = null);
++      });
++    }
++  }
++
++  bool get _rateLimited => _blockedUntil != null && DateTime.now().isBefore(_blockedUntil!);
++
+   @override
+   void dispose() {
++    _unblock?.cancel();
+     widget.service.close();
+     super.dispose();
+   }
+@@ -207,7 +234,7 @@ class _GmpMealPlanScreenState extends State<GmpMealPlanScreen> {
+       body: _loading
+           ? const Center(child: CircularProgressIndicator())
+           : _error != null && _plan == null && _status == null
+-          ? ErrorState(message: context.tr(_error!), onRetry: _load)
++          ? ErrorState(message: _errorEx != null ? gmpErrorText(context, _errorEx!) : context.tr(_error!), onRetry: _load)
+           : RefreshIndicator(
+               onRefresh: _load,
+               child: ListView(
+@@ -218,7 +245,11 @@ class _GmpMealPlanScreenState extends State<GmpMealPlanScreen> {
+                   _requestCard(context),
+                   if (_error != null) ...[
+                     const SizedBox(height: Gap.md),
+-                    Text(context.tr(_error!), key: const Key('gmp_error')),
++                    Semantics(
++                      liveRegion: true, // screen readers announce the error / the wait as it appears
++                      child: Text(_errorEx != null ? gmpErrorText(context, _errorEx!) : context.tr(_error!),
++                          key: const Key('gmp_error')),
++                    ),
+                   ],
+                   if (_retryLater) _RetryCard(onRetry: _generate),
+                   if (_refusal != null) _RefusalCard(refusal: _refusal!, assessment: _refusalAssessment),
+@@ -304,7 +335,9 @@ class _GmpMealPlanScreenState extends State<GmpMealPlanScreen> {
+             context.tr('gmp_generate'),
+             key: const Key('gmp_generate'),
+             icon: Icons.auto_awesome_rounded,
+-            onPressed: _duration == null || _onHold || _assessing || _assessment?.proceed == false ? null : _generate,
++            onPressed: _duration == null || _onHold || _assessing || _rateLimited || _assessment?.proceed == false
++                ? null
++                : _generate,
+           ),
+       ],
+     ),
+diff --git a/patient_interface/lib/gmp_meal_replacement_screen.dart b/patient_interface/lib/gmp_meal_replacement_screen.dart
+index 2224ea2..2832bbe 100644
+--- a/patient_interface/lib/gmp_meal_replacement_screen.dart
++++ b/patient_interface/lib/gmp_meal_replacement_screen.dart
+@@ -1,7 +1,10 @@
++import 'dart:async';
++
+ import 'package:flutter/material.dart';
+ 
+ import 'app_error.dart';
+ import 'common.dart';
++import 'gmp_errors.dart';
+ import 'gmp_meal_plan.dart';
+ import 'l10n.dart';
+ import 'theme.dart';
+@@ -35,6 +38,9 @@ class GmpMealReplacementScreen extends StatefulWidget {
+ class _GmpMealReplacementScreenState extends State<GmpMealReplacementScreen> {
+   bool _loading = true, _busy = false;
+   String? _message; // l10n key
++  AppException? _messageEx; // the error behind [_message] (rate limits carry a wait time)
++  DateTime? _blockedUntil;
++  Timer? _unblock;
+   List<GmpReplacementMeal> _meals = const [];
+   List<GmpAssessmentEntry> _suggested = const [];
+   final Map<String, ({String en, String? ar})> _names = {};
+@@ -64,7 +70,7 @@ class _GmpMealReplacementScreenState extends State<GmpMealReplacementScreen> {
+         _names.addAll(options.names);
+       });
+     } on AppException catch (e) {
+-      if (mounted) setState(() => _message = e.key);
++      if (mounted) _showError(e);
+     } finally {
+       if (mounted) setState(() => _loading = false);
+     }
+@@ -85,7 +91,7 @@ class _GmpMealReplacementScreenState extends State<GmpMealReplacementScreen> {
+         _seen.add(templateId);
+       });
+     } on AppException catch (e) {
+-      if (mounted) setState(() => _message = e.key);
++      if (mounted) _showError(e);
+     } finally {
+       if (mounted) setState(() => _busy = false);
+     }
+@@ -138,12 +144,36 @@ class _GmpMealReplacementScreenState extends State<GmpMealReplacementScreen> {
+           setState(() => _message = 'gmp_retry_later');
+       }
+     } on AppException catch (e) {
+-      if (mounted) setState(() => _message = e.key);
++      if (mounted) _showError(e);
+     } finally {
+       if (mounted) setState(() => _busy = false);
+     }
+   }
+ 
++  void _showError(AppException e) {
++    final until = gmpBlockedUntil(e, DateTime.now());
++    setState(() {
++      _message = e.key;
++      _messageEx = e;
++      _blockedUntil = until;
++    });
++    _unblock?.cancel();
++    if (until != null) {
++      _unblock = Timer(until.difference(DateTime.now()), () {
++        if (mounted) setState(() => _blockedUntil = null);
++      });
++    }
++  }
++
++  /// Actions are disabled while a request runs and while a rate limit lasts (no repeated submissions).
++  bool get _locked => _busy || (_blockedUntil != null && DateTime.now().isBefore(_blockedUntil!));
++
++  @override
++  void dispose() {
++    _unblock?.cancel();
++    super.dispose();
++  }
++
+   String _name(BuildContext context, String? templateId, String? fallback) {
+     final n = templateId == null ? null : _names[templateId];
+     final isAr = Localizations.localeOf(context).languageCode == 'ar';
+@@ -161,7 +191,11 @@ class _GmpMealReplacementScreenState extends State<GmpMealReplacementScreen> {
+               padding: const EdgeInsets.all(Gap.page),
+               children: [
+                 if (_message != null) ...[
+-                  Text(context.tr(_message!), key: const Key('gmp_rep_message')),
++                  Semantics(
++                    liveRegion: true, // screen readers announce the message / the wait as it appears
++                    child: Text(_messageEx != null && _messageEx!.key == _message ? gmpErrorText(context, _messageEx!)
++                        : context.tr(_message!), key: const Key('gmp_rep_message')),
++                  ),
+                   const SizedBox(height: Gap.md),
+                 ],
+                 if (_busy) const LinearProgressIndicator(),
+@@ -185,7 +219,7 @@ class _GmpMealReplacementScreenState extends State<GmpMealReplacementScreen> {
+             title: Text(_name(context, e.assessment.templateId, e.assessment.nameEn)),
+             subtitle: Text(_summary(context, e.assessment.mealTotals)),
+             trailing: const Icon(Icons.chevron_right_rounded),
+-            onTap: _busy ? null : () => _show(e),
++            onTap: _locked ? null : () => _show(e),
+           ),
+       const SizedBox(height: Gap.lg),
+       SectionTitle(context.tr('gmp_rep_choose')),
+@@ -196,7 +230,7 @@ class _GmpMealReplacementScreenState extends State<GmpMealReplacementScreen> {
+           title: Text(isAr && m.nameAr != null ? m.nameAr! : m.nameEn),
+           subtitle: m.sameCategory ? null : Text(context.tr('gmp_rep_other_time')),
+           trailing: const Icon(Icons.chevron_right_rounded),
+-          onTap: _busy ? null : () => _assess(m.templateId),
++          onTap: _locked ? null : () => _assess(m.templateId),
+         ),
+     ];
+   }
+@@ -244,7 +278,7 @@ class _GmpMealReplacementScreenState extends State<GmpMealReplacementScreen> {
+         PrimaryButton(
+           context.tr('gmp_rep_confirm'),
+           key: const Key('gmp_rep_confirm'),
+-          onPressed: _busy ? null : () => _confirm(e),
++          onPressed: _locked ? null : () => _confirm(e),
+         ),
+       if (_alternatives.isNotEmpty) ...[
+         const SizedBox(height: Gap.md),
+@@ -256,7 +290,7 @@ class _GmpMealReplacementScreenState extends State<GmpMealReplacementScreen> {
+             title: Text(_name(context, alt.assessment.templateId, alt.assessment.nameEn)),
+             subtitle: Text(_summary(context, alt.assessment.mealTotals)),
+             trailing: const Icon(Icons.chevron_right_rounded),
+-            onTap: _busy ? null : () => _show(alt),
++            onTap: _locked ? null : () => _show(alt),
+           ),
+       ] else if (!fits) ...[
+         const SizedBox(height: Gap.sm),
+@@ -264,7 +298,7 @@ class _GmpMealReplacementScreenState extends State<GmpMealReplacementScreen> {
+       ],
+       const SizedBox(height: Gap.sm),
+       SoftButton(context.tr('gmp_rep_try_another'), key: const Key('gmp_rep_try_another'),
+-          icon: Icons.refresh_rounded, onPressed: _busy ? null : _tryAnother),
++          icon: Icons.refresh_rounded, onPressed: _locked ? null : _tryAnother),
+     ];
+   }
+ }
+diff --git a/patient_interface/lib/l10n.dart b/patient_interface/lib/l10n.dart
+index db4f473..949d901 100644
+--- a/patient_interface/lib/l10n.dart
++++ b/patient_interface/lib/l10n.dart
+@@ -757,6 +757,8 @@ abstract final class L10n {
+     'gmp_no_plan_body': 'Choose a plan length, then generate your plan.',
+     'gmp_replaced': 'Your previous plan was replaced and kept in your plan history.',
+     'gmp_glucose_update': 'Updated after a glucose alert',
++    'gmp_rate_limited': 'Too many requests right now. Please wait {s} seconds and try again.',
++    'gmp_rate_limited_wait': 'Too many requests right now. Please wait a moment and try again.',
+     'gmp_replace': 'Replace',
+     'gmp_rep_title': 'Replace this meal',
+     'gmp_rep_suggested': 'Suggested meals (already checked for you)',
+@@ -1705,6 +1707,8 @@ abstract final class L10n {
+     'gmp_no_plan_body': 'اختر مدة الخطة ثم أنشئ خطتك.',
+     'gmp_replaced': 'تم استبدال خطتك السابقة وحفظها في سجل الخطط.',
+     'gmp_glucose_update': 'حُدّثت بعد تنبيه سكر',
++    'gmp_rate_limited': 'طلبات كثيرة جداً الآن. يرجى الانتظار {s} ثانية ثم المحاولة مرة أخرى.',
++    'gmp_rate_limited_wait': 'طلبات كثيرة جداً الآن. يرجى الانتظار قليلاً ثم المحاولة مرة أخرى.',
+     'gmp_replace': 'استبدال',
+     'gmp_rep_title': 'استبدال هذه الوجبة',
+     'gmp_rep_suggested': 'وجبات مقترحة (تم فحصها لك)',
+diff --git a/patient_interface/test/gmp_rate_limit_test.dart b/patient_interface/test/gmp_rate_limit_test.dart
+new file mode 100644
+index 0000000..6c495db
+--- /dev/null
++++ b/patient_interface/test/gmp_rate_limit_test.dart
+@@ -0,0 +1,154 @@
++import 'dart:convert';
++
++import 'package:flutter/material.dart';
++import 'package:flutter_localizations/flutter_localizations.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:http/http.dart' as http;
++import 'package:http/testing.dart';
++import 'package:patient_interface/app_error.dart';
++import 'package:patient_interface/gmp_errors.dart';
++import 'package:patient_interface/gmp_meal_plan.dart';
++import 'package:patient_interface/gmp_meal_plan_screen.dart';
++import 'package:patient_interface/l10n.dart';
++import 'package:patient_interface/theme.dart';
++
++import 'gmp_meal_replacement_test.dart' as rep;
++
++// SYNTHETIC test data only: the GMP Backend answers HTTP 429 (per-user rate limit) through MockClient.
++
++http.Response json429([String? retryAfter]) => http.Response.bytes(
++  utf8.encode(jsonEncode({'detail': 'Too many requests; please wait and try again'})),
++  429,
++  headers: {'content-type': 'application/json', 'retry-after': ?retryAfter},
++);
++
++GmpMealPlanService svc(MockClient c) =>
++    GmpMealPlanService(idToken: () async => 'test-token', client: c, baseUrl: 'http://gmp.test');
++
++void main() {
++  test('Retry-After is read as whole seconds; anything else is ignored safely', () {
++    expect(GmpRateLimited.parseRetryAfter('30'), const Duration(seconds: 30));
++    expect(GmpRateLimited.parseRetryAfter(' 5 '), const Duration(seconds: 5));
++    for (final bad in [null, '', 'soon', '-3', '0', '99999', 'Wed, 21 Oct 2027 07:28:00 GMT']) {
++      expect(GmpRateLimited.parseRetryAfter(bad), isNull, reason: '$bad');
++    }
++  });
++
++  test('every GMP call turns HTTP 429 into GmpRateLimited (not a generic error)', () async {
++    final s = svc(MockClient((_) async => json429('12')));
++    Future<void> expectLimited(Future<Object?> Function() call) async {
++      try {
++        await call();
++        fail('expected GmpRateLimited');
++      } on GmpRateLimited catch (e) {
++        expect(e.retryAfter, const Duration(seconds: 12));
++        expect(e.key, 'gmp_rate_limited');
++      }
++    }
++
++    await expectLimited(() => s.requestPlan(requestId: 'app-1', durationDays: 7, startDate: DateTime(2027, 1, 4),
++        timeZone: 'Asia/Bahrain'));
++    await expectLimited(() => s.assessReplacement('mp-1', 2, 'breakfast', 'MT-T-B2'));
++    await expectLimited(() => s.replacementOptions('mp-1', 2, 'breakfast'));
++    await expectLimited(() => s.confirmReplacement('mp-1', 'app-2', 'ra-${'a' * 32}'));
++    await expectLimited(() => s.replacementMeals('mp-1', 2, 'breakfast'));
++    await expectLimited(() => s.activePlan());
++  });
++
++  test('other failures keep their existing meaning', () async {
++    Future<String> keyFor(int code) async {
++      try {
++        await svc(MockClient((_) async => http.Response('{}', code))).activePlan();
++        return 'none';
++      } on AppException catch (e) {
++        return e.key;
++      }
++    }
++
++    expect(await keyFor(401), 'session_expired');
++    expect(await keyFor(500), 'error_server');
++    expect(await keyFor(400), 'error_generic');
++  });
++
++  testWidgets('a rate-limited plan request explains the wait and disables Generate', (tester) async {
++    final client = MockClient((req) async {
++      final p = req.url.path;
++      if (p == '/gmp/meal-plans/status') {
++        return rep.jsonResponse(200, {'active_plan_id': null, 'hold': null, 'doctor_evaluation_required': false});
++      }
++      if (p == '/gmp/meal-plans/active') return rep.jsonResponse(404, {'detail': 'none'});
++      if (p == '/gmp/meal-plans/history') return rep.jsonResponse(200, {'versions': []});
++      if (p == '/gmp/meal-plans/assessment') {
++        return rep.jsonResponse(200, {'assessment': {'proceed': true, 'items': [], 'blocking_issues': [],
++            'warnings': [], 'requirements': []}});
++      }
++      if (req.method == 'POST' && p == '/gmp/meal-plans') return json429('30');
++      return rep.jsonResponse(404, {});
++    });
++    await tester.pumpWidget(MaterialApp(
++      theme: buildTheme(Brightness.light),
++      supportedLocales: L10n.supported,
++      localizationsDelegates: GlobalMaterialLocalizations.delegates,
++      home: GmpMealPlanScreen(service: svc(client), timeZone: () async => 'Asia/Bahrain',
++          today: () => DateTime(2027, 1, 4)),
++    ));
++    await tester.pumpAndSettle();
++    await tester.tap(find.byKey(const Key('gmp_duration_7')));
++    await tester.pumpAndSettle();
++    await tester.tap(find.byKey(const Key('gmp_generate')));
++    await tester.pumpAndSettle();
++    expect(find.text('Too many requests right now. Please wait 30 seconds and try again.'), findsOneWidget);
++    final button = tester.widget<ButtonStyleButton>(
++        find.descendant(of: find.byKey(const Key('gmp_generate')), matching: find.byWidgetPredicate(
++            (w) => w is ButtonStyleButton)));
++    expect(button.onPressed, isNull);                                // no repeated submission while limited
++    await tester.pump(const Duration(seconds: 31));                   // the server's wait has passed
++    final again = tester.widget<ButtonStyleButton>(
++        find.descendant(of: find.byKey(const Key('gmp_generate')), matching: find.byWidgetPredicate(
++            (w) => w is ButtonStyleButton)));
++    expect(again.onPressed, isNotNull);
++  });
++
++  testWidgets('a rate-limited replacement check without Retry-After asks to wait a moment and locks the list',
++      (tester) async {
++    final gmp = rep.FakeGmp()..onAssess = (b) => json429();
++    await rep.openReplace(tester, gmp);
++    await tester.tap(find.byKey(const Key('gmp_rep_meal_MT-T-B2')));
++    await tester.pumpAndSettle();
++    expect(find.text('Too many requests right now. Please wait a moment and try again.'), findsOneWidget);
++    final tile = tester.widget<ListTile>(find.byKey(const Key('gmp_rep_meal_MT-T-BBIG')));
++    expect(tile.onTap, isNull);                                       // locked during the default pause
++    await tester.pump(const Duration(seconds: 11));
++    expect(tester.widget<ListTile>(find.byKey(const Key('gmp_rep_meal_MT-T-BBIG'))).onTap, isNotNull);
++  });
++
++  testWidgets('the rate-limit message is shown in Arabic', (tester) async {
++    final gmp = rep.FakeGmp()..onAssess = (b) => json429('7');
++    await rep.openReplace(tester, gmp, locale: const Locale('ar'));
++    await tester.tap(find.byKey(const Key('gmp_rep_meal_MT-T-B2')));
++    await tester.pumpAndSettle();
++    expect(find.textContaining('7 ثانية'), findsOneWidget);
++    await tester.pump(const Duration(seconds: 8));
++  });
++
++  test('the pause ends at the server time, or after 10 s without one; other errors never pause', () {
++    final now = DateTime(2027, 1, 4, 8);
++    expect(gmpBlockedUntil(GmpRateLimited(const Duration(seconds: 42)), now), now.add(const Duration(seconds: 42)));
++    expect(gmpBlockedUntil(GmpRateLimited(null), now), now.add(const Duration(seconds: 10)));
++    expect(gmpBlockedUntil(const AppException('error_server'), now), isNull);
++  });
++
++  testWidgets('the wait message is a live region, and closing the screen while paused leaves no pending timer', (tester) async {
++    final gmp = rep.FakeGmp()..onAssess = (b) => json429('60');
++    await rep.openReplace(tester, gmp);
++    await tester.tap(find.byKey(const Key('gmp_rep_meal_MT-T-B2')));
++    await tester.pumpAndSettle();
++    final handle = tester.ensureSemantics();
++    expect(tester.getSemantics(find.byKey(const Key('gmp_rep_message'))), isSemantics(isLiveRegion: true));
++    handle.dispose();
++    expect(tester.widget<ListTile>(find.byKey(const Key('gmp_rep_meal_MT-T-BBIG'))).onTap, isNull);
++    await tester.pumpWidget(const SizedBox());                         // leave while still paused (60 s)
++    await tester.pump(const Duration(seconds: 61));                    // no setState-after-dispose, no timer left
++    expect(tester.takeException(), isNull);
++  });
++}

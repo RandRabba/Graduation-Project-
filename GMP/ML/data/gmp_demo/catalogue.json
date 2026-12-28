@@ -1,0 +1,1376 @@
+{
+ "schema_version": "1.0.0",
+ "catalogue_id": "test-usda-demo-catalogue",
+ "version": "1.0.0",
+ "data_use": "synthetic_test",
+ "sources": [
+  {
+   "source": "usda_fdc",
+   "version": "gmp-basic-ingredients@1.0.0",
+   "sha256": "3994a2d992c4395cc57b32a52aebdbcf9508fb56ee3078e87792f9173f9457f3",
+   "description": "USDA FoodData Central SR Legacy (April 2018), CC0 - engineering demo subset, not reviewed for patients"
+  }
+ ],
+ "foods": {
+  "usda_fdc:169756": {
+   "food_ref": "usda_fdc:169756",
+   "source": "usda_fdc",
+   "source_record_id": "169756",
+   "name_en": "Rice, white, long-grain, regular, raw, unenriched",
+   "name_ar": null,
+   "food_kind": "generic_food",
+   "basis_amount": 100.0,
+   "basis_unit": "g",
+   "basis_status": "confirmed",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 365.0,
+     "limit": null
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 79.95,
+     "limit": null
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 7.13,
+     "limit": null
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 0.66,
+     "limit": null
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 1.3,
+     "limit": null
+    }
+   },
+   "review_status": "SR Legacy (synthetic_test)",
+   "quality_flags": [
+    "info:USDA_DERIVATION_NOT_STATED:protein_g",
+    "info:USDA_DERIVATION_NOT_STATED:fat_g",
+    "info:USDA_DERIVATION_NOT_STATED:fiber_g"
+   ],
+   "source_version": "gmp-basic-ingredients@1.0.0 / FDC SR Legacy 2018-04 (zip sha256 b8081729)",
+   "source_sha256": "3994a2d992c4395cc57b32a52aebdbcf9508fb56ee3078e87792f9173f9457f3",
+   "allergen_data": "unreviewed",
+   "contains_allergens": [],
+   "dietary_attributes": {
+    "vegetarian": "unknown",
+    "vegan": "unknown",
+    "gluten_free": "unknown",
+    "lactose_free": "unknown"
+   },
+   "usable": true,
+   "unusable_reasons": []
+  },
+  "usda_fdc:169757": {
+   "food_ref": "usda_fdc:169757",
+   "source": "usda_fdc",
+   "source_record_id": "169757",
+   "name_en": "Rice, white, long-grain, regular, unenriched, cooked without salt",
+   "name_ar": null,
+   "food_kind": "generic_food",
+   "basis_amount": 100.0,
+   "basis_unit": "g",
+   "basis_status": "confirmed",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 130.0,
+     "limit": null
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 28.17,
+     "limit": null
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 2.69,
+     "limit": null
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 0.28,
+     "limit": null
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 0.4,
+     "limit": null
+    }
+   },
+   "review_status": "SR Legacy (synthetic_test)",
+   "quality_flags": [
+    "info:USDA_DERIVATION_NOT_STATED:protein_g",
+    "info:USDA_DERIVATION_NOT_STATED:fat_g",
+    "info:USDA_DERIVATION_NOT_STATED:fiber_g"
+   ],
+   "source_version": "gmp-basic-ingredients@1.0.0 / FDC SR Legacy 2018-04 (zip sha256 b8081729)",
+   "source_sha256": "3994a2d992c4395cc57b32a52aebdbcf9508fb56ee3078e87792f9173f9457f3",
+   "allergen_data": "unreviewed",
+   "contains_allergens": [],
+   "dietary_attributes": {
+    "vegetarian": "unknown",
+    "vegan": "unknown",
+    "gluten_free": "unknown",
+    "lactose_free": "unknown"
+   },
+   "usable": true,
+   "unusable_reasons": []
+  },
+  "usda_fdc:171077": {
+   "food_ref": "usda_fdc:171077",
+   "source": "usda_fdc",
+   "source_record_id": "171077",
+   "name_en": "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw",
+   "name_ar": null,
+   "food_kind": "generic_food",
+   "basis_amount": 100.0,
+   "basis_unit": "g",
+   "basis_status": "confirmed",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 120.0,
+     "limit": null
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 0.0,
+     "limit": null
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 22.5,
+     "limit": null
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 2.62,
+     "limit": null
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 0.0,
+     "limit": null
+    }
+   },
+   "review_status": "SR Legacy (synthetic_test)",
+   "quality_flags": [
+    "info:USDA_ASSUMED_ZERO:carbohydrate_g",
+    "info:USDA_ASSUMED_ZERO:fiber_g"
+   ],
+   "source_version": "gmp-basic-ingredients@1.0.0 / FDC SR Legacy 2018-04 (zip sha256 b8081729)",
+   "source_sha256": "3994a2d992c4395cc57b32a52aebdbcf9508fb56ee3078e87792f9173f9457f3",
+   "allergen_data": "unreviewed",
+   "contains_allergens": [],
+   "dietary_attributes": {
+    "vegetarian": "unknown",
+    "vegan": "unknown",
+    "gluten_free": "unknown",
+    "lactose_free": "unknown"
+   },
+   "usable": true,
+   "unusable_reasons": []
+  },
+  "usda_fdc:171477": {
+   "food_ref": "usda_fdc:171477",
+   "source": "usda_fdc",
+   "source_record_id": "171477",
+   "name_en": "Chicken, broilers or fryers, breast, meat only, cooked, roasted",
+   "name_ar": null,
+   "food_kind": "generic_food",
+   "basis_amount": 100.0,
+   "basis_unit": "g",
+   "basis_status": "confirmed",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 165.0,
+     "limit": null
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 0.0,
+     "limit": null
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 31.02,
+     "limit": null
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 3.57,
+     "limit": null
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 0.0,
+     "limit": null
+    }
+   },
+   "review_status": "SR Legacy (synthetic_test)",
+   "quality_flags": [
+    "info:USDA_ASSUMED_ZERO:carbohydrate_g",
+    "info:USDA_DERIVATION_NOT_STATED:protein_g",
+    "info:USDA_DERIVATION_NOT_STATED:fat_g",
+    "info:USDA_ASSUMED_ZERO:fiber_g"
+   ],
+   "source_version": "gmp-basic-ingredients@1.0.0 / FDC SR Legacy 2018-04 (zip sha256 b8081729)",
+   "source_sha256": "3994a2d992c4395cc57b32a52aebdbcf9508fb56ee3078e87792f9173f9457f3",
+   "allergen_data": "unreviewed",
+   "contains_allergens": [],
+   "dietary_attributes": {
+    "vegetarian": "unknown",
+    "vegan": "unknown",
+    "gluten_free": "unknown",
+    "lactose_free": "unknown"
+   },
+   "usable": true,
+   "unusable_reasons": []
+  },
+  "usda_fdc:171287": {
+   "food_ref": "usda_fdc:171287",
+   "source": "usda_fdc",
+   "source_record_id": "171287",
+   "name_en": "Egg, whole, raw, fresh",
+   "name_ar": null,
+   "food_kind": "generic_food",
+   "basis_amount": 100.0,
+   "basis_unit": "g",
+   "basis_status": "confirmed",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 143.0,
+     "limit": null
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 0.72,
+     "limit": null
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 12.56,
+     "limit": null
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 9.51,
+     "limit": null
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 0.0,
+     "limit": null
+    }
+   },
+   "review_status": "SR Legacy (synthetic_test)",
+   "quality_flags": [],
+   "source_version": "gmp-basic-ingredients@1.0.0 / FDC SR Legacy 2018-04 (zip sha256 b8081729)",
+   "source_sha256": "3994a2d992c4395cc57b32a52aebdbcf9508fb56ee3078e87792f9173f9457f3",
+   "allergen_data": "unreviewed",
+   "contains_allergens": [],
+   "dietary_attributes": {
+    "vegetarian": "unknown",
+    "vegan": "unknown",
+    "gluten_free": "unknown",
+    "lactose_free": "unknown"
+   },
+   "usable": true,
+   "unusable_reasons": []
+  },
+  "usda_fdc:173424": {
+   "food_ref": "usda_fdc:173424",
+   "source": "usda_fdc",
+   "source_record_id": "173424",
+   "name_en": "Egg, whole, cooked, hard-boiled",
+   "name_ar": null,
+   "food_kind": "generic_food",
+   "basis_amount": 100.0,
+   "basis_unit": "g",
+   "basis_status": "confirmed",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 155.0,
+     "limit": null
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 1.12,
+     "limit": null
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 12.58,
+     "limit": null
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 10.61,
+     "limit": null
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 0.0,
+     "limit": null
+    }
+   },
+   "review_status": "SR Legacy (synthetic_test)",
+   "quality_flags": [
+    "info:USDA_DERIVATION_NOT_STATED:protein_g",
+    "info:USDA_DERIVATION_NOT_STATED:fat_g",
+    "info:USDA_ASSUMED_ZERO:fiber_g"
+   ],
+   "source_version": "gmp-basic-ingredients@1.0.0 / FDC SR Legacy 2018-04 (zip sha256 b8081729)",
+   "source_sha256": "3994a2d992c4395cc57b32a52aebdbcf9508fb56ee3078e87792f9173f9457f3",
+   "allergen_data": "unreviewed",
+   "contains_allergens": [],
+   "dietary_attributes": {
+    "vegetarian": "unknown",
+    "vegan": "unknown",
+    "gluten_free": "unknown",
+    "lactose_free": "unknown"
+   },
+   "usable": true,
+   "unusable_reasons": []
+  },
+  "usda_fdc:172420": {
+   "food_ref": "usda_fdc:172420",
+   "source": "usda_fdc",
+   "source_record_id": "172420",
+   "name_en": "Lentils, raw",
+   "name_ar": null,
+   "food_kind": "generic_food",
+   "basis_amount": 100.0,
+   "basis_unit": "g",
+   "basis_status": "confirmed",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 352.0,
+     "limit": null
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 63.35,
+     "limit": null
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 24.63,
+     "limit": null
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 1.06,
+     "limit": null
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 10.7,
+     "limit": null
+    }
+   },
+   "review_status": "SR Legacy (synthetic_test)",
+   "quality_flags": [],
+   "source_version": "gmp-basic-ingredients@1.0.0 / FDC SR Legacy 2018-04 (zip sha256 b8081729)",
+   "source_sha256": "3994a2d992c4395cc57b32a52aebdbcf9508fb56ee3078e87792f9173f9457f3",
+   "allergen_data": "unreviewed",
+   "contains_allergens": [],
+   "dietary_attributes": {
+    "vegetarian": "unknown",
+    "vegan": "unknown",
+    "gluten_free": "unknown",
+    "lactose_free": "unknown"
+   },
+   "usable": true,
+   "unusable_reasons": []
+  },
+  "usda_fdc:172421": {
+   "food_ref": "usda_fdc:172421",
+   "source": "usda_fdc",
+   "source_record_id": "172421",
+   "name_en": "Lentils, mature seeds, cooked, boiled, without salt",
+   "name_ar": null,
+   "food_kind": "generic_food",
+   "basis_amount": 100.0,
+   "basis_unit": "g",
+   "basis_status": "confirmed",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 116.0,
+     "limit": null
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 20.13,
+     "limit": null
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 9.02,
+     "limit": null
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 0.38,
+     "limit": null
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 7.9,
+     "limit": null
+    }
+   },
+   "review_status": "SR Legacy (synthetic_test)",
+   "quality_flags": [
+    "info:USDA_DERIVATION_NOT_STATED:protein_g",
+    "info:USDA_DERIVATION_NOT_STATED:fat_g",
+    "info:USDA_DERIVATION_NOT_STATED:fiber_g"
+   ],
+   "source_version": "gmp-basic-ingredients@1.0.0 / FDC SR Legacy 2018-04 (zip sha256 b8081729)",
+   "source_sha256": "3994a2d992c4395cc57b32a52aebdbcf9508fb56ee3078e87792f9173f9457f3",
+   "allergen_data": "unreviewed",
+   "contains_allergens": [],
+   "dietary_attributes": {
+    "vegetarian": "unknown",
+    "vegan": "unknown",
+    "gluten_free": "unknown",
+    "lactose_free": "unknown"
+   },
+   "usable": true,
+   "unusable_reasons": []
+  },
+  "usda_fdc:173756": {
+   "food_ref": "usda_fdc:173756",
+   "source": "usda_fdc",
+   "source_record_id": "173756",
+   "name_en": "Chickpeas (garbanzo beans, bengal gram), mature seeds, raw",
+   "name_ar": null,
+   "food_kind": "generic_food",
+   "basis_amount": 100.0,
+   "basis_unit": "g",
+   "basis_status": "confirmed",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 378.0,
+     "limit": null
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 62.95,
+     "limit": null
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 20.47,
+     "limit": null
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 6.04,
+     "limit": null
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 12.2,
+     "limit": null
+    }
+   },
+   "review_status": "SR Legacy (synthetic_test)",
+   "quality_flags": [
+    "info:USDA_DERIVATION_NOT_STATED:fat_g"
+   ],
+   "source_version": "gmp-basic-ingredients@1.0.0 / FDC SR Legacy 2018-04 (zip sha256 b8081729)",
+   "source_sha256": "3994a2d992c4395cc57b32a52aebdbcf9508fb56ee3078e87792f9173f9457f3",
+   "allergen_data": "unreviewed",
+   "contains_allergens": [],
+   "dietary_attributes": {
+    "vegetarian": "unknown",
+    "vegan": "unknown",
+    "gluten_free": "unknown",
+    "lactose_free": "unknown"
+   },
+   "usable": true,
+   "unusable_reasons": []
+  },
+  "usda_fdc:173757": {
+   "food_ref": "usda_fdc:173757",
+   "source": "usda_fdc",
+   "source_record_id": "173757",
+   "name_en": "Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt",
+   "name_ar": null,
+   "food_kind": "generic_food",
+   "basis_amount": 100.0,
+   "basis_unit": "g",
+   "basis_status": "confirmed",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 164.0,
+     "limit": null
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 27.42,
+     "limit": null
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 8.86,
+     "limit": null
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 2.59,
+     "limit": null
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 7.6,
+     "limit": null
+    }
+   },
+   "review_status": "SR Legacy (synthetic_test)",
+   "quality_flags": [
+    "info:USDA_DERIVATION_NOT_STATED:protein_g",
+    "info:USDA_DERIVATION_NOT_STATED:fat_g",
+    "info:USDA_DERIVATION_NOT_STATED:fiber_g"
+   ],
+   "source_version": "gmp-basic-ingredients@1.0.0 / FDC SR Legacy 2018-04 (zip sha256 b8081729)",
+   "source_sha256": "3994a2d992c4395cc57b32a52aebdbcf9508fb56ee3078e87792f9173f9457f3",
+   "allergen_data": "unreviewed",
+   "contains_allergens": [],
+   "dietary_attributes": {
+    "vegetarian": "unknown",
+    "vegan": "unknown",
+    "gluten_free": "unknown",
+    "lactose_free": "unknown"
+   },
+   "usable": true,
+   "unusable_reasons": []
+  },
+  "usda_fdc:171265": {
+   "food_ref": "usda_fdc:171265",
+   "source": "usda_fdc",
+   "source_record_id": "171265",
+   "name_en": "Milk, whole, 3.25% milkfat, with added vitamin D",
+   "name_ar": null,
+   "food_kind": "generic_food",
+   "basis_amount": 100.0,
+   "basis_unit": "g",
+   "basis_status": "confirmed",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 61.0,
+     "limit": null
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 4.8,
+     "limit": null
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 3.15,
+     "limit": null
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 3.25,
+     "limit": null
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 0.0,
+     "limit": null
+    }
+   },
+   "review_status": "SR Legacy (synthetic_test)",
+   "quality_flags": [
+    "info:USDA_DERIVATION_NOT_STATED:fiber_g"
+   ],
+   "source_version": "gmp-basic-ingredients@1.0.0 / FDC SR Legacy 2018-04 (zip sha256 b8081729)",
+   "source_sha256": "3994a2d992c4395cc57b32a52aebdbcf9508fb56ee3078e87792f9173f9457f3",
+   "allergen_data": "unreviewed",
+   "contains_allergens": [],
+   "dietary_attributes": {
+    "vegetarian": "unknown",
+    "vegan": "unknown",
+    "gluten_free": "unknown",
+    "lactose_free": "unknown"
+   },
+   "usable": true,
+   "unusable_reasons": []
+  },
+  "usda_fdc:171284": {
+   "food_ref": "usda_fdc:171284",
+   "source": "usda_fdc",
+   "source_record_id": "171284",
+   "name_en": "Yogurt, plain, whole milk",
+   "name_ar": null,
+   "food_kind": "generic_food",
+   "basis_amount": 100.0,
+   "basis_unit": "g",
+   "basis_status": "confirmed",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 61.0,
+     "limit": null
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 4.66,
+     "limit": null
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 3.47,
+     "limit": null
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 3.25,
+     "limit": null
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 0.0,
+     "limit": null
+    }
+   },
+   "review_status": "SR Legacy (synthetic_test)",
+   "quality_flags": [
+    "info:USDA_DERIVATION_NOT_STATED:protein_g",
+    "info:USDA_DERIVATION_NOT_STATED:fat_g",
+    "info:USDA_DERIVATION_NOT_STATED:fiber_g"
+   ],
+   "source_version": "gmp-basic-ingredients@1.0.0 / FDC SR Legacy 2018-04 (zip sha256 b8081729)",
+   "source_sha256": "3994a2d992c4395cc57b32a52aebdbcf9508fb56ee3078e87792f9173f9457f3",
+   "allergen_data": "unreviewed",
+   "contains_allergens": [],
+   "dietary_attributes": {
+    "vegetarian": "unknown",
+    "vegan": "unknown",
+    "gluten_free": "unknown",
+    "lactose_free": "unknown"
+   },
+   "usable": true,
+   "unusable_reasons": []
+  },
+  "usda_fdc:170886": {
+   "food_ref": "usda_fdc:170886",
+   "source": "usda_fdc",
+   "source_record_id": "170886",
+   "name_en": "Yogurt, plain, low fat",
+   "name_ar": null,
+   "food_kind": "generic_food",
+   "basis_amount": 100.0,
+   "basis_unit": "g",
+   "basis_status": "confirmed",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 63.0,
+     "limit": null
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 7.04,
+     "limit": null
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 5.25,
+     "limit": null
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 1.55,
+     "limit": null
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 0.0,
+     "limit": null
+    }
+   },
+   "review_status": "SR Legacy (synthetic_test)",
+   "quality_flags": [
+    "info:USDA_DERIVATION_NOT_STATED:protein_g",
+    "info:USDA_DERIVATION_NOT_STATED:fat_g",
+    "info:USDA_DERIVATION_NOT_STATED:fiber_g"
+   ],
+   "source_version": "gmp-basic-ingredients@1.0.0 / FDC SR Legacy 2018-04 (zip sha256 b8081729)",
+   "source_sha256": "3994a2d992c4395cc57b32a52aebdbcf9508fb56ee3078e87792f9173f9457f3",
+   "allergen_data": "unreviewed",
+   "contains_allergens": [],
+   "dietary_attributes": {
+    "vegetarian": "unknown",
+    "vegan": "unknown",
+    "gluten_free": "unknown",
+    "lactose_free": "unknown"
+   },
+   "usable": true,
+   "unusable_reasons": []
+  },
+  "usda_fdc:174915": {
+   "food_ref": "usda_fdc:174915",
+   "source": "usda_fdc",
+   "source_record_id": "174915",
+   "name_en": "Bread, pita, white, enriched",
+   "name_ar": null,
+   "food_kind": "generic_food",
+   "basis_amount": 100.0,
+   "basis_unit": "g",
+   "basis_status": "confirmed",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 275.0,
+     "limit": null
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 55.7,
+     "limit": null
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 9.1,
+     "limit": null
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 1.2,
+     "limit": null
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 2.2,
+     "limit": null
+    }
+   },
+   "review_status": "SR Legacy (synthetic_test)",
+   "quality_flags": [
+    "info:USDA_DERIVATION_NOT_STATED:protein_g",
+    "info:USDA_DERIVATION_NOT_STATED:fat_g",
+    "info:USDA_DERIVATION_NOT_STATED:fiber_g"
+   ],
+   "source_version": "gmp-basic-ingredients@1.0.0 / FDC SR Legacy 2018-04 (zip sha256 b8081729)",
+   "source_sha256": "3994a2d992c4395cc57b32a52aebdbcf9508fb56ee3078e87792f9173f9457f3",
+   "allergen_data": "unreviewed",
+   "contains_allergens": [],
+   "dietary_attributes": {
+    "vegetarian": "unknown",
+    "vegan": "unknown",
+    "gluten_free": "unknown",
+    "lactose_free": "unknown"
+   },
+   "usable": true,
+   "unusable_reasons": []
+  },
+  "usda_fdc:174916": {
+   "food_ref": "usda_fdc:174916",
+   "source": "usda_fdc",
+   "source_record_id": "174916",
+   "name_en": "Bread, pita, whole-wheat",
+   "name_ar": null,
+   "food_kind": "generic_food",
+   "basis_amount": 100.0,
+   "basis_unit": "g",
+   "basis_status": "confirmed",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 262.0,
+     "limit": null
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 55.89,
+     "limit": null
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 9.8,
+     "limit": null
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 1.71,
+     "limit": null
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 6.1,
+     "limit": null
+    }
+   },
+   "review_status": "SR Legacy (synthetic_test)",
+   "quality_flags": [
+    "info:USDA_DERIVATION_NOT_STATED:protein_g"
+   ],
+   "source_version": "gmp-basic-ingredients@1.0.0 / FDC SR Legacy 2018-04 (zip sha256 b8081729)",
+   "source_sha256": "3994a2d992c4395cc57b32a52aebdbcf9508fb56ee3078e87792f9173f9457f3",
+   "allergen_data": "unreviewed",
+   "contains_allergens": [],
+   "dietary_attributes": {
+    "vegetarian": "unknown",
+    "vegan": "unknown",
+    "gluten_free": "unknown",
+    "lactose_free": "unknown"
+   },
+   "usable": true,
+   "unusable_reasons": []
+  },
+  "usda_fdc:170440": {
+   "food_ref": "usda_fdc:170440",
+   "source": "usda_fdc",
+   "source_record_id": "170440",
+   "name_en": "Potatoes, boiled, cooked without skin, flesh, without salt",
+   "name_ar": null,
+   "food_kind": "generic_food",
+   "basis_amount": 100.0,
+   "basis_unit": "g",
+   "basis_status": "confirmed",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 86.0,
+     "limit": null
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 20.01,
+     "limit": null
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 1.71,
+     "limit": null
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 0.1,
+     "limit": null
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 1.8,
+     "limit": null
+    }
+   },
+   "review_status": "SR Legacy (synthetic_test)",
+   "quality_flags": [
+    "info:USDA_DERIVATION_NOT_STATED:protein_g",
+    "info:USDA_DERIVATION_NOT_STATED:fat_g",
+    "info:USDA_DERIVATION_NOT_STATED:fiber_g"
+   ],
+   "source_version": "gmp-basic-ingredients@1.0.0 / FDC SR Legacy 2018-04 (zip sha256 b8081729)",
+   "source_sha256": "3994a2d992c4395cc57b32a52aebdbcf9508fb56ee3078e87792f9173f9457f3",
+   "allergen_data": "unreviewed",
+   "contains_allergens": [],
+   "dietary_attributes": {
+    "vegetarian": "unknown",
+    "vegan": "unknown",
+    "gluten_free": "unknown",
+    "lactose_free": "unknown"
+   },
+   "usable": true,
+   "unusable_reasons": []
+  },
+  "usda_fdc:170026": {
+   "food_ref": "usda_fdc:170026",
+   "source": "usda_fdc",
+   "source_record_id": "170026",
+   "name_en": "Potatoes, flesh and skin, raw",
+   "name_ar": null,
+   "food_kind": "generic_food",
+   "basis_amount": 100.0,
+   "basis_unit": "g",
+   "basis_status": "confirmed",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 77.0,
+     "limit": null
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 17.49,
+     "limit": null
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 2.05,
+     "limit": null
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 0.09,
+     "limit": null
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 2.1,
+     "limit": null
+    }
+   },
+   "review_status": "SR Legacy (synthetic_test)",
+   "quality_flags": [],
+   "source_version": "gmp-basic-ingredients@1.0.0 / FDC SR Legacy 2018-04 (zip sha256 b8081729)",
+   "source_sha256": "3994a2d992c4395cc57b32a52aebdbcf9508fb56ee3078e87792f9173f9457f3",
+   "allergen_data": "unreviewed",
+   "contains_allergens": [],
+   "dietary_attributes": {
+    "vegetarian": "unknown",
+    "vegan": "unknown",
+    "gluten_free": "unknown",
+    "lactose_free": "unknown"
+   },
+   "usable": true,
+   "unusable_reasons": []
+  },
+  "usda_fdc:170457": {
+   "food_ref": "usda_fdc:170457",
+   "source": "usda_fdc",
+   "source_record_id": "170457",
+   "name_en": "Tomatoes, red, ripe, raw, year round average",
+   "name_ar": null,
+   "food_kind": "generic_food",
+   "basis_amount": 100.0,
+   "basis_unit": "g",
+   "basis_status": "confirmed",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 18.0,
+     "limit": null
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 3.89,
+     "limit": null
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 0.88,
+     "limit": null
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 0.2,
+     "limit": null
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 1.2,
+     "limit": null
+    }
+   },
+   "review_status": "SR Legacy (synthetic_test)",
+   "quality_flags": [],
+   "source_version": "gmp-basic-ingredients@1.0.0 / FDC SR Legacy 2018-04 (zip sha256 b8081729)",
+   "source_sha256": "3994a2d992c4395cc57b32a52aebdbcf9508fb56ee3078e87792f9173f9457f3",
+   "allergen_data": "unreviewed",
+   "contains_allergens": [],
+   "dietary_attributes": {
+    "vegetarian": "unknown",
+    "vegan": "unknown",
+    "gluten_free": "unknown",
+    "lactose_free": "unknown"
+   },
+   "usable": true,
+   "unusable_reasons": []
+  },
+  "usda_fdc:168409": {
+   "food_ref": "usda_fdc:168409",
+   "source": "usda_fdc",
+   "source_record_id": "168409",
+   "name_en": "Cucumber, with peel, raw",
+   "name_ar": null,
+   "food_kind": "generic_food",
+   "basis_amount": 100.0,
+   "basis_unit": "g",
+   "basis_status": "confirmed",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 15.0,
+     "limit": null
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 3.63,
+     "limit": null
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 0.65,
+     "limit": null
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 0.11,
+     "limit": null
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 0.5,
+     "limit": null
+    }
+   },
+   "review_status": "SR Legacy (synthetic_test)",
+   "quality_flags": [
+    "info:USDA_DERIVATION_NOT_STATED:fiber_g"
+   ],
+   "source_version": "gmp-basic-ingredients@1.0.0 / FDC SR Legacy 2018-04 (zip sha256 b8081729)",
+   "source_sha256": "3994a2d992c4395cc57b32a52aebdbcf9508fb56ee3078e87792f9173f9457f3",
+   "allergen_data": "unreviewed",
+   "contains_allergens": [],
+   "dietary_attributes": {
+    "vegetarian": "unknown",
+    "vegan": "unknown",
+    "gluten_free": "unknown",
+    "lactose_free": "unknown"
+   },
+   "usable": true,
+   "unusable_reasons": []
+  },
+  "usda_fdc:169247": {
+   "food_ref": "usda_fdc:169247",
+   "source": "usda_fdc",
+   "source_record_id": "169247",
+   "name_en": "Lettuce, cos or romaine, raw",
+   "name_ar": null,
+   "food_kind": "generic_food",
+   "basis_amount": 100.0,
+   "basis_unit": "g",
+   "basis_status": "confirmed",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 17.0,
+     "limit": null
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 3.29,
+     "limit": null
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 1.23,
+     "limit": null
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 0.3,
+     "limit": null
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 2.1,
+     "limit": null
+    }
+   },
+   "review_status": "SR Legacy (synthetic_test)",
+   "quality_flags": [],
+   "source_version": "gmp-basic-ingredients@1.0.0 / FDC SR Legacy 2018-04 (zip sha256 b8081729)",
+   "source_sha256": "3994a2d992c4395cc57b32a52aebdbcf9508fb56ee3078e87792f9173f9457f3",
+   "allergen_data": "unreviewed",
+   "contains_allergens": [],
+   "dietary_attributes": {
+    "vegetarian": "unknown",
+    "vegan": "unknown",
+    "gluten_free": "unknown",
+    "lactose_free": "unknown"
+   },
+   "usable": true,
+   "unusable_reasons": []
+  },
+  "usda_fdc:170000": {
+   "food_ref": "usda_fdc:170000",
+   "source": "usda_fdc",
+   "source_record_id": "170000",
+   "name_en": "Onions, raw",
+   "name_ar": null,
+   "food_kind": "generic_food",
+   "basis_amount": 100.0,
+   "basis_unit": "g",
+   "basis_status": "confirmed",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 40.0,
+     "limit": null
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 9.34,
+     "limit": null
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 1.1,
+     "limit": null
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 0.1,
+     "limit": null
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 1.7,
+     "limit": null
+    }
+   },
+   "review_status": "SR Legacy (synthetic_test)",
+   "quality_flags": [
+    "info:USDA_DERIVATION_NOT_STATED:fiber_g"
+   ],
+   "source_version": "gmp-basic-ingredients@1.0.0 / FDC SR Legacy 2018-04 (zip sha256 b8081729)",
+   "source_sha256": "3994a2d992c4395cc57b32a52aebdbcf9508fb56ee3078e87792f9173f9457f3",
+   "allergen_data": "unreviewed",
+   "contains_allergens": [],
+   "dietary_attributes": {
+    "vegetarian": "unknown",
+    "vegan": "unknown",
+    "gluten_free": "unknown",
+    "lactose_free": "unknown"
+   },
+   "usable": true,
+   "unusable_reasons": []
+  },
+  "usda_fdc:171688": {
+   "food_ref": "usda_fdc:171688",
+   "source": "usda_fdc",
+   "source_record_id": "171688",
+   "name_en": "Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)",
+   "name_ar": null,
+   "food_kind": "generic_food",
+   "basis_amount": 100.0,
+   "basis_unit": "g",
+   "basis_status": "confirmed",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 52.0,
+     "limit": null
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 13.81,
+     "limit": null
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 0.26,
+     "limit": null
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 0.17,
+     "limit": null
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 2.4,
+     "limit": null
+    }
+   },
+   "review_status": "SR Legacy (synthetic_test)",
+   "quality_flags": [],
+   "source_version": "gmp-basic-ingredients@1.0.0 / FDC SR Legacy 2018-04 (zip sha256 b8081729)",
+   "source_sha256": "3994a2d992c4395cc57b32a52aebdbcf9508fb56ee3078e87792f9173f9457f3",
+   "allergen_data": "unreviewed",
+   "contains_allergens": [],
+   "dietary_attributes": {
+    "vegetarian": "unknown",
+    "vegan": "unknown",
+    "gluten_free": "unknown",
+    "lactose_free": "unknown"
+   },
+   "usable": true,
+   "unusable_reasons": []
+  },
+  "usda_fdc:173944": {
+   "food_ref": "usda_fdc:173944",
+   "source": "usda_fdc",
+   "source_record_id": "173944",
+   "name_en": "Bananas, raw",
+   "name_ar": null,
+   "food_kind": "generic_food",
+   "basis_amount": 100.0,
+   "basis_unit": "g",
+   "basis_status": "confirmed",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 89.0,
+     "limit": null
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 22.84,
+     "limit": null
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 1.09,
+     "limit": null
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 0.33,
+     "limit": null
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 2.6,
+     "limit": null
+    }
+   },
+   "review_status": "SR Legacy (synthetic_test)",
+   "quality_flags": [],
+   "source_version": "gmp-basic-ingredients@1.0.0 / FDC SR Legacy 2018-04 (zip sha256 b8081729)",
+   "source_sha256": "3994a2d992c4395cc57b32a52aebdbcf9508fb56ee3078e87792f9173f9457f3",
+   "allergen_data": "unreviewed",
+   "contains_allergens": [],
+   "dietary_attributes": {
+    "vegetarian": "unknown",
+    "vegan": "unknown",
+    "gluten_free": "unknown",
+    "lactose_free": "unknown"
+   },
+   "usable": true,
+   "unusable_reasons": []
+  },
+  "usda_fdc:169097": {
+   "food_ref": "usda_fdc:169097",
+   "source": "usda_fdc",
+   "source_record_id": "169097",
+   "name_en": "Oranges, raw, all commercial varieties",
+   "name_ar": null,
+   "food_kind": "generic_food",
+   "basis_amount": 100.0,
+   "basis_unit": "g",
+   "basis_status": "confirmed",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 47.0,
+     "limit": null
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 11.75,
+     "limit": null
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 0.94,
+     "limit": null
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 0.12,
+     "limit": null
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 2.4,
+     "limit": null
+    }
+   },
+   "review_status": "SR Legacy (synthetic_test)",
+   "quality_flags": [
+    "info:USDA_DERIVATION_NOT_STATED:protein_g",
+    "info:USDA_DERIVATION_NOT_STATED:fat_g",
+    "info:USDA_DERIVATION_NOT_STATED:fiber_g"
+   ],
+   "source_version": "gmp-basic-ingredients@1.0.0 / FDC SR Legacy 2018-04 (zip sha256 b8081729)",
+   "source_sha256": "3994a2d992c4395cc57b32a52aebdbcf9508fb56ee3078e87792f9173f9457f3",
+   "allergen_data": "unreviewed",
+   "contains_allergens": [],
+   "dietary_attributes": {
+    "vegetarian": "unknown",
+    "vegan": "unknown",
+    "gluten_free": "unknown",
+    "lactose_free": "unknown"
+   },
+   "usable": true,
+   "unusable_reasons": []
+  },
+  "usda_fdc:171413": {
+   "food_ref": "usda_fdc:171413",
+   "source": "usda_fdc",
+   "source_record_id": "171413",
+   "name_en": "Oil, olive, salad or cooking",
+   "name_ar": null,
+   "food_kind": "generic_food",
+   "basis_amount": 100.0,
+   "basis_unit": "g",
+   "basis_status": "confirmed",
+   "nutrients": {
+    "energy_kcal": {
+     "state": "reported",
+     "value": 884.0,
+     "limit": null
+    },
+    "carbohydrate_g": {
+     "state": "reported",
+     "value": 0.0,
+     "limit": null
+    },
+    "protein_g": {
+     "state": "reported",
+     "value": 0.0,
+     "limit": null
+    },
+    "fat_g": {
+     "state": "reported",
+     "value": 100.0,
+     "limit": null
+    },
+    "fiber_g": {
+     "state": "reported",
+     "value": 0.0,
+     "limit": null
+    }
+   },
+   "review_status": "SR Legacy (synthetic_test)",
+   "quality_flags": [
+    "info:USDA_DERIVATION_NOT_STATED:fiber_g"
+   ],
+   "source_version": "gmp-basic-ingredients@1.0.0 / FDC SR Legacy 2018-04 (zip sha256 b8081729)",
+   "source_sha256": "3994a2d992c4395cc57b32a52aebdbcf9508fb56ee3078e87792f9173f9457f3",
+   "allergen_data": "unreviewed",
+   "contains_allergens": [],
+   "dietary_attributes": {
+    "vegetarian": "unknown",
+    "vegan": "unknown",
+    "gluten_free": "unknown",
+    "lactose_free": "unknown"
+   },
+   "usable": true,
+   "unusable_reasons": []
+  }
+ }
+}

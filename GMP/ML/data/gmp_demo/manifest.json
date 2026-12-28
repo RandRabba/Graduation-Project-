@@ -1,0 +1,17 @@
+{
+ "label": "ISOLATED ENGINEERING DEMO INPUTS - synthetic_test only; synthetic patients and test targets; test-only templates (USDA household measures, not recommended servings); real USDA SR Legacy ingredient records (CC0) NOT reviewed for allergens or dietary suitability. Never for real patients.",
+ "data_use": "synthetic_test",
+ "sha256": {
+  "catalogue.json": "549efa2a6cfa3d497de0f403bb7129da6c81832599d8703f14f1354da9ef5f1a",
+  "templates.json": "c632d6f5b45b032c969856a1ee31dfbe6314e02a4dda951933a9a94decca19be",
+  "policy.json": "dd28fb05f7984c47dc003459797fe27a08ef6b1643b61316ba856e5c02f549da",
+  "patients.json": "3373e873c87dc3102552fd26194d0755540ccf0db9e88c06d170f7b9ed860546"
+ },
+ "patients": {
+  "demo-a-standard": "a-standard",
+  "demo-b-lower-carb": "b-lower-carb",
+  "demo-c-higher-energy": "c-higher-energy",
+  "demo-f-milk-allergy": "f-milk-allergy"
+ },
+ "generator": "scripts/export_gmp_demo_inputs.py from tests/gmp_usda_demo.py"
+}
